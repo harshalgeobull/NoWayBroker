@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaDollarSign, FaCog } from "react-icons/fa";
 import { AiOutlineUser } from "react-icons/ai";
 import { FaCloudUploadAlt } from "react-icons/fa";
@@ -7,6 +7,8 @@ import { IoIosSearch } from "react-icons/io";
 import { FaSearch, FaPhoneAlt, FaEnvelope, FaSort } from "react-icons/fa";
 import { Heart, Share2, Camera, Home, Ruler } from "lucide-react";
 import { FaTrash, FaShareAlt } from "react-icons/fa";
+import axios from "axios";
+import { toast } from "react-toastify";
 
 import {
   FaHome,
@@ -19,31 +21,77 @@ import {
 
 import { FiSmartphone } from "react-icons/fi";
 
-const savedSearches = [
-  { id: 1, location: "Kandivali West", date: "20 Jan, 2025" },
-  { id: 2, location: "Kandivali West", date: "20 Jan, 2025" },
-  { id: 3, location: "Kandivali West", date: "20 Jan, 2025" },
-  { id: 4, location: "Kandivali West", date: "20 Jan, 2025" },
-  { id: 5, location: "Kandivali West", date: "20 Jan, 2025" },
-  { id: 6, location: "Kandivali West", date: "20 Jan, 2025" },
-  { id: 7, location: "Kandivali West", date: "20 Jan, 2025" },
-  { id: 8, location: "Kandivali West", date: "20 Jan, 2025" },
-  { id: 9, location: "Kandivali West", date: "20 Jan, 2025" },
-  { id: 10, location: "Kandivali West", date: "20 Jan, 2025" },
-];
-
 const SavedSerches = () => {
   const [activeTa, setActiveTa] = useState("Buy");
+  const [savedSearches, setSavedSearches] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+  const itemsPerPage = 5;
+  const user_id = sessionStorage.getItem('accessToken')
+  
   const tabs = ["Buy", "Rent", "PG", "Commercial"];
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 3;
-  const totalPages = Math.ceil(savedSearches.length / itemsPerPage);
+  const fetchSavedSearches = async () => {
+    try {
+      setLoading(true);
+      const formData = new FormData();
+      formData.append("user_id", user_id);
+      formData.append("page", currentPage);
+      formData.append("page_size", itemsPerPage);
+      formData.append("category_price_type", activeTa);
 
-  const currentItems = savedSearches.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+      const response = await axios.post(`${process.env.REACT_APP_API_URL}/cust_api/get_save_search`, formData);
+
+      if (response.data && response.data.data) {
+        setSavedSearches(response.data.data);
+        setTotalCount(response.data.total_count);
+        setTotalPages(Math.ceil(response.data.total_count / itemsPerPage));
+      }
+    } catch (error) {
+      console.error("Error fetching saved searches:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user_id) {
+      fetchSavedSearches();
+    }
+  }, [currentPage, activeTa]);
+
+  const handleDelete = async (saved_search_id) => {
+    try {
+      // Create FormData and append saved_search_id
+      const formData = new FormData();
+      formData.append("saved_search_id", saved_search_id);
+      console.log("Deleted ID is:", saved_search_id);
+  
+      // Make DELETE request with FormData
+      const response = await axios.delete(
+        `${process.env.REACT_APP_API_URL}/cust_api/delete_save_search`,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data", 
+          },
+          data: formData, 
+        }
+      );
+  
+      if (response.data.status === 1) {
+        toast.success("Saved search deleted successfully!");
+        fetchSavedSearches(); 
+      } else {
+        toast.error(response.data.message || "Failed to delete saved search.");
+      }
+    } catch (error) {
+      toast.error("Something went wrong while deleting.");
+      console.error("Error deleting saved search:", error);
+    }
+  };
+  
   return (
     <>
       <div className="p-6 max-w-6xl mx-auto">
@@ -70,22 +118,31 @@ const SavedSerches = () => {
 
         {/* Search List */}
         <div className="mt-6 space-y-4">
-          {currentItems.map((search) => (
+          {savedSearches.map((search) => (
             <div
-              key={search.id}
+              key={search._id}
               className="flex justify-between items-center p-4 bg-white shadow-md rounded-lg"
             >
               <div>
                 <p className="text-lg font-medium text-gray-800">
-                  {search.location}
+                  {search.property_name}
                 </p>
-                <p className="text-sm text-gray-500">Saved on {search.date}</p>
+                <p className="text-sm text-gray-500">
+                  Saved on: {new Date(search.saved_on).toLocaleDateString("en-GB", {
+                      day: "2-digit",
+                      month: "long",
+                      year: "numeric",
+                  })}
+                </p>
               </div>
               <div className="flex space-x-3">
                 <button className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200">
                   <FaShareAlt className="text-gray-600" />
                 </button>
-                <button className="p-2 rounded-lg bg-red-100 hover:bg-red-200">
+                <button 
+                  className="p-2 rounded-lg bg-red-100 hover:bg-red-200"
+                  onClick={() => handleDelete(search._id)}
+                >
                   <FaTrash className="text-red-600" />
                 </button>
               </div>

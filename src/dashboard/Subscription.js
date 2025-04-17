@@ -1,23 +1,27 @@
 import { IoCloseCircleOutline } from "react-icons/io5";
 import React, { useEffect, useState } from "react";
+import { v4 as uuidv4 } from "uuid";
+import moment from "moment";
 import axios from "axios";
+import { toast } from "react-toastify";
 
 const Subscription = () => {
   const [activeTab, setActiveTab] = useState("all");
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [allPlans, setAllPlans] = useState([]);
+  const [myPlans, setMyPlans] = useState([]);
   const [loading, setLoading] = useState(true);
-
+  const user_id = sessionStorage.getItem('accessToken')
   const [currentPageAll, setCurrentPageAll] = useState(1); // Current page for 'All Plans'
   const [currentPageMy, setCurrentPageMy] = useState(1); // Current page for 'My Plans'
 
   const itemsPerPage = 5;
-  const BASE_URL = process.env.REACT_APP_BASE_URL;
+  const BASE_URL = process.env.REACT_APP_API_URL;
 
   useEffect(() => {
     const fetchPlans = async () => {
       try {
-        const response = await axios.get(`${process.env.REACT_APP_API_URL}/api/get_plans`);
+        const response = await axios.get(`${process.env.REACT_APP_API_URL}/cust_api/get_subscription_plans`);
         if (response.data && response.data.data) {
           setAllPlans(response.data.data);
         }
@@ -31,16 +35,66 @@ const Subscription = () => {
     fetchPlans();
   }, []);
 
+  // Fetch user-purchased plans
+  useEffect(() => {
+    const fetchMyPlans = async () => {
+      try {
+        const formData = new FormData();
+        formData.append("user_id", user_id);
+
+        const response = await axios.post(`${process.env.REACT_APP_API_URL}/cust_api/Plan_purchased_History`, formData);
+        if (response.data?.data) {
+          setMyPlans(response.data.data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch plan history:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (user_id) {
+      fetchMyPlans();
+    } else {
+      setLoading(false);
+    }
+  }, [user_id]);
+
+  
   if (loading) return <div>Loading...</div>;
 
 
-  const myPlans = [
-    { title: "Basic Plan", id: "0000000", price: "Rs. 999", validity: "7 Days", expireDate: "27 March, 2023", image: "https://img.freepik.com/free-vector/flat-design-business-planning-concept_23-2149151729.jpg" },
-    { title: "Basic Plan", id: "0000001", price: "Rs. 499", validity: "7 Days", expireDate: "27 March, 2023", image: "https://img.freepik.com/free-vector/flat-design-business-planning-concept_23-2149151729.jpg" },
-    { title: "Basic Plan", id: "0000002", price: "Rs. 599", validity: "7 Days", expireDate: "27 March, 2023", image: "https://img.freepik.com/free-vector/flat-design-business-planning-concept_23-2149151729.jpg" },
-    { title: "Basic Plan", id: "0000003", price: "Rs. 699", validity: "7 Days", expireDate: "27 March, 2023", image: "https://img.freepik.com/free-vector/flat-design-business-planning-concept_23-2149151729.jpg" },
-    { title: "Basic Plan", id: "0000004", price: "Rs. 1999", validity: "7 Days", expireDate: "27 March, 2023", image: "https://img.freepik.com/free-vector/flat-design-business-planning-concept_23-2149151729.jpg" },
-  ];
+  const handlePlanPurchase = async (plan, user_id) => {
+    try {
+      const today = moment();
+      const expiryDate = moment().add(parseInt(plan.validity), plan.validity_unit.toLowerCase());
+  
+      const formData = new FormData();
+      formData.append("user_id", user_id);
+      formData.append("plan_auto_id", plan.id);
+      formData.append("plan_name", plan.plan_name);
+      formData.append("category_type", plan.category_type);
+      formData.append("no_of_units", plan.no_of_units);
+      formData.append("payment_mode", "Online");
+      formData.append("transaction_id", uuidv4());
+      formData.append("transaction_status", "Success");
+      formData.append("plan_status", "Active");
+      formData.append("plan_purchase_date", today.format("YYYY-MM-DD"));
+      formData.append("plan_expiry_date", expiryDate.format("YYYY-MM-DD"));
+
+      const response = await axios.post(`${process.env.REACT_APP_API_URL}/cust_api/purchase_plan`, formData);
+  
+      if (response.data.status === 1) {
+        toast.success("Plan purchased successfully!");
+      } else {
+        toast.error(" Failed: " + (response.data.message || "Try again."));
+      }
+    } catch (error) {
+      console.error("Error purchasing plan:", error);
+      toast.error("Something went wrong. Please try again.");
+    }
+  };
+
 
   const totalPagesForAllPlans = Math.ceil(allPlans.length / itemsPerPage);
   const totalPagesForMyPlans = Math.ceil(myPlans.length / itemsPerPage);
@@ -111,15 +165,15 @@ const Subscription = () => {
                   </div>
                 </div>
                 <div className="mt-4">
+                {activeTab === "all" && (
                   <button
-                    className="bg-green-400 text-white py-2 px-4 sm:px-6 text-sm rounded-lg"
-                    onClick={() => {
-                      setSelectedPlan(plan);
-                    }}
+                    className="bg-green-400 text-white py-2 px-4 sm:px-6 text-sm rounded-lg mt-3"
+                    onClick={() => handlePlanPurchase(plan, user_id)}
                   >
                     Start now
                   </button>
-                </div>
+                )}
+                </div>  
               </div>
             </div>
           ))}

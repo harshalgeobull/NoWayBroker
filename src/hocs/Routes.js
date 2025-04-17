@@ -1,5 +1,5 @@
 import React from "react";
-import { Switch, Route } from "react-router-dom";
+import { Switch, Route, Redirect } from "react-router-dom";
 import Home from "../containers/Home";
 import About from "../containers/About";
 import Listing from "../containers/Listing";
@@ -68,6 +68,8 @@ import { ToastContainer } from 'react-toastify';
 
 
 const Routes = () => {
+  const accessToken = sessionStorage.getItem('accessToken');
+
   return (
     <>
      <ToastContainer position="top-center" autoClose={3000} />
@@ -78,19 +80,35 @@ const Routes = () => {
         <Route exact path="/listing" component={Listing} />
         <Route exact path="/login" component={Login} />
         <Route exact path="/signup" component={Signup} />
-        <Route exact path="/profile" component={Profile} />
+
+        {/* {accessToken ? (
+          <> */}
+            {/* dashboard routes   */}
+          <Route exact path="/profile" component={Profile} />
+          <Route exact path="/dashboard" component={Dashboard} />
+          <Route exact path="/add_new_property" component={AddNewProperty} />
+          <Route exact path="/add_new_project" component={AddNewProject} />
+          <Route exact path="/add_new_offer" component={AddNewOffer} />
+          <Route exact path="/get-shedule" component={GetScheduleModal} />
+          <Route path="/allproperties" component={AllProperty} />
+          <Route path="/post-property" component={PostProperty} />
+          <Route path="/property" component={PropertyDashboard} />
+          <Route path="/advisordashboard" component={AdvisorDashboard} />
+          <Route path="/mytour" component={MyTour} />
+          <Route path="/allschedules" component={AllScheduled} />
+          <Route path="/searchdashboard" component={SearchDashboard} />
+          <Route path="/projectdetail" component={ProjectDetail} />
+          {/* </>
+        ) : (
+          <Route path="/login1" render={() => <Redirect to="/login1" />} />
+        )} */}
 
 
-        {/* vaibhav routes new  */}
-        <Route exact path="/dashboard" component={Dashboard} />
-        <Route exact path="/add_new_property" component={AddNewProperty} />
-        <Route exact path="/add_new_project" component={AddNewProject} />
+        
         <Route exact path="/login1" component={Login1} />
         <Route exact path="/signup1" component={SignUp1} />
         <Route exact path="/otp" component={OtpVerification} />
-        <Route exact path="/add_new_offer" component={AddNewOffer} />
         <Route exact path="/all-offers" component={AllOffers} />
-        <Route exact path="/get-shedule" component={GetScheduleModal} />
         <Route path="/about-us" component={AboutUs} />
         <Route path="/privacy-policy" component={Privacy} />
         <Route path="/terms-conditions" component={Terms} />
@@ -108,10 +126,7 @@ const Routes = () => {
 
 
 
-        <Route path="/post-property" component={PostProperty} />
-        <Route path="/property" component={PropertyDashboard} />
         <Route path="/vaibhav" component={Vaibhav} />
-        <Route path="/allproperties" component={AllProperty} />
         <Route path="/alldeveloper" component={AllDeveloper} />
         <Route path="/offer/:id" component={Offer} />
         {/* <Route path="/details" component={Detail} /> */}
@@ -145,11 +160,7 @@ const Routes = () => {
         <Route path="/plan-history" component={PlanHistory} />
         <Route path="/contactedproperties" component={ContactedProperties} />
         <Route path="/bhkproperties" component={BhkProperties} />
-        <Route path="/advisordashboard" component={AdvisorDashboard} />
-        <Route path="/mytour" component={MyTour} />
-        <Route path="/allschedules" component={AllScheduled} />
-        <Route path="/searchdashboard" component={SearchDashboard} />
-        <Route path="/projectdetail" component={ProjectDetail} />
+      
         <Route path="/agentdetail" component={AgentDetail} />
         <Route path="/projectbuilder" component={ProjectBuilder} />
 

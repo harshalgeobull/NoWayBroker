@@ -43,7 +43,7 @@ const MyFavourite = () => {
           const calculatedPages = Math.ceil(totalCount / propPerPage);
           setTotalPages(calculatedPages);
   
-          setErrorMsg(""); // clear previous errors
+          setErrorMsg("");
         } else {
           setProp([]);
           setTotalPages(1);
@@ -70,7 +70,7 @@ const MyFavourite = () => {
           >
             <div className="relative">
               <img
-                src={property.cover_image}
+                src={`${process.env.REACT_APP_API_URL}${property.property_name}`}
                 alt={property.property_name}
                 className="w-full h-64 object-cover"
               />

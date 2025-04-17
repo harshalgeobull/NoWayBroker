@@ -12,11 +12,13 @@ import SavedSerches from "./SavedSerches";
 import MyFavourite from "./MyFavourite";
 import Offer from "./Offer";
 import Advertisement from "./Advertisement";
+import { useHistory } from 'react-router-dom';
 
 
 const Dashboard = () => {
   const location = useLocation();
   const page = location.state?.page || "dashboard";
+  const history = useHistory();
 
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -30,6 +32,13 @@ const Dashboard = () => {
        setActiveSection(location.state.page);
      }
    }, [location.state]);
+
+   const handleLogout = () => {
+    sessionStorage.removeItem("accessToken");
+    sessionStorage.clear()
+    history.push('/');
+
+  };
   
 
   return (
@@ -158,7 +167,7 @@ const Dashboard = () => {
             </button>
 
             <button
-              onClick={() => setActiveSection("logout")}
+              onClick={handleLogout}
               className={`py-3 px-4 rounded-md text-left ${
                 activeSection === "logout"
                   ? "bg-gray-200 text-purple-600"

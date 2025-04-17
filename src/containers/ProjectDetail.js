@@ -1,4 +1,5 @@
-import { React, useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
+import axios from "axios";
 import { FaRupeeSign } from "react-icons/fa";
 import { FiShare2, FiHeart } from "react-icons/fi";
 import { AiOutlineGlobal, AiFillHome } from "react-icons/ai";
@@ -21,76 +22,166 @@ const ProjectDetail = () => {
     history.push("/projectlist");
   };
 
-  const projects = [
-    {
-      name: "LandAsia LA City",
-      image: "/image/r1.jpg",
-      description:
-        "2,3 BHK Apartment, Independent House/Villa, Chakrata Road, Dehradun",
-      price: "₹ 84.5 Lacs - 1.37 Cr",
-    },
-    {
-      name: "DLF The Arbour",
-      image: "/image/r2.jpg",
-      description:
-        "2,3 BHK Apartment, Independent House/Villa, Chakrata Road, Dehradun",
-      price: "₹ 84.5 Lacs - 1.37 Cr",
-    },
-    {
-      name: "Nyati Elite",
-      image: "/image/r3.jpg",
-      description:
-        "2,3 BHK Apartment, Independent House/Villa, Chakrata Road, Dehradun",
-      price: "₹ 84.5 Lacs - 1.37 Cr",
-    },
-  ];
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [amenitiesList, setAmenitiesList] = useState([]);
+  const [showAllAmenities, setShowAllAmenities] = useState(false);
+  const [displayedAmenities, setDisplayedAmenities] = useState([]);
+
+  const [selectedBHK, setSelectedBHK] = useState("2");
+  const [filteredProperties, setFilteredProperties] = useState([]);
+  const [selectedFloorPlan, setSelectedFloorPlan] = useState(null);
+  const [isOpen, setIsOpen] = useState(false); // For image popup (if needed)
+  const [longitude, setLongitude] = useState(0);
+  const [latitude, setLatitude] = useState(0);
+
+
+  // Fetch Project Data
+  useEffect(() => {
+    const fetchProjectDetails = async () => {
+      try {
+        const response = await axios.post(
+          "http://13.127.244.70:4444/cust_api/get_project_details",
+          { project_id: "67f64807d7908f15767d3ea8" },
+          { headers: { "Content-Type": "application/json" } }
+        );
+        
+
+        const result = response.data;
+
+        const formatDate = (dateString) => {
+          if (!dateString) return "N/A";
+          const date = new Date(dateString);
+          return date.toLocaleDateString("en-GB", {
+            month: "short",
+            year: "numeric",
+          });
+        };
+
+        if (result && result.data) {
+          const overviewData = {
+            project_size:
+              result.data?.project_details?.total_project_size || "N/A",
+            launch_date: formatDate(result.data?.project_details?.launch_date),
+            avg_price:
+              result.data?.project_details?.average_project_price || "N/A",
+            possession_starts: formatDate(
+              result.data?.project_details?.possession_start
+            ),
+            configurations:
+              result.data?.project_details?.construction_status || "N/A",
+            rera_id: result.data?.project_details?.rera_id || "N/A",
+          };
+
+          const pd = result.data.project_details;
+          setLatitude(pd.latitude);
+          setLongitude(pd.longitude);
+
+          const finishingData = {
+            Floors: [
+              ["Living/Dining", pd.floor_living_dining],
+              ["Kitchen and Toilets", pd.floor_kitchen_toilet],
+              ["Bedroom", pd.floor_bedroom],
+              ["Balcony", pd.floor_balcony],
+            ],
+            Walls: [
+              ["Living/Dining", pd.walls_living_dining],
+              ["Kitchen and Toilets", pd.walls_kitchen_toilet],
+              ["Servant Room", pd.walls_servant_room],
+            ],
+            Ceilings: [
+              ["General", pd.ceiling],
+              ["Servant Room", pd.ceilings_servant_room],
+            ],
+            Counters: [["Kitchen and Toilets", pd.counters_kitchen_toilet]],
+            "Fittings/Fixtures": [
+              ["Kitchen and Toilets", pd.fittings_fixtures_kitchen_toilet],
+              ["Servant Room Toilet", pd.fittings_fixtures_servant_room_toilet],
+            ],
+            "Door and Window": [
+              ["Internal Door", pd.door_window_internal_door],
+              ["External Glazing", pd.door_window_external_glazing],
+            ],
+            Electrical: [
+              ["Main", pd.electrical],
+              ["Backup", pd.backup],
+            ],
+            "Security System": [["Available", pd.security_system]],
+          };
+
+          const amenities = result.data.amenities.map(
+            (amenity) => amenity.name
+          );
+          setAmenitiesList(amenities);
+          setDisplayedAmenities(amenities.slice(0, 8));
+
+          result.data.overview = overviewData;
+          result.data.finishingData = finishingData;
+
+          setProjects([result.data]);
+        }
+      } catch (error) {
+        console.error("Failed to fetch project details:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProjectDetails();
+  }, []);
+
+  // Update Filtered Properties when selectedBHK or selectedFloorPlan changes
+  useEffect(() => {
+    if (projects.length > 0) {
+      const allProperties = projects[0].project_properties || [];
+      const bhkFiltered = allProperties.filter(
+        (item) => item.bhk === selectedBHK
+      );
+      setFilteredProperties(bhkFiltered);
+      setSelectedFloorPlan(bhkFiltered[0]?.area || null); // Default first plan
+    }
+  }, [projects, selectedBHK]);
+
+  // Toggle Amenities Show/Hide
+  const toggleAmenities = () => {
+    setShowAllAmenities(!showAllAmenities);
+    if (!showAllAmenities) {
+      setDisplayedAmenities(amenitiesList);
+    } else {
+      setDisplayedAmenities(amenitiesList.slice(0, 8));
+    }
+  };
+
+  // for the get_project_list api integration
+
+  const [projectList, setProjectList] = useState([]);
+
+  useEffect(() => {
+    axios
+      .post("http://13.127.244.70:4444/cust_api/get_project_list")
+      .then((response) => {
+        setProjectList(response.data.data); // Data yahan set ho raha hai
+      })
+      .catch((error) => {
+        console.error("API Error:", error);
+      });
+  }, []);
+
+  console.log("Projects:", projectList); // Corrected variable to log
 
   const settings = {
     dots: false,
     infinite: true,
-    speed: 500,
+    speed: 800,
     slidesToShow: 3,
     slidesToScroll: 1,
     arrows: false,
+    autoplay: true,
+    autoplaySpeed: 3000,
     responsive: [
-      {
-        breakpoint: 1024,
-        settings: {
-          slidesToShow: 2,
-        },
-      },
-      {
-        breakpoint: 768,
-        settings: {
-          slidesToShow: 1,
-        },
-      },
+      { breakpoint: 1024, settings: { slidesToShow: 2 } },
+      { breakpoint: 768, settings: { slidesToShow: 1 } },
     ],
-  };
-
-  const [isOpen, setIsOpen] = useState(false);
-
-  const [showAllAmenities, setShowAllAmenities] = useState(false);
-
-  const amenitiesList = [
-    "Cricket Pitch",
-    "Reflexology Park",
-    "Spa",
-    "Landscaping Tree",
-    "Gymnasium",
-    "Swimming Pool",
-    "Gym",
-    "Swimming Pool",
-    "Kid Pool",
-    "Fire Fighting System",
-  ];
-
-  const displayedAmenities = showAllAmenities
-    ? amenitiesList
-    : amenitiesList.slice(0, 8);
-
-  const toggleAmenities = () => {
-    setShowAllAmenities(!showAllAmenities);
   };
 
   return (
@@ -100,10 +191,21 @@ const ProjectDetail = () => {
         {/* Price Section - Moved to top on mobile */}
         <div className="flex flex-col sm:absolute sm:top-4 sm:right-4 items-start sm:items-end space-y-1 mb-4 sm:mb-0">
           <p className="text-xl sm:text-2xl font-bold text-purple-600 flex items-center">
-            <FaRupeeSign className="mr-2" /> 2.50 Cr - ₹6.75 Cr
+            <FaRupeeSign className="mr-2" />
+            {loading
+              ? "Loading..."
+              : projects[0]?.project_details?.average_project_price || "N/A"}
           </p>
           <p className="text-sm font-bold text-black flex items-center sm:-mt-2">
-            ₹34.98 k - ₹43.62 k/sq.ft
+            {loading
+              ? ""
+              : projects[0]?.project_details?.total_project_size &&
+                projects[0]?.project_details?.average_project_price
+              ? `₹${Math.round(
+                  parseInt(projects[0].project_details.average_project_price) /
+                    parseInt(projects[0].project_details.total_project_size)
+                )} per sqft`
+              : ""}
           </p>
         </div>
 
@@ -111,7 +213,7 @@ const ProjectDetail = () => {
         <div className="ml-0 sm:ml-2 mt-0 sm:mt-2">
           <div className="flex items-center gap-2">
             <h2 className="text-2xl sm:text-3xl font-normal">
-              Kalpataru Advay
+              {projects[0]?.project_details?.project_name || "Project Name"}
             </h2>
 
             {/* RERA badge  */}
@@ -139,10 +241,10 @@ const ProjectDetail = () => {
             By <span className="text-purple-500">Sales Enquiry</span>
           </p>
           <p className="text-gray-600 text-xs sm:text-sm mt-1">
-            Gen. A.K. Vaidya Marg, Goregaon - Mulund Link Rd, Opp. Lachhiram
-            Plaza,
-            <br className="hidden sm:block" /> Gokuldham Colony, Goregaon E,
-            Western Suburbs, Mumbai
+            {projects[0]?.project_details?.address || "Project Address"}
+            <br className="hidden sm:block" />
+            {projects[0]?.project_details?.city_name || "City"},{" "}
+            {projects[0]?.project_details?.state || "State"}
           </p>
         </div>
 
@@ -152,7 +254,7 @@ const ProjectDetail = () => {
             <div className="pr-2 sm:pr-4 border-r-2 border-purple-100 flex flex-col items-start sm:items-center">
               <p className="flex items-center text-sm sm:text-base">
                 <AiFillHome className="text-lg sm:text-xl text-purple-700" />
-                <span className="ml-1">2, 3, 4 BHK</span>
+                {projects[0]?.project_details?.congfigurations || "2, 3, 4 BHK"}
               </p>
               <span className="text-xs sm:text-sm text-gray-600 leading-none">
                 Apartment Conf
@@ -162,7 +264,11 @@ const ProjectDetail = () => {
             <div className="px-2 sm:px-4 border-r-2 border-purple-100 flex flex-col items-start sm:items-center">
               <p className="flex items-center text-sm sm:text-base">
                 <BiShapeSquare className="text-lg sm:text-xl text-purple-700" />
-                <span className="ml-1">635 - 1835 sq.ft</span>
+                <span className="ml-1">
+                  {projects[0]?.project_details?.total_project_size
+                    ? `${projects[0].project_details.total_project_size} sq.ft`
+                    : "635 - 1835 sq.ft"}
+                </span>
               </p>
               <span className="text-xs sm:text-sm text-gray-600 leading-none">
                 Carpet Area
@@ -172,7 +278,16 @@ const ProjectDetail = () => {
             <div className="pl-2 sm:pl-3 flex flex-col items-start sm:items-center">
               <p className="flex items-center text-sm sm:text-base">
                 <MdDateRange className="text-lg sm:text-xl text-purple-700" />
-                <span className="ml-1">Jun, 2030</span>
+                <span className="ml-1">
+                  {projects[0]?.project_details?.possession_start
+                    ? new Date(
+                        projects[0].project_details.possession_start
+                      ).toLocaleString("default", {
+                        month: "short",
+                        year: "numeric",
+                      })
+                    : "Jun, 2030"}
+                </span>
               </p>
               <span className="text-xs sm:text-sm text-gray-600 leading-none">
                 Possession Starts
@@ -182,7 +297,10 @@ const ProjectDetail = () => {
 
           {/* Action Buttons - Stacked on mobile */}
           <div className="flex flex-wrap gap-2 sm:gap-4 mt-4 md:mt-0 w-full sm:w-auto">
-            <button className="bg-white border text-purple-600 px-3 py-1 sm:px-4 sm:py-2 rounded-lg text-sm sm:text-lg flex items-center gap-2 w-full sm:w-auto justify-center">
+            <button
+              className="bg-white border text-purple-600 px-3 py-1 sm:px-4 sm:py-2 rounded-lg text-sm sm:text-lg flex items-center gap-2 w-full sm:w-auto justify-center"
+              onClick={() => history.push("/get-shedule")}
+            >
               <PiCubeFocus size={18} />
               <span>Virtual Tour</span>
             </button>
@@ -204,6 +322,7 @@ const ProjectDetail = () => {
           </div>
         </div>
       </div>
+
       {/* Image Section & Contact Form */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="col-span-2 grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -261,7 +380,7 @@ const ProjectDetail = () => {
               className="w-full border p-3 rounded-md mb-3 py-4 text-lg"
             ></textarea>
             <button className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3">
-              Send Enquiry
+              Get Contact Details
             </button>
             <button className="bg-white text-purple-500 border border-purple-900 py-2 px-4 w-full rounded-lg text-lg">
               Download Brochure
@@ -298,18 +417,11 @@ const ProjectDetail = () => {
       {/* About Property Section */}
       <div className="bg-white shadow-md mt-4 rounded-2xl p-4">
         <h3 className="text-xl font-bold text-gray-700">
-          About Kalpataru Advay
+          About {projects[0]?.project_details?.project_name || "the Property"}
         </h3>
         <p className="text-gray-600 mt-2">
-          When they say there’s no place like home, the adage rings true. Your
-          home is a sanctuary whose walls are privy to every joyful moment. It
-          is the hearth of your family and a distinct expression of your
-          stature. Finding one that ticks all the boxes has been a rarity. Until
-          now. Introducing a stellar landmark, designed for families who seek to
-          rise above the ordinary and covet an illustrious life. With sizeable
-          residences, an abundance of privileges, and the exclusivity of
-          community living, there’s no place in the neighborhood quite like
-          these homes.
+          {projects[0]?.project_details?.project_description ||
+            "No description available."}
         </p>
       </div>
 
@@ -317,7 +429,7 @@ const ProjectDetail = () => {
       <div className="bg-white shadow-sm mt-6 rounded-lg p-3">
         <h3 className="text-xl font-semibold">Property Location</h3>
         <p className="text-sm font-semibold text-black mt-1">
-          C.T.S No.2 (Pt),Ashok Nagar,Nr Don Bosco School,Borivali, Mumbai,40064
+          {projects[0]?.project_details?.address || "Project Address"}
         </p>
       </div>
 
@@ -326,14 +438,14 @@ const ProjectDetail = () => {
         <h3 className="text-xl font-semibold mb-3">Overview</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 text-gray-700 text-sm">
           {[
-            ["Project Area", "5.88 Acres (46% open)"],
-            ["Sizes", "635-1835 sq.ft."],
-            ["Project Size", "3 Buildings-650 units"],
-            ["Launch Date", "Aug 2024"],
-            ["Avg Price", "34.98k - 43.62k/sq.ft."],
-            ["Possessions Starts", "jun 2030"],
-            ["Configurations", "2, 3, 4 Bhk Apartments"],
-            ["RERA ID", "p51234"],
+            ["Project Area", projects[0]?.overview?.project_area],
+            ["Sizes", projects[0]?.overview?.sizes],
+            ["Project Size", projects[0]?.overview?.project_size],
+            ["Launch Date", projects[0]?.overview?.launch_date],
+            ["Avg Price", projects[0]?.overview?.avg_price],
+            ["Possessions Starts", projects[0]?.overview?.possession_starts],
+            ["Configurations", projects[0]?.overview?.configurations],
+            ["RERA ID", projects[0]?.overview?.rera_id],
           ].map(([key, value], index) => (
             <div key={index} className="flex justify-start p-2 border-gray-200">
               <span className="text-gray-500 w-1/2">{key}</span>
@@ -344,7 +456,7 @@ const ProjectDetail = () => {
                     : "font-semibold"
                 }
               >
-                {value}
+                {value || "N/A"}
               </span>
             </div>
           ))}
@@ -354,62 +466,93 @@ const ProjectDetail = () => {
       {/* Price & Floor Plan Section */}
       <div className="bg-white shadow-sm mt-4 rounded-lg p-4">
         <h2 className="text-xl font-bold">Price & Floor Plan</h2>
+
+        {/* BHK Buttons */}
         <div className="flex flex-wrap gap-4 mt-4">
-          <button className="bg-purple-50 border text-purple-600 px-4 py-2 rounded-lg">
-            2 BHK
-            <br />
-            2.77 Cr - 3.50 Cr
-          </button>
-          <button className="bg-gray-100 px-4 py-2 border rounded-lg">
-            3 BHK
-            <br />
-            2.77 Cr - 3.50 Cr
-          </button>
-          <button className="bg-gray-100 px-4 py-2 border rounded-lg">
-            4 BHK
-            <br />
-            2.77 Cr - 3.50 Cr
-          </button>
-        </div>
-        <div className="flex flex-col md:flex-row mt-4 gap-4">
-          <div className="w-20 md:w-2/2 space-y-2">
-            <p className="text-purple-600 underline">635 sq.ft</p>
-            <p className="text-gray-400">646 sq.ft</p>
-            <p className="text-gray-400">743 sq.ft</p>
-            <p className="text-gray-400">753 sq.ft</p>
-          </div>
-          <img
-            src="/image/plots.jpg"
-            alt="Floor Plan"
-            className="w-96 object-cover rounded-xl cursor-pointer"
-            onClick={() => setIsOpen(true)}
-          />
-          <div className="w-96 md:w-1/4 text-right">
-            <p className="text-gray-400">Price</p>
-            <p className="text-xl font-bold">₹ 2.77 Cr</p>
-            <p className="text-gray-400 mt-4">Carpet Area</p>
-            <p className="font-semibold">635 - 1835 sq.ft.</p>
-          </div>
+          {["2", "3", "4"].map((bhk) => (
+            <button
+              key={bhk}
+              onClick={() => {
+                setSelectedBHK(bhk);
+                setSelectedFloorPlan(null); // Reset on BHK change
+              }}
+              className={`${
+                selectedBHK === bhk
+                  ? "bg-purple-50 text-purple-600"
+                  : "bg-gray-100"
+              } border px-4 py-2 rounded-lg`}
+            >
+              {bhk} BHK
+              <br />₹{" "}
+              {projects[0]?.project_properties
+                ?.filter((item) => item.bhk === bhk)
+                .map((item) => parseFloat(item.price))
+                .sort((a, b) => a - b)
+                .slice(0, 2)
+                .join(" - ₹")}
+            </button>
+          ))}
         </div>
 
-        {/* Modal */}
-        {isOpen && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-            <div className="bg-white p-4 rounded-lg shadow-lg relative">
-              <button
-                className="absolute top-2 right-2 text-black hover:text-black text-2xl"
-                onClick={() => setIsOpen(false)}
-              >
-                <IoCloseCircleOutline />
-              </button>
-              <img
-                src="/image/plots.jpg"
-                alt="Floor Plan"
-                className="w-[500px] h-auto rounded-lg"
-              />
-            </div>
-          </div>
-        )}
+        {/* Floor Plan Details */}
+        <div className="flex flex-col md:flex-row mt-4 gap-4">
+          {filteredProperties.length > 0 ? (
+            <>
+              {/* Area list */}
+              <div className="w-20 md:w-2/2 space-y-2">
+                {filteredProperties.map((item, idx) => (
+                  <p
+                    key={idx}
+                    onClick={() => setSelectedFloorPlan(item.area)}
+                    className={`cursor-pointer ${
+                      item.area === selectedFloorPlan
+                        ? "text-purple-600 underline"
+                        : "text-gray-400"
+                    }`}
+                  >
+                    {item.area} {item.area_in}
+                  </p>
+                ))}
+              </div>
+
+              {/* Image + Price block with reduced gap */}
+              <div className="flex gap-11">
+                {/* Selected Image */}
+                <img
+                  src={
+                    filteredProperties.find(
+                      (item) => item.area === selectedFloorPlan
+                    )?.image || filteredProperties[0].image
+                  }
+                  alt="Floor Plan"
+                  className="w-96 object-cover rounded-xl cursor-pointer"
+                  onClick={() => setIsOpen(true)}
+                />
+
+                {/* Price and Carpet Area */}
+                <div className="w-96 md:w-1/4 text-right">
+                  <p className="text-gray-400">Price</p>
+                  <p className="text-xl font-bold">
+                    ₹{" "}
+                    {filteredProperties.find(
+                      (item) => item.area === selectedFloorPlan
+                    )?.price || filteredProperties[0].price}
+                  </p>
+                  <p className="text-gray-400 mt-4">Carpet Area</p>
+                  <p className="font-semibold">
+                    {filteredProperties
+                      .map((item) => `${item.area} ${item.area_in}`)
+                      .join(" / ")}
+                  </p>
+                </div>
+              </div>
+            </>
+          ) : (
+            <p className="text-gray-500">
+              No data available for {selectedBHK} BHK
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Amenities Section */}
@@ -446,17 +589,14 @@ const ProjectDetail = () => {
         <div key={index} className="bg-white shadow-sm mt-4 rounded-lg p-4">
           <h3 className="text-xl font-semibold">{section}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 text-gray-700 text-sm mt-4">
-            {[
-              ["Living/Dining (sq ft)", "vitrified Tiles"],
-              ["kitchen and Toilets", "Imported marbale Flooring"],
-              ["Bedroom", " vitrified Tiles"],
-              ["Balcony", "Imported marble"],
-            ].map(([key, value], i) => (
-              <div key={i} className="flex justify-start p-2 border-gray-200">
-                <span className="text-gray-500 w-1/2">{key}</span>
-                <span className="font-semibold">{value}</span>
-              </div>
-            ))}
+            {(projects[0]?.finishingData[section] || []).map(
+              ([key, value], i) => (
+                <div key={i} className="flex justify-start p-2 border-gray-200">
+                  <span className="text-gray-500 w-1/2">{key}</span>
+                  <span className="font-semibold">{value || "N/A"}</span>
+                </div>
+              )
+            )}
           </div>
         </div>
       ))}
@@ -467,7 +607,7 @@ const ProjectDetail = () => {
         <div className="mt-4 overflow-hidden rounded-lg">
           <iframe
             className="w-full h-96 rounded-2xl"
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3151.8354345090935!2d-122.41941568468179!3d37.7749295797586!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8085809c5b5aaf0d%3A0x4a0b3e62c29d5df!2sHollywood!5e0!3m2!1sen!2sus!4v1633075963435!5m2!1sen!2sus"
+            src={`https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`}
             allowFullScreen
             loading="lazy"
           ></iframe>
@@ -508,44 +648,49 @@ const ProjectDetail = () => {
         </div>
 
         <Slider ref={sliderRef} {...settings} className="mx-auto mt-4">
-          {projects.map((project, index) => (
-            <div key={index} className="px-4">
-              <div className="max-w-[500px] w-full bg-white rounded-3xl">
-                <div className="relative">
-                  <img
-                    src={project.image}
-                    alt={project.name}
-                    className="w-full h-64 md:h-96 object-cover rounded-3xl"
-                  />
+          {projectList.map(
+            (
+              project,
+              index // Corrected variable
+            ) => (
+              <div key={index} className="px-4">
+                <div className="max-w-[500px] w-full bg-white rounded-3xl">
+                  <div className="relative">
+                    <img
+                      src={project.cover_image || "default_image_url"} // Handle cover_image
+                      alt={project.project_name}
+                      className="w-full h-64 md:h-96 object-cover rounded-3xl"
+                    />
 
-                  <div className="absolute left-1/2 transform -translate-x-1/2 bottom-0 w-80 h-24 bg-gray-800/60 backdrop-blur-md flex flex-col justify-end p-4 rounded-t-3xl">
-                    <div className="absolute -top-7 left-1/2 transform -translate-x-1/2 bg-white border-2 border-gray-200 w-14 h-14 rounded-full flex justify-center items-center shadow-lg overflow-hidden">
-                      <img
-                        src={project.image}
-                        alt={project.name}
-                        className="w-full h-full object-cover"
-                      />
+                    <div className="absolute left-1/2 transform -translate-x-1/2 bottom-0 w-80 h-24 bg-gray-800/60 backdrop-blur-md flex flex-col justify-end p-4 rounded-t-3xl">
+                      <div className="absolute -top-7 left-1/2 transform -translate-x-1/2 bg-white border-2 border-gray-200 w-14 h-14 rounded-full flex justify-center items-center shadow-lg overflow-hidden">
+                        <img
+                          src={project.cover_image || "default_image_url"} // Handle cover_image
+                          alt={project.project_name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+
+                      <h3 className="text-center text-white text-lg font-semibold">
+                        {project.project_name}
+                      </h3>
                     </div>
-
-                    <h3 className="text-center text-white text-lg font-semibold">
-                      {project.name}
-                    </h3>
                   </div>
-                </div>
 
-                <div className="px-4">
-                  <div className="bg-white shadow-sm p-3 text-center rounded-b-3xl">
-                    <p className="text-xs sm:text-sm text-gray-500">
-                      {project.description}
-                    </p>
-                    <h4 className="text-lg sm:text-md font-bold text-gray-800 mt-2">
-                      {project.price}
-                    </h4>
+                  <div className="px-4">
+                    <div className="bg-white shadow-sm p-3 text-center rounded-b-3xl">
+                      <p className="text-xs sm:text-sm text-gray-500">
+                        {project.project_description}
+                      </p>
+                      <h4 className="text-lg sm:text-md font-bold text-gray-800 mt-2">
+                        {project.average_project_price}
+                      </h4>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            )
+          )}
         </Slider>
       </div>
       {/* Other Projects Section End */}

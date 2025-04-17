@@ -4,7 +4,7 @@ import { useHistory } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFileUpload } from '@fortawesome/free-solid-svg-icons';
 
-const AddOffer = () => {
+const AddOffer = ({ onClose }) => {
   const [formData, setFormData] = useState({
     property: [],
     title: '',
@@ -117,9 +117,11 @@ const AddOffer = () => {
 
           if (updateCountResponse.data.status === 1) {
             sessionStorage.setItem('offer_count', newOfferCount);
+            onClose();
           }
           if (updateCountResponse.data.status !== 1) {
             console.error("Failed to update offer count");
+            onClose();
           }
         } catch (error) {
           console.error("Error updating profile and count:", error.message);
