@@ -380,7 +380,7 @@ const ProjectDetail = () => {
               className="w-full border p-3 rounded-md mb-3 py-4 text-lg"
             ></textarea>
             <button className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3">
-              Get Contact Details
+                Send an Enquiry
             </button>
             <button className="bg-white text-purple-500 border border-purple-900 py-2 px-4 w-full rounded-lg text-lg">
               Download Brochure

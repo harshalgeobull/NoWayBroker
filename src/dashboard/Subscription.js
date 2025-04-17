@@ -60,7 +60,7 @@ const Subscription = () => {
     }
   }, [user_id]);
 
-  
+
   if (loading) return <div>Loading...</div>;
 
 
@@ -68,7 +68,7 @@ const Subscription = () => {
     try {
       const today = moment();
       const expiryDate = moment().add(parseInt(plan.validity), plan.validity_unit.toLowerCase());
-  
+
       const formData = new FormData();
       formData.append("user_id", user_id);
       formData.append("plan_auto_id", plan.id);
@@ -83,7 +83,7 @@ const Subscription = () => {
       formData.append("plan_expiry_date", expiryDate.format("YYYY-MM-DD"));
 
       const response = await axios.post(`${process.env.REACT_APP_API_URL}/cust_api/purchase_plan`, formData);
-  
+
       if (response.data.status === 1) {
         toast.success("Plan purchased successfully!");
       } else {
@@ -103,8 +103,8 @@ const Subscription = () => {
   const plansToShow = activeTab === "all" ? allPlans : myPlans;
   const totalPages = activeTab === "all" ? totalPagesForAllPlans : totalPagesForMyPlans;
 
-  const paginatedPlans = activeTab === "all" 
-    ? allPlans.slice((currentPageAll - 1) * itemsPerPage, currentPageAll * itemsPerPage) 
+  const paginatedPlans = activeTab === "all"
+    ? allPlans.slice((currentPageAll - 1) * itemsPerPage, currentPageAll * itemsPerPage)
     : myPlans.slice((currentPageMy - 1) * itemsPerPage, currentPageMy * itemsPerPage);
 
   const handleTabClick = (tab) => {
@@ -139,10 +139,10 @@ const Subscription = () => {
         <>
           {paginatedPlans.map((plan) => (
             <div key={plan.id} className="border rounded-2xl shadow-md p-4 flex flex-col md:flex-row items-center md:items-start gap-4 bg-white mb-4">
-              <img 
-              src={`${BASE_URL}${plan.plan_image}`} 
-              alt={plan.plan_name} 
-              className="w-full md:w-48 h-48 object-cover rounded-2xl"
+              <img
+                src={`${BASE_URL}${plan.plan_image}`}
+                alt={plan.plan_name}
+                className="w-full md:w-48 h-48 object-cover rounded-2xl"
               />
               <div className="flex-1">
                 <h3 className="text-xl font-semibold">{plan.plan_name}</h3>
@@ -159,21 +159,28 @@ const Subscription = () => {
                     <span>Expiry Date</span>
                   </div>
                   <div className="flex justify-between text-base font-semibold text-gray-800 mt-1">
-                  <span>₹{plan.final_price}</span>
+                    <span>₹{plan.final_price}</span>
                     <span>{plan.validity} {plan.validity_unit}</span>
                     <span>{plan.no_of_units}</span>
                   </div>
                 </div>
                 <div className="mt-4">
-                {activeTab === "all" && (
-                  <button
-                    className="bg-green-400 text-white py-2 px-4 sm:px-6 text-sm rounded-lg mt-3"
-                    onClick={() => handlePlanPurchase(plan, user_id)}
-                  >
-                    Start now
-                  </button>
-                )}
-                </div>  
+                  {activeTab === "all" ? (
+                    <button
+                      className="bg-green-400 text-white py-2 px-4 sm:px-6 text-sm rounded-lg mt-3"
+                      onClick={() => handlePlanPurchase(plan, user_id)}
+                    >
+                      Start now
+                    </button>
+                  ) : (
+                    <button
+                      className="bg-green-400 text-white py-2 px-4 sm:px-6 text-sm rounded-lg mt-3"
+                      onClick={() => handlePlanPurchase(plan, user_id)}
+                    >
+                      View More Details
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           ))}

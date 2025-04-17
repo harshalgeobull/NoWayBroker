@@ -52,7 +52,7 @@ const Advertisement = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
- const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [selectedProperty, setSelectedProperty] = useState(null);
 
   const [showModal, setShowModal] = useState(false);
@@ -104,8 +104,8 @@ const Advertisement = () => {
               {/* Published Badge (Top Left Corner) */}
               <div
                 className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md ${project.published
-                    ? "bg-green-200 text-green-700"
-                    : "bg-red-200 text-red-700"
+                  ? "bg-green-200 text-green-700"
+                  : "bg-red-200 text-red-700"
                   }`}
               >
                 {project.published ? "Published" : "Rejected"}
@@ -171,8 +171,8 @@ const Advertisement = () => {
         <div className="flex justify-center items-center space-x-3 mt-6">
           <button
             className={`px-3 py-2 border rounded-full ${currentPage === 1
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
+              ? "text-gray-400 cursor-not-allowed"
+              : "hover:bg-gray-100"
               }`}
             onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
@@ -184,8 +184,8 @@ const Advertisement = () => {
             <button
               key={index}
               className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
-                  ? "border-2 border-purple-600 text-purple-600"
-                  : "text-gray-500 hover:bg-gray-100"
+                ? "border-2 border-purple-600 text-purple-600"
+                : "text-gray-500 hover:bg-gray-100"
                 }`}
               onClick={() => setCurrentPage(index + 1)}
             >
@@ -195,8 +195,8 @@ const Advertisement = () => {
 
           <button
             className={`px-3 py-2 border rounded-full ${currentPage === totalPages
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
+              ? "text-gray-400 cursor-not-allowed"
+              : "hover:bg-gray-100"
               }`}
             onClick={() =>
               setCurrentPage((prev) => Math.min(prev + 1, totalPages))
@@ -221,19 +221,19 @@ const Advertisement = () => {
                 <IoCloseCircleOutline />
               </button>
             </div>
-             {/* 🔍 Search Box */}
-                        <div className="px-4 pt-4">
-                          <div className="relative w-full">
-                            <IoIosSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
-                            <input
-                              type="text"
-                              placeholder="Search properties..."
-                              className="border rounded-lg px-10 py-2 w-full outline-none focus:ring-2 focus:ring-purple-400"
-                              value={searchTerm}
-                              onChange={(e) => setSearchTerm(e.target.value)}
-                            />
-                          </div>
-                        </div>
+            {/* 🔍 Search Box */}
+            <div className="px-4 pt-4">
+              <div className="relative w-full">
+                <IoIosSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
+                <input
+                  type="text"
+                  placeholder="Search properties..."
+                  className="border rounded-lg px-10 py-2 w-full outline-none focus:ring-2 focus:ring-purple-400"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+            </div>
 
 
             {/* Property List */}
@@ -354,10 +354,19 @@ const Advertisement = () => {
                   <button className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm">
                     + Add Photos
                   </button>
+
+
                 </div>
               </div>
+              </div>
+              <div className="px-3 py-2 bg-white"><input
+                type="text"
+                value={Advertisement}
+                placeholder="Ads Time"
+               className="flex justify-center w-full h-12 px-4  border border-gray-300 rounded-md text-sm "
+              /></div>
+              
 
-            </div>
 
             {/* Footer */}
             <div className="bg-white flex justify-between items-center p-4 border-t">

@@ -11,7 +11,7 @@ const Download = () => {
           <div className="text-gray-500 text-sm">
             <Link to="/" className="text-gray-500 no-underline hover:text-gray-700">Home</Link>
             <span className="mx-1">›</span>
-            <span className="text-purple-600 font-medium">Dashboard</span>
+            <span className="text-purple-600 font-medium">Download App</span>
           </div>
         </div>
       </nav>
