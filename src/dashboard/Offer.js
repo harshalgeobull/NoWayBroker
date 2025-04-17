@@ -1,480 +1,641 @@
-  import React, { useState, useEffect } from "react";
-  import { Link } from "react-router-dom";
-  import { IoCloseCircleOutline } from "react-icons/io5";
-  import { IoArrowBackCircleOutline } from "react-icons/io5";
-  import { IoIosSearch } from "react-icons/io";
-  import axios from "axios";
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { IoCloseCircleOutline } from "react-icons/io5";
+import { IoArrowBackCircleOutline } from "react-icons/io5";
+import { IoIosSearch } from "react-icons/io";
+import axios from "axios";
 
-  const Offer = ({ isEdit  }) => {
-    const [projects, setProjects] = useState([])
-    const [isModalOpen, setIsModalOpen] = useState(false); 
-    const [showModal, setShowModal] = useState(false);
-    const [showNextModal, setShowNextModal] = useState(false);
-    const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 3;
-    const indexOfLastItem = currentPage * itemsPerPage;
-    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-    const [totalCount, setTotalCount] = useState(0);
-    const [loading, setLoading] = useState(false);
-    const userId = sessionStorage.getItem("accessToken");
-    const [searchTerm, setSearchTerm] = useState("");
-    const [selectedProperties, setSelectedProperties] = useState([]);
-    const [selectedProperty, setSelectedProperty] = useState(null); // Store clicked property
-    const [offerName, setOfferName] = useState("");
-    const [offerTime, setOfferTime] = useState("");
-    const [offerDescription, setOfferDescription] = useState("");
-    const [offerPhoto, setOfferPhoto] = useState("");
-    const [selectedOffer, setSelectedOffer] = useState(null);
-    const [isEditMode, setIsEditMode] = useState(false);
-
-
-    const totalPages = Math.ceil(totalCount / itemsPerPage);
+const Offer = ({ isEdit }) => {
+  const [projects, setProjects] = useState([])
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [showNextModal, setShowNextModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 3;
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const [totalCount, setTotalCount] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const userId = sessionStorage.getItem("accessToken");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedProperties, setSelectedProperties] = useState([]);
+  const [selectedProperty, setSelectedProperty] = useState(null); // Store clicked property
+  const [offerName, setOfferName] = useState("");
+  const [offerTime, setOfferTime] = useState("");
+  const [offerDescription, setOfferDescription] = useState("");
+  const [offerPhoto, setOfferPhoto] = useState(null);
 
 
-    const fetchOffers = async () => {
-      setLoading(true);
-      try {
-        const formData = new FormData();
-        formData.append("user_id", userId);
-        formData.append("page", currentPage);
-        formData.append("page_size", itemsPerPage);
-        
+  const totalPages = Math.ceil(totalCount / itemsPerPage);
 
-        const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/get_offer`,
-          formData
-        );
 
-        if (response.data && response.data.data) {
-          setProjects(response.data.data);
-          setTotalCount(response.data.total_count || 0);
-        } else {
-          setProjects([]);
-          setTotalCount(0);
-        }
-      } catch (error) {
-        console.error("Failed to fetch offers:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    useEffect(() => {
-      if (userId) {
-        fetchOffers();
-      }
-    }, [userId, currentPage]);
-
-    const toggleSelect = (id) => {
-      setSelectedProperties((prev) =>
-        prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-      );
-    };
-
-    const filteredProjects = projects.filter((project) => {
-      const lowerSearch = searchTerm.toLowerCase();
-      const title = project.offer_name?.toLowerCase() || "";
-      const location = project.location?.toLowerCase() || "";
-      return title.includes(lowerSearch) || location.includes(lowerSearch);
-    });
-
-    const handlePropertyClick = (project) => {
-      setSelectedProperty(project);
-      setShowNextModal(true);
-    };
-    
-
-    const handleOfferSubmit = async () => {
-      if (!selectedProperty || !selectedProperty._id) return; 
-
+  const fetchOffers = async () => {
+    setLoading(true);
+    try {
       const formData = new FormData();
-  
-      formData.append("offer_auto_id", selectedProperty._id);  
-      formData.append("user_id", selectedProperty.user_id);  
+      formData.append("user_id", userId);
+      formData.append("page", currentPage);
+      formData.append("page_size", itemsPerPage);
 
-      if (offerName) formData.append("offer_name", offerName);
-      if (offerTime) formData.append("offer_time", offerTime);
-      if (offerDescription) formData.append("offer_description", offerDescription);
 
-      // If there's a new photo to upload
-      if (offerPhoto) {
-        formData.append("offer_img", offerPhoto);
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/get_offer`,
+        formData
+      );
+
+      if (response.data && response.data.data) {
+        setProjects(response.data.data);
+        setTotalCount(response.data.total_count || 0);
+      } else {
+        setProjects([]);
+        setTotalCount(0);
       }
-      try {
-        const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/update_offer`, {
-          method: "POST",
-          body: formData,
-        });
+    } catch (error) {
+      console.error("Failed to fetch offers:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (userId) {
+      fetchOffers();
+    }
+  }, [userId, currentPage]);
+
+  const toggleSelect = (propertyId) => {
+    if (selectedProperties.includes(propertyId)) {
+      setSelectedProperties([]);
+      setSelectedProperty({});
+    } else {
+      const selected = filteredProjects.find((p) => p._id === propertyId);
+      setSelectedProperties([propertyId]);
+      setSelectedProperty(selected);
+    }
+  };
+
+  const filteredProjects = projects.filter((project) => {
+    const lowerSearch = searchTerm.toLowerCase();
+    const title = project.offer_name?.toLowerCase() || "";
+    const location = project.location?.toLowerCase() || "";
+    return title.includes(lowerSearch) || location.includes(lowerSearch);
+  });
+
+  const handlePropertyClick = (project) => {
+    setSelectedProperty(project);
+    setShowEditModal(true);
+  };
+
+
+  const handleOfferSubmit = async () => {
+    if (!userId) {
+      alert("You must be logged in to create an offer.");
+      return;
+    }
     
-        const data = await res.json();
-        console.log("Offer Updated:", data);
-        // Optional: Close modal or show success message
-      } catch (error) {
-        console.error("Error submitting offer:", error);
+    if (!offerName || !offerTime || !offerDescription || !offerPhoto || !selectedProperty?._id) {
+      alert("Please fill all fields and upload an image.");
+      return;
+    }
+  
+    const formData = new FormData();
+    formData.append("user_id", selectedProperty.user_id);
+    formData.append("offer_auto_id", selectedProperty._id);
+    formData.append("offer_name", offerName);
+    formData.append("offer_time", offerTime);
+    formData.append("offer_description", offerDescription);
+    formData.append("offer_img", offerPhoto);
+
+    try {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/update_offer`, {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        alert("Offer created successfully!");
+        // Reset state or close modals
+        setShowNextModal(false);
+        setSelectedProperties([]);
+        setSelectedProperty({});
+        setOfferName("");
+        setOfferTime("");
+        setOfferDescription("");
+        setOfferPhoto("");
+      } else {
+        alert(data?.message || "Something went wrong");
       }
-    };
+    } catch (error) {
+      console.error("Error submitting offer:", error);
+    }
+  };
 
-    return (
-      <>
-        <div className="p-6 max-w-6xl mx-auto">
-          {/* Header Section */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <h2 className="text-2xl font-semibold">My Offers</h2>
 
-            {/* Search Box in the middle */}
-            <div className="relative">
-              <IoIosSearch 
-                className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" 
-              />
-              <input
-                type="text"
-                placeholder="Search"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="border rounded-lg px-10 py-2 w-72 outline-none focus:ring-2 focus:ring-purple-400"
-              />
-            </div>
+  const handleAddOffer = async () => {
+    if (!userId) {
+      alert("You must be logged in to create an offer.");
+      return;
+    }
+    
+    if (!offerName || !offerTime || !offerDescription || !offerPhoto || !selectedProperty?._id) {
+      alert("Please fill all fields and upload an image.");
+      return;
+    }
+  
+    const formData = new FormData();
+    formData.append("user_id", selectedProperty.user_id);
+    formData.append("property_id", selectedProperty._id);
+    formData.append("offer_name", offerName);
+    formData.append("offer_time", offerTime);
+    formData.append("offer_description", offerDescription);
+    formData.append("offer_img", offerPhoto);
+  
+    try {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_offer`, {
+        method: "POST",
+        body: formData,
+      });
+  
+      const data = await res.json();
+      if (res.ok) {
+        alert("Offer created successfully!");
+        // Reset state or close modals
+        setShowNextModal(false);
+        setSelectedProperties([]);
+        setSelectedProperty({});
+        setOfferName("");
+        setOfferName("");
+        setOfferTime("");
+        setOfferDescription("");
+        setOfferPhoto(null);
+      } else {
+        alert(data?.message || "Something went wrong");
+      }
+    } catch (error) {
+      console.error("Error creating offer:", error);
+      alert("Failed to create offer.");
+    }
+  };
 
-            <button
-              className="bg-purple-500 text-white px-4 py-2 rounded-lg flex items-center"
-              onClick={() => setShowModal(true)}
-            >
-              Create New Offer
-            </button>
+
+  return (
+    <>
+      <div className="p-6 max-w-6xl mx-auto">
+        {/* Header Section */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <h2 className="text-2xl font-semibold">My Offers</h2>
+
+          {/* Search Box in the middle */}
+          <div className="relative">
+            <IoIosSearch
+              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"
+            />
+            <input
+              type="text"
+              placeholder="Search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="border rounded-lg px-10 py-2 w-72 outline-none focus:ring-2 focus:ring-purple-400"
+            />
           </div>
 
-          {/* Property Listings */}
-          <div className="mt-6 space-y-4">
-            {filteredProjects.map((project) => (
-              <div
-                key={project._id}
-                className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative 
-                  ${
-                    project.status.toLowerCase() === "accepted"
-                    ? "border-1 border-green-500"
-                    : project.status.toLowerCase() === "rejected"
+          <button
+            className="bg-purple-500 text-white px-4 py-2 rounded-lg flex items-center"
+            onClick={() => setShowModal(true)}
+          >
+            Create New Offer
+          </button>
+        </div>
+
+        {/* Property Listings */}
+        <div className="mt-6 space-y-4">
+          {filteredProjects.map((project) => (
+            <div
+              key={project._id}
+              className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative 
+                  ${project.status.toLowerCase() === "accepted"
+                  ? "border-1 border-green-500"
+                  : project.status.toLowerCase() === "rejected"
                     ? "border-1 border-red-500"
                     : project.status.toLowerCase() === "pending"
-                    ? "border-1 border-yellow-500"
-                    : ""
-                  }`}
-              >
-                {/* Published Badge (Top Left Corner) */}
-                <div
-                  className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md ${
-                    project.status === "Accepted"
-                      ? "bg-green-200 text-green-700"
-                      : project.status === "Rejected"
+                      ? "border-1 border-yellow-500"
+                      : ""
+                }`}
+            >
+              {/* Published Badge (Top Left Corner) */}
+              <div
+                className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md ${project.status === "Accepted"
+                    ? "bg-green-200 text-green-700"
+                    : project.status === "Rejected"
                       ? "bg-red-200 text-red-700"
                       : "bg-yellow-200 text-yellow-700"
                   }`}
-                >
-                  {project.status}
+              >
+                {project.status}
 
-                </ div>
+              </ div>
 
-                {/* Left Section (Image + Badge) */}
-                <div className="relative w-40 h-28 mt-3">
-                  {/* Property Image */}
-                  <img
-                    src={`${process.env.REACT_APP_API_URL}${project.offer_img}`}
-                    alt={project.offer_img}
-                    className="w-full h-full object-cover rounded-md"
-                  />
-                </div>
+              {/* Left Section (Image + Badge) */}
+              <div className="relative w-40 h-28 mt-3">
+                {/* Property Image */}
+                <img
+                  src={`${process.env.REACT_APP_API_URL}${project.offer_img}`}
+                  alt={project.offer_img}
+                  className="w-full h-full object-cover rounded-md"
+                />
+              </div>
 
-                {/* Middle Section (Details) */}
-                <div className="ml-4 flex-1 mt-3">
-                  <h3 className="text-lg font-semibold mb-0">{project.offer_name}</h3>
-                  <p className="text-gray-500 text-sm mb-0">{project.location}</p>
-                  <p className="text-black font-bold ">{project.bhk_type}</p>
-                  <p className="text-gray-400 text-sm ">
-                    Posted on: {project.created_at}
-                  </p>
-                </div>
+              {/* Middle Section (Details) */}
+              <div className="ml-4 flex-1 mt-3">
+                <h3 className="text-lg font-semibold mb-0">{project.offer_name}</h3>
+                <p className="text-gray-500 text-sm mb-0">{project.location}</p>
+                <p className="text-black font-bold ">{project.bhk_type}</p>
+                <p className="text-gray-400 text-sm ">
+                  Posted on: {project.created_at}
+                </p>
+              </div>
 
-                {/* Right Section (Stats & Actions) */}
-                <div className="flex flex-col items-center gap-4 mt-4 md:mt-0">
-                  {/* Views and Leads - Now stacked */}
-                  <div className="flex gap-20 mt-3">
-                    <div className="text-center">
-                      <p className="text-gray-500 text-sm">Views</p>
-                      <p className="text-black font-semibold">0</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-gray-500 text-sm">Leads</p>
-                      <p className="text-black font-semibold">0</p>
-                    </div>
+              {/* Right Section (Stats & Actions) */}
+              <div className="flex flex-col items-center gap-4 mt-4 md:mt-0">
+                {/* Views and Leads - Now stacked */}
+                <div className="flex gap-20 mt-3">
+                  <div className="text-center">
+                    <p className="text-gray-500 text-sm">Views</p>
+                    <p className="text-black font-semibold">0</p>
                   </div>
+                  <div className="text-center">
+                    <p className="text-gray-500 text-sm">Leads</p>
+                    <p className="text-black font-semibold">0</p>
+                  </div>
+                </div>
 
-                  {/* Buttons - Now positioned below Views & Leads */}
-                  <div className="flex gap-4">
-                    <button 
-                       onClick={() => handlePropertyClick(project)}
-                      className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg"
-                    >
-                      Edit Offer
+                {/* Buttons - Now positioned below Views & Leads */}
+                <div className="flex gap-4">
+                  <button
+                    onClick={() => handlePropertyClick(project)}
+                    className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg"
+                  >
+                    Edit Offer
+                  </button>
+
+                  {project.published ? (
+                    <button className="border bg-white text-red-500 px-4 py-1 rounded-lg border-red-500">
+                      Stop
                     </button>
-
-                    {project.published ? (
-                      <button className="border bg-white text-red-500 px-4 py-1 rounded-lg border-red-500">
-                        Stop
-                      </button>
-                    ) : (
-                      <button
-                        className="border bg-white text-black px-4 py-1 rounded-lg border-black border-1"
-                        onClick={() => setShowModal(true)}
-                      >
-                        View Reason
-                      </button>
-                    )}
-                  </div>
+                  ) : (
+                    <button
+                      className="border bg-white text-black px-4 py-1 rounded-lg border-black border-1"
+                      onClick={() => setShowModal(true)}
+                    >
+                      View Reason
+                    </button>
+                  )}
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
+        </div>
 
-          {/* Pagination */}
-          <div className="flex justify-center items-center space-x-3 mt-6">
-            <button
-              className={`px-3 py-2 border rounded-full ${
-                currentPage === 1
-                  ? "text-gray-400 cursor-not-allowed"
-                  : "hover:bg-gray-100"
+        {/* Pagination */}
+        <div className="flex justify-center items-center space-x-3 mt-6">
+          <button
+            className={`px-3 py-2 border rounded-full ${currentPage === 1
+                ? "text-gray-400 cursor-not-allowed"
+                : "hover:bg-gray-100"
               }`}
-              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-              disabled={currentPage === 1}
-            >
-              &lt;
-            </button>
+            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+            disabled={currentPage === 1}
+          >
+            &lt;
+          </button>
 
-            {[...Array(totalPages)].map((_, index) => (
-              <button
-                key={index}
-                className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${
-                  currentPage === index + 1
-                    ? "border-2 border-purple-600 text-purple-600"
-                    : "text-gray-500 hover:bg-gray-100"
+          {[...Array(totalPages)].map((_, index) => (
+            <button
+              key={index}
+              className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
+                  ? "border-2 border-purple-600 text-purple-600"
+                  : "text-gray-500 hover:bg-gray-100"
                 }`}
-                onClick={() => setCurrentPage(index + 1)}
-              >
-                {index + 1}
-              </button>
-            ))}
-
-            <button
-              className={`px-3 py-2 border rounded-full ${
-                currentPage === totalPages
-                  ? "text-gray-400 cursor-not-allowed"
-                  : "hover:bg-gray-100"
-              }`}
-              onClick={() =>
-                setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-              }
-              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage(index + 1)}
             >
-              &gt;
+              {index + 1}
             </button>
+          ))}
+
+          <button
+            className={`px-3 py-2 border rounded-full ${currentPage === totalPages
+                ? "text-gray-400 cursor-not-allowed"
+                : "hover:bg-gray-100"
+              }`}
+            onClick={() =>
+              setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+            }
+            disabled={currentPage === totalPages}
+          >
+            &gt;
+          </button>
+        </div>
+      </div>
+      {showModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="bg-gray-100 rounded-lg w-full max-w-md md:max-w-3xl relative">
+            {/* Header */}
+            <div className="bg-white p-4 flex justify-center items-center border-b">
+              <h2 className="text-xl font-semibold">Select Property</h2>
+              <button
+                className="absolute top-2 right-2 text-black hover:text-black text-2xl"
+                onClick={() => setShowModal(false)}
+              >
+                <IoCloseCircleOutline />
+              </button>
+            </div>
+
+            {/* 🔍 Search Box */}
+            <div className="px-4 pt-4">
+              <div className="relative w-full">
+                <IoIosSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
+                <input
+                  type="text"
+                  placeholder="Search properties..."
+                  className="border rounded-lg px-10 py-2 w-full outline-none focus:ring-2 focus:ring-purple-400"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+            </div>
+
+            {/* Property List */}
+            <div className="max-h-80 overflow-y-auto px-4 pt-4">
+              {filteredProjects.map((project) => (
+                <div
+                  key={project.property_id}
+                  className="flex items-center gap-4 bg-white rounded-xl p-2 mb-3 shadow-sm hover:shadow-md transition"
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedProperties.includes(project._id)}
+                    onChange={() => toggleSelect(project._id)}
+                    className="h-5 w-5 accent-purple-600"
+                  />
+
+                  {/* Image */}
+                  <div className="relative w-24 h-24">
+                    <img
+                      src={`${process.env.REACT_APP_API_URL}${project.cover_image}`}
+                      alt={project.cover_image}
+                      className="w-full h-full rounded-lg object-cover"
+                    />
+                    <span className="absolute top-1 left-1 bg-purple-600 text-white text-xs px-2 rounded-md">
+                      FOR RENT
+                    </span>
+                  </div>
+
+                  {/* Info */}
+                  <div className="flex-1">
+                    <h3 className="text-lg font-medium">{project.title}</h3>
+                    <p className="text-gray-500 text-sm">{project.location}</p>
+                    <p className="text-lg font-bold mt-1">
+                      ${project.price}/month
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Footer */}
+            <div className="bg-white flex justify-between items-center p-4 border-t">
+              <p className="text-gray-700">
+                {selectedProperties.length} Property Selected
+              </p>
+              <button
+                className="bg-purple-600 text-white px-6 py-2 rounded-lg font-semibold disabled:opacity-50"
+                disabled={selectedProperties.length === 0}
+                onClick={() => {
+                  setShowModal(false);
+                  setShowNextModal(true);
+                }}
+              >
+                Next
+              </button>
+            </div>
           </div>
         </div>
-        {showModal && (
-          <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-            <div className="bg-gray-100 rounded-lg w-full max-w-md md:max-w-3xl relative">
-              {/* Header */}
-              <div className="bg-white p-4 flex justify-center items-center border-b">
-                <h2 className="text-xl font-semibold">Select Property</h2>
-                <button
-                  className="absolute top-2 right-2 text-black hover:text-black text-2xl"
-                  onClick={() => setShowModal(false)}
-                >
-                  <IoCloseCircleOutline />
-                </button>
-              </div>
+      )}
 
-              {/* 🔍 Search Box */}
-              <div className="px-4 pt-4">
-                <div className="relative w-full">
-                  <IoIosSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
-                  <input
-                    type="text"
-                    placeholder="Search properties..."
-                    className="border rounded-lg px-10 py-2 w-full outline-none focus:ring-2 focus:ring-purple-400"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              {/* Property List */}
-              <div className="max-h-80 overflow-y-auto px-4 pt-4">
-                {filteredProjects.map((project) => (
-                  <div
-                    key={project.id}
-                    className="flex items-center gap-4 bg-white rounded-xl p-2 mb-3 shadow-sm hover:shadow-md transition"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedProperties.includes(project._id)}
-                      onChange={() => toggleSelect(project._id)} 
-                      className="h-5 w-5 accent-purple-600"
-                    />
-
-                    {/* Image */}
-                    <div className="relative w-24 h-24">
-                      <img
-                         src={`${process.env.REACT_APP_API_URL}${project.offer_img}`}
-                         alt={project.offer_img}
-                        className="w-full h-full rounded-lg object-cover"
-                      />
-                      <span className="absolute top-1 left-1 bg-purple-600 text-white text-xs px-2 rounded-md">
-                        FOR RENT
-                      </span>
-                    </div>
-
-                    {/* Info */}
-                    <div className="flex-1">
-                      <h3 className="text-lg font-medium">{project.title}</h3>
-                      <p className="text-gray-500 text-sm">{project.location}</p>
-                      <p className="text-lg font-bold mt-1">
-                        ${project.price}/month
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Footer */}
-              <div className="bg-white flex justify-between items-center p-4 border-t">
-                <p className="text-gray-700">
-                  {selectedProperties.length} Property Selected
-                </p>
-                <button
-                  className="bg-purple-600 text-white px-6 py-2 rounded-lg font-semibold disabled:opacity-50"
-                  disabled={selectedProperties.length === 0}
-                  onClick={() => {
-                    setShowModal(false);
-                    setShowNextModal(true);
-                  }}
-                >
-                  Next
-                </button>
-              </div>
+      {/* Offer Edite Modal */}
+      {showEditModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="bg-gray-100 rounded-lg w-full max-w-md md:max-w-3xl relative max-h-[90vh] overflow-y-auto">
+            <div className="bg-white p-4 flex justify-center items-center border-b">
+              <h2 className="text-xl font-semibold">Edite A Offer</h2>
+              <button
+                className="absolute top-2 right-2 text-black hover:text-black text-2xl"
+                onClick={() => setShowEditModal(false)}
+              >
+                <IoCloseCircleOutline />
+              </button>
             </div>
-          </div>
-        )}
 
-        {/* Second Modal */}
-        {showNextModal && (
-          <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-            <div className="bg-gray-100 rounded-lg w-full max-w-md md:max-w-3xl relative max-h-[90vh] overflow-y-auto">
-              <div className="bg-white p-4 flex justify-center items-center border-b">
-                {!isEdit && (
-                  <button
-                    className="absolute top-2 left-2 text-black hover:text-black text-2xl"
-                    onClick={() => {
-                      setShowNextModal(false);
-                      setShowModal(true);
-                    }}
-                  >
-                    <IoArrowBackCircleOutline />
-                  </button>
-                )}
-                <h2 className="text-xl font-semibold">Create A Offer</h2>
-                <button
-                  className="absolute top-2 right-2 text-black hover:text-black text-2xl"
-                  onClick={() => setShowNextModal(false)}
-                >
-                  <IoCloseCircleOutline />
-                </button>
-              </div>
-
-              {/* Property Card */}
-              <div className="flex items-center bg-white p-3 rounded-lg">
-                <img
-                  src={`${process.env.REACT_APP_API_URL}${selectedProperty.image}`}
-                  alt={selectedProperty.image}
-                  className="w-16 h-16 rounded-md object-cover"
-                />
-                <div className="ml-3">
-                  <p className="font-semibold">{selectedProperty.title}</p>
-                  <p className="text-gray-500 text-sm">
-                  {selectedProperty.address}
-                  </p>
-                  <p className="text-black font-bold">
-                  ₹{selectedProperty.price}  <span className="text-gray-500">/month</span>
-                  </p>
-                </div>
-              </div>
-
-              {/* Modal Body with Two Columns */}
-              <div className="flex flex-col md:flex-row p-4 gap-6 bg-white">
-                {/* Left Section - Upload Images */}
-                <div className="md:w-1/2 flex flex-col items-center justify-center bg-gray-100 p-2 border-dashed border-2 border-gray-300 rounded-xl">
-                  <div className="   p-6 text-center w-full">
-                    <p className="text-gray-500 mb-2">Upload Images</p>
-                    <button
-                      type="button"
-                      className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm"
-                      onClick={() => document.getElementById('offer_img').click()}
-                    >
-                      + Add Photos
-                    </button>
-                     {/* Hidden file input */}
-                     <input
-                      id="offer-photo-input"
-                      type="file"
-                      accept="image/*"
-                      style={{ display: 'none' }}
-                      onChange={(e) => setOfferPhoto(e.target.files[0])}
-                    />
-                  
-                  </div>
-                </div>
-
-                {/* Right Section - Form Fields */}
-                <div className="md:w-1/2">
-                  <input
-                     type="text"
-                     placeholder="Offer Name"
-                     value={offerName}
-                     onChange={(e) => setOfferName(e.target.value)}
-                     className="w-full border rounded-lg p-2 mb-3"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Offer Time"
-                    value={offerTime}
-                    onChange={(e) => setOfferTime(e.target.value)}
-                    className="w-full border rounded-lg p-2 mb-3"
-                  />
-                  <textarea
-                      placeholder="Offer Description"
-                      value={offerDescription}
-                      onChange={(e) => setOfferDescription(e.target.value)}
-                      className="w-full border rounded-lg p-2 mb-3"
-                  />
-                </div>
-              </div>
-
-              {/* Footer */}
-              <div className="bg-white flex justify-between items-center p-4 border-t">
+            {/* Property Card */}
+            <div className="flex items-center bg-white p-3 rounded-lg">
+              <img
+                src={`${process.env.REACT_APP_API_URL}${selectedProperty.offer_img}`}
+                alt={selectedProperty.offer_img}
+                className="w-16 h-16 rounded-md object-cover"
+              />
+              <div className="ml-3">
+                <p className="font-semibold">{selectedProperty.title}</p>
                 <p className="text-gray-500 text-sm">
-                  {selectedProperties.length} Property{selectedProperties.length !== 1 && "ies"}
+                  {selectedProperty.address}
                 </p>
-                <button
-                  className="bg-purple-500 text-white px-4 py-2 rounded-lg"
-                  onClick={() => {
-                    handleOfferSubmit(); 
-                    setShowNextModal(false)
-                  }}
-                >
-                  Create Offer
-                </button>
+                <p className="text-black font-bold">
+                  ₹{selectedProperty.price}  <span className="text-gray-500">/month</span>
+                </p>
               </div>
             </div>
+
+            {/* Modal Body with Two Columns */}
+            <div className="flex flex-col md:flex-row p-4 gap-6 bg-white">
+              {/* Left Section - Upload Images */}
+              <div className="md:w-1/2 flex flex-col items-center justify-center bg-gray-100 p-2 border-dashed border-2 border-gray-300 rounded-xl">
+                <div className="   p-6 text-center w-full">
+                  <p className="text-gray-500 mb-2">Upload Images</p>
+                  <button
+                    type="button"
+                    className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm"
+                    onClick={() => document.getElementById('offer_img').click()}
+                  >
+                    + Add Photos
+                  </button>
+                  {/* Hidden file input */}
+                  <input
+                    id="offer_img"
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    onChange={(e) => setOfferPhoto((e.target.files[0]))}
+                  />
+
+                </div>
+              </div>
+
+              {/* Right Section - Form Fields */}
+              <div className="md:w-1/2">
+                <input
+                  type="text"
+                  placeholder="Offer Name"
+                  value={offerName}
+                  onChange={(e) => setOfferName(e.target.value)}
+                  className="w-full border rounded-lg p-2 mb-3"
+                />
+                <input
+                  type="text"
+                  placeholder="Offer Time"
+                  value={offerTime}
+                  onChange={(e) => setOfferTime(e.target.value)}
+                  className="w-full border rounded-lg p-2 mb-3"
+                />
+                <textarea
+                  placeholder="Offer Description"
+                  value={offerDescription}
+                  onChange={(e) => setOfferDescription(e.target.value)}
+                  className="w-full border rounded-lg p-2 mb-3"
+                />
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="bg-white flex justify-between items-center p-4 border-t">
+              <p className="text-gray-500 text-sm">
+                {/* {selectedProperties.length} Property{selectedProperties.length !== 1 && "ies"} */}
+              </p>
+              <button
+                className="bg-purple-500 text-white px-4 py-2 rounded-lg"
+                onClick={() => {
+                  handleOfferSubmit();
+                  setShowEditModal(false)
+                }}
+              >
+                Edit Offer
+              </button>
+            </div>
           </div>
-        )}
-      </>
-    );
-  };
-  export default Offer;
+        </div>
+      )}
+
+
+      {/* Next Modal */}
+      {showNextModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="bg-gray-100 rounded-lg w-full max-w-md md:max-w-3xl relative max-h-[90vh] overflow-y-auto">
+            <div className="bg-white p-4 flex justify-center items-center border-b">
+              <button
+                className="absolute top-2 left-2 text-black hover:text-black text-2xl"
+                onClick={() => {
+                  setShowNextModal(false);
+                  setShowModal(true);
+                }}
+              >
+                <IoArrowBackCircleOutline />
+              </button>
+              <h2 className="text-xl font-semibold">Create A Offer</h2>
+              <button
+                className="absolute top-2 right-2 text-black hover:text-black text-2xl"
+                onClick={() => setShowNextModal(false)}
+              >
+                <IoCloseCircleOutline />
+              </button>
+            </div>
+
+            {/* Property Card */}
+            <div className="flex items-center bg-white p-3 rounded-lg">
+              <img
+                src={`${process.env.REACT_APP_API_URL}${selectedProperty.offer_img}`}
+                alt={selectedProperty.offer_img}
+                className="w-16 h-16 rounded-md object-cover"
+              />
+              <div className="ml-3">
+                <p className="font-semibold">{selectedProperty.title}</p>
+                <p className="text-gray-500 text-sm">
+                  {selectedProperty.address}
+                </p>
+                <p className="text-black font-bold">
+                  ₹{selectedProperty.price}  <span className="text-gray-500">/month</span>
+                </p>
+              </div>
+            </div>
+
+            {/* Modal Body with Two Columns */}
+            <div className="flex flex-col md:flex-row p-4 gap-6 bg-white">
+              {/* Left Section - Upload Images */}
+              <div className="md:w-1/2 flex flex-col items-center justify-center bg-gray-100 p-2 border-dashed border-2 border-gray-300 rounded-xl">
+                <div className="   p-6 text-center w-full">
+                  <p className="text-gray-500 mb-2">Upload Images</p>
+                  <button
+                    type="button"
+                    className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm"
+                    onClick={() => document.getElementById('offer_img').click()}
+                  >
+                    + Add Photos
+                  </button>
+                  {/* Hidden file input */}
+                  <input
+                    id="offer_img"
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    onChange={(e) => setOfferPhoto((e.target.files[0]))}
+                  />
+
+                </div>
+              </div>
+
+              {/* Right Section - Form Fields */}
+              <div className="md:w-1/2">
+                <input
+                  type="text"
+                  placeholder="Offer Name"
+                  value={offerName}
+                  onChange={(e) => setOfferName(e.target.value)}
+                  className="w-full border rounded-lg p-2 mb-3"
+                />
+                <input
+                  type="text"
+                  placeholder="Offer Time"
+                  value={offerTime}
+                  onChange={(e) => setOfferTime(e.target.value)}
+                  className="w-full border rounded-lg p-2 mb-3"
+                />
+                <textarea
+                  placeholder="Offer Description"
+                  value={offerDescription}
+                  onChange={(e) => setOfferDescription(e.target.value)}
+                  className="w-full border rounded-lg p-2 mb-3"
+                />
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="bg-white flex justify-between items-center p-4 border-t">
+              <p className="text-gray-500 text-sm">
+                {selectedProperties.length} Property{selectedProperties.length !== 1 && "ies"}
+              </p>
+              <button
+                className="bg-purple-500 text-white px-4 py-2 rounded-lg"
+                onClick={() => {
+                  handleAddOffer();
+                  setShowNextModal(false)
+                }}
+              >
+                Create Offer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+export default Offer;
