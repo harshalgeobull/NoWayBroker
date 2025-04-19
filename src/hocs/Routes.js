@@ -97,7 +97,7 @@ const Routes = () => {
           <Route path="/mytour" component={MyTour} />
           <Route path="/allschedules" component={AllScheduled} />
           <Route path="/searchdashboard" component={SearchDashboard} />
-          <Route path="/projectdetail" component={ProjectDetail} />
+          <Route path="/projectdetail/:projectId" component={ProjectDetail} />
           {/* </>
         ) : (
           <Route path="/login1" render={() => <Redirect to="/login1" />} />
@@ -174,4 +174,3 @@ const Routes = () => {
 };
 
 export default Routes;
-
