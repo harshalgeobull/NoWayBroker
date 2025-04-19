@@ -12,15 +12,17 @@ import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { IoCloseCircleOutline } from "react-icons/io5";
 import { useHistory } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 const ProjectDetail = () => {
-  const [showAllImages, setShowAllImages] = useState(false);
+  // const [showAllImages, setShowAllImages] = useState(false);
   const sliderRef = useRef(null);
   const history = useHistory();
 
   const handleViewAll = () => {
     history.push("/projectlist");
   };
+  const { projectId } = useParams();
 
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -35,17 +37,18 @@ const ProjectDetail = () => {
   const [longitude, setLongitude] = useState(0);
   const [latitude, setLatitude] = useState(0);
 
-
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [projectId]);
   // Fetch Project Data
   useEffect(() => {
     const fetchProjectDetails = async () => {
       try {
         const response = await axios.post(
-          "http://13.127.244.70:4444/cust_api/get_project_details",
-          { project_id: "67f64807d7908f15767d3ea8" },
+          `${process.env.REACT_APP_API_URL}/cust_api/get_project_details`,
+          { project_id: projectId },
           { headers: { "Content-Type": "application/json" } }
         );
-        
 
         const result = response.data;
 
@@ -128,7 +131,7 @@ const ProjectDetail = () => {
     };
 
     fetchProjectDetails();
-  }, []);
+  }, [projectId]);
 
   // Update Filtered Properties when selectedBHK or selectedFloorPlan changes
   useEffect(() => {
@@ -165,7 +168,7 @@ const ProjectDetail = () => {
       .catch((error) => {
         console.error("API Error:", error);
       });
-  }, []);
+  }, [projectId]);
 
   console.log("Projects:", projectList); // Corrected variable to log
 
@@ -183,6 +186,35 @@ const ProjectDetail = () => {
       { breakpoint: 768, settings: { slidesToShow: 1 } },
     ],
   };
+
+  // for the image section
+  const [images, setImages] = useState([]);
+  const [showAllImages, setShowAllImages] = useState(false);
+
+  useEffect(() => {
+    const fetchImages = async () => {
+      setImages([]); // Clear old images immediately
+  
+      try {
+        const response = await axios.post(
+          `${process.env.REACT_APP_API_URL}/cust_api/get_project_images`,
+          { project_id: projectId }
+        );
+  
+        if (response.data.status === 1 && response.data.data.length > 0) {
+          setImages(response.data.data);
+        }
+      } catch (error) {
+        console.error("Error fetching images:", error);
+      }
+    };
+  
+    if (projectId) {
+      fetchImages();
+      window.scrollTo(0, 0); // Scroll to top when project changes
+    }
+  }, [projectId]);
+  
 
   return (
     <div className="max-w-full px-4 md:px-16 mx-auto">
@@ -327,14 +359,14 @@ const ProjectDetail = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="col-span-2 grid grid-cols-1 md:grid-cols-2 gap-2">
           <img
-            src="/image/bgbg1.jpg"
-            alt="Living Room"
+            src={`${process.env.REACT_APP_API_URL}${images[0]?.image}`}
+            alt="Main"
             className="rounded-2xl w-full h-64 md:h-96 object-cover"
           />
           <div className="flex flex-col gap-2">
             <img
-              src="/image/bgbg2.jpg"
-              alt="Room"
+              src={`${process.env.REACT_APP_API_URL}${images[1]?.image}`}
+              alt="Sub"
               className="rounded-2xl w-full h-32 md:h-48 object-cover"
             />
             <div
@@ -342,17 +374,17 @@ const ProjectDetail = () => {
               onClick={() => setShowAllImages(true)}
             >
               <img
-                src="/image/bgbg1.jpg"
-                alt="Room"
+                src={`${process.env.REACT_APP_API_URL}${images[2]?.image}`}
+                alt="Sub"
                 className="rounded-2xl w-full h-32 md:h-48 object-cover"
               />
               <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
-                +10 View All
+                +{images.length - 3} View All
               </div>
             </div>
           </div>
         </div>
-
+        {/* Contact details */}
         <div className="bg-white shadow-lg rounded-2xl p-4">
           <h3 className="text-xl font-semibold">Contact Agent</h3>
           <div className="flex items-center space-x-6 my-6 border-b-2 border-black">
@@ -380,7 +412,7 @@ const ProjectDetail = () => {
               className="w-full border p-3 rounded-md mb-3 py-4 text-lg"
             ></textarea>
             <button className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3">
-                Send an Enquiry
+              Send an Enquiry
             </button>
             <button className="bg-white text-purple-500 border border-purple-900 py-2 px-4 w-full rounded-lg text-lg">
               Download Brochure
@@ -401,11 +433,11 @@ const ProjectDetail = () => {
             </button>
             <h2 className="text-2xl font-semibold mb-4">Gallery</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              {[...Array(10)].map((_, i) => (
+              {images.map((img, index) => (
                 <img
-                  key={i}
-                  src={`/image/bgbg${(i % 3) + 1}.jpg`}
-                  alt="Room"
+                  key={img._id || index}
+                  src={`${process.env.REACT_APP_API_URL}${img.image}`}
+                  alt={`Gallery ${index}`}
                   className="w-full h-48 object-cover rounded-lg"
                 />
               ))}
@@ -653,7 +685,11 @@ const ProjectDetail = () => {
               project,
               index // Corrected variable
             ) => (
-              <div key={index} className="px-4">
+              <div
+                key={index}
+                className="px-4 cursor-pointer"
+                onClick={() => history.push(`/projectdetail/${project._id}`)}
+              >
                 <div className="max-w-[500px] w-full bg-white rounded-3xl">
                   <div className="relative">
                     <img
