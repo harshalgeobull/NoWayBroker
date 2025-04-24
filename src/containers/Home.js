@@ -11,67 +11,66 @@ import ExploreServices from "../containers/ExploreServices";
 import Shots from "../containers/Shots";
 import axios from "axios";
 
-
-
-
 const Home = () => {
-     const [cityName, setCityName] = useState("");
+  const [cityName, setCityName] = useState("");
 
-    useEffect(() => {
-      if ("geolocation" in navigator) {
-        navigator.geolocation.getCurrentPosition(
-          async (position) => {
-            const { latitude, longitude } = position.coords;
+  useEffect(() => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
 
-            // Save location to sessionStorage
-            sessionStorage.setItem(
-              "userLocation",
-              JSON.stringify({ latitude, longitude })
+          // Save location to sessionStorage
+          sessionStorage.setItem(
+            "userLocation",
+            JSON.stringify({ latitude, longitude })
+          );
+
+          try {
+            // Reverse Geocoding API request
+            const response = await axios.get(
+              `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=AIzaSyCY4i1-nQFNVTSYetMw7aofzBRwGvCH_Ms`
             );
 
-            try {
-              // Reverse Geocoding API request
-              const response = await axios.get(
-                `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=AIzaSyCY4i1-nQFNVTSYetMw7aofzBRwGvCH_Ms`
+            if (response.data.status === "OK") {
+              // Extract city name from the response
+              const addressComponents =
+                response.data.results[0].address_components;
+              const city = addressComponents.find((component) =>
+                component.types.includes("locality")
               );
 
-              if (response.data.status === "OK") {
-                // Extract city name from the response
-                const addressComponents =
-                  response.data.results[0].address_components;
-                const city = addressComponents.find((component) =>
-                  component.types.includes("locality")
-                );
-
-                if (city) {
-                  setCityName(city.long_name); // Set only city name
-                  sessionStorage.setItem("cityName", city.long_name); // Save city name in session storage
-                }
+              if (city) {
+                setCityName(city.long_name); // Set only city name
+                sessionStorage.setItem("cityName", city.long_name); // Save city name in session storage
               }
-            } catch (error) {
-              console.error("Error fetching city name:", error);
             }
-          },
-          (error) => {
-            console.error("Error accessing location:", error);
+          } catch (error) {
+            console.error("Error fetching city name:", error);
           }
-        );
-      } else {
-        console.log("Geolocation is not supported by this browser.");
-      }
-    }, []);
+        },
+        (error) => {
+          console.error("Error accessing location:", error);
+        }
+      );
+    } else {
+      console.log("Geolocation is not supported by this browser.");
+    }
+  }, []);
 
-    return (
-      <>
-        <Helmet>
-          <title>Real Estate - Home</title>
-          <meta name="description" content="sign up page" />
-        </Helmet>
+  return (
+    <>
+      <Helmet>
+        <title>Real Estate - Home</title>
+        <meta name="description" content="sign up page" />
+      </Helmet>
 
-        <section className="">
-          <Search />
+      <section className="">
+        <Search />
+
+        <div className="w-full max-w-[97%] mx-auto px-2 space-y-6">
           <Cities />
-          <OffersForYou/>
+          <OffersForYou />
           <Spotlight />
           <RecommendedProperties />
           <Shots />
@@ -80,11 +79,11 @@ const Home = () => {
           <ExploreServices />
           {/* <BHK_MIND /> */}
           {/* <Post_Property /> */}
-        </section>
-      </>
-    );
+        </div>
+      </section>
+    </>
+  );
 };
 
 export default Home;
-
 
