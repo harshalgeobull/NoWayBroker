@@ -193,30 +193,30 @@ const Detail = () => {
   };
 
 
-const allAmenities = [
-  "Air Conditioning",
-  "Lawn",
-  "Refrigerator",
-  "Dryer",
-  "Microwave",
-  "Swimming Pool",
-  "Gym",
-  "Outdoor Shower",
-  "TV Cable",
-  "Washer",
-  "Parking",
-  "Security",
-  "Balcony",
-  "WiFi",
-  "Elevator",
-  "Fireplace",
-  "Spa",
-  "Jacuzzi",
-  "CCTV",
-];
+  const allAmenities = [
+    "Air Conditioning",
+    "Lawn",
+    "Refrigerator",
+    "Dryer",
+    "Microwave",
+    "Swimming Pool",
+    "Gym",
+    "Outdoor Shower",
+    "TV Cable",
+    "Washer",
+    "Parking",
+    "Security",
+    "Balcony",
+    "WiFi",
+    "Elevator",
+    "Fireplace",
+    "Spa",
+    "Jacuzzi",
+    "CCTV",
+  ];
 
-const [showAll, setShowAll] = useState(false);
-const visibleAmenities = showAll ? allAmenities : allAmenities.slice(0, 8);
+  const [showAll, setShowAll] = useState(false);
+  const visibleAmenities = showAll ? allAmenities : allAmenities.slice(0, 8);
 
 
 
@@ -267,36 +267,141 @@ const visibleAmenities = showAll ? allAmenities : allAmenities.slice(0, 8);
         {/* Image Section & Contact Form */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2 h-auto md:h-[550px]">
           {/* Left Side Image Section */}
-          <div className="col-span-2 grid grid-cols-1 md:grid-cols-2 gap-1">
-            {/* Large Main Image */}
-            <img src="/image/bgbg1.jpg" alt="Living Room" className="rounded-2xl w-full h-48 md:h-[400px] object-cover" />
-            {/* Right Side Images - Two Rows */}
-            <div className="flex flex-col justify-start gap-2 p-2">
-              {/* First Small Image */}
-              <img src="/image/bgbg2.jpg" alt="Room" className="rounded-2xl w-full h-48 object-cover" />
-              {/* View All Section */}
-              <div className="relative cursor-pointer" onClick={() => setShowAllImages(true)}>
-                <img src="/image/bgbg1.jpg" alt="Room" className="rounded-2xl w-full h-48 object-cover" />
-                <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
-                  +10 View All
+          <div className="col-span-2 grid grid-cols-1 md:grid-cols-1 gap-1">
+            {/* Image Section */}
+            <div className="flex flex-col md:flex-row gap-2 mt-6">
+              {/* Left Side - Main Image (60%) */}
+              <div className="md:basis-[60%]">
+                <img
+                  src="/image/bgbg1.jpg"
+                  alt="Living Room"
+                  className="rounded-2xl w-full h-48 md:h-[400px] object-cover"
+                />
+              </div>
+
+              {/* Right Side - Small Images (40%) */}
+              <div className="md:basis-[40%] flex flex-col justify-start gap-2 px-2">
+                {/* First Small Image */}
+                <img
+                  src="/image/bgbg2.jpg"
+                  alt="Room"
+                  className="rounded-2xl w-full h-50 object-cover"
+                />
+
+                {/* View All Section */}
+                <div className="relative cursor-pointer" onClick={() => setShowAllImages(true)}>
+                  <img
+                    src="/image/bgbg1.jpg"
+                    alt="Room"
+                    className="rounded-2xl w-full h-48 object-cover"
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
+                    +10 View All
+                  </div>
                 </div>
+              </div>
+            </div>
+
+
+            {/* Add the Overview Component Below */}
+            <div className="bg-white shadow-sm rounded-lg w-full p-4">
+              <h3 className="text-3xl font-semibold mb-4">Overview</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 text-[18px]">
+                {[
+                  ["Area (sq ft)", "600 sqft"],
+                  ["Status", "Ready to Move"],
+                  ["Developer", "Lak and Hanware Realty LLP"],
+                  ["Additional Rooms", "1 Store Room"],
+                  ["Project", "The Residency"],
+                  ["Facing", "East"],
+                  ["Floor", "12 (Out of 20 Floors)"],
+                  ["Lifts", "2"],
+                  ["Transaction Type", "Resale"]
+                ].map(([key, value], index) => (
+                  <div key={index} className="flex justify-start p-2 border-gray-200">
+                    <span className="text-gray-500 w-1/2">{key}</span>
+                    <span>{value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* More Details Section */}
+            <div className="bg-white shadow-sm mt-4 rounded-lg p-2 w-full">
+              <h3 className="text-3xl font-semibold ml-4">More Details</h3>
+              <div className="grid grid-cols-1 gap-4 mt-4 text-[18px] text-black ml-6">
+                <p><span className="text-gray-500">Price:</span> <span className="ml-28">₹1.95 Cr | ₹9,75,000 |</span> Registration Charges ₹5,000 Monthly</p>
+                <p><span className="text-gray-500">Booking Amount:</span> <span className="ml-6">₹2 Lac</span></p>
+                <p><span className="text-gray-500">RERA ID:</span> <span className="ml-24">P51800004331</span></p>
+                <p><span className="text-gray-500">Address:</span><span className="ml-24">SV Road, Andheri West, Mumbai - Western Mumbai, Maharashtra, 400064</span></p>
+                <p><span className="text-gray-500">Landmarks:</span> <span className="ml-20">DN Nagar Metro Station</span></p>
+                <p><span className="text-gray-500">Furnishing:</span>  <span className="ml-20">Unfurnished</span></p>
+                <p><span className="text-gray-500">Flooring:</span>  <span className="ml-24">Wooden, Marble, Granite</span></p>
+              </div>
+            </div>
+
+
+            {/* Amenities Section */}
+            <div className="bg-white shadow-sm mt-4 rounded-lg p-3 w-full">
+              <h3 className="text-lm font-semibold ml-4">Amenities</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1 mt-4 ml-4 text-[18px]">
+                {visibleAmenities.map((amenity, index) => (
+                  <p key={index} className="flex items-center">
+                    <span className="mr-2">•</span> {amenity}
+                  </p>
+                ))}
+              </div>
+              {!showAll && allAmenities.length > 8 && (
+                <p
+                  className=" font-bold text-purple-500 ml-4 mt-2 cursor-pointer"
+                  onClick={() => setShowAll(true)}
+                >
+                  +{allAmenities.length - 8} More
+                </p>
+              )}
+            </div>
+
+
+            {/* About Property Section */}
+            <div className="bg-white shadow-sm mt-4 rounded-2xl p-3 h-auto md:h-[250px] w-full">
+              <h2 className="text-ml font-bold text-gray-700 justify-center ml-4">About property</h2>
+              <p className="mt-3 text-gray-700 justify-center ml-4 text-[18px]">
+                Welcome to 1940 N Highland Ave #2, a spacious 2-bedroom,
+                2-bathroom condo offering 1,220 sq ft of trendy living in
+                the heart of Hollywood. Don’t miss out on this opportunity to live in a
+                vibrant community while enjoying the comforts of home at{" "}
+                1940 N Highland Ave #2!
+              </p>
+            </div>
+
+            {/* Location Section with Map */}
+            <div className="bg-white shadow-sm mt-4 rounded-2xl p-3 h-auto md:h-[600px] w-full">
+              <h2 className="text-3xl font-bold text-gray-900 ml-4">Location</h2>
+              <div className="mt-4 overflow-hidden rounded-lg">
+                <iframe
+                  className="w-full h-48 md:h-[450px] rounded-2xl"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3151.8354345090935!2d-122.41941568468179!3d37.7749295797586!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8085809c5b5aaf0d%3A0x4a0b3e62c29d5df!2sHollywood!5e0!3m2!1sen!2sus!4v1633075963435!5m2!1sen!2sus"
+                  allowFullScreen
+                  loading="lazy"
+                ></iframe>
               </div>
             </div>
           </div>
           {/* Right Side Contact Form with Increased Height */}
-          <div className="bg-white shadow-lg rounded-2xl p-4 h-auto md:h-[650px] flex flex-col justify-center">
-            <h3 className="text-xl font-semibold">Contact Details</h3>
-            <div className="flex items-center space-x-6 my-6 border-b-2 border-black">
-              <img src="/image/dev1.avif" alt="Agent" className="w-16 h-16 rounded-full" />
-              <span className="text-lg font-semibold">Augusta Silva</span>
+          <div className="flex flex-col pt-4">
+            <div className="bg-white shadow-lg rounded-2xl p-4 justify-center sticky top-0">
+              <h3 className="text-xl font-semibold">Contact Details</h3>
+              <div className="flex items-center space-x-6 my-6 border-b-2 border-black">
+                <img src="/image/dev1.avif" alt="Agent" className="w-16 h-16 rounded-full" />
+                <span className="text-lg font-semibold">Augusta Silva</span>
+              </div>
+              <form>
+                <input type="text" placeholder="Name" className="w-full border p-3 rounded-md mb-3 text-lg" />
+                <input type="text" placeholder="Phone Number" className="w-full border p-3 rounded-md mb-3 text-lg" />
+                <textarea placeholder="Message" className="w-full border p-3 rounded-md mb-3 py-4 text-lg"></textarea>
+                <button className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3">Send an Enquiry</button>
+              </form>
             </div>
-            <form>
-              <input type="text" placeholder="Name" className="w-full border p-3 rounded-md mb-3 text-lg" />
-              <input type="text" placeholder="Phone Number" className="w-full border p-3 rounded-md mb-3 text-lg" />
-              <textarea placeholder="Message" className="w-full border p-3 rounded-md mb-3 py-4 text-lg"></textarea>
-              <button className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3">Send an Enquiry</button>
-            </form>
-            
           </div>
         </div>
 
@@ -314,90 +419,6 @@ const visibleAmenities = showAll ? allAmenities : allAmenities.slice(0, 8);
             </div>
           </div>
         )}
-
-        {/* Add the Overview Component Below */}
-        <div className="bg-white shadow-sm rounded-lg w-full md:w-[900px] p-4">
-          <h3 className="text-3xl font-semibold mb-4">Overview</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 text-gray-700 text-sm">
-            {[
-              ["Area (sq ft)", "600 sqft"],
-              ["Status", "Ready to Move"],
-              ["Developer", "Lak and Hanware Realty LLP"],
-              ["Additional Rooms", "1 Store Room"],
-              ["Project", "The Residency"],
-              ["Facing", "East"],
-              ["Floor", "12 (Out of 20 Floors)"],
-              ["Lifts", "2"],
-              ["Transaction Type", "Resale"]
-            ].map(([key, value], index) => (
-              <div key={index} className="flex justify-start p-2 border-gray-200">
-                <span className="text-gray-500 w-1/2">{key}</span>
-                <span className="font-semibold">{value}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* More Details Section */}
-        <div className="bg-white shadow-sm mt-4 rounded-lg p-2 w-full md:w-[900px]">
-          <h3 className="text-3xl font-semibold ml-4">More Details</h3>
-          <div className="grid grid-cols-1 gap-4 mt-4 text-lg text-black ml-6">
-            <p><span className="text-gray-500">Price:</span> <span className="ml-28">₹1.95 Cr | ₹9,75,000 |</span> Registration Charges ₹5,000 Monthly</p>
-            <p><span className="text-gray-500">Booking Amount:</span> <span className="ml-6">₹2 Lac</span></p>
-            <p><span className="text-gray-500">RERA ID:</span> <span className="ml-24">P51800004331</span></p>
-            <p><span className="text-gray-500">Address:</span><span className="ml-24">SV Road, Andheri West, Mumbai - Western Mumbai, Maharashtra, 400064</span></p>
-            <p><span className="text-gray-500">Landmarks:</span> <span className="ml-20">DN Nagar Metro Station</span></p>
-            <p><span className="text-gray-500">Furnishing:</span>  <span className="ml-20">Unfurnished</span></p>
-            <p><span className="text-gray-500">Flooring:</span>  <span className="ml-24">Wooden, Marble, Granite</span></p>
-          </div>
-        </div>
-
-       
-    {/* Amenities Section */}
-    <div className="bg-white shadow-sm mt-4 rounded-lg p-3 w-full md:w-[900px]">
-      <h3 className="text-3xl font-semibold ml-4">Amenities</h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1 mt-4 text-lg ml-4">
-        {visibleAmenities.map((amenity, index) => (
-          <p key={index} className="flex items-center">
-            <span className="font-bold mr-2">•</span> {amenity}
-          </p>
-        ))}
-      </div>
-      {!showAll && allAmenities.length > 8 && (
-        <p
-          className=" font-bold text-purple-500 ml-4 mt-2 cursor-pointer"
-          onClick={() => setShowAll(true)}
-        >
-          +{allAmenities.length - 8} More
-        </p>
-      )}
-    </div>
-
-
-        {/* About Property Section */}
-        <div className="bg-white shadow-sm mt-4 rounded-2xl p-3 h-auto md:h-[250px] w-full md:w-[900px]">
-          <h2 className="text-3xl font-bold text-gray-700 justify-center ml-5">About property</h2>
-          <p className="mt-3 text-gray-700 justify-center ml-5">
-            Welcome to 1940 N Highland Ave #2, a spacious 2-bedroom,
-            2-bathroom condo offering 1,220 sq ft of trendy living in
-            the heart of Hollywood. Don’t miss out on this opportunity to live in a
-            vibrant community while enjoying the comforts of home at{" "}
-            1940 N Highland Ave #2!
-          </p>
-        </div>
-
-        {/* Location Section with Map */}
-        <div className="bg-white shadow-sm mt-4 rounded-2xl p-3 h-auto md:h-[600px] w-full md:w-[900px]">
-          <h2 className="text-3xl font-bold text-gray-900 ml-4">Location</h2>
-          <div className="mt-4 overflow-hidden rounded-lg">
-            <iframe
-              className="w-full h-48 md:h-[450px] rounded-2xl"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3151.8354345090935!2d-122.41941568468179!3d37.7749295797586!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8085809c5b5aaf0d%3A0x4a0b3e62c29d5df!2sHollywood!5e0!3m2!1sen!2sus!4v1633075963435!5m2!1sen!2sus"
-              allowFullScreen
-              loading="lazy"
-            ></iframe>
-          </div>
-        </div>
 
         {/* Exclusive Recommended Section */}
         <div className="w-full sm:px-6 lg:px-4">

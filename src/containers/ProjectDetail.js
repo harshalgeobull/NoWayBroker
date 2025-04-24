@@ -12,17 +12,15 @@ import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { IoCloseCircleOutline } from "react-icons/io5";
 import { useHistory } from "react-router-dom";
-import { useParams } from "react-router-dom";
 
 const ProjectDetail = () => {
-  // const [showAllImages, setShowAllImages] = useState(false);
+  const [showAllImages, setShowAllImages] = useState(false);
   const sliderRef = useRef(null);
   const history = useHistory();
 
   const handleViewAll = () => {
     history.push("/projectlist");
   };
-  const { projectId } = useParams();
 
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,18 +35,17 @@ const ProjectDetail = () => {
   const [longitude, setLongitude] = useState(0);
   const [latitude, setLatitude] = useState(0);
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [projectId]);
+
   // Fetch Project Data
   useEffect(() => {
     const fetchProjectDetails = async () => {
       try {
         const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/get_project_details`,
-          { project_id: projectId },
+          "http://13.127.244.70:4444/cust_api/get_project_details",
+          { project_id: "67f64807d7908f15767d3ea8" },
           { headers: { "Content-Type": "application/json" } }
         );
+
 
         const result = response.data;
 
@@ -131,7 +128,7 @@ const ProjectDetail = () => {
     };
 
     fetchProjectDetails();
-  }, [projectId]);
+  }, []);
 
   // Update Filtered Properties when selectedBHK or selectedFloorPlan changes
   useEffect(() => {
@@ -168,7 +165,7 @@ const ProjectDetail = () => {
       .catch((error) => {
         console.error("API Error:", error);
       });
-  }, [projectId]);
+  }, []);
 
   console.log("Projects:", projectList); // Corrected variable to log
 
@@ -187,37 +184,8 @@ const ProjectDetail = () => {
     ],
   };
 
-  // for the image section
-  const [images, setImages] = useState([]);
-  const [showAllImages, setShowAllImages] = useState(false);
-
-  useEffect(() => {
-    const fetchImages = async () => {
-      setImages([]); // Clear old images immediately
-  
-      try {
-        const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/get_project_images`,
-          { project_id: projectId }
-        );
-  
-        if (response.data.status === 1 && response.data.data.length > 0) {
-          setImages(response.data.data);
-        }
-      } catch (error) {
-        console.error("Error fetching images:", error);
-      }
-    };
-  
-    if (projectId) {
-      fetchImages();
-      window.scrollTo(0, 0); // Scroll to top when project changes
-    }
-  }, [projectId]);
-  
-
   return (
-    <div className="max-w-full px-4 md:px-16 mx-auto">
+    <div className="max-w-full px-4 md:px-16 mx-auto text-[18px]">
       {/* Property Details Section */}
       <div className="bg-purple-50 shadow-sm rounded-lg p-4 mb-4 relative">
         {/* Price Section - Moved to top on mobile */}
@@ -233,11 +201,11 @@ const ProjectDetail = () => {
               ? ""
               : projects[0]?.project_details?.total_project_size &&
                 projects[0]?.project_details?.average_project_price
-              ? `₹${Math.round(
+                ? `₹${Math.round(
                   parseInt(projects[0].project_details.average_project_price) /
-                    parseInt(projects[0].project_details.total_project_size)
+                  parseInt(projects[0].project_details.total_project_size)
                 )} per sqft`
-              : ""}
+                : ""}
           </p>
         </div>
 
@@ -313,11 +281,11 @@ const ProjectDetail = () => {
                 <span className="ml-1">
                   {projects[0]?.project_details?.possession_start
                     ? new Date(
-                        projects[0].project_details.possession_start
-                      ).toLocaleString("default", {
-                        month: "short",
-                        year: "numeric",
-                      })
+                      projects[0].project_details.possession_start
+                    ).toLocaleString("default", {
+                      month: "short",
+                      year: "numeric",
+                    })
                     : "Jun, 2030"}
                 </span>
               </p>
@@ -357,294 +325,277 @@ const ProjectDetail = () => {
 
       {/* Image Section & Contact Form */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="col-span-2 grid grid-cols-1 md:grid-cols-2 gap-2">
-          <img
-            src={`${process.env.REACT_APP_API_URL}${images[0]?.image}`}
-            alt="Main"
-            className="rounded-2xl w-full h-64 md:h-96 object-cover"
-          />
-          <div className="flex flex-col gap-2">
+        <div className="col-span-2 grid grid-cols-1 md:grid-cols-1 gap-1">
+          {/* Image Section */}
+          <div className="flex flex-col md:flex-row gap-2 mt-6">
             <img
-              src={`${process.env.REACT_APP_API_URL}${images[1]?.image}`}
-              alt="Sub"
-              className="rounded-2xl w-full h-32 md:h-48 object-cover"
+              src="/image/bgbg1.jpg"
+              alt="Living Room"
+              className="rounded-2xl w-full h-64 md:h-96 object-cover"
             />
-            <div
-              className="relative cursor-pointer"
-              onClick={() => setShowAllImages(true)}
-            >
+            <div className="flex flex-col gap-2">
               <img
-                src={`${process.env.REACT_APP_API_URL}${images[2]?.image}`}
-                alt="Sub"
+                src="/image/bgbg2.jpg"
+                alt="Room"
                 className="rounded-2xl w-full h-32 md:h-48 object-cover"
               />
-              <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
-                +{images.length - 3} View All
+              <div
+                className="relative cursor-pointer"
+                onClick={() => setShowAllImages(true)}
+              >
+                <img
+                  src="/image/bgbg1.jpg"
+                  alt="Room"
+                  className="rounded-2xl w-full h-32 md:h-48 object-cover"
+                />
+                <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
+                  +10 View All
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        {/* Contact details */}
-        <div className="bg-white shadow-lg rounded-2xl p-4">
-          <h3 className="text-xl font-semibold">Contact Agent</h3>
-          <div className="flex items-center space-x-6 my-6 border-b-2 border-black">
-            <img
-              src="/image/dev1.avif"
-              alt="Agent"
-              className="w-16 h-16 rounded-full"
-            />
-            <span className="text-lg font-semibold">Augusta Silva</span>
+          {/* About Property Section */}
+          <div className="bg-white shadow-md mt-4 rounded-2xl p-4">
+            <h3 className="text-xl font-bold text-gray-700">
+              About {projects[0]?.project_details?.project_name || "the Property"}
+            </h3>
+            <p className="text-gray-600 mt-2">
+              {projects[0]?.project_details?.project_description ||
+                "No description available."}
+            </p>
           </div>
 
-          <form>
-            <input
-              type="text"
-              placeholder="Name"
-              className="w-full border p-3 rounded-md mb-3 text-lg"
-            />
-            <input
-              type="text"
-              placeholder="Phone Number"
-              className="w-full border p-3 rounded-md mb-3 text-lg"
-            />
-            <textarea
-              placeholder="Message"
-              className="w-full border p-3 rounded-md mb-3 py-4 text-lg"
-            ></textarea>
-            <button className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3">
-              Send an Enquiry
-            </button>
-            <button className="bg-white text-purple-500 border border-purple-900 py-2 px-4 w-full rounded-lg text-lg">
-              Download Brochure
-            </button>
-          </form>
+          {/* Property Location Section */}
+          <div className="bg-white shadow-sm mt-6 rounded-lg p-3">
+            <h3 className="text-xl font-semibold">Property Location</h3>
+            <p className="text-sm font-semibold text-black mt-1">
+              {projects[0]?.project_details?.address || "Project Address"}
+            </p>
+          </div>
+
+          {/* Overview Section */}
+          <div className="bg-white shadow-sm rounded-lg mt-4 p-4">
+            <h3 className="text-xl font-semibold mb-3">Overview</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 text-gray-700 text-sm">
+              {[
+                ["Project Area", projects[0]?.overview?.project_area],
+                ["Sizes", projects[0]?.overview?.sizes],
+                ["Project Size", projects[0]?.overview?.project_size],
+                ["Launch Date", projects[0]?.overview?.launch_date],
+                ["Avg Price", projects[0]?.overview?.avg_price],
+                ["Possessions Starts", projects[0]?.overview?.possession_starts],
+                ["Configurations", projects[0]?.overview?.configurations],
+                ["RERA ID", projects[0]?.overview?.rera_id],
+              ].map(([key, value], index) => (
+                <div key={index} className="flex justify-start p-2 border-gray-200">
+                  <span className="text-gray-500 w-1/2">{key}</span>
+                  <span
+                    className={
+                      key === "RERA ID"
+                        ? "font-semibold text-purple-600"
+                        : "font-semibold"
+                    }
+                  >
+                    {value || "N/A"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Price & Floor Plan Section */}
+          <div className="bg-white shadow-sm mt-4 rounded-lg p-4">
+            <h2 className="text-xl font-bold">Price & Floor Plan</h2>
+
+            {/* BHK Buttons */}
+            <div className="flex flex-wrap gap-4 mt-4">
+              {["2", "3", "4"].map((bhk) => (
+                <button
+                  key={bhk}
+                  onClick={() => {
+                    setSelectedBHK(bhk);
+                    setSelectedFloorPlan(null); // Reset on BHK change
+                  }}
+                  className={`${selectedBHK === bhk
+                    ? "bg-purple-50 text-purple-600"
+                    : "bg-gray-100"
+                    } border px-4 py-2 rounded-lg`}
+                >
+                  {bhk} BHK
+                  <br />₹{" "}
+                  {projects[0]?.project_properties
+                    ?.filter((item) => item.bhk === bhk)
+                    .map((item) => parseFloat(item.price))
+                    .sort((a, b) => a - b)
+                    .slice(0, 2)
+                    .join(" - ₹")}
+                </button>
+              ))}
+            </div>
+
+            {/* Floor Plan Details */}
+            <div className="flex flex-col md:flex-row mt-4 gap-4">
+              {filteredProperties.length > 0 ? (
+                <>
+                  {/* Area list */}
+                  <div className="w-20 md:w-2/2 space-y-2">
+                    {filteredProperties.map((item, idx) => (
+                      <p
+                        key={idx}
+                        onClick={() => setSelectedFloorPlan(item.area)}
+                        className={`cursor-pointer ${item.area === selectedFloorPlan
+                          ? "text-purple-600 underline"
+                          : "text-gray-400"
+                          }`}
+                      >
+                        {item.area} {item.area_in}
+                      </p>
+                    ))}
+                  </div>
+
+                  {/* Image + Price block with reduced gap */}
+                  <div className="flex gap-11">
+                    {/* Selected Image */}
+                    <img
+                      src={
+                        filteredProperties.find(
+                          (item) => item.area === selectedFloorPlan
+                        )?.image || filteredProperties[0].image
+                      }
+                      alt="Floor Plan"
+                      className="w-96 object-cover rounded-xl cursor-pointer"
+                      onClick={() => setIsOpen(true)}
+                    />
+
+                    {/* Price and Carpet Area */}
+                    <div className="w-96 md:w-1/4 text-right break-words overflow-hidden">
+                      <p className="text-gray-400">Price</p>
+                      <p className="text-xl font-bold">
+                        ₹{" "}
+                        {filteredProperties.find(
+                          (item) => item.area === selectedFloorPlan
+                        )?.price || filteredProperties[0].price}
+                      </p>
+                      <p className="text-gray-400 mt-4">Carpet Area</p>
+                      <p className="font-semibold ">
+                        {filteredProperties
+                          .map((item) => `${item.area} ${item.area_in}`)
+                          .join(" / ")}
+                      </p>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <p className="text-gray-500">
+                  No data available for {selectedBHK} BHK
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Amenities Section */}
+          <div className="bg-white shadow-sm mt-4 rounded-lg p-4">
+            <h3 className="text-xl font-semibold">Amenities</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+              {displayedAmenities.map((amenity, index) => (
+                <p key={index} className="flex items-center">
+                  <PiCricketThin className="text-black text-lg mr-2" /> {amenity}
+                </p>
+              ))}
+            </div>
+            {amenitiesList.length > 8 && !showAllAmenities && (
+              <p
+                className="font-bold text-purple-500 ml-4 mt-2 cursor-pointer"
+                onClick={toggleAmenities}
+              >
+                +{amenitiesList.length - 8} More
+              </p>
+            )}
+          </div>
+
+          {/* Floors, Walls, Ceilings, Counters, Fittings/Fixtures, Door and Window, Electrical, Security System Sections */}
+          {[
+            "Floors",
+            "Walls",
+            "Ceilings",
+            "Counters",
+            "Fittings/Fixtures",
+            "Door and Window",
+            "Electrical",
+            "Security System",
+          ].map((section, index) => (
+            <div key={index} className="bg-white shadow-sm mt-4 rounded-lg p-4">
+              <h3 className="text-xl font-semibold">{section}</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 text-gray-700 text-sm mt-4">
+                {(projects[0]?.finishingData[section] || []).map(
+                  ([key, value], i) => (
+                    <div key={i} className="flex justify-start p-2 border-gray-200">
+                      <span className="text-gray-500 w-1/2">{key}</span>
+                      <span className="font-semibold">{value || "N/A"}</span>
+                    </div>
+                  )
+                )}
+              </div>
+            </div>
+          ))}
+
+          {/* Location Section with Map */}
+          <div className="bg-white shadow-sm mt-4 rounded-2xl p-4">
+            <h2 className="text-xl font-bold text-gray-900">Location</h2>
+            <div className="mt-4 overflow-hidden rounded-lg">
+              <iframe
+                className="w-full h-96 rounded-2xl"
+                src={`https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`}
+                allowFullScreen
+                loading="lazy"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+        {/* Right Side Contact Form with Increased Height */}
+        <div className="flex flex-col pt-4">
+          <div className="bg-white shadow-lg rounded-2xl p-4 justify-center sticky top-0">
+            <h3 className="text-xl font-semibold">Contact Details</h3>
+            <div className="flex items-center space-x-6 my-6 border-b-2 border-black">
+              <img src="/image/dev1.avif" alt="Agent" className="w-16 h-16 rounded-full" />
+              <span className="text-lg font-semibold">Augusta Silva</span>
+            </div>
+            <form>
+              <input type="text" placeholder="Name" className="w-full border p-3 rounded-md mb-3 text-lg" />
+              <input type="text" placeholder="Phone Number" className="w-full border p-3 rounded-md mb-3 text-lg" />
+              <textarea placeholder="Message" className="w-full border p-3 rounded-md mb-3 py-4 text-lg"></textarea>
+              <button className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3">Send an Enquiry</button>
+            </form>
+          </div>
         </div>
       </div>
 
       {/* Modal for Viewing All Images */}
-      {showAllImages && (
-        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center">
-          <div className="bg-white p-6 rounded-lg w-11/12 h-5/6 overflow-auto">
-            <button
-              className="absolute top-4 right-4 text-white text-3xl"
-              onClick={() => setShowAllImages(false)}
-            >
-              ×
-            </button>
-            <h2 className="text-2xl font-semibold mb-4">Gallery</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              {images.map((img, index) => (
-                <img
-                  key={img._id || index}
-                  src={`${process.env.REACT_APP_API_URL}${img.image}`}
-                  alt={`Gallery ${index}`}
-                  className="w-full h-48 object-cover rounded-lg"
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* About Property Section */}
-      <div className="bg-white shadow-md mt-4 rounded-2xl p-4">
-        <h3 className="text-xl font-bold text-gray-700">
-          About {projects[0]?.project_details?.project_name || "the Property"}
-        </h3>
-        <p className="text-gray-600 mt-2">
-          {projects[0]?.project_details?.project_description ||
-            "No description available."}
-        </p>
-      </div>
-
-      {/* Property Location Section */}
-      <div className="bg-white shadow-sm mt-6 rounded-lg p-3">
-        <h3 className="text-xl font-semibold">Property Location</h3>
-        <p className="text-sm font-semibold text-black mt-1">
-          {projects[0]?.project_details?.address || "Project Address"}
-        </p>
-      </div>
-
-      {/* Overview Section */}
-      <div className="bg-white shadow-sm rounded-lg mt-4 p-4">
-        <h3 className="text-xl font-semibold mb-3">Overview</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 text-gray-700 text-sm">
-          {[
-            ["Project Area", projects[0]?.overview?.project_area],
-            ["Sizes", projects[0]?.overview?.sizes],
-            ["Project Size", projects[0]?.overview?.project_size],
-            ["Launch Date", projects[0]?.overview?.launch_date],
-            ["Avg Price", projects[0]?.overview?.avg_price],
-            ["Possessions Starts", projects[0]?.overview?.possession_starts],
-            ["Configurations", projects[0]?.overview?.configurations],
-            ["RERA ID", projects[0]?.overview?.rera_id],
-          ].map(([key, value], index) => (
-            <div key={index} className="flex justify-start p-2 border-gray-200">
-              <span className="text-gray-500 w-1/2">{key}</span>
-              <span
-                className={
-                  key === "RERA ID"
-                    ? "font-semibold text-purple-600"
-                    : "font-semibold"
-                }
+      {
+        showAllImages && (
+          <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center">
+            <div className="bg-white p-6 rounded-lg w-11/12 h-5/6 overflow-auto">
+              <button
+                className="absolute top-4 right-4 text-white text-3xl"
+                onClick={() => setShowAllImages(false)}
               >
-                {value || "N/A"}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Price & Floor Plan Section */}
-      <div className="bg-white shadow-sm mt-4 rounded-lg p-4">
-        <h2 className="text-xl font-bold">Price & Floor Plan</h2>
-
-        {/* BHK Buttons */}
-        <div className="flex flex-wrap gap-4 mt-4">
-          {["2", "3", "4"].map((bhk) => (
-            <button
-              key={bhk}
-              onClick={() => {
-                setSelectedBHK(bhk);
-                setSelectedFloorPlan(null); // Reset on BHK change
-              }}
-              className={`${
-                selectedBHK === bhk
-                  ? "bg-purple-50 text-purple-600"
-                  : "bg-gray-100"
-              } border px-4 py-2 rounded-lg`}
-            >
-              {bhk} BHK
-              <br />₹{" "}
-              {projects[0]?.project_properties
-                ?.filter((item) => item.bhk === bhk)
-                .map((item) => parseFloat(item.price))
-                .sort((a, b) => a - b)
-                .slice(0, 2)
-                .join(" - ₹")}
-            </button>
-          ))}
-        </div>
-
-        {/* Floor Plan Details */}
-        <div className="flex flex-col md:flex-row mt-4 gap-4">
-          {filteredProperties.length > 0 ? (
-            <>
-              {/* Area list */}
-              <div className="w-20 md:w-2/2 space-y-2">
-                {filteredProperties.map((item, idx) => (
-                  <p
-                    key={idx}
-                    onClick={() => setSelectedFloorPlan(item.area)}
-                    className={`cursor-pointer ${
-                      item.area === selectedFloorPlan
-                        ? "text-purple-600 underline"
-                        : "text-gray-400"
-                    }`}
-                  >
-                    {item.area} {item.area_in}
-                  </p>
+                ×
+              </button>
+              <h2 className="text-2xl font-semibold mb-4">Gallery</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                {[...Array(10)].map((_, i) => (
+                  <img
+                    key={i}
+                    src={`/image/bgbg${(i % 3) + 1}.jpg`}
+                    alt="Room"
+                    className="w-full h-48 object-cover rounded-lg"
+                  />
                 ))}
               </div>
-
-              {/* Image + Price block with reduced gap */}
-              <div className="flex gap-11">
-                {/* Selected Image */}
-                <img
-                  src={
-                    filteredProperties.find(
-                      (item) => item.area === selectedFloorPlan
-                    )?.image || filteredProperties[0].image
-                  }
-                  alt="Floor Plan"
-                  className="w-96 object-cover rounded-xl cursor-pointer"
-                  onClick={() => setIsOpen(true)}
-                />
-
-                {/* Price and Carpet Area */}
-                <div className="w-96 md:w-1/4 text-right">
-                  <p className="text-gray-400">Price</p>
-                  <p className="text-xl font-bold">
-                    ₹{" "}
-                    {filteredProperties.find(
-                      (item) => item.area === selectedFloorPlan
-                    )?.price || filteredProperties[0].price}
-                  </p>
-                  <p className="text-gray-400 mt-4">Carpet Area</p>
-                  <p className="font-semibold">
-                    {filteredProperties
-                      .map((item) => `${item.area} ${item.area_in}`)
-                      .join(" / ")}
-                  </p>
-                </div>
-              </div>
-            </>
-          ) : (
-            <p className="text-gray-500">
-              No data available for {selectedBHK} BHK
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Amenities Section */}
-      <div className="bg-white shadow-sm mt-4 rounded-lg p-4">
-        <h3 className="text-xl font-semibold">Amenities</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-          {displayedAmenities.map((amenity, index) => (
-            <p key={index} className="flex items-center">
-              <PiCricketThin className="text-black text-lg mr-2" /> {amenity}
-            </p>
-          ))}
-        </div>
-        {amenitiesList.length > 8 && !showAllAmenities && (
-          <p
-            className="font-bold text-purple-500 ml-4 mt-2 cursor-pointer"
-            onClick={toggleAmenities}
-          >
-            +{amenitiesList.length - 8} More
-          </p>
-        )}
-      </div>
-
-      {/* Floors, Walls, Ceilings, Counters, Fittings/Fixtures, Door and Window, Electrical, Security System Sections */}
-      {[
-        "Floors",
-        "Walls",
-        "Ceilings",
-        "Counters",
-        "Fittings/Fixtures",
-        "Door and Window",
-        "Electrical",
-        "Security System",
-      ].map((section, index) => (
-        <div key={index} className="bg-white shadow-sm mt-4 rounded-lg p-4">
-          <h3 className="text-xl font-semibold">{section}</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 text-gray-700 text-sm mt-4">
-            {(projects[0]?.finishingData[section] || []).map(
-              ([key, value], i) => (
-                <div key={i} className="flex justify-start p-2 border-gray-200">
-                  <span className="text-gray-500 w-1/2">{key}</span>
-                  <span className="font-semibold">{value || "N/A"}</span>
-                </div>
-              )
-            )}
+            </div>
           </div>
-        </div>
-      ))}
-
-      {/* Location Section with Map */}
-      <div className="bg-white shadow-sm mt-4 rounded-2xl p-4">
-        <h2 className="text-xl font-bold text-gray-900">Location</h2>
-        <div className="mt-4 overflow-hidden rounded-lg">
-          <iframe
-            className="w-full h-96 rounded-2xl"
-            src={`https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`}
-            allowFullScreen
-            loading="lazy"
-          ></iframe>
-        </div>
-      </div>
+        )
+      }
       {/* Other Projects Section Start */}
       <div className="bg-white py-4 rounded-2xl mt-8">
         <div className="flex flex-col md:flex-row items-center justify-between px-4">
@@ -685,11 +636,7 @@ const ProjectDetail = () => {
               project,
               index // Corrected variable
             ) => (
-              <div
-                key={index}
-                className="px-4 cursor-pointer"
-                onClick={() => history.push(`/projectdetail/${project._id}`)}
-              >
+              <div key={index} className="px-4">
                 <div className="max-w-[500px] w-full bg-white rounded-3xl">
                   <div className="relative">
                     <img
@@ -730,7 +677,7 @@ const ProjectDetail = () => {
         </Slider>
       </div>
       {/* Other Projects Section End */}
-    </div>
+    </div >
   );
 };
 
