@@ -240,11 +240,11 @@ const ManyMore = () => {
               <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2 tracking-wide">
                 Exclusive Recommended Properties
               </h2>
-              <p className="text-gray-500">Go from browsing to buying</p>
+              <p className="text-gray-500 text-lg">Go from browsing to buying</p>
             </div>
 
             <div className="flex items-center space-x-3 sm:space-x-5 mt-4 sm:mt-0">
-              <button className="bg-white text-purple-700 border-2 border-purple-700 py-2 px-4 sm:px-6 text-sm rounded-lg">
+              <button className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg">
                 View All Properties
               </button>
 
@@ -354,8 +354,8 @@ const ManyMore = () => {
                               <div className="flex flex-wrap items-center space-x-6 w-full">
                                 {/* First row */}
                                 {property.property_price ? (
-                                  <p className="flex items-center">
-                                    <FaRupeeSign className="mr-1 text-purple-600" />
+                                  <p className="flex items-center text-base">
+                                    <FaRupeeSign className="mr-1 text-purple-600 text-base" />
                                     {formatPrice(property.property_price)}
                                   </p>
                                 ) : (
@@ -364,8 +364,8 @@ const ManyMore = () => {
                                   </p>
                                 )}
                                 {property.bhk_type ? (
-                                  <p className="flex items-center">
-                                    <BsHouseDoorFill className="mr-1 text-purple-600" />
+                                  <p className="flex items-center text-base">
+                                    <BsHouseDoorFill className="mr-1 text-purple-600 text-base" />
                                     {property.bhk_type}
                                   </p>
                                 ) : (
@@ -374,8 +374,8 @@ const ManyMore = () => {
                                   </p>
                                 )}
                                 {property.area_sq ? (
-                                  <p className="flex items-center">
-                                    <BsArrowsFullscreen className="mr-1 text-purple-600" />
+                                  <p className="flex items-center text-base">
+                                    <BsArrowsFullscreen className="mr-1 text-purple-60 text-base" />
                                     {property.area_sq} sq.ft
                                   </p>
                                 ) : (
@@ -387,10 +387,10 @@ const ManyMore = () => {
                               {/* Second row */}
                               <div className="flex items-center w-full mt-2">
                                 {property.furnished_type ? (
-                                  <p className="flex items-center">
+                                  <p className="flex items-center text-base">
                                     <FontAwesomeIcon
                                       icon={faChair}
-                                      className="mr-1 text-purple-600"
+                                      className="mr-1 text-purple-600 text-base"
                                     />
                                     {property.furnished_type}
                                   </p>
@@ -402,7 +402,7 @@ const ManyMore = () => {
                               </div>
                             </div>
 
-                            <p className="text-sm flex items-center truncate mt-2">
+                            <p className="text-base flex items-center truncate mt-2">
                               {property.address}
                             </p>
                             <div className="text-sm flex items-center truncate mt-1 mb-0">

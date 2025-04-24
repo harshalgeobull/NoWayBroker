@@ -84,7 +84,7 @@ const Shots = () => {
             </div>
 
             <div className="flex items-center space-x-3 sm:space-x-5 mt-4 sm:mt-0 ml-20">
-              <button className="bg-white text-purple-700 border-2 border-purple-700 py-2 px-4 sm:px-6 text-sm rounded-lg">
+              <button className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg">
               View All Shots
               </button>
 
@@ -121,7 +121,7 @@ const Shots = () => {
               <div className="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-gray-950 via-transparent to-transparent rounded-b-3xl"></div>
               {/* Content overlay */}
               <div className="absolute bottom-4 left-4 flex items-center text-gray-800">
-                <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white mb-3">
+                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white mb-0">
                   <img
                     src="/image/app.png"
                     alt="Avatar"
@@ -147,7 +147,7 @@ const Shots = () => {
               />
               <div className="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-gray-950 via-transparent to-transparent rounded-b-3xl"></div>
               <div className="absolute bottom-4 left-4 flex items-center text-gray-800">
-                <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white mb-3">
+                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white mb-0">
                   <img
                     src="/image/app.png"
                     alt="Avatar"
@@ -173,7 +173,7 @@ const Shots = () => {
               />
               <div className="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-gray-950 via-transparent to-transparent rounded-b-3xl"></div>
               <div className="absolute bottom-4 left-4 flex items-center text-gray-800">
-                <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white mb-3">
+                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white mb-0">
                   <img
                     src="/image/app.png"
                     alt="Avatar"
@@ -199,7 +199,7 @@ const Shots = () => {
               />
               <div className="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-gray-950 via-transparent to-transparent rounded-b-3xl"></div>
               <div className="absolute bottom-4 left-4 flex items-center text-gray-800">
-                <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white mb-3">
+                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white mb-0">
                   <img
                     src="/image/app.png"
                     alt="Avatar"
@@ -225,7 +225,7 @@ const Shots = () => {
               />
               <div className="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-gray-950 via-transparent to-transparent rounded-b-3xl"></div>
               <div className="absolute bottom-4 left-4 flex items-center text-gray-800">
-                <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white mb-3">
+                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white mb-0">
                   <img
                     src="/image/app.png"
                     alt="Avatar"
@@ -251,7 +251,7 @@ const Shots = () => {
               />
               <div className="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-gray-950 via-transparent to-transparent rounded-b-3xl"></div>
               <div className="absolute bottom-4 left-4 flex items-center text-gray-800">
-                <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white mb-3">
+                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white mb-0y">
                   <img
                     src="/image/app.png"
                     alt="Avatar"

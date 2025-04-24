@@ -1,29 +1,64 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { FaFacebookF, FaYoutube, FaLinkedinIn, FaInstagram, FaXTwitter } from "react-icons/fa6";
+import axios from "axios";
 
 const Footer = () => {
+  const [socialLinks, setSocialLinks] = useState({
+    facebook: "#",
+    youtube: "#",
+    linkedin: "#",
+    instagram: "#",
+  });
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const response = await axios.get(`${process.env.REACT_APP_API_URL}/cust_api/get_setting`);
+        if (response.data.status === 1 && response.data.data.length > 0) {
+          const data = response.data.data[0];
+          setSocialLinks({
+            facebook: data.facebook || "#",
+            youtube: data.youtube || "#",
+            linkedin: data.linkedin || "#",
+            instagram: data.instagram || "#",
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching social links:", error);
+      }
+    };
+    fetchSettings();
+  }, []);
+
+  const icons = [
+    { icon: FaFacebookF, link: socialLinks.facebook },
+    { icon: FaYoutube, link: socialLinks.youtube },
+    { icon: FaLinkedinIn, link: socialLinks.linkedin },
+    { icon: FaInstagram, link: socialLinks.instagram },
+    { icon: FaXTwitter, link: "#" }, // Twitter not in API response
+  ];
+
   return (
     <footer className="bg-white py-6 shadow-sm" style={{ boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)" }}>
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1450px] mx-auto px-4">
         {/* Top Section */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 border-b border-gray-300 pb-8">
-          {/* Wrapper for three columns */}
           <div className="md:col-span-12 grid grid-cols-1 md:grid-cols-12 gap-8">
             {/* Company Info */}
             <div className="md:col-span-4 flex flex-col items-start">
               <img src="/image/app.png" alt="Houzza Logo" className="h-20 w-24 mb-4 object-cover" />
-              <p className="text-gray-500 text-sm leading-relaxed">
+              <p className="text-gray-500 text-[17px] leading-relaxed">
                 We offer full-stack services for all real estate needs, including home loans, pay rent, packers and movers, legal assistance, property valuation, and expert advice.
               </p>
             </div>
 
             {/* Company Links */}
             <div className="md:col-span-4 ">
-              <h3 className="text-gray-700 text-sm font-semibold mb-4 ml-4">COMPANY</h3>
+              <h3 className="text-gray-700 text-[18px] font-semibold mb-4 ml-4">COMPANY</h3>
               <ul className="space-y-3">
                 {['About', 'FAQ', 'Contact Us'].map((item) => (
                   <li key={item}>
-                    <a href="#" className="text-gray-500 hover:text-gray-700 text-sm font-medium no-underline hover:no-underline">{item}</a>
+                    <a href="#" className="text-gray-500 hover:text-gray-700 text-[17px] font-medium no-underline hover:no-underline">{item}</a>
                   </li>
                 ))}
               </ul>
@@ -31,13 +66,13 @@ const Footer = () => {
 
             {/* Properties in India */}
             <div className="md:col-span-4 -ml-28">
-              <h3 className="text-gray-700 text-sm font-semibold mb-4">PROPERTIES IN INDIA</h3>
+              <h3 className="text-gray-700 text-[18px] font-semibold mb-4">PROPERTIES IN INDIA</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {["New Delhi", "Mumbai", "Chennai", "Pune", "Noida", "Gurgaon"].map((city) => (
                   <a
                     key={city}
                     href="#"
-                    className="text-gray-500 hover:text-gray-700 text-sm font-medium hover:no-underline no-underline"
+                    className="text-gray-500 hover:text-gray-700 text-[17px] font-medium hover:no-underline no-underline"
                   >
                     Property in {city}
                   </a>
@@ -47,17 +82,17 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Middle Section: App Download and Social Links */}
+        {/* Middle Section */}
         <div className="flex flex-col md:flex-row justify-between items-center border-b border-gray-300 py-8">
           <div className="flex flex-col items-center md:items-start mb-6 md:mb-0">
-            <h4 className="text-gray-700 text-sm font-semibold mb-4">DOWNLOAD MOBILE APP</h4>
+            <h4 className="text-gray-700 text-[18px] font-semibold mb-4">DOWNLOAD MOBILE APP</h4>
             <div className="flex space-x-4">
               <img src="/image/abc.jpg" alt="Google Play" className="h-12 object-cover rounded-lg" />
               <img src="/image/apl.png" alt="App Store" className="h-12 object-cover rounded-lg" />
             </div>
             <div className="flex items-center mb-6 md:mb-0">
               <img src="/image/qrbar.jpg" alt="QR Code" className="h-24 object-cover" />
-              <p className="text-sm text-gray-600 ml-4 break-words">
+              <p className="text-[17px] text-gray-600 ml-4 break-words">
                 Scan the QR code to download the app.
               </p>
             </div>
@@ -65,12 +100,14 @@ const Footer = () => {
 
           {/* Social Links */}
           <div className="flex flex-col items-center md:items-start">
-            <h4 className="text-gray-700 text-sm font-semibold mb-4">WE IN SOCIAL</h4>
+            <h4 className="text-gray-700 text-[18px] font-semibold mb-4">WE IN SOCIAL</h4>
             <div className="flex space-x-4">
-              {[FaFacebookF, FaYoutube, FaLinkedinIn, FaInstagram, FaXTwitter].map((Icon, index) => (
+              {icons.map(({ icon: Icon, link }, index) => (
                 <a
                   key={index}
-                  href="#"
+                  href={link}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="p-2 bg-white text-gray-600 rounded-lg border border-gray-300 hover:bg-gray-100 hover:text-gray-700"
                 >
                   <Icon size={20} />
@@ -83,8 +120,8 @@ const Footer = () => {
         {/* Bottom Section */}
         <div className="flex flex-col md:flex-row justify-between items-center py-4">
           <div className="flex items-center space-x-2">
-            <img src="/image/app.png" alt="Houzza Logo" className="w-10" />
-            <span className="text-xs text-gray-500">2024 HOUZZA © ALL RIGHTS RESERVED</span>
+            <img src="/image/app.png" alt="Houzza Logo" className="w-11" />
+            <span className="text-sm text-gray-500">2024 HOUZZA © ALL RIGHTS RESERVED</span>
           </div>
           <div className="flex space-x-8 mt-4 md:mt-0">
             <a href="#" className="text-xs text-gray-500 hover:text-gray-700 hover:no-underline no-underline">PRIVACY POLICY</a>

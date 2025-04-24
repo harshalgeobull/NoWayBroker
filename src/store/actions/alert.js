@@ -1,5 +1,5 @@
 import { v4 as uuid } from "uuid";
-import { SET_ALERT, REMOVE_ALERT } from "../actions/types";
+import { SET_ALERT, REMOVE_ALERT } from "./types";
 
 const setAlert =
 	(msg, alertType, timeout = 5000) =>

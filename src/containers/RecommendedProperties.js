@@ -15,6 +15,7 @@ import "slick-carousel/slick/slick-theme.css";
 
 import { FaRupeeSign } from "react-icons/fa"; // Icon for price
 import { BsHouseDoorFill, BsArrowsFullscreen } from "react-icons/bs"; // Icon for property type
+import { BiShapeSquare } from "react-icons/bi";
 import { faChair } from "@fortawesome/free-solid-svg-icons";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 
@@ -244,7 +245,7 @@ const RecommendedProperties = () => {
             </div>
 
             <div className="flex items-center space-x-3 sm:space-x-5 mt-4 sm:mt-0">
-              <button className="bg-white text-purple-700 border-2 border-purple-700 py-2 px-4 sm:px-6 text-sm rounded-lg">
+              <button className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg">
                 View All Properties
               </button>
 
@@ -354,8 +355,8 @@ const RecommendedProperties = () => {
                               <div className="flex flex-wrap items-center space-x-6 w-full">
                                 {/* First row */}
                                 {property.property_price ? (
-                                  <p className="flex items-center">
-                                    <FaRupeeSign className="mr-1 text-purple-600" />
+                                  <p className="flex items-center text-base">
+                                    <FaRupeeSign className="mr-1 text-purple-600 text-base" />
                                     {formatPrice(property.property_price)}
                                   </p>
                                 ) : (
@@ -364,8 +365,8 @@ const RecommendedProperties = () => {
                                   </p>
                                 )}
                                 {property.bhk_type ? (
-                                  <p className="flex items-center">
-                                    <BsHouseDoorFill className="mr-1 text-purple-600" />
+                                  <p className="flex items-center text-base">
+                                    <BsHouseDoorFill className="mr-1 text-purple-600 text-base" />
                                     {property.bhk_type}
                                   </p>
                                 ) : (
@@ -374,8 +375,8 @@ const RecommendedProperties = () => {
                                   </p>
                                 )}
                                 {property.area_sq ? (
-                                  <p className="flex items-center">
-                                    <BsArrowsFullscreen className="mr-1 text-purple-600" />
+                                  <p className="flex items-center text-base">
+                                    <BiShapeSquare className="mr-1 text-purple-600 text-base" />
                                     {property.area_sq} sq.ft
                                   </p>
                                 ) : (
@@ -387,7 +388,7 @@ const RecommendedProperties = () => {
                               {/* Second row */}
                               <div className="flex items-center w-full mt-2">
                                 {property.furnished_type ? (
-                                  <p className="flex items-center">
+                                  <p className="flex items-center text-base">
                                     <FontAwesomeIcon
                                       icon={faChair}
                                       className="mr-1 text-purple-600"
@@ -402,7 +403,7 @@ const RecommendedProperties = () => {
                               </div>
                             </div>
 
-                            <p className="text-sm flex items-center truncate mt-2">
+                            <p className="text-base flex items-center truncate mt-2">
                               {property.address}
                             </p>
                             <div className="text-sm flex items-center truncate mt-1 mb-0">

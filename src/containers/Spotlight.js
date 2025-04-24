@@ -67,7 +67,7 @@ const Spotlights = () => {
               View All Projects
             </button>
             <button
-              className="bg-white text-purple-700 border-2 border-purple-700 py-2 px-4 sm:px-6 text-sm rounded-lg hidden sm:block"
+              className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg hidden sm:block"
               onClick={handleClick}
             >
               View All Projects
@@ -95,7 +95,7 @@ const Spotlights = () => {
                   <img
                     src={project.cover_image}
                     alt={project.name}
-                    className="w-full h-[450px] object-cover rounded-3xl"
+                    className="w-full h-[450px] object-cover rounded-3xl cursor-pointer"
                     onClick={() => handleProjectClick(project._id)}
                   />
                   <div className="absolute left-1/2 transform -translate-x-1/2 bottom-0 w-[80%] sm:w-80 h-[100px] bg-gray-800/60 backdrop-blur-md flex flex-col justify-end p-4 rounded-t-3xl">
@@ -114,7 +114,7 @@ const Spotlights = () => {
 
                 <div className="px-14 sm:px-14">
                   <div className="bg-white shadow-sm p-3 text-center rounded-b-3xl">
-                    <p className="text-xs sm:text-sm text-gray-500">
+                    <p className="text-xs sm:text-sm text-gray-500 line-clamp-2">
                       {project.project_description}
                     </p>
                     <h4 className="text-lg sm:text-md font-bold text-gray-800 mt-2">

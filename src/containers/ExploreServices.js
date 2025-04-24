@@ -54,7 +54,7 @@ const ExploreServices = () => {
         <h2 className="text-2xl sm:text-4xl text-gray-900">
           Explore our services
         </h2>
-        <p className="text-gray-500">Go from browsing to buying</p>
+        <p className="text-gray-500 text-[18px]">Go from browsing to buying</p>
 
         {/* Services Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 ">
@@ -101,7 +101,7 @@ const ExploreServices = () => {
                 <h3 className="text-lg font-semibold text-gray-800 mb-2">
                   {service.title}
                 </h3>
-                <p className="text-sm text-gray-600">{service.description}</p>
+                <p className="text-base text-gray-600">{service.description}</p>
               </div>
             </Link>
           ))}

@@ -73,7 +73,7 @@ const OffersForYou = () => {
           <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
             Featured offers
           </h2>
-          <p className="text-gray-500">Go from browsing to buying</p>
+          <p className="text-gray-500 text-md">Go from browsing to buying</p>
         </div>
 
         {/* Navigation Buttons */}
@@ -88,7 +88,7 @@ const OffersForYou = () => {
 
           {/* Desktop View Button */}
           <button
-            className="bg-white text-purple-700 border-2 border-purple-700 py-2 px-4 sm:px-6 text-sm rounded-lg hidden sm:block"
+            className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg hidden sm:block"
             onClick={() => history.push("/all-offers")}
           >
             View All Offers
@@ -139,7 +139,7 @@ const OffersForYou = () => {
                 <h3 className="text-xl font-semibold no-underline hover:no-underline">
                   {offer?.offer_name || "Hot Deals, Discount & Offers"}
                 </h3>
-                <p className="text-sm no-underline hover:no-underline">
+                <p className="text-md no-underline hover:no-underline">
                   {offer?.offer_description ||
                     "Offers on exclusive properties, Warehouses, Villas, and Independent Houses."}
                 </p>
