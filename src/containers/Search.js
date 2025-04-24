@@ -49,11 +49,11 @@ const Search = () => {
       <div
         className="absolute top-0 bottom-0 left-0 right-0 w-full h-full bg-cover bg-center rounded-3xl sm:rounded-3xl"
         style={{
-          backgroundImage: "url('/image/modern.jpg')", // Replace with actual image URL
+          backgroundImage: "url('/image/home-banner.png')", // Replace with actual image URL
         }}
       ></div>
 
-      <div className="bg-transparent rounded-3xl shadow-lg p-4 sm:p-6 w-11/12 max-w-lg sm:max-w-5xl relative">
+      <div className="bg-transparent rounded-3xl p-4 sm:p-6 w-11/12 max-w-lg sm:max-w-5xl relative">
         {/* Heading Section */}
         <div className="text-center mb-6 sm:mb-11">
           <h1 className="text-2xl sm:text-4xl lg:text-5xl font-semibold text-white tracking-widest">
@@ -65,7 +65,7 @@ const Search = () => {
 
         {/* Search Form */}
         {/* Search Form */}
-        <div className="flex flex-col sm:flex-row items-center bg-white rounded-2xl shadow-lg p-3 gap-2 sm:gap-3 w-full">
+        <div className="flex flex-col sm:flex-row items-center bg-white rounded-2xl shadow-lg p-3 gap-2 sm:gap-3 w-[120%] -ml-[10%]">
           {/* Search Field */}
           <div className="w-full sm:w-1/2 flex items-center  rounded-lg p-2 hover:border-purple-500 transition-all duration-300">
             <button className="p-1 text-purple-500 hover:bg-purple-100 rounded-full focus:outline-none">
@@ -75,7 +75,7 @@ const Search = () => {
               type="text"
               id="search"
               placeholder="Search..."
-              className="w-full bg-transparent outline-none text-gray-600 text-sm px-3 ml-2"
+              className="w-full bg-transparent outline-none text-gray-600 text-sm sm:text-base px-3 ml-2"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -86,7 +86,7 @@ const Search = () => {
             <MdOutlineAddLocation className="text-purple-500" size={22} />
             <select
               id="city"
-              className="w-full bg-transparent outline-none text-gray-600 text-sm ml-2"
+              className="w-full bg-transparent outline-none text-gray-600 text-base ml-2"
               value={city}
               onChange={handleCityChange}
             >
@@ -106,7 +106,7 @@ const Search = () => {
             <RiHomeLine className="text-purple-500" size={22} />
             <select
               id="type"
-              className="w-full bg-transparent outline-none text-gray-600 text-sm ml-2"
+              className="w-full bg-transparent outline-none text-gray-600 text-base ml-2"
               value={type}
               onChange={(e) => setType(e.target.value)}
             >

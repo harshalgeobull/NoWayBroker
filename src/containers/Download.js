@@ -60,7 +60,7 @@ const Download = () => {
         {/* Right Section - Image */}
         <div className="lg:w-1/2 flex justify-center">
           <img
-            src="/image/2375357.jpg"
+            src="/image/download-mobile-app.png"
             alt="Mobile App Preview"
             className="w-80 lg:w-96 rounded-2xl shadow-lg"
           />
