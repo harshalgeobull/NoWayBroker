@@ -84,7 +84,7 @@ const MyFavourite = () => {
               </div>
               <div className="absolute top-3 right-3 flex space-x-2">
                   <button className="bg-white p-2 rounded-full shadow">
-                    <Heart size={18} className="text-gray-600" />
+                    <Heart size={18} color="gary" fill="red" />
                   </button>
                 </div>
 

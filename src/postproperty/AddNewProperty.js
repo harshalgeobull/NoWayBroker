@@ -1,11 +1,22 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { IoIosInformationCircle } from "react-icons/io";
 import { Trash } from "lucide-react"; // Using Lucide Icons for delete button
 import { MdOutlineDriveFolderUpload } from "react-icons/md";
 import axios from "axios";
+import { GoogleMap, LoadScript, Marker, Autocomplete } from "@react-google-maps/api";
 
 const AddNewProperty = () => {
 
+  const [mapCenter, setMapCenter] = useState({ lat: 18.5204, lng: 73.8567 });
+  const [address, setAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [state, setState] = useState('');
+  const [country, setCountry] = useState('');
+  const [zipCode, setZipCode] = useState('');
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
+  const autoCompleteRef = useRef(null);
+  const GOOGLE_MAPS_API_KEY = "AIzaSyCY4i1-nQFNVTSYetMw7aofzBRwGvCH_Ms";
 
   const steps = [
     "Basic Info",
@@ -19,7 +30,7 @@ const AddNewProperty = () => {
   const nextStep = () =>
     setActiveStep((prev) => Math.min(prev + 1, steps.length - 1));
   const prevStep = () => setActiveStep((prev) => Math.max(prev - 1, 0));
-  
+
   const [propertyCategory, setPropertyCategory] = useState("Buy");
   const [buildingType, setBuildingType] = useState("Residential");
   const [propertyType, setPropertyType] = useState("Apartment");
@@ -33,32 +44,59 @@ const AddNewProperty = () => {
     "Penthouse",
     "Independent House",
   ]);
-  
+
   useEffect(() => {
-    if (buildingType === "Commercial") {
+    if (propertyCategory === "Buy" && buildingType === "Commercial") {
       setPropertyTypes([
-        "Office Space 18", 
-        "Shop 20", 
-        "Land 22", 
+        "Office Space 18",
+        "Shop 20",
+        "Land 22",
         "Office Space in IT/SEZ 22",
         "Showroom 24",
-         "Warehouse 26", 
-         "Industrial Plot 27", 
-         "Co-working Space"
+        "Warehouse 26",
+        "Industrial Plot 27",
+        "Co-working Space"
       ]);
       setPropertyType("Office Space 18");
-    } else {
+    } else if (propertyCategory === "Buy" && buildingType === "Residential") {
       setPropertyTypes([
-        "Apartment", 
-        "Plot", 
-        "Villa", 
-        "Builder Floor", 
-        "Penthouse", 
-        "Independent House" 
+        "Apartment",
+        "Plot",
+        "Villa",
+        "Builder Floor",
+        "Penthouse",
+        "Independent House"
       ]);
       setPropertyType("Apartment");
     }
-  }, [buildingType]);
+  }, [propertyCategory, buildingType]);
+
+  useEffect(() => {
+    if (propertyCategory === "Rent" && buildingType === "Commercial") {
+      setPropertyTypes([
+        "Office Space 18",
+        "Shop 20",
+        "Land 22",
+        "Office Space in IT/SEZ 22",
+        "Showroom 24",
+        "Warehouse 26",
+        "Industrial Plot 27",
+        "Co-working Space"
+      ]);
+      setPropertyType("Office Space 18");
+    } else if (propertyCategory === "Rent" && buildingType === "Residential") {
+      setPropertyTypes([
+        "Apartment",
+        "Plot",
+        "Villa",
+        "Builder Floor",
+        "Penthouse",
+        "Independent House",
+        "PG"
+      ]);
+      setPropertyType("Apartment");
+    }
+  }, [propertyCategory, buildingType]);
 
 
 
@@ -104,6 +142,30 @@ const AddNewProperty = () => {
     const updatedImages = images.filter((_, i) => i !== index);
     setImages(updatedImages);
   };
+
+
+  const handlePlaceChanged = () => {
+    const place = autoCompleteRef.current.getPlace();
+    if (!place.geometry) return;
+
+    const lat = place.geometry.location.lat();
+    const lng = place.geometry.location.lng();
+    setMapCenter({ lat, lng });
+    setLatitude(lat);  // Save latitude
+    setLongitude(lng); // Save longitude
+
+    setAddress(place.formatted_address || "");
+
+    const addressComponents = place.address_components;
+    for (let comp of addressComponents) {
+      const types = comp.types;
+      if (types.includes("country")) setCountry(comp.long_name);
+      if (types.includes("administrative_area_level_1")) setState(comp.long_name);
+      if (types.includes("locality")) setCity(comp.long_name);
+      if (types.includes("postal_code")) setZipCode(comp.long_name);
+    }
+  };
+
 
   return (
     <>
@@ -161,25 +223,25 @@ const AddNewProperty = () => {
                   <IoIosInformationCircle className="text-yellow-500 ml-1 cursor-pointer text-lg" />
                 </label>
               </div>
-               
 
-               {/* Property Category */}
-    <div className="mb-4">
-      <label className="block text-gray-700 font-medium mb-1">Property Category Type</label>
-      <div className="flex flex-wrap gap-3">
-        {propertyCategories.map((category) => (
-          <button
-            key={category}
-            className={`px-4 py-2 rounded-full border transition ${propertyCategory === category
-              ? "bg-purple-100 text-purple-700 border-purple-500"
-              : "border-gray-300 text-gray-600 hover:bg-gray-100"}`}
-            onClick={() => setPropertyCategory(category)}
-          >
-            {category}
-          </button>
-        ))}
-      </div>
-    </div>
+
+              {/* Property Category */}
+              <div className="mb-4">
+                <label className="block text-gray-700 font-medium mb-1">Property Category Type</label>
+                <div className="flex flex-wrap gap-3">
+                  {propertyCategories.map((category) => (
+                    <button
+                      key={category}
+                      className={`px-4 py-2 rounded-full border transition ${propertyCategory === category
+                        ? "bg-purple-100 text-purple-700 border-purple-500"
+                        : "border-gray-300 text-gray-600 hover:bg-gray-100"}`}
+                      onClick={() => setPropertyCategory(category)}
+                    >
+                      {category}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
 
 
@@ -237,50 +299,115 @@ const AddNewProperty = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
                 {/* Map Section */}
                 <div className="w-full h-80 rounded-lg overflow-hidden bg-gray-200">
-                  <img
-                    src="https://via.placeholder.com/400x250"
-                    alt="Map"
-                    className="w-full h-full object-cover"
-                  />
+                  <LoadScript googleMapsApiKey={GOOGLE_MAPS_API_KEY} libraries={["places"]}>
+                    <GoogleMap
+                      mapContainerStyle={{ width: "100%", height: "100%" }}
+                      center={mapCenter}
+                      zoom={14}
+                    >
+                      <Marker position={mapCenter} />
+                    </GoogleMap>
+                  </LoadScript>
                 </div>
 
                 {/* Address Form */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="col-span-2">
                     <label className="text-gray-700 font-medium">Address</label>
-                    <input
-                      type="text"
-                      placeholder="Enter Address"
-                      className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500"
-                    />
+                    <LoadScript googleMapsApiKey={GOOGLE_MAPS_API_KEY} libraries={["places"]}>
+                      <Autocomplete
+                        onLoad={(ac) => (autoCompleteRef.current = ac)}
+                        onPlaceChanged={handlePlaceChanged}
+                      >
+                        <input
+                          type="text"
+                          placeholder="Enter Address"
+                          value={address}
+                          onChange={(e) => setAddress(e.target.value)}
+                          className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500"
+                        />
+                      </Autocomplete>
+                    </LoadScript>
                   </div>
 
                   <div>
-                    <label className="text-gray-700 font-medium">Country</label>
-                    <select className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500">
-                      <option>Country</option>
+                    <label className="text-gray-700 font-medium">
+                      Country
+                    </label>
+                    <select
+                      value={country}
+                      onChange={(e) => setCountry(e.target.value)}
+                      className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500">
+                      <option value="">Select Country</option>
+                      <option value="India">India</option>
+                      <option value="USA">USA</option>
                     </select>
                   </div>
 
                   <div>
                     <label className="text-gray-700 font-medium">State</label>
-                    <select className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500">
-                      <option>State</option>
+                    <select
+                      value={state}
+                      onChange={(e) => setState(e.target.value)}
+                      className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500">
+                      <option value="">Select State</option>
+                      <option value="Andhra Pradesh">Andhra Pradesh</option>
+                      <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                      <option value="Assam">Assam</option>
+                      <option value="Bihar">Bihar</option>
+                      <option value="Chhattisgarh">Chhattisgarh</option>
+                      <option value="Goa">Goa</option>
+                      <option value="Gujarat">Gujarat</option>
+                      <option value="Haryana">Haryana</option>
+                      <option value="Himachal Pradesh">Himachal Pradesh</option>
+                      <option value="Jharkhand">Jharkhand</option>
+                      <option value="Karnataka">Karnataka</option>
+                      <option value="Kerala">Kerala</option>
+                      <option value="Madhya Pradesh">Madhya Pradesh</option>
+                      <option value="Maharashtra">Maharashtra</option>
+                      <option value="Manipur">Manipur</option>
+                      <option value="Meghalaya">Meghalaya</option>
+                      <option value="Mizoram">Mizoram</option>
+                      <option value="Nagaland">Nagaland</option>
+                      <option value="Odisha">Odisha</option>
+                      <option value="Punjab">Punjab</option>
+                      <option value="Rajasthan">Rajasthan</option>
+                      <option value="Sikkim">Sikkim</option>
+                      <option value="Tamil Nadu">Tamil Nadu</option>
+                      <option value="Telangana">Telangana</option>
+                      <option value="Tripura">Tripura</option>
+                      <option value="Uttar Pradesh">Uttar Pradesh</option>
+                      <option value="Uttarakhand">Uttarakhand</option>
+                      <option value="West Bengal">West Bengal</option>
+                      <option value="Delhi">Delhi</option>
+                      <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                      <option value="Ladakh">Ladakh</option>
                     </select>
                   </div>
 
                   <div>
                     <label className="text-gray-700 font-medium">City</label>
-                    <select className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500">
-                      <option>City</option>
+                    <select
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500">
+                      <option value="">Select City</option>
+                      <option value="Nashik">Nashik</option>
+                      <option value="Pune">Pune</option>
+                      <option value="Mumbai">Mumbai</option>
+                      <option value="Chennai">Chennai</option>
+                      <option value="Bangalore">Bangalore</option>
                     </select>
                   </div>
 
+                  {/* Zip Code */}
                   <div>
                     <label className="text-gray-700 font-medium">Zip</label>
                     <input
                       type="text"
                       placeholder="Zip"
+                      value={zipCode}
+                      onChange={(e) => setZipCode(e.target.value)}
                       className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500"
                     />
                   </div>
@@ -458,6 +585,220 @@ const AddNewProperty = () => {
                       className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500"
                     />
                   </div>
+                  <div>
+                    <label className="text-gray-700 font-medium">Property Floor</label>
+                    <input type="text" placeholder="Enter Property Floor" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Age of Property</label>
+                    <input type="text" placeholder="Enter Age of Property" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Covered Parking</label>
+                    <input type="text" placeholder="Enter Covered Parking" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Uncovered Parking</label>
+                    <input type="text" placeholder="Enter Uncovered Parking" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Balcony</label>
+                    <input type="text" placeholder="Enter Balcony Count" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Power Backup</label>
+                    <input type="text" placeholder="Enter Power Backup Info" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Facing</label>
+                    <input type="text" placeholder="Enter Facing Direction" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">View</label>
+                    <input type="text" placeholder="Enter View Info" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Flooring</label>
+                    <input type="text" placeholder="Enter Flooring Type" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Water Source</label>
+                    <input type="text" placeholder="Enter Water Source" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Additional Rooms</label>
+                    <input type="text" placeholder="Enter Additional Rooms" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Lift Availability</label>
+                    <input type="text" placeholder="Enter Lift Availability" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Loan Availability</label>
+                    <input type="text" placeholder="Enter Loan Availability" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Property Number</label>
+                    <input type="text" placeholder="Enter Property Number" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Office Space Type</label>
+                    <input type="text" placeholder="Enter Office Space Type" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Pantry</label>
+                    <input type="text" placeholder="Enter Pantry Info" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Personal Washroom</label>
+                    <input type="text" placeholder="Enter Washroom Info" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Ceiling Height</label>
+                    <input type="text" placeholder="Enter Ceiling Height" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+                  <div>
+                    <label className="text-gray-700 font-medium">Seat Type</label>
+                    <input type="text" placeholder="Enter Seat Type" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Number of Seats Available</label>
+                    <input type="text" placeholder="Enter Available Seats" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Rent</label>
+                    <input type="text" placeholder="Enter Rent Amount" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Rent Duration</label>
+                    <input type="text" placeholder="Enter Rent Duration" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Maintenance Cost</label>
+                    <input type="text" placeholder="Enter Maintenance Cost" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Maintenance Frequency</label>
+                    <input type="text" placeholder="Enter Maintenance Frequency" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Maintenance Included</label>
+                    <input type="text" placeholder="Yes / No" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Security Deposit Type</label>
+                    <input type="text" placeholder="Enter Deposit Type" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Custom Deposit Amount</label>
+                    <input type="text" placeholder="Enter Deposit Amount" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Available for Company Lease</label>
+                    <input type="text" placeholder="Yes / No" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Available For</label>
+                    <input type="text" placeholder="Enter Availability Info" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Suited For</label>
+                    <input type="text" placeholder="Enter Suited For Info" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Room Type</label>
+                    <input type="text" placeholder="Enter Room Type" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Food Available</label>
+                    <input type="text" placeholder="Yes / No" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Food Charges Included</label>
+                    <input type="text" placeholder="Yes / No" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Notice Period</label>
+                    <input type="text" placeholder="Enter Notice Period in Days" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Notice Period (Other Days)</label>
+                    <input type="text" placeholder="Enter Alternative Notice Period" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Electricity Charges Included</label>
+                    <input type="text" placeholder="Yes / No" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Total Beds</label>
+                    <input type="text" placeholder="Enter Total Beds Count" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">PG Rules</label>
+                    <input type="text" placeholder="Enter PG Rules" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Gate Closing Time</label>
+                    <input type="text" placeholder="Enter Gate Closing Time" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Gate Closing Hour</label>
+                    <input type="text" placeholder="Enter Closing Hour (e.g., 10 PM)" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">PG Services</label>
+                    <input type="text" placeholder="Enter PG Services" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Min Lock-in Period</label>
+                    <input type="text" placeholder="Enter Lock-in Period" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
+                  <div>
+                    <label className="text-gray-700 font-medium">Parking Availability</label>
+                    <input type="text" placeholder="Enter Parking Info" className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500" />
+                  </div>
+
                 </div>
               </div>
               <div className="max-w-7xl mx-auto bg-white rounded-xl p-3 border mb-16">
@@ -549,8 +890,8 @@ const AddNewProperty = () => {
                       Accepted formats: .jpg, .gif, .bmp, .png | Max size: 10MB
                     </p>
                   </div>
-                   {/* Uploaded Images Grid */}
-                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+                  {/* Uploaded Images Grid */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
                     {images.map((image, index) => (
                       <div key={index} className="relative">
                         <img
@@ -587,34 +928,34 @@ const AddNewProperty = () => {
                       Lorem ipsum dolor sit amet, consectetur adipiscing elit
                     </p>
                     <div className="mt-4 flex gap-4">
-                        <div className="w-1/2">
-                          <label className="block mb-2 text-gray-700">Upload Video</label>
-                          <select
-                            value={videoSource}
-                            onChange={(e) => setVideoSource(e.target.value)}
-                            className="border-gray-300 border-1 p-2 rounded-md w-full focus:ring-purple-500 focus:border-purple-500"
-                          >
-                            <option>Youtube Video</option>
-                            <option>Vimeo</option>
-                            <option>Other</option>
-                          </select>
-                        </div>
-
-                        <div className="w-1/2">
-                          <label className="block mb-2 text-gray-700">Enter Video URL</label>
-                          <input 
-                            type="text"
-                            // placeholder="Enter Video URL"
-                            value={videoURL}
-                            onChange={(e) => setVideoURL(e.target.value)}
-                            className="border-gray-300 border-1 p-2 rounded-md w-full focus:ring-purple-500 focus:border-purple-500"
-                          />
-                        </div>
+                      <div className="w-1/2">
+                        <label className="block mb-2 text-gray-700">Upload Video</label>
+                        <select
+                          value={videoSource}
+                          onChange={(e) => setVideoSource(e.target.value)}
+                          className="border-gray-300 border-1 p-2 rounded-md w-full focus:ring-purple-500 focus:border-purple-500"
+                        >
+                          <option>Youtube Video</option>
+                          <option>Vimeo</option>
+                          <option>Other</option>
+                        </select>
                       </div>
+
+                      <div className="w-1/2">
+                        <label className="block mb-2 text-gray-700">Enter Video URL</label>
+                        <input
+                          type="text"
+                          // placeholder="Enter Video URL"
+                          value={videoURL}
+                          onChange={(e) => setVideoURL(e.target.value)}
+                          className="border-gray-300 border-1 p-2 rounded-md w-full focus:ring-purple-500 focus:border-purple-500"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div> 
- 
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Upload Property Photos */}
                 <div className="bg-white rounded-xl p-6 border-1 border-gray-200">

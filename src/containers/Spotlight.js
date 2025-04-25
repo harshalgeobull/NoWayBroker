@@ -114,7 +114,7 @@ const Spotlights = () => {
 
                 <div className="px-14 sm:px-14">
                   <div className="bg-white shadow-sm p-3 text-center rounded-b-3xl">
-                    <p className="text-xs sm:text-sm text-gray-500 line-clamp-2">
+                    <p className="text-[17px] text-gray-500 line-clamp-2">
                       {project.project_description}
                     </p>
                     <h4 className="text-lg sm:text-md font-bold text-gray-800 mt-2">

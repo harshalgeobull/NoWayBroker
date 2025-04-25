@@ -12,7 +12,7 @@ const Offer = ({ isEdit }) => {
   const [showNextModal, setShowNextModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 3;
+  const itemsPerPage = 5;
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const [totalCount, setTotalCount] = useState(0);
@@ -84,6 +84,10 @@ const Offer = ({ isEdit }) => {
 
   const handlePropertyClick = (project) => {
     setSelectedProperty(project);
+    setOfferName(project.offer_name || "");
+    setOfferTime(project.offer_time || "");
+    setOfferDescription(project.offer_description || "");
+    setOfferPhoto(null);
     setShowEditModal(true);
   };
 
@@ -93,12 +97,12 @@ const Offer = ({ isEdit }) => {
       alert("You must be logged in to create an offer.");
       return;
     }
-    
+
     if (!offerName || !offerTime || !offerDescription || !offerPhoto || !selectedProperty?._id) {
       alert("Please fill all fields and upload an image.");
       return;
     }
-  
+
     const formData = new FormData();
     formData.append("user_id", selectedProperty.user_id);
     formData.append("offer_auto_id", selectedProperty._id);
@@ -115,7 +119,7 @@ const Offer = ({ isEdit }) => {
 
       const data = await res.json();
       if (res.ok) {
-        alert("Offer created successfully!");
+        alert("Offer Edite successfully!");
         // Reset state or close modals
         setShowNextModal(false);
         setSelectedProperties([]);
@@ -124,7 +128,9 @@ const Offer = ({ isEdit }) => {
         setOfferTime("");
         setOfferDescription("");
         setOfferPhoto("");
+        setTotalCount(res.data.total_count || 0);
       } else {
+        setTotalCount(0);
         alert(data?.message || "Something went wrong");
       }
     } catch (error) {
@@ -138,12 +144,12 @@ const Offer = ({ isEdit }) => {
       alert("You must be logged in to create an offer.");
       return;
     }
-    
+
     if (!offerName || !offerTime || !offerDescription || !offerPhoto || !selectedProperty?._id) {
       alert("Please fill all fields and upload an image.");
       return;
     }
-  
+
     const formData = new FormData();
     formData.append("user_id", selectedProperty.user_id);
     formData.append("property_id", selectedProperty._id);
@@ -151,13 +157,13 @@ const Offer = ({ isEdit }) => {
     formData.append("offer_time", offerTime);
     formData.append("offer_description", offerDescription);
     formData.append("offer_img", offerPhoto);
-  
+
     try {
       const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_offer`, {
         method: "POST",
         body: formData,
       });
-  
+
       const data = await res.json();
       if (res.ok) {
         alert("Offer created successfully!");
@@ -170,7 +176,9 @@ const Offer = ({ isEdit }) => {
         setOfferTime("");
         setOfferDescription("");
         setOfferPhoto(null);
+        setTotalCount(res.data.total_count || 0);
       } else {
+        setTotalCount(0);
         alert(data?.message || "Something went wrong");
       }
     } catch (error) {
@@ -215,7 +223,7 @@ const Offer = ({ isEdit }) => {
             <div
               key={project._id}
               className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative 
-                  ${project.status.toLowerCase() === "accepted"
+                  ${project.status.toLowerCase() === "approved"
                   ? "border-1 border-green-500"
                   : project.status.toLowerCase() === "rejected"
                     ? "border-1 border-red-500"
@@ -226,11 +234,11 @@ const Offer = ({ isEdit }) => {
             >
               {/* Published Badge (Top Left Corner) */}
               <div
-                className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md ${project.status === "Accepted"
-                    ? "bg-green-200 text-green-700"
-                    : project.status === "Rejected"
-                      ? "bg-red-200 text-red-700"
-                      : "bg-yellow-200 text-yellow-700"
+                className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md ${project.status === "Approved"
+                  ? "bg-green-200 text-green-700"
+                  : project.status === "Rejected"
+                    ? "bg-red-200 text-red-700"
+                    : "bg-yellow-200 text-yellow-700"
                   }`}
               >
                 {project.status}
@@ -280,18 +288,19 @@ const Offer = ({ isEdit }) => {
                     Edit Offer
                   </button>
 
-                  {project.published ? (
-                    <button className="border bg-white text-red-500 px-4 py-1 rounded-lg border-red-500">
+                  {project.status === "Approved" ? (
+                    <button
+                      className="border bg-white text-red-500 px-4 py-1 rounded-lg border-red-500"
+                    >
                       Stop
                     </button>
-                  ) : (
+                  ) : project.status === "Rejected" ? (
                     <button
                       className="border bg-white text-black px-4 py-1 rounded-lg border-black border-1"
-                      onClick={() => setShowModal(true)}
                     >
                       View Reason
                     </button>
-                  )}
+                  ) : null}
                 </div>
               </div>
             </div>
@@ -302,8 +311,8 @@ const Offer = ({ isEdit }) => {
         <div className="flex justify-center items-center space-x-3 mt-6">
           <button
             className={`px-3 py-2 border rounded-full ${currentPage === 1
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
+              ? "text-gray-400 cursor-not-allowed"
+              : "hover:bg-gray-100"
               }`}
             onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
@@ -315,8 +324,8 @@ const Offer = ({ isEdit }) => {
             <button
               key={index}
               className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
-                  ? "border-2 border-purple-600 text-purple-600"
-                  : "text-gray-500 hover:bg-gray-100"
+                ? "border-2 border-purple-600 text-purple-600"
+                : "text-gray-500 hover:bg-gray-100"
                 }`}
               onClick={() => setCurrentPage(index + 1)}
             >
@@ -326,8 +335,8 @@ const Offer = ({ isEdit }) => {
 
           <button
             className={`px-3 py-2 border rounded-full ${currentPage === totalPages
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
+              ? "text-gray-400 cursor-not-allowed"
+              : "hover:bg-gray-100"
               }`}
             onClick={() =>
               setCurrentPage((prev) => Math.min(prev + 1, totalPages))
@@ -384,11 +393,22 @@ const Offer = ({ isEdit }) => {
                   <div className="relative w-24 h-24">
                     <img
                       src={`${process.env.REACT_APP_API_URL}${project.cover_image}`}
-                      alt={project.cover_image}
+                      alt="Image"
                       className="w-full h-full rounded-lg object-cover"
                     />
-                    <span className="absolute top-1 left-1 bg-purple-600 text-white text-xs px-2 rounded-md">
-                      FOR RENT
+                    <span
+                      className={`absolute top-1 left-1 text-xs px-2 rounded-md ${project.status === "Buy"
+                          ? "bg-purple-600 text-white"
+                          : project.status === "Rent"
+                            ? "bg-green-600 text-white"
+                            : "bg-gray-400 text-white"
+                        }`}
+                    >
+                      {project.status === "Buy"
+                        ? "FOR SALE"
+                        : project.status === "Rent"
+                          ? "FOR RENT"
+                          : "UNKNOWN"}
                     </span>
                   </div>
 
@@ -441,8 +461,8 @@ const Offer = ({ isEdit }) => {
             {/* Property Card */}
             <div className="flex items-center bg-white p-3 rounded-lg">
               <img
-                src={`${process.env.REACT_APP_API_URL}${selectedProperty.offer_img}`}
-                alt={selectedProperty.offer_img}
+                src={`${process.env.REACT_APP_API_URL}${selectedProperty.cover_image}`}
+                alt={selectedProperty.cover_image}
                 className="w-16 h-16 rounded-md object-cover"
               />
               <div className="ml-3">
@@ -552,8 +572,8 @@ const Offer = ({ isEdit }) => {
             {/* Property Card */}
             <div className="flex items-center bg-white p-3 rounded-lg">
               <img
-                src={`${process.env.REACT_APP_API_URL}${selectedProperty.offer_img}`}
-                alt={selectedProperty.offer_img}
+                src={`${process.env.REACT_APP_API_URL}${selectedProperty.cover_image}`}
+                alt={selectedProperty.cover_image}
                 className="w-16 h-16 rounded-md object-cover"
               />
               <div className="ml-3">
