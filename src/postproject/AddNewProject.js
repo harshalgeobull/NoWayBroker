@@ -54,17 +54,39 @@ const AddNewProject = () => {
   const [backup, setBackup] = useState('');
   const [securitySystem, setSecuritySystem] = useState('');
   const [description, setDescription] = useState('');
-  const [amenities, setAmenities] = useState('');
   const [coverImage, setCoverImage] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
   const [video, setVideo] = useState(null);
+  const [videoFile, setVideoFile] = useState(null);
   const videoInputRef = useRef(null);
   const [videoSource, setVideoSource] = useState("Youtube Video");
   const [videoURL, setVideoURL] = useState("");
   const [virtualTourLink, setVirtualTourLink] = useState("");
   const history = useHistory();
   const [mapCenter, setMapCenter] = useState({ lat: 18.5204, lng: 73.8567 });
+  const [amenitiesList, setAmenitiesList] = useState([]);
+  const calendarRef = useRef(null); // Reference to the input field
+  const possessionStartRef = useRef(null); // Reference for the Possession Starts input field
 
+  const handlePossessionStartChange = (e) => {
+    setPossessionStart(e.target.value);
+  };
+
+  const openPossessionStartCalendar = () => {
+    if (possessionStartRef.current) {
+      possessionStartRef.current.showPicker();
+    }
+  };
+
+  const handleDateChange = (e) => {
+    setLaunchDate(e.target.value);
+  };
+
+  const openCalendar = () => {
+    if (calendarRef.current) {
+      calendarRef.current.showPicker();
+    }
+  };
 
   const steps = [
     "Basic Info",
@@ -92,6 +114,7 @@ const AddNewProject = () => {
   const [selectedAmenities, setSelectedAmenities] = useState([]);
 
   const toggleAmenity = (amenity) => {
+    console.log("Clicked Amenity:", amenity);
     setSelectedAmenities((prev) =>
       prev.includes(amenity)
         ? prev.filter((item) => item !== amenity)
@@ -99,23 +122,26 @@ const AddNewProject = () => {
     );
   };
 
-  const amenitiesList = [
-    "Air Conditioning",
-    "Lawn",
-    "Refrigerator",
-    "Washer",
-    "Amenities Name",
-    "Dryer",
-    "Microwave",
-    "Swimming Pool",
-    "Gym",
-    "Amenities Name",
-    "Outdoor Shower",
-    "TV Cable",
-    "Lawn",
-    "Washer",
-    "Amenities Name",
-  ];
+
+  useEffect(() => {
+    const fetchAmenities = async () => {
+      try {
+        const response = await axios.post(
+          "http://13.127.244.70:4444/cust_api/get_amenities"
+        );
+        if (response.data.status === 1) {
+          setAmenitiesList(response.data.data);
+        } else {
+          console.error("Failed to fetch amenities");
+        }
+      } catch (error) {
+        console.error("Error fetching amenities:", error);
+      }
+    };
+
+    fetchAmenities();
+  }, []);
+
 
   const [formData, setFormData] = useState({
     step1: {},
@@ -138,39 +164,18 @@ const AddNewProject = () => {
 
   const [currentStepData, setCurrentStepData] = useState({});
 
+  const [fileData, setFileData] = useState([]);
+
   const handleDelete = (index) => {
-    const updatedImages = images.filter((_, i) => i !== index);
-    setImages(updatedImages);
+    setImages((prev) => prev.filter((_, i) => i !== index));
+    setFileData((prev) => prev.filter((_, i) => i !== index));
   };
+
 
 
   const imageInputRef = useRef(null);
 
   const [images, setImages] = useState([]);
-
-  const handleImageUpload = (e) => {
-    const files = Array.from(e.target.files);
-    const maxSize = 10 * 1024 * 1024; // 10MB
-
-    const validFiles = [];
-    let oversizeFound = false;
-
-    files.forEach((file) => {
-      if (file.size <= maxSize) {
-        validFiles.push(URL.createObjectURL(file));
-      } else {
-        oversizeFound = true;
-      }
-    });
-
-    if (oversizeFound) {
-      toast.error("One or more images are larger than 10MB. Please upload smaller files.");
-    }
-
-    if (validFiles.length) {
-      setImages((prev) => [...prev, ...validFiles]);
-    }
-  };
 
   const imageInputRef2 = useRef(null);
 
@@ -180,18 +185,22 @@ const AddNewProject = () => {
     const maxImages = 5;
 
     let oversizeFound = false;
+    let oversizedFiles = [];
     let newImages = [];
+    let newFiles = []; // <-- for original file objects
 
     for (let file of files) {
       if (file.size > maxSize) {
         oversizeFound = true;
+        oversizedFiles.push(file.name);
       } else {
-        newImages.push(URL.createObjectURL(file));
+        newImages.push(URL.createObjectURL(file));  // for preview
+        newFiles.push(file);                        // for backend upload
       }
     }
 
     if (oversizeFound) {
-      toast.error("One or more images are larger than 10MB. Please upload smaller files.");
+      toast.error(`The following images are larger than 10MB: ${oversizedFiles.join(', ')}`);
     }
 
     if (images.length + newImages.length > maxImages) {
@@ -200,7 +209,12 @@ const AddNewProject = () => {
     }
 
     setImages((prev) => [...prev, ...newImages]);
+    setFileData((prev) => [...prev, ...newFiles]);
+
+    e.target.value = '';
   };
+
+
 
   const handleVideoUpload = (e) => {
     const file = e.target.files[0];
@@ -217,11 +231,17 @@ const AddNewProject = () => {
     }
 
     setVideo(URL.createObjectURL(file));
+    setVideoFile(file);
   };
 
   const handleVideoDelete = () => {
     setVideo(null);
   };
+
+  const handelCoverImageDelete = () => {
+    setCoverImage(null);
+  };
+
 
   const handlePlanImageUpload = (e, index) => {
     const file = e.target.files[0];
@@ -237,27 +257,55 @@ const AddNewProject = () => {
   };
 
 
-  // step 2
+  const handleProjectChange = (index, key, value) => {
+    const updatedProjects = [...projects];
+    updatedProjects[index][key] = value;
+    setProjects(updatedProjects);
+  };
+
+
   const [projects, setProjects] = useState([
     {
       price: "",
-      bhk: "1",
+      bhk: "",
       area: "",
-      areaIn: "Sq.ft",
-      areaType: "Carpet Area",
-      image: null,
+      areaIn: "",
+      areaType: "",
+      image: "",
     },
   ]);
 
+  // 2. Handle Add New Empty Property  
   const handleAdd = () => {
-    setProjects([...projects, {
-      price: "",
-      bhk: "1",
-      area: "",
-      areaIn: "Sq.ft",
-      areaType: "Carpet Area",
-      image: null,
-    }]);
+    console.log("Projects:", projects);
+
+    // Check if all fields are filled for each project
+    const isValid = projects.every(project =>
+      project.price &&
+      project.bhk &&
+      project.area &&
+      project.areaIn &&
+      project.areaType &&
+      project.image
+    );
+
+    if (!isValid) {
+      toast.error("Please fill all fields before adding a new unit!");
+      return;
+    }
+
+    // If all projects are valid, add a new empty project
+    setProjects((prev) => [
+      ...prev,
+      {
+        price: "",
+        bhk: "",
+        area: "",
+        areaIn: "",
+        areaType: "",
+        image: "",
+      },
+    ]);
   };
 
 
@@ -266,8 +314,8 @@ const AddNewProject = () => {
     setProjects(projects.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = async () => {
 
+  const handleSubmit = async () => {
     if (!userId) {
       toast.error("You must be logged in to submit a project.");
       return;
@@ -275,7 +323,7 @@ const AddNewProject = () => {
 
     const formData = new FormData();
 
-    // Collect project data
+    // 1. Collect basic project data
     const projectData = {
       user_id: userId,
       user_type: user_type,
@@ -314,57 +362,149 @@ const AddNewProject = () => {
       electrical: electrical,
       backup: backup,
       security_system: securitySystem,
+      virtual_tour_availability: virtualTourLink ? "Yes" : "No",
       project_description: description,
       amenities: selectedAmenities,
-      cover_image: coverImage,
-      property_video: videoUrl,
       video_url: videoUrl,
       video_url_type: "YouTube",
     };
 
+    console.log("Form data before appending:", projectData);
 
     Object.entries(projectData).forEach(([key, value]) => {
-      formData.append(key, value);
-    });
-
-    // Append unit details
-    projects.forEach((unit, index) => {
-      formData.append(`unit_price_${index}`, unit.price);
-      formData.append(`unit_bhk_${index}`, unit.bhk);
-      formData.append(`unit_area_${index}`, unit.area);
-      formData.append(`unit_area_in_${index}`, unit.areaIn);
-      formData.append(`unit_area_type_${index}`, unit.areaType);
-
-      if (unit.image) {
-        formData.append(`unit_image_${index}`, unit.image);
+      if (value) {
+        formData.append(key, value);
       }
     });
 
-    // Append project images
-    images.forEach((img, idx) => {
-      if (img.file) {
-        formData.append(`project_image_${idx}`, img.file);
-      }
-    });
 
-    // Append user ID if available
-    if (userId) {
-      formData.append("user_id", userId);
+
+    // 3. Append cover image
+    if (coverImage instanceof File) {
+      formData.append("cover_image", coverImage);
+    }
+
+    // 4. Append video file (if available)
+    if (videoFile) {
+      formData.append("property_video", videoFile);
+    }
+
+    // 5. Append virtual tour link (if available)
+    if (virtualTourLink) {
+      console.log("Appending virtual tour link:", virtualTourLink);
+      formData.append("virtual_tour_availability", "Yes");
     }
 
     try {
+      // 6. Submit main project
       const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/post_project`, {
         method: "POST",
         body: formData,
       });
 
-      const data = await res.json();
-      toast.success("Project Added Successful...")
-      history.push("/add_new_project");
-      console.log("Success:", data);
-    } catch (err) {
-      console.error("Error:", err);
-      toast.error("Error:", err)
+      const projectData = await res.json();
+      const project_id = projectData?.data?._id;
+
+      // 7. Submit project units
+      const filledProjects = projects.filter(
+        (p) => p.price && p.bhk && p.area && p.areaIn && p.areaType && p.image
+      );
+
+      let unitsSuccess = 0;
+      let unitsFailure = 0;
+
+      if (filledProjects.length > 0) {
+        for (let idx = 0; idx < filledProjects.length; idx++) {
+          const unit = filledProjects[idx];
+          const unitsFormData = new FormData();
+
+          unitsFormData.append("project_id", project_id);
+          unitsFormData.append("price", unit.price);
+          unitsFormData.append("bhk", unit.bhk);
+          unitsFormData.append("area", unit.area);
+          unitsFormData.append("area_in", unit.areaIn);
+          unitsFormData.append("area_type", unit.areaType);
+
+          if (unit.image instanceof File) {
+            unitsFormData.append("image", unit.image);
+          }
+
+          try {
+            const unitsRes = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_project_property`, {
+              method: "POST",
+              body: unitsFormData,
+            });
+
+            const unitsData = await unitsRes.json();
+
+            if (unitsRes.ok) {
+              unitsSuccess++;
+            } else {
+              unitsFailure++;
+              console.error(`Units upload error for unit ${idx + 1}:`, unitsData);
+            }
+          } catch (error) {
+            unitsFailure++;
+            console.error(`Error uploading unit ${idx + 1}:`, error);
+          }
+        }
+
+        // After all units are processed
+        if (unitsSuccess > 0) {
+          toast.success(`${unitsSuccess} unit(s) added successfully.`);
+        }
+        if (unitsFailure > 0) {
+          toast.error(`${unitsFailure} unit(s) failed to add.`);
+        }
+      } else {
+        toast.error("No valid projects found to submit.");
+      }
+
+      // 8. Submit project property images
+      let imagesSuccess = 0;
+      let imagesFailure = 0;
+
+      for (let i = 0; i < fileData.length; i++) {
+        const propertyImagesFormData = new FormData();
+        propertyImagesFormData.append("project_id", project_id);
+        propertyImagesFormData.append("project_image", fileData[i]);
+
+        try {
+          const propertyImagesRes = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_project_images`, {
+            method: "POST",
+            body: propertyImagesFormData,
+          });
+
+          const propertyImagesData = await propertyImagesRes.json();
+
+          if (propertyImagesRes.ok) {
+            imagesSuccess++;
+          } else {
+            imagesFailure++;
+            console.error(`Failed to upload image ${i + 1}:`, propertyImagesData);
+          }
+        } catch (error) {
+          imagesFailure++;
+          console.error(`Error uploading image ${i + 1}:`, error);
+        }
+      }
+
+      // After all images are processed
+      if (imagesSuccess > 0) {
+        toast.success(`${imagesSuccess} image(s) uploaded successfully.`);
+      }
+      if (imagesFailure > 0) {
+        toast.error(`${imagesFailure} image(s) failed to upload.`);
+      }
+
+
+
+      // 9. Redirect to dashboard
+      toast.success("Project Data Uploaded successfully.")
+      history.push("/dashboard");
+    } catch (error) {
+      console.error("Error submitting project:", error);
+      toast.error("An unexpected error occurred. Please try again.");
     }
   };
 
@@ -389,6 +529,7 @@ const AddNewProject = () => {
       if (types.includes("postal_code")) setZipCode(comp.long_name);
     }
   };
+
 
 
   return (
@@ -439,7 +580,7 @@ const AddNewProject = () => {
                     placeholder="Enter Name"
                     value={projectName}
                     onChange={(e) => setProjectName(e.target.value)}
-                    className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-purple-500"
+                    className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                   />
                 </div>
 
@@ -542,7 +683,7 @@ const AddNewProject = () => {
                             placeholder="Enter Address"
                             value={address}
                             onChange={(e) => setAddress(e.target.value)}
-                            className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500"
+                            className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                           />
                         </Autocomplete>
                       </LoadScript>
@@ -605,17 +746,13 @@ const AddNewProject = () => {
 
                     <div>
                       <label className="text-gray-700 font-medium">City</label>
-                      <select
+                      <input
+                        type="text"
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
-                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500">
-                        <option value="">Select City</option>
-                        <option value="Nashik">Nashik</option>
-                        <option value="Pune">Pune</option>
-                        <option value="Mumbai">Mumbai</option>
-                        <option value="Chennai">Chennai</option>
-                        <option value="Bangalore">Bangalore</option>
-                      </select>
+                        placeholder="Enter City"
+                        className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                      />
                     </div>
 
                     {/* Zip Code */}
@@ -626,7 +763,7 @@ const AddNewProject = () => {
                         placeholder="Zip"
                         value={zipCode}
                         onChange={(e) => setZipCode(e.target.value)}
-                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500"
+                        className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                       />
                     </div>
                   </div>
@@ -643,7 +780,7 @@ const AddNewProject = () => {
                     Project Details
                   </h2>
                   <p className="text-gray-500">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                    Enter and manage essential information related to your property project.
                   </p>
                 </div>
 
@@ -659,14 +796,10 @@ const AddNewProject = () => {
                       </label>
                       <input
                         type="text"
-                        value={project.price}
-                        onChange={(e) => {
-                          const updatedProjects = [...projects];
-                          updatedProjects[index].price = e.target.value;
-                          setProjects(updatedProjects);
-                        }}
+                        value={projects[index].price}
+                        onChange={(e) => handleProjectChange(index, "price", e.target.value)}
                         placeholder="Rs."
-                        className="border p-2 mt-1 rounded-md w-full text-gray-700"
+                        className="border p-2 mt-1 rounded-md w-full text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                       />
                       <div className="flex items-center p-1 mt-4 space-x-1 bg-pink-100 rounded-lg">
                         <span className="text-purple-500">✨</span>
@@ -693,8 +826,9 @@ const AddNewProject = () => {
                           updatedProjects[index].bhk = e.target.value;
                           setProjects(updatedProjects);
                         }}
-                        className="border p-2 rounded-md w-full text-gray-700">
-                        {[1, 2, 3, 4, 5].map((num) => (
+                        className="border p-2 mt-1 rounded-md w-full text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none">
+                        <option value="">Select BHK Type</option>
+                        {[1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6].map((num) => (
                           <option
                             key={num}
                             value={num}
@@ -703,6 +837,9 @@ const AddNewProject = () => {
                             {num}
                           </option>
                         ))}
+                        <option value="6+" selected={project.bhk === "6+"}>
+                          6+
+                        </option>
                       </select>
                     </div>
 
@@ -720,25 +857,34 @@ const AddNewProject = () => {
                           updatedProjects[index].area = e.target.value;
                           setProjects(updatedProjects);
                         }}
-                        className="border p-2 rounded-md w-full text-gray-700"
+                        className="border p-2 mt-1 rounded-md w-full text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                       />
                     </div>
 
                     {/* Area In */}
                     <div className="w-full">
-                      <label
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Area In
+                      </label>
+                      <select
                         value={project.areaIn}
                         onChange={(e) => {
                           const updatedProjects = [...projects];
-                          updatedProjects[index].areaIn = e.target.value;
+                          if (updatedProjects[index]) {
+                            updatedProjects[index].areaIn = e.target.value;
+                            console.log("Updated project at index:", updatedProjects[index]);
+                          } else {
+                            console.error("Index out of bounds:", index);
+                          }
                           setProjects(updatedProjects);
-                        }} className="block text-sm font-medium text-gray-700 mb-1">
-                        Area In
-                      </label>
-                      <select className="border p-2 rounded-md w-full text-gray-700">
-                        <option value="Sq.ft">Sq.ft</option>
-                        <option value="Sq.m">Sq.m</option>
+                        }}
+                        className="border p-2 mt-1 rounded-md w-full text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                      >
+                        <option value="">Select Area In</option>
+                        <option value="Sq Ft">Sq.Ft</option>
+                        <option value="Sq Yd">Sq Yd</option>
                         <option value="Acre">Acre</option>
+                        <option value="Sq M">Sq M</option>
                       </select>
                     </div>
 
@@ -754,10 +900,12 @@ const AddNewProject = () => {
                           updatedProjects[index].areaType = e.target.value;
                           setProjects(updatedProjects);
                         }}
-                        className="border p-2 rounded-md w-full text-gray-700">
+                        className="border p-2 mt-1 rounded-md w-full text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none">
+                        <option value="">Select Area Type</option>
                         <option value="Carpet Area">Carpet Area</option>
                         <option value="Built-up Area">Built-up Area</option>
-                        <option value="Super Built-up Area">Super Built-up Area</option>
+                        <option value="Saleable Area">Saleable Area</option>
+                        <option value="Plot Area">Plot Area</option>
                       </select>
                     </div>
 
@@ -837,7 +985,7 @@ const AddNewProject = () => {
                     More Details
                   </h2>
                   <p className="text-gray-500">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                    Comprehensive overview covering scale, financials, features, timeline, and compliance of the project
                   </p>
                 </div>
 
@@ -875,25 +1023,28 @@ const AddNewProject = () => {
                       Configurations
                     </label>
                     <input
-                      type="text"
-                      value={configurations}
-                      onChange={(e) => setConfigurations(e.target.value)}
+                       type="text"
+                       value={configurations}
+                       onChange={(e) => setConfigurations(e.target.value)}
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
 
+
                   {/* Launch Date */}
                   <div className="relative">
-                    <label className="block text-gray-700 font-medium mb-2">
-                      Launch Date
-                    </label>
+                    <label className="block text-gray-700 font-medium mb-2">Launch Date</label>
                     <input
+                      ref={calendarRef}
                       type="date"
                       value={launchDate}
-                      onChange={(e) => setLaunchDate(e.target.value)}
+                      onChange={handleDateChange}
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
-                    <span className="absolute top-11 right-4 text-purple-600">
+                    <span
+                      className="absolute top-11 right-4 text-purple-600 cursor-pointer"
+                      onClick={openCalendar}
+                    >
                       📅
                     </span>
                   </div>
@@ -904,12 +1055,16 @@ const AddNewProject = () => {
                       Possession Starts
                     </label>
                     <input
+                      ref={possessionStartRef}
                       type="date"
                       value={possessionStart}
-                      onChange={(e) => setPossessionStart(e.target.value)}
+                      onChange={handlePossessionStartChange}
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
-                    <span className="absolute top-11 right-4 text-purple-600">
+                    <span
+                      className="absolute top-11 right-4 text-purple-600 cursor-pointer"
+                      onClick={openPossessionStartCalendar}
+                    >
                       📅
                     </span>
                   </div>
@@ -949,7 +1104,7 @@ const AddNewProject = () => {
                     Floor
                   </h2>
                   <p className="text-gray-500">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                    Detailed layout insights focusing on spatial arrangement and interior specifications.
                   </p>
                 </div>
 
@@ -1016,7 +1171,7 @@ const AddNewProject = () => {
                     Walls
                   </h2>
                   <p className="text-gray-500">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                    Overview of surface finishes and treatments enhancing the interior aesthetics.
                   </p>
                 </div>
 
@@ -1070,7 +1225,7 @@ const AddNewProject = () => {
                     Ceilings
                   </h2>
                   <p className="text-gray-500">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                    Details of overhead finishes contributing to overall interior ambiance.
                   </p>
                 </div>
 
@@ -1089,7 +1244,7 @@ const AddNewProject = () => {
                     />
                   </div>
 
-                  {/* Servant Room */}ceiling
+                  {/* Servant Room */}
                   <div>
                     <label className="block text-gray-700 font-medium mb-2">
                       Servant Room
@@ -1111,7 +1266,7 @@ const AddNewProject = () => {
                     Counters
                   </h2>
                   <p className="text-gray-500">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                    Details on materials and finishes for kitchen and toilet countertops.
                   </p>
                 </div>
 
@@ -1139,7 +1294,7 @@ const AddNewProject = () => {
                     Fittings/Fixtures
                   </h2>
                   <p className="text-gray-500">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                    Details of kitchen, toilet, and servant room fittings and fixtures.
                   </p>
                 </div>
 
@@ -1180,7 +1335,8 @@ const AddNewProject = () => {
                     Door and Window
                   </h2>
                   <p className="text-gray-500">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                    Door and Window:
+                    Details of internal doors and external glazing used in the property, enhancing aesthetic appeal and functionality.
                   </p>
                 </div>
 
@@ -1221,7 +1377,7 @@ const AddNewProject = () => {
                     Electrical
                   </h2>
                   <p className="text-gray-500">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                    Details on electrical installations, including power systems and backup solutions ensuring reliability and efficiency.
                   </p>
                 </div>
 
@@ -1262,7 +1418,7 @@ const AddNewProject = () => {
                     Security System
                   </h2>
                   <p className="text-gray-500">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                    Details regarding the security infrastructure, including surveillance systems, alarms, and other safety measures for enhanced protection.
                   </p>
                 </div>
 
@@ -1290,7 +1446,7 @@ const AddNewProject = () => {
                     Project Info
                   </h2>
                   <p className="text-gray-500">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                    Details about the project, including an overview and description that provides insight into the project's purpose, goals, and unique aspects.
                   </p>
                 </div>
 
@@ -1320,7 +1476,7 @@ const AddNewProject = () => {
                 <div>
                   <h2 className="text-2xl text-gray-900">Amenities</h2>
                   <p className="text-gray-500 mt-1">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                    This section allows users to select available amenities for the project, with dynamically updated checkboxes to represent selected features.
                   </p>
                 </div>
 
@@ -1333,8 +1489,8 @@ const AddNewProject = () => {
                     >
                       <input
                         type="checkbox"
-                        checked={selectedAmenities.includes(amenity)}
-                        onChange={() => toggleAmenity(amenity)}
+                        checked={selectedAmenities.includes(amenity._id)}
+                        onChange={() => toggleAmenity(amenity._id)}
                         className="form-checkbox h-5 w-5 text-purple-600 border-gray-300 focus:ring-purple-500"
                       />
                       <span
@@ -1343,7 +1499,7 @@ const AddNewProject = () => {
                           : ""
                           }`}
                       >
-                        {amenity}
+                        {amenity.amenity_name}
                       </span>
                     </label>
                   ))}
@@ -1363,37 +1519,62 @@ const AddNewProject = () => {
                       Upload property cover photo
                     </h2>
                     <p className="text-gray-500 mt-1">
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                      This step allows users to upload cover photo.
                     </p>
-                    <div className="border-dashed border-2 border-gray-300 rounded-lg p-6 flex flex-col items-center mt-4">
-                      <div className="text-gray-400 text-8xl">
-                        <MdOutlineDriveFolderUpload />
-                      </div>
-                      <p className="text-gray-500 mt-2">
-                        Drag and Drop Image Or
-                      </p>
-                      <button
-                        onClick={() => imageInputRef.current.click()}
-                        className="mt-2 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
-                      >
-                        + Add Photos
-                      </button>
-                      <p className="text-xs text-gray-400 mt-2 text-center">
-                        Property listing with more than 5 images get 3x more
-                        views.
-                        <br />
-                        Accepted formats: .jpg, .gif, .bmp, .png | Max size:
-                        10MB
-                      </p>
+                    <div className="border-dashed border-2 border-gray-300 rounded-lg p-6 flex flex-col items-center mt-4 relative">
+                      {coverImage ? (
+                        <div className="relative w-full">
+                          {/* Uploaded Image */}
+                          <img
+                            src={URL.createObjectURL(coverImage)}
+                            alt="Uploaded Preview"
+                            className="w-full h-64 object-cover rounded-md"
+                          />
+                          {/* Delete Button */}
+                          <button
+                            onClick={handelCoverImageDelete}
+                            className="absolute top-2 right-2 bg-black bg-opacity-50 p-1 rounded-full"
+                          >
+                            <Trash className="text-white w-4 h-4" />
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          {/* Upload Section (only visible when no image) */}
+                          <div className="text-gray-400 text-8xl">
+                            <MdOutlineDriveFolderUpload />
+                          </div>
+
+                          <p className="text-gray-500 mt-2">
+                            Drag and Drop Imag or Upload
+                          </p>
+
+                          <button
+                            onClick={() => imageInputRef.current.click()}
+                            className="mt-2 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
+                          >
+                            + Add Photos
+                          </button>
+
+                          <p className="text-xs text-gray-400 mt-2 text-center">
+                            Property listing with more than 5 images get 3x more views.
+                            <br />
+                            Accepted formats: .jpg, .gif, .bmp, .png | Max size: 10MB
+                          </p>
+                        </>
+                      )}
+
+                      {/* Hidden Input (always present) */}
                       <input
                         type="file"
+                        name="cover_image"
                         accept="image/*"
-                        multiple
                         ref={imageInputRef}
-                        onChange={handleImageUpload}
+                        onChange={(e) => setCoverImage(e.target.files[0])}
                         className="hidden"
                       />
                     </div>
+
                   </div>
 
                   {/* Upload Video Section */}
@@ -1403,7 +1584,7 @@ const AddNewProject = () => {
 
                       <h2 className="text-xl  text-gray-900">Upload Video</h2>
                       <p className="text-gray-500 mt-1">
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                        This step allows users to upload videos.
                       </p>
                       {video ? (
                         <div className="relative">
@@ -1442,7 +1623,7 @@ const AddNewProject = () => {
 
                       <h2 className="text-xl  text-gray-900">Video Option</h2>
                       <p className="text-gray-500 mt-1">
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                        This step allows users to upload video UR.
                       </p>
                       <div className="mt-4 flex gap-4">
                         <div className="w-1/2">
@@ -1450,11 +1631,11 @@ const AddNewProject = () => {
                           <select
                             value={videoSource}
                             onChange={(e) => setVideoSource(e.target.value)}
-                            className="border-gray-300 border-1 p-2 rounded-md w-full focus:ring-purple-500 focus:border-purple-500"
+                            className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                           >
-                            <option>Youtube Video</option>
-                            <option>Vimeo</option>
-                            <option>Other</option>
+                            <option value="YouTube">YouTube</option>
+                            <option value="Vimeo">Vimeo</option>
+                            <option value="Other">Other</option>
                           </select>
                         </div>
 
@@ -1465,7 +1646,7 @@ const AddNewProject = () => {
                             // placeholder="Enter Video URL"
                             value={videoURL}
                             onChange={(e) => setVideoURL(e.target.value)}
-                            className="border-gray-300 border-1 p-2 rounded-md w-full focus:ring-purple-500 focus:border-purple-500"
+                            className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                           />
                         </div>
                       </div>
@@ -1482,7 +1663,7 @@ const AddNewProject = () => {
                       Upload photos of your property
                     </h2>
                     <p className="text-gray-500 mt-1">
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                      This step allows users to uploading additional images.
                     </p>
 
                     {/* Drag & Drop Area */}
@@ -1491,7 +1672,7 @@ const AddNewProject = () => {
                         <MdOutlineDriveFolderUpload />
                       </div>
                       <p className="text-gray-700 mt-2">
-                        Drag and Drop Image Or
+                        Drag and Drop Image Or Uploaded.
                       </p>
                       <button
                         onClick={() => imageInputRef2.current.click()}
@@ -1536,32 +1717,34 @@ const AddNewProject = () => {
                     </div>
                   </div>
 
-                  {/* Upload Video Section */}
-                  <div className="flex flex-col gap-6 ">
+                  {/* Virtual Tour Section */}
+                  <div className="flex flex-col gap-6">
                     <div className="bg-white rounded-xl p-6 border-1 border-gray-200">
                       {/* Heading */}
                       <h2 className="text-xl font-semibold text-gray-900">
                         Virtual Tour
                       </h2>
                       <p className="text-gray-500 mt-1">
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit
+                        This step allows users to indicate if a virtual tour is available for the property.
                       </p>
 
                       {/* Label */}
                       <label className="block text-gray-700 font-medium mt-4">
-                        Virtual Tour
+                        Is Virtual Tour Available?
                       </label>
 
-                      {/* Input Field */}
-                      <input
-                        type="text"
-                        placeholder="Enter virtual tour link..."
+                      {/* Dropdown for Yes/No */}
+                      <select
                         value={virtualTourLink}
                         onChange={(e) => setVirtualTourLink(e.target.value)}
                         className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-                      />
+                      >
+                        <option value="yes">Yes</option>
+                        <option value="no">No</option>
+                      </select>
                     </div>
                   </div>
+
                 </div>
               </div>
             </>
