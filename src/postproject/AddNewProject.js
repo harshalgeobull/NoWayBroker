@@ -510,23 +510,56 @@ const AddNewProject = () => {
 
   const handlePlaceChanged = () => {
     const place = autoCompleteRef.current.getPlace();
-    if (!place.geometry) return;
+    if (!place || !place.geometry) return;
 
     const lat = place.geometry.location.lat();
     const lng = place.geometry.location.lng();
     setMapCenter({ lat, lng });
-    setLatitude(lat);  // Save latitude
-    setLongitude(lng); // Save longitude
+    setLatitude(lat);
+    setLongitude(lng);
 
-    setAddress(place.formatted_address || "");
+    const formattedAddress = place.formatted_address || "";
+    setAddress(formattedAddress);
 
-    const addressComponents = place.address_components;
+    const addressComponents = place.address_components || [];
+    let zip = "";
+    console.log("Address Components:", addressComponents); // 🔍 Debug
+
     for (let comp of addressComponents) {
       const types = comp.types;
       if (types.includes("country")) setCountry(comp.long_name);
       if (types.includes("administrative_area_level_1")) setState(comp.long_name);
       if (types.includes("locality")) setCity(comp.long_name);
-      if (types.includes("postal_code")) setZipCode(comp.long_name);
+      if (types.includes("postal_code")) {
+        zip = comp.long_name;
+        setZipCode(zip);
+      }
+    }
+
+    // Fallback: extract ZIP from alternative fields like "sublocality" or regex
+    if (!zip) {
+      for (let comp of addressComponents) {
+        if (
+          comp.types.includes("sublocality") ||
+          comp.types.includes("neighborhood") ||
+          comp.types.includes("route")
+        ) {
+          const match = comp.long_name.match(/\b\d{5,6}\b/);
+          if (match) {
+            zip = match[0];
+            setZipCode(zip);
+            break;
+          }
+        }
+      }
+    }
+
+    // Final fallback: regex on full address
+    if (!zip && formattedAddress) {
+      const match = formattedAddress.match(/\b\d{5,6}\b/);
+      if (match) {
+        setZipCode(match[0]);
+      }
     }
   };
 
@@ -760,7 +793,7 @@ const AddNewProject = () => {
                       <label className="text-gray-700 font-medium">Zip</label>
                       <input
                         type="text"
-                        placeholder="Zip"
+                        placeholder="Zip Code"
                         value={zipCode}
                         onChange={(e) => setZipCode(e.target.value)}
                         className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
@@ -1023,9 +1056,9 @@ const AddNewProject = () => {
                       Configurations
                     </label>
                     <input
-                       type="text"
-                       value={configurations}
-                       onChange={(e) => setConfigurations(e.target.value)}
+                      type="text"
+                      value={configurations}
+                      onChange={(e) => setConfigurations(e.target.value)}
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1074,12 +1107,15 @@ const AddNewProject = () => {
                     <label className="block text-gray-700 font-medium mb-2">
                       Construction Status
                     </label>
-                    <input
-                      type="text"
+                    <select
                       value={constructionStatus}
                       onChange={(e) => setConstructionStatus(e.target.value)}
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
-                    />
+                    >
+                      <option value="">Select Status</option>
+                      <option value="Completed">Completed</option>
+                      <option value="Ongoing">Ongoing</option>
+                    </select>
                   </div>
 
                   {/* RERA ID */}
