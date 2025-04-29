@@ -40,7 +40,6 @@ const ProjectDetail = () => {
   const [longitude, setLongitude] = useState(0);
   const [latitude, setLatitude] = useState(0);
   const [projectDetails, setProjectDetails] = useState({});
-  
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -79,13 +78,11 @@ const ProjectDetail = () => {
             configurations:
               result.data?.project_details?.construction_status || "N/A",
             rera_id: result.data?.project_details?.rera_id || "N/A",
-
           };
 
           if (result.data.project_details) {
             setProjectDetails(result.data.project_details);
           }
-          
 
           const pd = result.data.project_details;
           setLatitude(pd.latitude);
@@ -143,8 +140,6 @@ const ProjectDetail = () => {
 
     fetchProjectDetails();
   }, [projectId]);
-
-
 
   // Update Filtered Properties when selectedBHK or selectedFloorPlan changes
   useEffect(() => {
@@ -228,96 +223,94 @@ const ProjectDetail = () => {
     }
   }, [projectId]);
 
+  // for send Enquiry 'add_property_enquiry' api
 
+  const [name, setName] = useState("");
+  const [message, setMessage] = useState("");
+  const [contactNumber, setContactNumber] = useState("");
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-   // for send Enquiry 'add_property_enquiry' api
- 
-   const [name, setName] = useState("");
-   const [message, setMessage] = useState("");
-   const [contactNumber, setContactNumber] = useState("");
-   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
-   const [isLoggedIn, setIsLoggedIn] = useState(false);
- 
-   // Existing useEffect (on mount)
-   useEffect(() => {
-     const mobileNumber = sessionStorage.getItem("Mobile_Number");
-     if (mobileNumber) {
-       setContactNumber(mobileNumber);
-     }
-   }, []);
- 
-   //  New useEffect to check sessionStorage and update contact number after login
-   useEffect(() => {
-     let interval;
- 
-     if (isLoginModalOpen === false && !contactNumber) {
-       interval = setInterval(() => {
-         const mobileNumber = sessionStorage.getItem("Mobile_Number");
-         if (mobileNumber) {
-           setContactNumber(mobileNumber);
-           clearInterval(interval); // Stop checking once we have it
-         }
-       }, 500); // Check every 500ms
-     }
- 
-     return () => clearInterval(interval); // Cleanup
-   }, [isLoginModalOpen, contactNumber]);
- 
-   // Handle Enquiry Form submission
-   const handleEnquirySubmit = async (e) => {
-     e.preventDefault();
- 
-     const accessToken = sessionStorage.getItem("accessToken");
- 
-     if (!accessToken) {
-       setIsLoginModalOpen(true);
-       return;
-     }
- 
-     const enquiryData = {
-       project_id: projectDetails?._id,
-       user_id: projectDetails?.user_id,
-       customer_id: accessToken,
-       name,
-       contact_number: contactNumber,
-       message,
-     };
- 
-     try {
-       const response = await axios.post(
-         `${process.env.REACT_APP_API_URL}/cust_api/add_project_enquiry`,
-         enquiryData
-       );
- 
-       if (response.data.status) {
-         toast.success("Enquiry sent successfully!");
-         setName("");
-         setMessage("");
-       } else {
-         toast.error("Failed to send enquiry!");
-       }
-     } catch (error) {
-       toast.error("Something went wrong!");
-     }
-   };
- 
-   // Trigger login modal on input if not logged in
-   const handleFieldChange = () => {
-     const accessToken = sessionStorage.getItem("accessToken");
-     if (!accessToken) {
-       setIsLoginModalOpen(true);
-     }
-   };
- 
-   const handleLoginSuccess = () => {
-     const mobileNumber = sessionStorage.getItem("Mobile_Number");
-     if (mobileNumber) {
-       setIsLoggedIn(true);
-       setContactNumber(mobileNumber);
-       setIsLoginModalOpen(false);
-     }
-   } 
+  // Existing useEffect (on mount)
+  useEffect(() => {
+    const mobileNumber = sessionStorage.getItem("Mobile_Number");
+    if (mobileNumber) {
+      setContactNumber(mobileNumber);
+    }
+  }, []);
+
+  //  New useEffect to check sessionStorage and update contact number after login
+  useEffect(() => {
+    let interval;
+
+    if (isLoginModalOpen === false && !contactNumber) {
+      interval = setInterval(() => {
+        const mobileNumber = sessionStorage.getItem("Mobile_Number");
+        if (mobileNumber) {
+          setContactNumber(mobileNumber);
+          clearInterval(interval); // Stop checking once we have it
+        }
+      }, 500); // Check every 500ms
+    }
+
+    return () => clearInterval(interval); // Cleanup
+  }, [isLoginModalOpen, contactNumber]);
+
+  // Handle Enquiry Form submission
+  const handleEnquirySubmit = async (e) => {
+    e.preventDefault();
+
+    const accessToken = sessionStorage.getItem("accessToken");
+
+    if (!accessToken) {
+      setIsLoginModalOpen(true);
+      return;
+    }
+
+    const enquiryData = {
+      project_id: projectDetails?._id,
+      user_id: projectDetails?.user_id,
+      customer_id: accessToken,
+      name,
+      contact_number: contactNumber,
+      message,
+    };
+
+    try {
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/add_project_enquiry`,
+        enquiryData
+      );
+
+      if (response.data.status) {
+        toast.success("Enquiry sent successfully!");
+        setName("");
+        setMessage("");
+      } else {
+        toast.error("Failed to send enquiry!");
+      }
+    } catch (error) {
+      toast.error("Something went wrong!");
+    }
+  };
+
+  // Trigger login modal on input if not logged in
+  const handleFieldChange = () => {
+    const accessToken = sessionStorage.getItem("accessToken");
+    if (!accessToken) {
+      setIsLoginModalOpen(true);
+    }
+  };
+
+  const handleLoginSuccess = () => {
+    const mobileNumber = sessionStorage.getItem("Mobile_Number");
+    if (mobileNumber) {
+      setIsLoggedIn(true);
+      setContactNumber(mobileNumber);
+      setIsLoginModalOpen(false);
+    }
+  };
 
   return (
     <div className="max-w-full px-4 md:px-16 mx-auto">
@@ -336,11 +329,11 @@ const ProjectDetail = () => {
               ? ""
               : projects[0]?.project_details?.total_project_size &&
                 projects[0]?.project_details?.average_project_price
-                ? `₹${Math.round(
+              ? `₹${Math.round(
                   parseInt(projects[0].project_details.average_project_price) /
-                  parseInt(projects[0].project_details.total_project_size)
+                    parseInt(projects[0].project_details.total_project_size)
                 )} per sqft`
-                : ""}
+              : ""}
           </p>
         </div>
 
@@ -416,11 +409,11 @@ const ProjectDetail = () => {
                 <span className="ml-1">
                   {projects[0]?.project_details?.possession_start
                     ? new Date(
-                      projects[0].project_details.possession_start
-                    ).toLocaleString("default", {
-                      month: "short",
-                      year: "numeric",
-                    })
+                        projects[0].project_details.possession_start
+                      ).toLocaleString("default", {
+                        month: "short",
+                        year: "numeric",
+                      })
                     : "Jun, 2030"}
                 </span>
               </p>
@@ -462,43 +455,61 @@ const ProjectDetail = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 h-auto md:h-[550px]">
         <div className="col-span-2 grid grid-cols-1 md:grid-cols-1 gap-1">
           <div className="flex flex-col md:flex-row gap-2 mt-6">
-            {/* Left Side - Main Image (60%) */}
+            {/* Left Side - Main Image */}
             <div className="md:basis-[60%]">
               <img
-                src={projects[0]?.project_details?.cover_image }
+                src={projects[0]?.project_details?.cover_image}
                 alt="Main"
                 className="rounded-2xl w-full h-64 md:h-[390px] object-cover"
               />
             </div>
 
-            {/* Right Side - Sub Images (40%) */}
+            {/* Right Side - Other Images or Message */}
             <div className="md:basis-[40%] flex flex-col justify-start gap-2 px-2">
-              <img
-                src={`${process.env.REACT_APP_API_URL}${images[1]?.image}`}
-                alt="Sub"
-                className="rounded-2xl w-full h-32 md:h-48 object-cover"
-              />
-              <div
-                className="relative cursor-pointer"
-                onClick={() => setShowAllImages(true)}
-              >
-                <img
-                  src={`${process.env.REACT_APP_API_URL}${images[2]?.image}`}
-                  alt="Sub"
-                  className="rounded-2xl w-full h-32 md:h-48 object-cover"
-                />
-                <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
-                  +{images.length - 3} View All
-                </div>
-              </div>
+              {images.filter(
+                (img) => img.image !== projects[0]?.project_details?.cover_image
+              ).length > 0 ? (
+                <>
+                  {images
+                    .filter(
+                      (img) =>
+                        img.image !== projects[0]?.project_details?.cover_image
+                    )
+                    .slice(0, 2)
+                    .map((img, idx) => (
+                      <div
+                        key={idx}
+                        className={idx === 1 ? "relative cursor-pointer" : ""}
+                        onClick={
+                          idx === 1 ? () => setShowAllImages(true) : undefined
+                        }
+                      >
+                        <img
+                          src={`${process.env.REACT_APP_API_URL}${img.image}`}
+                          alt={`Sub ${idx + 1}`}
+                          className="rounded-2xl w-full h-32 md:h-48 object-cover"
+                        />
+                        {idx === 1 && images.length > 3 && (
+                          <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
+                            +{images.length - 3} View All
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                </>
+              ) : (
+                <p className="text-gray-500 text-lg text-center mt-4">
+                  No images available for this project.
+                </p>
+              )}
             </div>
           </div>
-
 
           {/* About Property Section */}
           <div className="bg-white shadow-md mt-4 rounded-2xl p-4">
             <h3 className="text-xl font-bold text-gray-700">
-              About {projects[0]?.project_details?.project_name || "the Property"}
+              About{" "}
+              {projects[0]?.project_details?.project_name || "the Property"}
             </h3>
             <p className="text-lg text-gray-600 mt-2">
               {projects[0]?.project_details?.project_description ||
@@ -524,11 +535,17 @@ const ProjectDetail = () => {
                 ["Project Size", projects[0]?.overview?.project_size],
                 ["Launch Date", projects[0]?.overview?.launch_date],
                 ["Avg Price", projects[0]?.overview?.avg_price],
-                ["Possessions Starts", projects[0]?.overview?.possession_starts],
+                [
+                  "Possessions Starts",
+                  projects[0]?.overview?.possession_starts,
+                ],
                 ["Configurations", projects[0]?.overview?.configurations],
                 ["RERA ID", projects[0]?.overview?.rera_id],
               ].map(([key, value], index) => (
-                <div key={index} className="flex justify-start p-2 border-gray-200">
+                <div
+                  key={index}
+                  className="flex justify-start p-2 border-gray-200"
+                >
                   <span className="text-gray-500 w-1/2">{key}</span>
                   <span
                     className={
@@ -550,17 +567,22 @@ const ProjectDetail = () => {
 
             {/* BHK Buttons */}
             <div className="flex flex-wrap gap-4 text-lg mt-4">
-              {[...new Set(projects[0]?.project_properties?.map((item) => item.bhk))].map((bhk) => (
+              {[
+                ...new Set(
+                  projects[0]?.project_properties?.map((item) => item.bhk)
+                ),
+              ].map((bhk) => (
                 <button
                   key={bhk}
                   onClick={() => {
                     setSelectedBHK(bhk);
                     setSelectedFloorPlan(null); // Reset on BHK change
                   }}
-                  className={`${selectedBHK === bhk
-                    ? "bg-purple-50 text-purple-600"
-                    : "bg-gray-100"
-                    } border px-4 py-2 rounded-lg`}
+                  className={`${
+                    selectedBHK === bhk
+                      ? "bg-purple-50 text-purple-600"
+                      : "bg-gray-100"
+                  } border px-4 py-2 rounded-lg`}
                 >
                   {bhk} BHK
                   <br />₹{" "}
@@ -584,10 +606,11 @@ const ProjectDetail = () => {
                       <p
                         key={idx}
                         onClick={() => setSelectedFloorPlan(item.area)}
-                        className={`cursor-pointer ${item.area === selectedFloorPlan
-                          ? "text-purple-600 underline"
-                          : "text-gray-400"
-                          }`}
+                        className={`cursor-pointer ${
+                          item.area === selectedFloorPlan
+                            ? "text-purple-600 underline"
+                            : "text-gray-400"
+                        }`}
                       >
                         {item.area} {item.area_in}
                       </p>
@@ -640,7 +663,8 @@ const ProjectDetail = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-lg mt-4">
               {displayedAmenities.map((amenity, index) => (
                 <p key={index} className="flex items-center text-lg">
-                  <PiCricketThin className="text-black text-lg mr-2" /> {amenity}
+                  <PiCricketThin className="text-black text-lg mr-2" />{" "}
+                  {amenity}
                 </p>
               ))}
             </div>
@@ -665,12 +689,18 @@ const ProjectDetail = () => {
             "Electrical",
             "Security System",
           ].map((section, index) => (
-            <div key={index} className="bg-whitev text-lg shadow-sm mt-4 rounded-lg p-4">
+            <div
+              key={index}
+              className="bg-whitev text-lg shadow-sm mt-4 rounded-lg p-4"
+            >
               <h3 className="text-xl font-bold">{section}</h3>
               <div className="grid grid-cols-1  text-lg md:grid-cols-2 gap-y-2 text-gray-700 mt-4">
                 {(projects[0]?.finishingData[section] || []).map(
                   ([key, value], i) => (
-                    <div key={i} className="flex justify-start p-2 border-gray-200">
+                    <div
+                      key={i}
+                      className="flex justify-start p-2 border-gray-200"
+                    >
                       <span className="text-gray-500 w-1/2">{key}</span>
                       <span className="font-semibold">{value || "N/A"}</span>
                     </div>
@@ -694,109 +724,106 @@ const ProjectDetail = () => {
           </div>
         </div>
         {/* Right Side Contact Form with Increased Height */}
-          <div className="flex flex-col pt-4">
-            <div className="bg-white shadow-lg rounded-2xl p-4 justify-center sticky top-0">
-              <h3 className="text-xl font-semibold">Contact Details</h3>
-              <div className="flex items-center space-x-6 my-6 border-b-2 border-black">
-                <img
-                  src="/image/dev1.avif"
-                  alt="Agent"
-                  className="w-16 h-16 rounded-full"
-                />
-                <span className="text-lg font-semibold">Augusta Silva</span>
-              </div>
-              <form onSubmit={handleEnquirySubmit}>
-                <input
-                  type="text"
-                  placeholder="Name"
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                    handleFieldChange();
-                  }}
-                  className="w-full border p-3 rounded-md mb-3 text-lg"
-                  required
-                />
-                <input
-                  type="text"
-                  placeholder="Phone Number"
-                  value={contactNumber}
-                  readOnly
-                  className="w-full border p-3 rounded-md mb-3 text-lg"
-                />
-                <textarea
-                  placeholder="Message"
-                  value={message}
-                  onChange={(e) => {
-                    setMessage(e.target.value);
-                    handleFieldChange();
-                  }}
-                  className="w-full border p-3 rounded-md mb-3 py-4 text-lg"
-                  required
-                ></textarea>
-                <button
-                  type="submit"
-                  className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3"
-                >
-                  Send an Enquiry
-                </button>
-              </form>
+        <div className="flex flex-col pt-4">
+          <div className="bg-white shadow-lg rounded-2xl p-4 justify-center sticky top-0">
+            <h3 className="text-xl font-semibold">Contact Details</h3>
+            <div className="flex items-center space-x-6 my-6 border-b-2 border-black">
+              <img
+                src="/image/dev1.avif"
+                alt="Agent"
+                className="w-16 h-16 rounded-full"
+              />
+              <span className="text-lg font-semibold">Augusta Silva</span>
             </div>
-
-            {/* Modals */}
-            {isLoggedIn ? (
-              <div>Welcome, {contactNumber}</div> // Display logged-in content
-            ) : (
-              <>
-                <Login1
-                  isOpen={isLoginModalOpen}
-                  onClose={() => setIsLoginModalOpen(false)}
-                  onSwitchToSignUp={() => {
-                    setIsLoginModalOpen(false);
-                    setIsSignUpModalOpen(true); // Open sign-up modal
-                  }}
-                  onLoginSuccess={handleLoginSuccess} // Pass the callback to Login1 component
-                />
-                <SignUp1
-                  isOpen={isSignUpModalOpen}
-                  onClose={() => setIsSignUpModalOpen(false)}
-                  onSwitchToLogin={() => {
-                    setIsSignUpModalOpen(false);
-                    setIsLoginModalOpen(true); // Open login modal
-                  }}
-                />
-              </>
-            )}
+            <form onSubmit={handleEnquirySubmit}>
+              <input
+                type="text"
+                placeholder="Name"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  handleFieldChange();
+                }}
+                className="w-full border p-3 rounded-md mb-3 text-lg"
+                required
+              />
+              <input
+                type="text"
+                placeholder="Phone Number"
+                value={contactNumber}
+                readOnly
+                className="w-full border p-3 rounded-md mb-3 text-lg"
+              />
+              <textarea
+                placeholder="Message"
+                value={message}
+                onChange={(e) => {
+                  setMessage(e.target.value);
+                  handleFieldChange();
+                }}
+                className="w-full border p-3 rounded-md mb-3 py-4 text-lg"
+                required
+              ></textarea>
+              <button
+                type="submit"
+                className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3"
+              >
+                Send an Enquiry
+              </button>
+            </form>
           </div>
+
+          {/* Modals */}
+          {isLoggedIn ? (
+            <div>Welcome, {contactNumber}</div> // Display logged-in content
+          ) : (
+            <>
+              <Login1
+                isOpen={isLoginModalOpen}
+                onClose={() => setIsLoginModalOpen(false)}
+                onSwitchToSignUp={() => {
+                  setIsLoginModalOpen(false);
+                  setIsSignUpModalOpen(true); // Open sign-up modal
+                }}
+                onLoginSuccess={handleLoginSuccess} // Pass the callback to Login1 component
+              />
+              <SignUp1
+                isOpen={isSignUpModalOpen}
+                onClose={() => setIsSignUpModalOpen(false)}
+                onSwitchToLogin={() => {
+                  setIsSignUpModalOpen(false);
+                  setIsLoginModalOpen(true); // Open login modal
+                }}
+              />
+            </>
+          )}
+        </div>
       </div>
 
-
       {/* Modal for Viewing All Images */}
-      {
-        showAllImages && (
-          <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center">
-            <div className="bg-white p-6 rounded-lg w-11/12 h-5/6 overflow-auto">
-              <button
-                className="absolute top-4 right-4 text-white text-3xl"
-                onClick={() => setShowAllImages(false)}
-              >
-                ×
-              </button>
-              <h2 className="text-2xl font-semibold mb-4">Gallery</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                {images.map((img, index) => (
-                  <img
-                    key={img._id || index}
-                    src={`${process.env.REACT_APP_API_URL}${img.image}`}
-                    alt={`Gallery ${index}`}
-                    className="w-full h-48 object-cover rounded-lg"
-                  />
-                ))}
-              </div>
+      {showAllImages && (
+        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center">
+          <div className="bg-white p-6 rounded-lg w-11/12 h-5/6 overflow-auto">
+            <button
+              className="absolute top-4 right-4 text-white text-3xl"
+              onClick={() => setShowAllImages(false)}
+            >
+              ×
+            </button>
+            <h2 className="text-2xl font-semibold mb-4">Gallery</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              {images.map((img, index) => (
+                <img
+                  key={img._id || index}
+                  src={`${process.env.REACT_APP_API_URL}${img.image}`}
+                  alt={`Gallery ${index}`}
+                  className="w-full h-48 object-cover rounded-lg"
+                />
+              ))}
             </div>
           </div>
-        )
-      }
+        </div>
+      )}
       {/* Other Projects Section Start */}
       <div className="bg-white py-4 rounded-2xl mt-8">
         <div className="flex flex-col md:flex-row items-center justify-between px-4">
@@ -804,7 +831,9 @@ const ProjectDetail = () => {
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
               View other Projects
             </h2>
-            <p className="text-gray-500 text-base">Go from browsing to buying</p>
+            <p className="text-gray-500 text-base">
+              Go from browsing to buying
+            </p>
           </div>
 
           <div className="flex items-center gap-5 mt-4 md:mt-0">
@@ -882,7 +911,7 @@ const ProjectDetail = () => {
         </Slider>
       </div>
       {/* Other Projects Section End */}
-    </div >
+    </div>
   );
 };
 
