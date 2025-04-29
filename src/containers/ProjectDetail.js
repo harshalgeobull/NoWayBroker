@@ -13,6 +13,9 @@ import "slick-carousel/slick/slick-theme.css";
 import { IoCloseCircleOutline } from "react-icons/io5";
 import { useHistory } from "react-router-dom";
 import { useParams } from "react-router-dom";
+import Login1 from "../auth/Login1";
+import SignUp1 from "../auth/SignUp1";
+import { toast } from "react-toastify";
 
 const ProjectDetail = () => {
   // const [showAllImages, setShowAllImages] = useState(false);
@@ -36,6 +39,8 @@ const ProjectDetail = () => {
   const [isOpen, setIsOpen] = useState(false); // For image popup (if needed)
   const [longitude, setLongitude] = useState(0);
   const [latitude, setLatitude] = useState(0);
+  const [projectDetails, setProjectDetails] = useState({});
+  
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -74,7 +79,13 @@ const ProjectDetail = () => {
             configurations:
               result.data?.project_details?.construction_status || "N/A",
             rera_id: result.data?.project_details?.rera_id || "N/A",
+
           };
+
+          if (result.data.project_details) {
+            setProjectDetails(result.data.project_details);
+          }
+          
 
           const pd = result.data.project_details;
           setLatitude(pd.latitude);
@@ -132,6 +143,8 @@ const ProjectDetail = () => {
 
     fetchProjectDetails();
   }, [projectId]);
+
+
 
   // Update Filtered Properties when selectedBHK or selectedFloorPlan changes
   useEffect(() => {
@@ -215,6 +228,96 @@ const ProjectDetail = () => {
     }
   }, [projectId]);
 
+
+
+   // for send Enquiry 'add_property_enquiry' api
+ 
+   const [name, setName] = useState("");
+   const [message, setMessage] = useState("");
+   const [contactNumber, setContactNumber] = useState("");
+   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
+   const [isLoggedIn, setIsLoggedIn] = useState(false);
+ 
+   // Existing useEffect (on mount)
+   useEffect(() => {
+     const mobileNumber = sessionStorage.getItem("Mobile_Number");
+     if (mobileNumber) {
+       setContactNumber(mobileNumber);
+     }
+   }, []);
+ 
+   //  New useEffect to check sessionStorage and update contact number after login
+   useEffect(() => {
+     let interval;
+ 
+     if (isLoginModalOpen === false && !contactNumber) {
+       interval = setInterval(() => {
+         const mobileNumber = sessionStorage.getItem("Mobile_Number");
+         if (mobileNumber) {
+           setContactNumber(mobileNumber);
+           clearInterval(interval); // Stop checking once we have it
+         }
+       }, 500); // Check every 500ms
+     }
+ 
+     return () => clearInterval(interval); // Cleanup
+   }, [isLoginModalOpen, contactNumber]);
+ 
+   // Handle Enquiry Form submission
+   const handleEnquirySubmit = async (e) => {
+     e.preventDefault();
+ 
+     const accessToken = sessionStorage.getItem("accessToken");
+ 
+     if (!accessToken) {
+       setIsLoginModalOpen(true);
+       return;
+     }
+ 
+     const enquiryData = {
+       project_id: projectDetails?._id,
+       user_id: projectDetails?.user_id,
+       customer_id: accessToken,
+       name,
+       contact_number: contactNumber,
+       message,
+     };
+ 
+     try {
+       const response = await axios.post(
+         `${process.env.REACT_APP_API_URL}/cust_api/add_project_enquiry`,
+         enquiryData
+       );
+ 
+       if (response.data.status) {
+         toast.success("Enquiry sent successfully!");
+         setName("");
+         setMessage("");
+       } else {
+         toast.error("Failed to send enquiry!");
+       }
+     } catch (error) {
+       toast.error("Something went wrong!");
+     }
+   };
+ 
+   // Trigger login modal on input if not logged in
+   const handleFieldChange = () => {
+     const accessToken = sessionStorage.getItem("accessToken");
+     if (!accessToken) {
+       setIsLoginModalOpen(true);
+     }
+   };
+ 
+   const handleLoginSuccess = () => {
+     const mobileNumber = sessionStorage.getItem("Mobile_Number");
+     if (mobileNumber) {
+       setIsLoggedIn(true);
+       setContactNumber(mobileNumber);
+       setIsLoginModalOpen(false);
+     }
+   } 
 
   return (
     <div className="max-w-full px-4 md:px-16 mx-auto">
@@ -362,7 +465,7 @@ const ProjectDetail = () => {
             {/* Left Side - Main Image (60%) */}
             <div className="md:basis-[60%]">
               <img
-                src={`${process.env.REACT_APP_API_URL}${images[0]?.image}`}
+                src={projects[0]?.project_details?.cover_image }
                 alt="Main"
                 className="rounded-2xl w-full h-64 md:h-[390px] object-cover"
               />
@@ -447,7 +550,7 @@ const ProjectDetail = () => {
 
             {/* BHK Buttons */}
             <div className="flex flex-wrap gap-4 text-lg mt-4">
-              {["2", "3", "4"].map((bhk) => (
+              {[...new Set(projects[0]?.project_properties?.map((item) => item.bhk))].map((bhk) => (
                 <button
                   key={bhk}
                   onClick={() => {
@@ -591,21 +694,80 @@ const ProjectDetail = () => {
           </div>
         </div>
         {/* Right Side Contact Form with Increased Height */}
-        <div className="flex flex-col pt-4">
-          <div className="bg-white shadow-lg rounded-2xl p-4 justify-center sticky top-0">
-            <h3 className="text-xl font-semibold">Contact Details</h3>
-            <div className="flex items-center space-x-6 my-6 border-b-2 border-black">
-              <img src="/image/dev1.avif" alt="Agent" className="w-16 h-16 rounded-full" />
-              <span className="text-lg font-semibold">Augusta Silva</span>
+          <div className="flex flex-col pt-4">
+            <div className="bg-white shadow-lg rounded-2xl p-4 justify-center sticky top-0">
+              <h3 className="text-xl font-semibold">Contact Details</h3>
+              <div className="flex items-center space-x-6 my-6 border-b-2 border-black">
+                <img
+                  src="/image/dev1.avif"
+                  alt="Agent"
+                  className="w-16 h-16 rounded-full"
+                />
+                <span className="text-lg font-semibold">Augusta Silva</span>
+              </div>
+              <form onSubmit={handleEnquirySubmit}>
+                <input
+                  type="text"
+                  placeholder="Name"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    handleFieldChange();
+                  }}
+                  className="w-full border p-3 rounded-md mb-3 text-lg"
+                  required
+                />
+                <input
+                  type="text"
+                  placeholder="Phone Number"
+                  value={contactNumber}
+                  readOnly
+                  className="w-full border p-3 rounded-md mb-3 text-lg"
+                />
+                <textarea
+                  placeholder="Message"
+                  value={message}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    handleFieldChange();
+                  }}
+                  className="w-full border p-3 rounded-md mb-3 py-4 text-lg"
+                  required
+                ></textarea>
+                <button
+                  type="submit"
+                  className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3"
+                >
+                  Send an Enquiry
+                </button>
+              </form>
             </div>
-            <form>
-              <input type="text" placeholder="Name" className="w-full border p-3 rounded-md mb-3 text-lg" />
-              <input type="text" placeholder="Phone Number" className="w-full border p-3 rounded-md mb-3 text-lg" />
-              <textarea placeholder="Message" className="w-full border p-3 rounded-md mb-3 py-4 text-lg"></textarea>
-              <button className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3">Send an Enquiry</button>
-            </form>
+
+            {/* Modals */}
+            {isLoggedIn ? (
+              <div>Welcome, {contactNumber}</div> // Display logged-in content
+            ) : (
+              <>
+                <Login1
+                  isOpen={isLoginModalOpen}
+                  onClose={() => setIsLoginModalOpen(false)}
+                  onSwitchToSignUp={() => {
+                    setIsLoginModalOpen(false);
+                    setIsSignUpModalOpen(true); // Open sign-up modal
+                  }}
+                  onLoginSuccess={handleLoginSuccess} // Pass the callback to Login1 component
+                />
+                <SignUp1
+                  isOpen={isSignUpModalOpen}
+                  onClose={() => setIsSignUpModalOpen(false)}
+                  onSwitchToLogin={() => {
+                    setIsSignUpModalOpen(false);
+                    setIsLoginModalOpen(true); // Open login modal
+                  }}
+                />
+              </>
+            )}
           </div>
-        </div>
       </div>
 
 

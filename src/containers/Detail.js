@@ -14,8 +14,8 @@ import { faVideo } from "@fortawesome/free-solid-svg-icons";
 import { AiOutlineGlobal } from "react-icons/ai";
 import { FaRulerCombined } from "react-icons/fa";
 import { faChair } from "@fortawesome/free-solid-svg-icons";
-import { MdOutlineBedroomParent } from 'react-icons/md';
-import { AiOutlineUser } from 'react-icons/ai';
+import { MdOutlineBedroomParent } from "react-icons/md";
+import { AiOutlineUser } from "react-icons/ai";
 import { PiShareNetworkLight } from "react-icons/pi";
 import axios from "axios";
 import { Link } from "react-router-dom";
@@ -25,17 +25,21 @@ import "slick-carousel/slick/slick-theme.css";
 import "../styles/RecommendedProperties.css";
 import { BsHouseDoorFill, BsArrowsFullscreen } from "react-icons/bs";
 import { faShareNodes } from "@fortawesome/free-solid-svg-icons";
-import { CiHeart } from "react-icons/ci";
+import { useHistory } from "react-router-dom"; // import for routing
 import { PiCubeFocus } from "react-icons/pi";
-
+import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { FiUser } from "react-icons/fi";
+import Login1 from "../auth/Login1";
+import SignUp1 from "../auth/SignUp1";
 
 const defaultImage = "/image/appstore.png";
 
-const Detail = () => {
-  const [showAllImages, setShowAllImages] = useState(false);
+const Detail = ({ propertyData }) => {
+  // const [showAllImages, setShowAllImages] = useState(false);
   const [savedProperties, setSavedProperties] = useState([]);
   const [properties, setProperties] = useState([]);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  // const [isLoggedIn, setIsLoggedIn] = useState(false);
   const sliderRef = useRef(null);
   const [currentShareUrl1, setcurrentShareUrl1] = useState("");
 
@@ -192,34 +196,154 @@ const Detail = () => {
     }
   };
 
+  // for the image section with 'get_property_detail' api
 
-  const allAmenities = [
-    "Air Conditioning",
-    "Lawn",
-    "Refrigerator",
-    "Dryer",
-    "Microwave",
-    "Swimming Pool",
-    "Gym",
-    "Outdoor Shower",
-    "TV Cable",
-    "Washer",
-    "Parking",
-    "Security",
-    "Balcony",
-    "WiFi",
-    "Elevator",
-    "Fireplace",
-    "Spa",
-    "Jacuzzi",
-    "CCTV",
-  ];
-
+  const { _id } = useParams();
+  const [aboutPropertyText, setAboutPropertyText] = useState("");
+  const [propertyDetails, setPropertyDetails] = useState({});
   const [showAll, setShowAll] = useState(false);
+  const [allAmenities, setAllAmenities] = useState([]);
   const visibleAmenities = showAll ? allAmenities : allAmenities.slice(0, 8);
 
+  const [propertyImages, setPropertyImages] = useState([]);
+  const [showAllImages, setShowAllImages] = useState(false);
+  const [longitude, setLongitude] = useState(0);
+  const [latitude, setLatitude] = useState(0);
 
+  useEffect(() => {
+    axios
+      .post(`${process.env.REACT_APP_API_URL}/cust_api/get_property_details`, {
+        property_id: _id,
+      })
+      .then((res) => {
+        if (res.data?.data?.property_images?.length > 0) {
+          setPropertyImages(res.data.data.property_images);
+        } else {
+          setPropertyImages([]);
+        }
 
+        // ✅ Fetch and set amenities dynamically
+        if (res.data?.data?.amenities?.length > 0) {
+          setAllAmenities(res.data.data.amenities);
+        } else {
+          setAllAmenities([]);
+        }
+
+        if (res.data?.data?.property_details?.property_description) {
+          setAboutPropertyText(
+            res.data.data.property_details.property_description
+          );
+        } else {
+          setAboutPropertyText("");
+        }
+
+        if (res.data?.data?.property_details) {
+          setPropertyDetails(res.data.data.property_details);
+        } else {
+          setPropertyDetails({});
+        }
+
+        const pd = res.data.data.property_details;
+        setLatitude(pd.latitude);
+        setLongitude(pd.longitude);
+      })
+      .catch((err) => {
+        console.error("Error fetching property details", err);
+        setPropertyImages([]);
+        setAllAmenities([]);
+      });
+  }, [_id]);
+
+  // for send Enquiry 'add_property_enquiry' api
+
+  const [name, setName] = useState("");
+  const [message, setMessage] = useState("");
+  const [contactNumber, setContactNumber] = useState("");
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  // Existing useEffect (on mount)
+  useEffect(() => {
+    const mobileNumber = sessionStorage.getItem("Mobile_Number");
+    if (mobileNumber) {
+      setContactNumber(mobileNumber);
+    }
+  }, []);
+
+  //  New useEffect to check sessionStorage and update contact number after login
+  useEffect(() => {
+    let interval;
+
+    if (isLoginModalOpen === false && !contactNumber) {
+      interval = setInterval(() => {
+        const mobileNumber = sessionStorage.getItem("Mobile_Number");
+        if (mobileNumber) {
+          setContactNumber(mobileNumber);
+          clearInterval(interval); // Stop checking once we have it
+        }
+      }, 500); // Check every 500ms
+    }
+
+    return () => clearInterval(interval); // Cleanup
+  }, [isLoginModalOpen, contactNumber]);
+
+  // Handle Enquiry Form submission
+  const handleEnquirySubmit = async (e) => {
+    e.preventDefault();
+
+    const accessToken = sessionStorage.getItem("accessToken");
+    const userType = sessionStorage.getItem("user_type");
+
+    if (!accessToken) {
+      setIsLoginModalOpen(true);
+      return;
+    }
+
+    const enquiryData = {
+      property_id: propertyDetails?._id,
+      user_id: propertyDetails?.user_id,
+      customer_id: accessToken,
+      name,
+      user_type: userType,
+      contact_number: contactNumber,
+      message,
+    };
+
+    try {
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/add_property_enquiry`,
+        enquiryData
+      );
+
+      if (response.data.status) {
+        toast.success("Enquiry sent successfully!");
+        setName("");
+        setMessage("");
+      } else {
+        toast.error("Failed to send enquiry!");
+      }
+    } catch (error) {
+      toast.error("Something went wrong!");
+    }
+  };
+
+  // Trigger login modal on input if not logged in
+  const handleFieldChange = () => {
+    const accessToken = sessionStorage.getItem("accessToken");
+    if (!accessToken) {
+      setIsLoginModalOpen(true);
+    }
+  };
+
+  const handleLoginSuccess = () => {
+    const mobileNumber = sessionStorage.getItem("Mobile_Number");
+    if (mobileNumber) {
+      setIsLoggedIn(true);
+      setContactNumber(mobileNumber);
+      setIsLoginModalOpen(false);
+    }
+  };
 
   return (
     <>
@@ -228,23 +352,42 @@ const Detail = () => {
         <div className="bg-purple-50 shadow-sm rounded-lg p-2 mb-4 w-full h-auto relative">
           <div className="absolute top-4 right-4 flex items-center space-x-4">
             <p className="text-3xl font-bold text-purple-600 flex mt-5 items-center">
-              <FaRupeeSign className="mr-2" /> 84.5 Lacs
+              <FaRupeeSign className="mr-2" />{" "}
+              {propertyDetails?.property_price
+                ? `${(propertyDetails.property_price / 100000).toFixed(1)} Lacs`
+                : "Price N/A"}
             </p>
           </div>
-          <h2 className="text-3xl font-normal ml-6 mt-2">2 BHK 880 Sq-ft Flat For Sale</h2>
-          <p className="text-xl text-gray-700 font-bold ml-6">Andheri West, Mumbai</p>
+          <h2 className="text-3xl font-normal ml-6 mt-2">
+            {propertyDetails?.bhk_type || "BHK Info N/A"}{" "}
+            {propertyDetails?.carpet_area
+              ? `${propertyDetails.carpet_area} Sq-ft`
+              : ""}{" "}
+            Flat For Sale
+          </h2>
+          <p className="text-xl text-gray-700 font-bold ml-6">
+            {propertyDetails?.city_name || "City Name N/A"}
+          </p>
           <div className="flex items-center space-x-8 mt-6 ml-5">
             <div className="flex items-center space-x-2">
               <FaBed className="text-purple-600 text-2xl" />
-              <span className="text-lg font-bold">2 BHK</span>
+              <span className="text-lg font-bold">
+                {propertyDetails?.bhk_type || "N/A"}
+              </span>
             </div>
             <div className="flex items-center space-x-2">
               <FaRulerCombined className="text-purple-600 text-2xl" />
-              <span className="text-lg font-bold">1550 sqft</span>
+              <span className="text-lg font-bold">
+                {propertyDetails?.area
+                  ? `${propertyDetails.area} sqft`
+                  : "Area N/A"}
+              </span>
             </div>
             <div className="flex items-center space-x-2 ">
               <FaBath className="text-purple-600 text-2xl" />
-              <span className="text-lg font-bold">2 Bathroom</span>
+              <span className="text-lg font-bold">
+                {propertyDetails?.bathroom || "N/A"} Bathroom
+              </span>
             </div>
           </div>
           <div className="flex justify-end mt-6 space-x-4">
@@ -270,55 +413,90 @@ const Detail = () => {
           <div className="col-span-2 grid grid-cols-1 md:grid-cols-1 gap-1">
             {/* Image Section */}
             <div className="flex flex-col md:flex-row gap-2 mt-6">
-              {/* Left Side - Main Image (60%) */}
+              {/* Left Side - Main Image (Always shown) */}
               <div className="md:basis-[60%]">
                 <img
-                  src="/image/bgbg1.jpg"
-                  alt="Living Room"
+                  src={propertyDetails.cover_image}
+                  alt="Main"
                   className="rounded-2xl w-full h-48 md:h-[400px] object-cover"
                 />
               </div>
 
-              {/* Right Side - Small Images (40%) */}
+              {/* Right Side - Other Images or Message */}
               <div className="md:basis-[40%] flex flex-col justify-start gap-2 px-2">
-                {/* First Small Image */}
-                <img
-                  src="/image/bgbg2.jpg"
-                  alt="Room"
-                  className="rounded-2xl w-full h-50 object-cover"
-                />
-
-                {/* View All Section */}
-                <div className="relative cursor-pointer" onClick={() => setShowAllImages(true)}>
-                  <img
-                    src="/image/bgbg1.jpg"
-                    alt="Room"
-                    className="rounded-2xl w-full h-48 object-cover"
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
-                    +10 View All
-                  </div>
-                </div>
+                {propertyImages.filter(
+                  (img) => img.image !== propertyDetails.cover_image
+                ).length > 0 ? (
+                  <>
+                    {propertyImages
+                      .filter(
+                        (img) => img.image !== propertyDetails.cover_image
+                      )
+                      .slice(0, 2)
+                      .map((img, idx) => (
+                        <div
+                          key={idx}
+                          className={idx === 1 ? "relative cursor-pointer" : ""}
+                          onClick={
+                            idx === 1 ? () => setShowAllImages(true) : undefined
+                          }
+                        >
+                          <img
+                            src={img.image}
+                            alt={`Room ${idx + 1}`}
+                            className="rounded-2xl w-full h-48 object-cover"
+                          />
+                          {idx === 1 && propertyImages.length > 3 && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
+                              +{propertyImages.length - 2} View All
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                  </>
+                ) : (
+                  <p className="text-gray-500 text-lg text-center mt-4">
+                    No images available for this property.
+                  </p>
+                )}
               </div>
             </div>
-
 
             {/* Add the Overview Component Below */}
             <div className="bg-white shadow-sm rounded-lg w-full p-4">
               <h3 className="text-3xl font-semibold mb-4">Overview</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 text-[18px]">
                 {[
-                  ["Area (sq ft)", "600 sqft"],
-                  ["Status", "Ready to Move"],
-                  ["Developer", "Lak and Hanware Realty LLP"],
-                  ["Additional Rooms", "1 Store Room"],
-                  ["Project", "The Residency"],
-                  ["Facing", "East"],
-                  ["Floor", "12 (Out of 20 Floors)"],
-                  ["Lifts", "2"],
-                  ["Transaction Type", "Resale"]
+                  [
+                    "Area",
+                    `${propertyDetails?.area || "-"} ${
+                      propertyDetails?.area_in || ""
+                    }`,
+                  ],
+                  ["Status", propertyDetails?.available_status || "-"],
+                  ["Developer", "Lak and Hanware Realty LLP"], //  Developer not available in response, keeping static
+                  [
+                    "Additional Rooms",
+                    propertyDetails?.additional_rooms || "-",
+                  ],
+                  ["Project", propertyDetails?.property_name || "-"],
+                  ["Facing", propertyDetails?.facing || "-"],
+                  [
+                    "Floor",
+                    propertyDetails?.property_floor
+                      ? `${propertyDetails.property_floor} (Out of ${propertyDetails.total_floor} Floors)`
+                      : "-",
+                  ],
+                  ["Lifts", propertyDetails?.lift_availability || "-"],
+                  [
+                    "Transaction Type",
+                    propertyDetails?.property_category_type || "-",
+                  ],
                 ].map(([key, value], index) => (
-                  <div key={index} className="flex justify-start p-2 border-gray-200">
+                  <div
+                    key={index}
+                    className="flex justify-start p-2 border-gray-200"
+                  >
                     <span className="text-gray-500 w-1/2">{key}</span>
                     <span>{value}</span>
                   </div>
@@ -330,16 +508,50 @@ const Detail = () => {
             <div className="bg-white shadow-sm mt-4 rounded-lg p-2 w-full">
               <h3 className="text-3xl font-semibold ml-4">More Details</h3>
               <div className="grid grid-cols-1 gap-4 mt-4 text-[18px] text-black ml-6">
-                <p><span className="text-gray-500">Price:</span> <span className="ml-28">₹1.95 Cr | ₹9,75,000 |</span> Registration Charges ₹5,000 Monthly</p>
-                <p><span className="text-gray-500">Booking Amount:</span> <span className="ml-6">₹2 Lac</span></p>
-                <p><span className="text-gray-500">RERA ID:</span> <span className="ml-24">P51800004331</span></p>
-                <p><span className="text-gray-500">Address:</span><span className="ml-24">SV Road, Andheri West, Mumbai - Western Mumbai, Maharashtra, 400064</span></p>
-                <p><span className="text-gray-500">Landmarks:</span> <span className="ml-20">DN Nagar Metro Station</span></p>
-                <p><span className="text-gray-500">Furnishing:</span>  <span className="ml-20">Unfurnished</span></p>
-                <p><span className="text-gray-500">Flooring:</span>  <span className="ml-24">Wooden, Marble, Granite</span></p>
+                <p>
+                  <span className="text-gray-500">Price:</span>{" "}
+                  <span className="ml-28">
+                    ₹{propertyDetails?.property_price} | ₹
+                    {propertyDetails?.maintenance_cost} |{" "}
+                  </span>
+                  Registration Charges ₹{propertyDetails?.maintenance_cost}{" "}
+                  Monthly
+                </p>
+                <p>
+                  <span className="text-gray-500">Booking Amount:</span>{" "}
+                  <span className="ml-6">
+                    ₹{propertyDetails?.custom_deposit_amount}
+                  </span>
+                </p>
+                <p>
+                  <span className="text-gray-500">RERA ID:</span>{" "}
+                  <span className="ml-24">{propertyDetails?.property_no}</span>
+                </p>
+                <p>
+                  <span className="text-gray-500">Address:</span>
+                  <span className="ml-24">
+                    {propertyDetails?.address}, {propertyDetails?.city_name},{" "}
+                    {propertyDetails?.state}, {propertyDetails?.zip_code}
+                  </span>
+                </p>
+                <p>
+                  <span className="text-gray-500">Landmarks:</span>{" "}
+                  <span className="ml-20">
+                    {propertyDetails?.landmarks || "Not Available"}
+                  </span>
+                </p>
+                <p>
+                  <span className="text-gray-500">Furnishing:</span>{" "}
+                  <span className="ml-20">
+                    {propertyDetails?.furnished_type}
+                  </span>
+                </p>
+                <p>
+                  <span className="text-gray-500">Flooring:</span>{" "}
+                  <span className="ml-24">{propertyDetails?.flooring}</span>
+                </p>
               </div>
             </div>
-
 
             {/* Amenities Section */}
             <div className="bg-white shadow-sm mt-4 rounded-lg p-3 w-full">
@@ -347,7 +559,7 @@ const Detail = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1 mt-4 ml-4 text-[18px]">
                 {visibleAmenities.map((amenity, index) => (
                   <p key={index} className="flex items-center">
-                    <span className="mr-2">•</span> {amenity}
+                    <span className="mr-2">•</span> {amenity.name}
                   </p>
                 ))}
               </div>
@@ -361,26 +573,25 @@ const Detail = () => {
               )}
             </div>
 
-
             {/* About Property Section */}
             <div className="bg-white shadow-sm mt-4 rounded-2xl p-3 h-auto md:h-[250px] w-full">
-              <h2 className="text-ml font-bold text-gray-700 justify-center ml-4">About property</h2>
+              <h2 className="text-ml font-bold text-gray-700 justify-center ml-4">
+                About property
+              </h2>
               <p className="mt-3 text-gray-700 justify-center ml-4 text-[18px]">
-                Welcome to 1940 N Highland Ave #2, a spacious 2-bedroom,
-                2-bathroom condo offering 1,220 sq ft of trendy living in
-                the heart of Hollywood. Don’t miss out on this opportunity to live in a
-                vibrant community while enjoying the comforts of home at{" "}
-                1940 N Highland Ave #2!
+                {aboutPropertyText}
               </p>
             </div>
 
             {/* Location Section with Map */}
             <div className="bg-white shadow-sm mt-4 rounded-2xl p-3 h-auto md:h-[600px] w-full">
-              <h2 className="text-3xl font-bold text-gray-900 ml-4">Location</h2>
+              <h2 className="text-3xl font-bold text-gray-900 ml-4">
+                Location
+              </h2>
               <div className="mt-4 overflow-hidden rounded-lg">
                 <iframe
                   className="w-full h-48 md:h-[450px] rounded-2xl"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3151.8354345090935!2d-122.41941568468179!3d37.7749295797586!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8085809c5b5aaf0d%3A0x4a0b3e62c29d5df!2sHollywood!5e0!3m2!1sen!2sus!4v1633075963435!5m2!1sen!2sus"
+                  src={`https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`}
                   allowFullScreen
                   loading="lazy"
                 ></iframe>
@@ -392,16 +603,75 @@ const Detail = () => {
             <div className="bg-white shadow-lg rounded-2xl p-4 justify-center sticky top-0">
               <h3 className="text-xl font-semibold">Contact Details</h3>
               <div className="flex items-center space-x-6 my-6 border-b-2 border-black">
-                <img src="/image/dev1.avif" alt="Agent" className="w-16 h-16 rounded-full" />
+                <img
+                  src="/image/dev1.avif"
+                  alt="Agent"
+                  className="w-16 h-16 rounded-full"
+                />
                 <span className="text-lg font-semibold">Augusta Silva</span>
               </div>
-              <form>
-                <input type="text" placeholder="Name" className="w-full border p-3 rounded-md mb-3 text-lg" />
-                <input type="text" placeholder="Phone Number" className="w-full border p-3 rounded-md mb-3 text-lg" />
-                <textarea placeholder="Message" className="w-full border p-3 rounded-md mb-3 py-4 text-lg"></textarea>
-                <button className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3">Send an Enquiry</button>
+              <form onSubmit={handleEnquirySubmit}>
+                <input
+                  type="text"
+                  placeholder="Name"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    handleFieldChange();
+                  }}
+                  className="w-full border p-3 rounded-md mb-3 text-lg"
+                  required
+                />
+                <input
+                  type="text"
+                  placeholder="Phone Number"
+                  value={contactNumber}
+                  readOnly
+                  className="w-full border p-3 rounded-md mb-3 text-lg"
+                />
+                <textarea
+                  placeholder="Message"
+                  value={message}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    handleFieldChange();
+                  }}
+                  className="w-full border p-3 rounded-md mb-3 py-4 text-lg"
+                  required
+                ></textarea>
+                <button
+                  type="submit"
+                  className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3"
+                >
+                  Send an Enquiry
+                </button>
               </form>
             </div>
+
+            {/* Modals */}
+            {isLoggedIn ? (
+              <div>Welcome, {contactNumber}</div> // Display logged-in content
+            ) : (
+              <>
+                <Login1
+                  isOpen={isLoginModalOpen}
+                  onClose={() => setIsLoginModalOpen(false)}
+                  onSwitchToSignUp={() => {
+                    setIsLoginModalOpen(false);
+                    setIsSignUpModalOpen(true); // Open sign-up modal
+                  }}
+                  onLoginSuccess={handleLoginSuccess} // Pass the callback to Login1 component
+                />
+                <SignUp1
+                  isOpen={isSignUpModalOpen}
+                  onClose={() => setIsSignUpModalOpen(false)}
+                  onSwitchToLogin={() => {
+                    setIsSignUpModalOpen(false);
+                    setIsLoginModalOpen(true); // Open login modal
+                  }}
+                />
+              </>
+            )}
           </div>
         </div>
 
@@ -409,11 +679,21 @@ const Detail = () => {
         {showAllImages && (
           <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center">
             <div className="bg-white p-6 rounded-lg w-[80%] h-[80%] overflow-auto">
-              <button className="absolute top-4 right-4 text-white text-3xl" onClick={() => setShowAllImages(false)}>×</button>
+              <button
+                className="absolute top-4 right-4 text-white text-3xl"
+                onClick={() => setShowAllImages(false)}
+              >
+                ×
+              </button>
               <h2 className="text-2xl font-semibold mb-4">Gallery</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                {[...Array(10)].map((_, i) => (
-                  <img key={i} src={`/image/bgbg${(i % 3) + 1}.jpg`} alt="Room" className="w-full h-48 object-cover rounded-lg" />
+                {propertyImages.map((img, index) => (
+                  <img
+                    key={index}
+                    src={img.image}
+                    alt={`Room ${index + 1}`}
+                    className="w-full h-48 object-cover rounded-lg"
+                  />
                 ))}
               </div>
             </div>
@@ -466,6 +746,9 @@ const Detail = () => {
                     <Link
                       key={property._id}
                       to={`/propertydetails/${property._id}`}
+                      onClick={() =>
+                        window.scrollTo({ top: 0, behavior: "smooth" })
+                      }
                       className="shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline"
                     >
                       {/* Property Image with Featured Tag */}
@@ -520,7 +803,10 @@ const Detail = () => {
                           <h3 className="text-xl font-semibold text-gray-800 truncate">
                             {property.property_name}
                           </h3>
-                          <PiShareNetworkLight className="text-gray-500 bg-white p-2 rounded shadow cursor-pointer" size={32} />
+                          <PiShareNetworkLight
+                            className="text-gray-500 bg-white p-2 rounded shadow cursor-pointer"
+                            size={32}
+                          />
                         </div>
 
                         {/* Property Details (Only 3 elements on top) */}
@@ -535,7 +821,9 @@ const Detail = () => {
                           {property.bhk_type && (
                             <div className="flex items-center gap-1">
                               <MdOutlineBedroomParent className="text-purple-600 text-xl" />
-                              <p className="m-0 font-semibold">{property.bhk_type}</p>
+                              <p className="m-0 font-semibold">
+                                {property.bhk_type}
+                              </p>
                             </div>
                           )}
 
@@ -543,7 +831,9 @@ const Detail = () => {
                           {property.area_sq && (
                             <div className="flex items-center gap-1">
                               <BiArea className="text-purple-600 text-xl" />
-                              <p className="m-0 font-semibold">{property.area_sq} sq ft</p>
+                              <p className="m-0 font-semibold">
+                                {property.area_sq} sq ft
+                              </p>
                             </div>
                           )}
                         </div>
@@ -551,8 +841,13 @@ const Detail = () => {
                         {/* Furnished/Semi-Furnished - Moved Below */}
                         {property.furnished_type && (
                           <div className="flex items-center mt-2">
-                            <FontAwesomeIcon icon={faChair} className="mr-1 text-purple-600" />
-                            <p className="m-0 font-semibold text-black">{property.furnished_type}</p>
+                            <FontAwesomeIcon
+                              icon={faChair}
+                              className="mr-1 text-purple-600"
+                            />
+                            <p className="m-0 font-semibold text-black">
+                              {property.furnished_type}
+                            </p>
                           </div>
                         )}
 
@@ -575,8 +870,12 @@ const Detail = () => {
 
                           {/* Owner Info */}
                           <div className="flex flex-col ml-3">
-                            <span className="text-sm font-semibold">{property.connect_to_name}</span>
-                            <span className="text-sm text-gray-600">{property.property_owner_type}</span>
+                            <span className="text-sm font-semibold">
+                              {property.connect_to_name}
+                            </span>
+                            <span className="text-sm text-gray-600">
+                              {property.property_owner_type}
+                            </span>
                           </div>
                         </div>
                       </div>
