@@ -619,7 +619,7 @@ const Detail = ({ propertyData }) => {
                     setName(e.target.value);
                     handleFieldChange();
                   }}
-                  className="w-full border p-3 rounded-md mb-3 text-lg"
+                  className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md mb-3 text-lg"
                   required
                 />
                 <input
@@ -627,7 +627,7 @@ const Detail = ({ propertyData }) => {
                   placeholder="Phone Number"
                   value={contactNumber}
                   readOnly
-                  className="w-full border p-3 rounded-md mb-3 text-lg"
+                  className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md mb-3 text-lg"
                 />
                 <textarea
                   placeholder="Message"
@@ -636,7 +636,7 @@ const Detail = ({ propertyData }) => {
                     setMessage(e.target.value);
                     handleFieldChange();
                   }}
-                  className="w-full border p-3 rounded-md mb-3 py-4 text-lg"
+                  className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md mb-3 py-4 text-lg"
                   required
                 ></textarea>
                 <button

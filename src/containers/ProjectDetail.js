@@ -597,11 +597,11 @@ const ProjectDetail = () => {
             </div>
 
             {/* Floor Plan Details */}
-            <div className="flex flex-col md:flex-row mt-4 gap-4">
+            <div className="flex flex-col lg:flex-row mt-4 gap-0">
               {filteredProperties.length > 0 ? (
                 <>
                   {/* Area list */}
-                  <div className="w-20 md:w-2/2 space-y-2">
+                  <div className="w-fit lg:w-1/5 pr-1 mr-[1px] space-y-1">
                     {filteredProperties.map((item, idx) => (
                       <p
                         key={idx}
@@ -617,9 +617,9 @@ const ProjectDetail = () => {
                     ))}
                   </div>
 
-                  {/* Image + Price block with reduced gap */}
-                  <div className="flex gap-11">
-                    {/* Selected Image */}
+                  {/* Image + Price block */}
+                  <div className="flex flex-col sm:flex-row gap-6 sm:gap-11 w-full">
+                    {/* Image */}
                     <img
                       src={
                         filteredProperties.find(
@@ -627,12 +627,12 @@ const ProjectDetail = () => {
                         )?.image || filteredProperties[0].image
                       }
                       alt="Floor Plan"
-                      className="w-96 object-cover rounded-xl cursor-pointer"
+                      className="w-full sm:w-1/2 lg:w-96 object-cover rounded-xl cursor-pointer"
                       onClick={() => setIsOpen(true)}
                     />
 
                     {/* Price and Carpet Area */}
-                    <div className="w-96 md:w-1/4 text-right">
+                    <div className="w-full sm:w-1/2 lg:w-96 sm:text-right text-left">
                       <p className="text-gray-400">Price</p>
                       <p className="text-xl font-bold">
                         ₹{" "}
@@ -744,7 +744,7 @@ const ProjectDetail = () => {
                   setName(e.target.value);
                   handleFieldChange();
                 }}
-                className="w-full border p-3 rounded-md mb-3 text-lg"
+                className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md mb-3 text-lg"
                 required
               />
               <input
@@ -752,7 +752,7 @@ const ProjectDetail = () => {
                 placeholder="Phone Number"
                 value={contactNumber}
                 readOnly
-                className="w-full border p-3 rounded-md mb-3 text-lg"
+                className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md mb-3 text-lg"
               />
               <textarea
                 placeholder="Message"
@@ -761,7 +761,7 @@ const ProjectDetail = () => {
                   setMessage(e.target.value);
                   handleFieldChange();
                 }}
-                className="w-full border p-3 rounded-md mb-3 py-4 text-lg"
+                className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md mb-3 py-4 text-lg"
                 required
               ></textarea>
               <button

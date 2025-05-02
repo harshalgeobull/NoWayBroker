@@ -24,6 +24,7 @@ import { AiOutlineUser } from "react-icons/ai";
 import { GoArrowLeft } from "react-icons/go";
 import { GoArrowRight } from "react-icons/go";
 import { PiCubeFocus } from "react-icons/pi";
+import { useHistory } from "react-router-dom";
 const defaultImage = "/image/appstore.png";
 
 const RecommendedProperties = () => {
@@ -32,6 +33,7 @@ const RecommendedProperties = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
   const sliderRef = useRef(null);
   const [currentShareUrl, setcurrentShareUrl] = useState("");
+   const history = useHistory();
 
 
 
@@ -89,6 +91,10 @@ const RecommendedProperties = () => {
 
     fetchRecommendedProperties();
   }, []);
+
+  const handleClick = () => {
+    history.push("/featuredDashboard");
+  };
 
   // Toggle save/unsave property
   const toggleSaveProperty = async (propertyId) => {
@@ -245,7 +251,8 @@ const RecommendedProperties = () => {
             </div>
 
             <div className="flex items-center space-x-3 sm:space-x-5 mt-4 sm:mt-0">
-              <button className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg">
+              <button className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg"
+               onClick={handleClick}>
                 View All Properties
               </button>
 

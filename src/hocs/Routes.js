@@ -50,6 +50,7 @@ import SignUp1 from "../auth/SignUp1";
 import OtpVerification from "../auth/OtpVerification";
 import AddNewOffer from "../addoffer/AddNewOffer";
 import ProjectDetail from "../containers/ProjectDetail";
+// import FeaturedDashboard from "../containers/FeaturedDashboard";
 import AgentDetail from "../containers/AgentDetail";
 import ProjectBuilder from "../containers/ProjectBuilder";
 import ProjectList from "../containers/ProjectList";
@@ -65,6 +66,9 @@ import OfferNotApprovedModal from "../dashboard/OfferNotApprovedModal";
 import AdsNotApprovedModal from "../dashboard/AdsNotApprovedModal";
 import AppDownloadPopup from "../containers/AppDownloadPopup";
 import { ToastContainer } from 'react-toastify';
+import FeaturedDashboard from "../containers/FeaturedDashboard";
+import RecommendedPropertiesDashboard from "../containers/RecommendedPropertiesDashboard";
+import RecommendedProperties from "../containers/RecommendedProperties";
 
 
 const Routes = () => {
@@ -93,6 +97,8 @@ const Routes = () => {
           <Route path="/allproperties" component={AllProperty} />
           <Route path="/post-property" component={PostProperty} />
           <Route path="/property" component={PropertyDashboard} />
+          <Route path="/featuredDashboard" component={FeaturedDashboard} />
+          <Route path="/recommendedpropertiesDashboard" component={RecommendedPropertiesDashboard} />
           <Route path="/advisordashboard" component={AdvisorDashboard} />
           <Route path="/mytour" component={MyTour} />
           <Route path="/allschedules" component={AllScheduled} />
