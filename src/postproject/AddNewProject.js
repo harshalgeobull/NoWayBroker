@@ -17,6 +17,9 @@ const AddNewProject = () => {
   const [isFeatured, setIsFeatured] = useState(false);
   const userId = sessionStorage.getItem("accessToken")
   const user_type = sessionStorage.getItem("user_type")
+  const user_name = sessionStorage.getItem("user_name");
+  const Mobile_Number = sessionStorage.getItem("Mobile_Number");
+  const user_email = sessionStorage.getItem("user_email");
   const [buildingType, setBuildingType] = useState('');
   const [propertyType, setPropertyType] = useState('');
   const [address, setAddress] = useState('');
@@ -327,6 +330,9 @@ const AddNewProject = () => {
     const projectData = {
       user_id: userId,
       user_type: user_type,
+      connect_to_name: user_name,
+      connect_to_no: Mobile_Number,
+      connect_to_email: user_email,
       project_name: projectName,
       mark_as_featured: isFeatured ? "Yes" : "No",
       building_type: buildingType,

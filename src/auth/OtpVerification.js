@@ -83,6 +83,8 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
           sessionStorage.setItem("User_Type", userData.user_type || "N/A");
           sessionStorage.setItem("Country_code", userData.country_code || "N/A");
           sessionStorage.setItem("Mobile_Number", userData.mobile_number || "N/A");
+          sessionStorage.setItem("user_name", userData.user.full_name || "N/A"); 
+          sessionStorage.setItem("user_email", userData.user.email || "N/A"); 
         
           onClose()
           toast.success("Registration successful!");
