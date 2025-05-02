@@ -814,9 +814,24 @@ const AddNewProperty = () => {
                     </div>
                   </div>
 
-                  {!(propertyCategory === "Buy" &&
+                  {!(
+                    (propertyCategory === "Buy" &&
                     buildingType === "Residential" &&
-                    propertyType === "Plot") && (
+                    propertyType === "Plot")
+
+                    ||(propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space 18")
+
+                     || (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Shop 20")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Land 22")
+                    
+                    ) && (
                       <div>
                         <label className="text-gray-700 font-medium">BHK</label>
                         <select
@@ -843,9 +858,23 @@ const AddNewProperty = () => {
                       </div>
                     )}
 
-                  {!(propertyCategory === "Buy" &&
+                  {!(
+                    (propertyCategory === "Buy" &&
                     buildingType === "Residential" &&
-                    propertyType === "Plot") && (
+                    propertyType === "Plot")
+
+                    ||(propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space 18")||
+
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Shop 20")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Land 22")
+                  ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
                           Bathroom
@@ -912,6 +941,14 @@ const AddNewProperty = () => {
                     </select>
                   </div>
 
+                    {!((propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space 18")||
+
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Shop 20")
+                    )&& (
                   <div>
                     <label className="text-gray-700 font-medium">
                       Area Type
@@ -933,14 +970,20 @@ const AddNewProperty = () => {
                       <option value="Built-up Area">Built-up Area</option>
                     </select>
                   </div>
+                )}
                 </div>
               </div>
               <div className="border border-gray-300 p-3 mb-3 rounded-xl">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
 
-                  {!(propertyCategory === "Buy" &&
+                  {!((propertyCategory === "Buy" &&
                     buildingType === "Residential" &&
-                    propertyType === "Plot") && (
+                    propertyType === "Plot") ||
+
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land 22")
+                  )&& (
                       <div>
                         <label className="text-gray-700 font-medium">Status</label>
                         <select
@@ -968,6 +1011,20 @@ const AddNewProperty = () => {
                     (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
                       propertyType === "Plot")
+                      ||(propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -990,6 +1047,20 @@ const AddNewProperty = () => {
                     (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
                       propertyType === "Plot")
+                      ||(propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -1011,7 +1082,12 @@ const AddNewProperty = () => {
                       propertyType === "Villa") ||
                     (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Plot")
+                      propertyType === "Plot")||
+
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Land 22")
+                      
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -1027,9 +1103,27 @@ const AddNewProperty = () => {
                       </div>
                     )}
 
-                  {!(propertyCategory === "Buy" &&
+                  {!(
+                    (propertyCategory === "Buy" &&
                     buildingType === "Residential" &&
-                    propertyType === "Plot") && (
+                    propertyType === "Plot")||
+
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space 18")||
+
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Shop 20")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Land 22")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Office Space in IT/SEZ 22")
+                  ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
                           Total Floor
@@ -1048,12 +1142,29 @@ const AddNewProperty = () => {
                     (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
                       propertyType === "Villa") ||
+
                     (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
                       propertyType === "Plot")
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -1069,9 +1180,25 @@ const AddNewProperty = () => {
                       </div>
                     )}
 
-                  {!(propertyCategory === "Buy" &&
+                  {!((propertyCategory === "Buy" &&
                     buildingType === "Residential" &&
-                    propertyType === "Plot")
+                    propertyType === "Plot")||
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space 18")||
+
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Shop 20")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Land 22")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Office Space in IT/SEZ 22")
+                  )
                     && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -1088,7 +1215,18 @@ const AddNewProperty = () => {
 
                     )}
 
-                  <div>
+                  {!((propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Office Space in IT/SEZ 22")
+                  )&&( <div>
                     <label className="text-gray-700 font-medium">Facing</label>
                     <select
                       className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
@@ -1111,11 +1249,18 @@ const AddNewProperty = () => {
                       <option value="South West">South West</option>
                     </select>
                   </div>
+                  )}
 
-                  {!(propertyCategory === "Buy" &&
+                  {!(
+                    (propertyCategory === "Buy" &&
                     buildingType === "Residential" &&
-                    propertyType === "Plot")
-                    && (
+                    propertyType === "Plot")||
+
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land 22")
+                  
+                    )  && (
                       <div>
                         <label className="text-gray-700 font-medium">
                           Furnishing Type
@@ -1137,10 +1282,14 @@ const AddNewProperty = () => {
                       </div>
                     )}
 
-                  {!(propertyCategory === "Buy" &&
+                  {!((propertyCategory === "Buy" &&
                     buildingType === "Residential" &&
-                    propertyType === "Plot")
-                    && (
+                    propertyType === "Plot")||
+
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land 22")
+                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
                           Age of Property
@@ -1165,10 +1314,14 @@ const AddNewProperty = () => {
                       </div>
                     )}
 
-                  {!(propertyCategory === "Buy" &&
+                  {!((propertyCategory === "Buy" &&
                     buildingType === "Residential" &&
-                    propertyType === "Plot")
-                    && (
+                    propertyType === "Plot")||
+
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land 22")
+                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
                           Covered Parking
@@ -1196,10 +1349,14 @@ const AddNewProperty = () => {
                       </div>
                     )}
 
-                  {!(propertyCategory === "Buy" &&
+                  {!((propertyCategory === "Buy" &&
                     buildingType === "Residential" &&
-                    propertyType === "Plot")
-                    && (
+                    propertyType === "Plot")||
+
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land 22")
+                  )&& (
 
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -1228,10 +1385,18 @@ const AddNewProperty = () => {
                       </div>
                     )}
 
-                  {!(propertyCategory === "Buy" &&
+                  {!((propertyCategory === "Buy" &&
                     buildingType === "Residential" &&
-                    propertyType === "Plot")
-                    && (
+                    propertyType === "Plot")||
+
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Shop 20")||
+
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Land 22")
+                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">Balcony</label>
                         <input
@@ -1244,10 +1409,14 @@ const AddNewProperty = () => {
                       </div>
                     )}
 
-                  {!(propertyCategory === "Buy" &&
+                  {!((propertyCategory === "Buy" &&
                     buildingType === "Residential" &&
-                    propertyType === "Plot")
-                    && (
+                    propertyType === "Plot")||
+
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land 22")
+                  )&& (
                       <div>
                         <label className="text-gray-700 font-medium">
                           Power Backup
@@ -1269,7 +1438,10 @@ const AddNewProperty = () => {
                       </div>
                     )}
 
-
+                  {!((propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Shop 20")
+                  )&&(
                   <div>
                     <label className="text-gray-700 font-medium">View</label>
                     <select
@@ -1295,11 +1467,20 @@ const AddNewProperty = () => {
                       <option value="Sea View">Sea View</option>
                     </select>
                   </div>
+                        )}
 
-                  {!(propertyCategory === "Buy" &&
+                  {!((propertyCategory === "Buy" &&
                     buildingType === "Residential" &&
-                    propertyType === "Plot")
-                    && (
+                    propertyType === "Plot")||
+
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Shop 20")||
+
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Land 22")
+                  ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
                           Flooring
@@ -1325,10 +1506,27 @@ const AddNewProperty = () => {
                       </div>
                     )}
 
-                  {!(propertyCategory === "Buy" &&
+                  {!(
+                    (propertyCategory === "Buy" &&
                     buildingType === "Residential" &&
-                    propertyType === "Plot")
-                    && (
+                    propertyType === "Plot")||
+
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space 18")||
+
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Shop 20")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Land 22")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Office Space in IT/SEZ 22")
+                     ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
                           Water Source
@@ -1349,7 +1547,11 @@ const AddNewProperty = () => {
                     buildingType === "Residential" &&
                     propertyType === "Apartment") || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Plot")
+                      propertyType === "Plot")||
+
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Land 22")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -1377,12 +1579,29 @@ const AddNewProperty = () => {
                     (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
                       propertyType === "Apartment") ||
+
                     (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
                       propertyType === "Villa")
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -1418,7 +1637,15 @@ const AddNewProperty = () => {
                       propertyType === "Plot")
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Shop 20")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Land 22")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">Office Space Type</label>
@@ -1453,7 +1680,11 @@ const AddNewProperty = () => {
                       propertyType === "Plot")
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Land 22")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">Pantry</label>
@@ -1489,7 +1720,11 @@ const AddNewProperty = () => {
                       propertyType === "Plot")
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Land 22")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -1521,7 +1756,18 @@ const AddNewProperty = () => {
                       propertyType === "Plot")
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Land 22")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Office Space in IT/SEZ 22")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -1550,7 +1796,22 @@ const AddNewProperty = () => {
                       propertyType === "Plot")
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">Seat Type</label>
@@ -1581,7 +1842,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
 
@@ -1608,7 +1884,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -1631,7 +1922,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -1660,7 +1966,25 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Office Space 18")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Shop 20")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Land 22")||
+
+                              (propertyCategory === "Buy" &&
+                                buildingType === "Commercial" &&
+                                propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -1685,7 +2009,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -1718,7 +2057,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -1748,7 +2102,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -1780,7 +2149,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -1805,7 +2189,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -1835,7 +2234,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -1865,7 +2279,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -1895,7 +2324,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18") ||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -1920,7 +2364,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -1949,7 +2408,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -1979,7 +2453,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -2033,7 +2522,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -2064,7 +2568,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -2091,7 +2610,22 @@ const AddNewProperty = () => {
                       propertyType === "Plot")
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -2116,7 +2650,22 @@ const AddNewProperty = () => {
                         || (propertyCategory === "Buy" &&
                           buildingType === "Residential" &&
                           propertyType === "Builder Floor") |
-                        propertyType === "Plot"))
+                        propertyType === "Plot"))||
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Office Space 18")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Shop 20")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Land 22")||
+
+                              (propertyCategory === "Buy" &&
+                                buildingType === "Commercial" &&
+                                propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -2144,7 +2693,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -2168,7 +2732,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -2193,7 +2772,22 @@ const AddNewProperty = () => {
                         propertyType === "Plot"))
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Shop 20")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Land 22")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -2210,9 +2804,25 @@ const AddNewProperty = () => {
                       </div>
                     )}
 
-                  {!(propertyCategory === "Buy" &&
+                  {!((propertyCategory === "Buy" &&
                     buildingType === "Residential" &&
-                    propertyType === "Plot") && (
+                    propertyType === "Plot")||
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space 18")||
+
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Shop 20")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Land 22")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Office Space in IT/SEZ 22")
+                  ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
                           Parking Availability
@@ -2251,10 +2861,8 @@ const AddNewProperty = () => {
                 </div>
               </div>
 
-              {!(propertyCategory === "Buy" &&
-                buildingType === "Residential" &&
-                propertyType === "Plot")
-                && (
+
+              
                   <div className="max-w-7xl mx-auto bg-white rounded-xl p-3 border mb-16">
                     {/* Header Section */}
                     <div className="mb-6">
@@ -2283,7 +2891,7 @@ const AddNewProperty = () => {
                       </div>
                     </div>
                   </div>
-                )}
+                
             </div>
           )}
 
