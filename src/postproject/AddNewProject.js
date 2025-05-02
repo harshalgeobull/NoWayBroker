@@ -366,7 +366,7 @@ const AddNewProject = () => {
       project_description: description,
       amenities: selectedAmenities,
       video_url: videoUrl,
-      video_url_type: "YouTube",
+      video_url_type: videoSource,
     };
 
     console.log("Form data before appending:", projectData);
@@ -392,7 +392,7 @@ const AddNewProject = () => {
     // 5. Append virtual tour link (if available)
     if (virtualTourLink) {
       console.log("Appending virtual tour link:", virtualTourLink);
-      formData.append("virtual_tour_availability", "Yes");
+      formData.append("virtual_tour_availability", virtualTourLink);
     }
 
     try {
@@ -510,59 +510,26 @@ const AddNewProject = () => {
 
   const handlePlaceChanged = () => {
     const place = autoCompleteRef.current.getPlace();
-    if (!place || !place.geometry) return;
+    if (!place.geometry) return;
 
     const lat = place.geometry.location.lat();
     const lng = place.geometry.location.lng();
     setMapCenter({ lat, lng });
-    setLatitude(lat);
-    setLongitude(lng);
+    setLatitude(lat); // Save latitude
+    setLongitude(lng); // Save longitude
 
-    const formattedAddress = place.formatted_address || "";
-    setAddress(formattedAddress);
+    setAddress(place.formatted_address || "");
 
-    const addressComponents = place.address_components || [];
-    let zip = "";
-    console.log("Address Components:", addressComponents); // 🔍 Debug
-
+    const addressComponents = place.address_components;
     for (let comp of addressComponents) {
       const types = comp.types;
       if (types.includes("country")) setCountry(comp.long_name);
-      if (types.includes("administrative_area_level_1")) setState(comp.long_name);
+      if (types.includes("administrative_area_level_1"))
+        setState(comp.long_name);
       if (types.includes("locality")) setCity(comp.long_name);
-      if (types.includes("postal_code")) {
-        zip = comp.long_name;
-        setZipCode(zip);
-      }
-    }
-
-    // Fallback: extract ZIP from alternative fields like "sublocality" or regex
-    if (!zip) {
-      for (let comp of addressComponents) {
-        if (
-          comp.types.includes("sublocality") ||
-          comp.types.includes("neighborhood") ||
-          comp.types.includes("route")
-        ) {
-          const match = comp.long_name.match(/\b\d{5,6}\b/);
-          if (match) {
-            zip = match[0];
-            setZipCode(zip);
-            break;
-          }
-        }
-      }
-    }
-
-    // Final fallback: regex on full address
-    if (!zip && formattedAddress) {
-      const match = formattedAddress.match(/\b\d{5,6}\b/);
-      if (match) {
-        setZipCode(match[0]);
-      }
+      if (types.includes("postal_code")) setZipCode(comp.long_name);
     }
   };
-
 
 
   return (
@@ -729,7 +696,7 @@ const AddNewProject = () => {
                       <select
                         value={country}
                         onChange={(e) => setCountry(e.target.value)}
-                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500">
+                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
                         <option value="">Select Country</option>
                         <option value="India">India</option>
                         <option value="USA">USA</option>
@@ -741,7 +708,7 @@ const AddNewProject = () => {
                       <select
                         value={state}
                         onChange={(e) => setState(e.target.value)}
-                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500">
+                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
                         <option value="">Select State</option>
                         <option value="Andhra Pradesh">Andhra Pradesh</option>
                         <option value="Arunachal Pradesh">Arunachal Pradesh</option>

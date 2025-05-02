@@ -376,13 +376,15 @@ const PropertyDashboard = () => {
   };
 
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 6;
+  const itemsPerPage = 10;
 
   const totalPages = Math.ceil(properties.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const visibleProperties = properties.slice(startIndex, startIndex + itemsPerPage);
 
-
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage]);
 
   return (
     <>
@@ -780,7 +782,7 @@ const PropertyDashboard = () => {
                                 e.stopPropagation();
                                 handleNext();
                               }}
-                              className="absolute top-1/2 right-1 transform -translate-y-1/2 bg-white p-1 ps-2 rounded"
+                              className="absolute h-screen right-1 transform -translate-y-1/2 bg-white p-1 ps-2 rounded"
                             >
                               <b>&#x232A;</b>
                             </button>
