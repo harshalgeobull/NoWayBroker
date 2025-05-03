@@ -276,7 +276,7 @@ const AddNewProperty = () => {
 
   const handleVideoUpload = (e) => {
     const file = e.target.files[0];
-    const maxSize = 10 * 1024 * 1024; // 10MB
+    const maxSize = 10 * 1024 * 1024;
 
     if (!file) return;
 
@@ -2502,70 +2502,18 @@ const AddNewProperty = () => {
                       propertyType === "Plot")
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Apartment")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Villa")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "PG")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space 18")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Land 22")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space in IT/SEZ")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Industrial Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Co-working Space")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Land")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space in IT/SEZ")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Warehouse")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Industrial Plot")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Co-working Space")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Land")
+                      propertyType === "Builder Floor")||
+                      (propertyCategory === "Buy" &&
+                        buildingType === "Commercial" &&
+                        propertyType === "Office Space 18")||
+
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Land 22")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Office Space in IT/SEZ 22")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -4286,82 +4234,22 @@ const AddNewProperty = () => {
                         || (propertyCategory === "Buy" &&
                           buildingType === "Residential" &&
                           propertyType === "Builder Floor") |
-                        propertyType === "Plot"))
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Apartment")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Villa")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Shop 20")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Land 22")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space in IT/SEZ")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Showroom")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Warehouse")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Industrial Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Co-working Space")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Shop")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Land")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space in IT/SEZ")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Showroom")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Warehouse")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Industrial Plot")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Co-working Space")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Land")
+                        propertyType === "Plot"))||
+                        (propertyCategory === "Buy" &&
+                          buildingType === "Commercial" &&
+                          propertyType === "Office Space 18")||
+
+                          (propertyCategory === "Buy" &&
+                            buildingType === "Commercial" &&
+                            propertyType === "Shop 20")||
+
+                            (propertyCategory === "Buy" &&
+                              buildingType === "Commercial" &&
+                              propertyType === "Land 22")||
+
+                              (propertyCategory === "Buy" &&
+                                buildingType === "Commercial" &&
+                                propertyType === "Office Space in IT/SEZ 22")
                   ) && (
 
                       <div>
@@ -4899,13 +4787,6 @@ const AddNewProperty = () => {
                       onChange={handleVideoUpload}
                       className="hidden"
                     />
-                  </div>
-
-                  {/* OR Divider */}
-                  <div className="flex items-center justify-center">
-                    <div className="border-t border-gray-300 w-full"></div>
-                    <span className="px-4 text-gray-700 text-lg font-bold">OR</span>
-                    <div className="border-t border-gray-300 w-full"></div>
                   </div>
 
                   {/* Video  Url Section */}

@@ -41,6 +41,9 @@ const ProjectDetail = () => {
   const [latitude, setLatitude] = useState(0);
   const [projectDetails, setProjectDetails] = useState({});
 
+  const [images, setImages] = useState([]);
+  const [showAllImages, setShowAllImages] = useState(false);
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [projectId]);
@@ -82,6 +85,12 @@ const ProjectDetail = () => {
 
           if (result.data.project_details) {
             setProjectDetails(result.data.project_details);
+          }
+
+          if (result.data.project_images) {
+            setImages(result.data.project_images); // <-- Add this
+          } else {
+            setImages([]);
           }
 
           const pd = result.data.project_details;
@@ -195,34 +204,6 @@ const ProjectDetail = () => {
     ],
   };
 
-  // for the image section
-  const [images, setImages] = useState([]);
-  const [showAllImages, setShowAllImages] = useState(false);
-
-  useEffect(() => {
-    const fetchImages = async () => {
-      setImages([]); // Clear old images immediately
-
-      try {
-        const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/get_project_images`,
-          { project_id: projectId }
-        );
-
-        if (response.data.status === 1 && response.data.data.length > 0) {
-          setImages(response.data.data);
-        }
-      } catch (error) {
-        console.error("Error fetching images:", error);
-      }
-    };
-
-    if (projectId) {
-      fetchImages();
-      window.scrollTo(0, 0); // Scroll to top when project changes
-    }
-  }, [projectId]);
-
   // for send Enquiry 'add_property_enquiry' api
 
   const [name, setName] = useState("");
@@ -231,6 +212,7 @@ const ProjectDetail = () => {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [enquiryStatus, setEnquiryStatus] = useState(null); // success or error
 
   // Existing useEffect (on mount)
   useEffect(() => {
@@ -284,14 +266,17 @@ const ProjectDetail = () => {
       );
 
       if (response.data.status) {
-        toast.success("Enquiry sent successfully!");
+        setEnquiryStatus({
+          type: "success",
+          message: "Enquiry sent successfully!",
+        });
         setName("");
         setMessage("");
       } else {
-        toast.error("Failed to send enquiry!");
+        setEnquiryStatus({ type: "error", message: "Failed to send enquiry!" });
       }
     } catch (error) {
-      toast.error("Something went wrong!");
+      setEnquiryStatus({ type: "error", message: "Something went wrong!!" });
     }
   };
 
@@ -312,6 +297,8 @@ const ProjectDetail = () => {
     }
   };
 
+
+  
   return (
     <div className="max-w-full px-4 md:px-16 mx-auto">
       {/* Property Details Section */}
@@ -455,7 +442,7 @@ const ProjectDetail = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 h-auto md:h-[550px]">
         <div className="col-span-2 grid grid-cols-1 md:grid-cols-1 gap-1">
           <div className="flex flex-col md:flex-row gap-2 mt-6">
-            {/* Left Side - Main Image */}
+            {/* Left Side - Main Image (Always shown) */}
             <div className="md:basis-[60%]">
               <img
                 src={projects[0]?.project_details?.cover_image}
@@ -478,22 +465,27 @@ const ProjectDetail = () => {
                     .slice(0, 2)
                     .map((img, idx) => (
                       <div
-                        key={idx}
+                        key={img._id || idx}
                         className={idx === 1 ? "relative cursor-pointer" : ""}
                         onClick={
                           idx === 1 ? () => setShowAllImages(true) : undefined
                         }
                       >
                         <img
-                          src={`${process.env.REACT_APP_API_URL}${img.image}`}
+                          src={img.image}
                           alt={`Sub ${idx + 1}`}
                           className="rounded-2xl w-full h-32 md:h-48 object-cover"
                         />
-                        {idx === 1 && images.length > 3 && (
-                          <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
-                            +{images.length - 3} View All
-                          </div>
-                        )}
+                        {idx === 1 &&
+                          images.filter(
+                            (img) =>
+                              img.image !==
+                              projects[0]?.project_details?.cover_image
+                          ).length > 2 && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
+                              +{images.length - 2} View All
+                            </div>
+                          )}
                       </div>
                     ))}
                 </>
@@ -504,6 +496,45 @@ const ProjectDetail = () => {
               )}
             </div>
           </div>
+
+          {showAllImages && (
+            <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
+              <div className="bg-white p-6 rounded-lg w-11/12 h-5/6 overflow-auto relative">
+                <button
+                  className="absolute top-4 right-4 text-black text-3xl"
+                  onClick={() => setShowAllImages(false)}
+                >
+                  ×
+                </button>
+                <h2 className="text-2xl font-semibold mb-4">Gallery</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                  {/* All Images */}
+                  {images.map((img, index) => (
+                    <img
+                      key={img._id || index}
+                      src={img.image}
+                      alt={`Gallery ${index}`}
+                      className="w-full h-48 object-cover rounded-lg"
+                    />
+                  ))}
+
+                  {/* Project Video at the end */}
+                  {projects[0]?.project_details?.property_video && (
+                    <video
+                      controls
+                      className="w-full h-48 object-cover rounded-lg"
+                    >
+                      <source
+                        src={projects[0]?.project_details?.property_video}
+                        type="video/mp4"
+                      />
+                      Your browser does not support the video tag.
+                    </video>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* About Property Section */}
           <div className="bg-white shadow-md mt-4 rounded-2xl p-4">
@@ -725,52 +756,67 @@ const ProjectDetail = () => {
         </div>
         {/* Right Side Contact Form with Increased Height */}
         <div className="flex flex-col pt-4">
-          <div className="bg-white shadow-lg rounded-2xl p-4 justify-center sticky top-0">
-            <h3 className="text-xl font-semibold">Contact Details</h3>
-            <div className="flex items-center space-x-6 my-6 border-b-2 border-black">
-              <img
-                src="/image/dev1.avif"
-                alt="Agent"
-                className="w-16 h-16 rounded-full"
-              />
-              <span className="text-lg font-semibold">Augusta Silva</span>
+          <div className="bg-white shadow-lg rounded-2xl p-4 min-h-[650px] flex flex-col justify-between">
+            <div>
+              <h3 className="text-xl font-semibold mb-5">Contact Details</h3>
+              <div className="flex items-center space-x-6 mb-6 border-b-2 border-black pb-3">
+                <img
+                  src="/image/dev1.avif"
+                  alt="Agent"
+                  className="w-16 h-16 rounded-full"
+                />
+                <span className="text-lg font-semibold">Augusta Silva</span>
+              </div>
+
+              <form onSubmit={handleEnquirySubmit} className="flex flex-col">
+                <input
+                  type="text"
+                  placeholder="Name"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    handleFieldChange();
+                  }}
+                  className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md text-lg mb-4"
+                  required
+                />
+                <input
+                  type="text"
+                  placeholder="Phone Number"
+                  value={contactNumber}
+                  readOnly
+                  className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md text-lg mb-4"
+                />
+                <textarea
+                  placeholder="Message"
+                  value={message}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    handleFieldChange();
+                  }}
+                  className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-4 rounded-md text-lg mb-6"
+                  required
+                ></textarea>
+                <button
+                  type="submit"
+                  className="w-full bg-purple-600 text-white py-4 rounded-lg text-lg"
+                >
+                  Send an Enquiry
+                </button>
+              </form>
             </div>
-            <form onSubmit={handleEnquirySubmit}>
-              <input
-                type="text"
-                placeholder="Name"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  handleFieldChange();
-                }}
-                className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md mb-3 text-lg"
-                required
-              />
-              <input
-                type="text"
-                placeholder="Phone Number"
-                value={contactNumber}
-                readOnly
-                className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md mb-3 text-lg"
-              />
-              <textarea
-                placeholder="Message"
-                value={message}
-                onChange={(e) => {
-                  setMessage(e.target.value);
-                  handleFieldChange();
-                }}
-                className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md mb-3 py-4 text-lg"
-                required
-              ></textarea>
-              <button
-                type="submit"
-                className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3"
+
+            {enquiryStatus && (
+              <div
+                className={`text-center mt-4 text-lg ${
+                  enquiryStatus.type === "success"
+                    ? "text-green-600"
+                    : "text-red-600"
+                }`}
               >
-                Send an Enquiry
-              </button>
-            </form>
+                {enquiryStatus.message}
+              </div>
+            )}
           </div>
 
           {/* Modals */}
@@ -800,30 +846,6 @@ const ProjectDetail = () => {
         </div>
       </div>
 
-      {/* Modal for Viewing All Images */}
-      {showAllImages && (
-        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center">
-          <div className="bg-white p-6 rounded-lg w-11/12 h-5/6 overflow-auto">
-            <button
-              className="absolute top-4 right-4 text-white text-3xl"
-              onClick={() => setShowAllImages(false)}
-            >
-              ×
-            </button>
-            <h2 className="text-2xl font-semibold mb-4">Gallery</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              {images.map((img, index) => (
-                <img
-                  key={img._id || index}
-                  src={`${process.env.REACT_APP_API_URL}${img.image}`}
-                  alt={`Gallery ${index}`}
-                  className="w-full h-48 object-cover rounded-lg"
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
       {/* Other Projects Section Start */}
       <div className="bg-white py-4 rounded-2xl mt-8">
         <div className="flex flex-col md:flex-row items-center justify-between px-4">
