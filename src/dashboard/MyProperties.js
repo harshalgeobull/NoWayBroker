@@ -11,7 +11,7 @@ import { toast } from 'react-toastify';
 const MyProperties = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [properties, setProperties] = useState([]);
-  const userId=sessionStorage.getItem('accessToken');
+  const userId = sessionStorage.getItem('accessToken');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [searchKeyword, setSearchKeyword] = useState("");
@@ -36,7 +36,7 @@ const MyProperties = () => {
 
       try {
         const response = await axios.post(
-            `${process.env.REACT_APP_API_URL}/cust_api/get-listing-properties`,
+          `${process.env.REACT_APP_API_URL}/cust_api/get-listing-properties`,
           formData
         );
 
@@ -63,17 +63,17 @@ const MyProperties = () => {
               location: item.address,
               price: `₹ ${item.property_price}`,
               date: item.created_at
-              ? new Date(item.created_at).toLocaleDateString("en-GB", {
+                ? new Date(item.created_at).toLocaleDateString("en-GB", {
                   day: "2-digit",
                   month: "long",
                   year: "numeric",
                 })
-              : "N/A",
+                : "N/A",
               badgeColor,
-              status:"Sold Property",
+              status: "Sold Property",
               soldOut: false,
               image: item.cover_image,
-              published: item.admin_approval === "Approved",
+              published: item.admin_approval,
             };
           });
 
@@ -89,7 +89,7 @@ const MyProperties = () => {
     };
 
     fetchProperties();
-  }, [userId,currentPage]);
+  }, [userId, currentPage]);
 
 
   const handleDeleteClick = (property) => {
@@ -100,16 +100,16 @@ const MyProperties = () => {
 
   const handleConfirmDelete = async (property_id) => {
     setIsModalOpen(false);
-  
+
     if (!userId) {
       toast.error("You must be logged in to delete a property.");
       return;
     }
-  
+
     try {
       const formData = new FormData();
       formData.append("property_id", property_id);
-  
+
       const res = await axios.delete(
         `${process.env.REACT_APP_API_URL}/cust_api/delete_listing_property`,
         {
@@ -119,7 +119,7 @@ const MyProperties = () => {
           },
         }
       );
-  
+
       if (res.data.status === 1) {
         toast.success("Property deleted successfully.");
         setProperties((prev) =>
@@ -146,19 +146,19 @@ const MyProperties = () => {
     const formData = new FormData();
     formData.append("user_id", userId);
     formData.append("search_keyword", searchKeyword);
-  
+
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/my_properties_search`,
         formData
       );
       console.log("Search API Response:", response.data);
-  
+
       if (response.data.status === 1) {
         const transformed = response.data.data.map((item) => {
           let badgeColor = "bg-gray-400";
           let type = "UNKNOWN";
-  
+
           if (item.property_category_type === "Buy") {
             badgeColor = "bg-green-600";
             type = "FOR BUY";
@@ -169,7 +169,7 @@ const MyProperties = () => {
             badgeColor = "bg-yellow-500";
             type = "PG";
           }
-  
+
           return {
             id: item._id,
             type,
@@ -178,22 +178,22 @@ const MyProperties = () => {
             city: item.city_name,
             price: `₹ ${item.property_price}`,
             date: item.created_at
-            ? new Date(item.created_at).toLocaleDateString("en-GB", {
+              ? new Date(item.created_at).toLocaleDateString("en-GB", {
                 day: "2-digit",
                 month: "long",
                 year: "numeric",
               })
-            : "N/A",
+              : "N/A",
             badgeColor,
             status: "Sold Property",
             soldOut: false,
             image: `${process.env.REACT_APP_API_URL}${item.cover_image}` || "https://via.placeholder.com/300x200?text=No+Image",
-            published: item.admin_approval === "Approved",
+            published: item.admin_approval,
           };
         });
-  
+
         setProperties(transformed);
-        setTotalCount(response.data.total_count); 
+        setTotalCount(response.data.total_count);
         const totalPages = Math.ceil(totalCount / itemsPerPage);
         const currentItems = properties;
       }
@@ -214,29 +214,29 @@ const MyProperties = () => {
         setProperties([]);
         return;
       }
-  
+
       try {
         const formData = new FormData();
         formData.append("user_id", userId);
-        if (category) formData.append("property_category_type", category); 
+        if (category) formData.append("property_category_type", category);
         if (city) formData.append("city_name", city);
         if (locality) formData.append("address", locality);
         if (propertyType) formData.append("property_type", propertyType);
         if (minPrice) formData.append("min_price", minPrice);
         if (maxPrice) formData.append("max_price", maxPrice);
-  
+
         const response = await axios.post(
           `${process.env.REACT_APP_API_URL}/cust_api/my_properties_filter`,
           formData
         );
-  
+
         console.log("Search API Response:", response.data);
-  
+
         if (response.data.status === 1) {
           const transformed = response.data.data.map((item) => {
             let badgeColor = "bg-gray-400";
             let type = "UNKNOWN";
-  
+
             if (item.property_category_type === "Buy") {
               badgeColor = "bg-green-600";
               type = "FOR BUY";
@@ -247,7 +247,7 @@ const MyProperties = () => {
               badgeColor = "bg-yellow-500";
               type = "PG";
             }
-  
+
             return {
               id: item._id,
               type,
@@ -256,31 +256,31 @@ const MyProperties = () => {
               city: item.city_name,
               price: `₹ ${item.property_price}`,
               date: item.created_at
-              ? new Date(item.created_at).toLocaleDateString("en-GB", {
+                ? new Date(item.created_at).toLocaleDateString("en-GB", {
                   day: "2-digit",
                   month: "long",
                   year: "numeric",
                 })
-              : "N/A",
+                : "N/A",
               badgeColor,
               status: "Sold Property",
               soldOut: false,
               image: item.cover_image || "https://via.placeholder.com/300x200?text=No+Image",
-              published: item.admin_approval === "Approved",
+              published: item.admin_approval,
             };
           });
-  
+
           setProperties(transformed);
           setTotalCount(response.data.total_count || 0);
-          
+
         } else {
-          setProperties([]); 
+          setProperties([]);
         }
       } catch (error) {
         console.error("Error fetching filtered properties:", error);
       }
     };
-  
+
     if (firstLoad.current) {
       firstLoad.current = false;
     } else if (userId) {
@@ -290,7 +290,7 @@ const MyProperties = () => {
 
 
   // Pagination - 
-  const totalPages = Math.ceil(totalCount / itemsPerPage);  
+  const totalPages = Math.ceil(totalCount / itemsPerPage);
   const currentItems = properties;
 
   return (
@@ -300,9 +300,9 @@ const MyProperties = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between">
           <h2 className="text-2xl font-semibold">My Properties</h2>
           <div className="relative md:mt-0">
-            <IoIosSearch 
-                className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" 
-                onClick={handleSearch}
+            <IoIosSearch
+              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"
+              onClick={handleSearch}
             />
             <input
               type="text"
@@ -324,21 +324,21 @@ const MyProperties = () => {
 
         {/* Filters */}
         <div className="flex flex-wrap gap-9 mt-6 justify-center">
-          <select 
+          <select
             className="border px-4 py-2 rounded-lg outline-none w-28"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            >
+          >
             {/* <option>Category</option> */}
             <option value="">Category</option>
             <option value="Buy">Buy</option>
             <option value="Rent">Rent</option>
           </select>
-          <select 
+          <select
             className="border px-4 py-2 rounded-lg outline-none w-28"
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            >
+          >
             <option value="">City</option>
             <option value="Mumbai">Mumbai</option>
             <option value="Pune">Pune</option>
@@ -357,8 +357,8 @@ const MyProperties = () => {
             className="border px-4 py-2 rounded-lg w-64 outline-none"
           />
           <select className="border px-4 py-2 rounded-lg outline-none w-36 "
-              value={propertyType}
-              onChange={(e) => setPropertyType(e.target.value)}
+            value={propertyType}
+            onChange={(e) => setPropertyType(e.target.value)}
           >
 
             <option value="">Property Type</option>
@@ -389,7 +389,7 @@ const MyProperties = () => {
             type="number"
             placeholder="₹ Max"
             value={maxPrice}
-            onChange={(e) => setMaxPrice(e.target.value)} 
+            onChange={(e) => setMaxPrice(e.target.value)}
             className="border px-4 py-2 rounded-lg w-28 outline-none"
           />
         </div>
@@ -399,17 +399,35 @@ const MyProperties = () => {
           {currentItems.map((property) => (
             <div
               key={property.id}
-              className="bg-gray-50 rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative"
+              className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative
+                  ${property.published === "Approved"
+                  ? "border-2 border-green-500"
+                  : property.published === "Rejected"
+                    ? "border-2 border-red-500"
+                    : property.published === "Pending"
+                      ? "border-2 border-yellow-500"
+                      : "border border-gray-300"
+                }`}
             >
               {/* Published Badge (Top Left Corner) */}
               <div
-                className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md ${
-                  property.published
-                    ? "bg-green-200 text-green-700"
-                    : "bg-gray-300 text-gray-600"
-                }`}
+                className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md 
+                    ${property.published === "Approved"
+                    ? "bg-green-200 text-green-700 border border-green-700"
+                    : property.published === "Rejected"
+                      ? "bg-red-200 text-red-700 border border-red-700"
+                      : property.published === "Pending"
+                        ? "bg-yellow-200 text-yellow-700 border border-yellow-700"
+                        : "bg-gray-300 text-gray-600 border border-gray-600"
+                  }`}
               >
-                {property.published ? "Published" : "Not Published"}
+                {property.published === "Approved"
+                  ? "Approved"
+                  : property.published === "Rejected"
+                    ? "Rejected"
+                    : property.published === "Pending"
+                      ? "Pending"
+                      : "Not Published"}
               </div>
               <hr className="border-t border-red-800 my-4" />
 
@@ -417,11 +435,17 @@ const MyProperties = () => {
               {/* Left Section (Image + Badge) */}
               <div className="relative w-40 h-28">
                 {/* Property Image */}
-                <img
-                  src={property.image}
-                  alt={property.title}
-                  className="w-full h-full object-cover rounded-md"
-                />
+                <Link
+                  to={`/propertydetails/${property.id}`}
+                  key={property.id}
+                  className="block"
+                >
+                  <img
+                    src={property.image}
+                    alt={property.title}
+                    className="w-full h-full object-cover rounded-md"
+                  />
+                </Link>
                 {/* Type Badge (Absolute Positioned) */}
                 <div
                   className={`absolute top-1 left-1 text-white ${property.badgeColor} text-xs px-2 py-1 rounded-md`}
@@ -458,18 +482,24 @@ const MyProperties = () => {
 
                 {/* Buttons - Now positioned below Views & Leads */}
                 <div className="flex gap-4">
-                <button
+                  <button
                     className="bg-purple-500 text-white px-4 py-1 rounded-lg"
                     onClick={() => handleCreateOffer(property.id)}
                   >
                     Create Offer
                   </button>
 
-                  <button className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg">
+                  <button
+                    className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      history.push(`/editproperty/${property.id}`);
+                    }}
+                  >
                     Edit Property
                   </button>
                   <button className="text-red-500 p-2 rounded-lg hover:bg-red-100 transition border-1 border-red-500"
-                  onClick={() => handleDeleteClick(property)}>
+                    onClick={() => handleDeleteClick(property)}>
                     <Trash />
                   </button>
                 </div>
@@ -477,11 +507,10 @@ const MyProperties = () => {
 
               {/* Status Badge */}
               <div
-                className={`absolute top-2 right-2 px-3 py-2 text-sm rounded-lg cursor-pointer ${
-                  property.soldOut
-                    ? "bg-gray-300 text-gray-600"
-                    : "border border-black"
-                }`}
+                className={`absolute top-2 right-2 px-3 py-2 text-sm rounded-lg cursor-pointer ${property.soldOut
+                  ? "bg-gray-300 text-gray-600"
+                  : "border border-black"
+                  }`}
                 onClick={() => handleStatusClick(property)}
               >
                 {property.status}
@@ -493,11 +522,10 @@ const MyProperties = () => {
         {/* Pagination */}
         <div className="flex justify-center items-center space-x-3 mt-6">
           <button
-            className={`px-3 py-2 border rounded-full ${
-              currentPage === 1
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
-            }`}
+            className={`px-3 py-2 border rounded-full ${currentPage === 1
+              ? "text-gray-400 cursor-not-allowed"
+              : "hover:bg-gray-100"
+              }`}
             onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
           >
@@ -507,11 +535,10 @@ const MyProperties = () => {
           {[...Array(totalPages)].map((_, index) => (
             <button
               key={index}
-              className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${
-                currentPage === index + 1
-                  ? "border-2 border-purple-600 text-purple-600"
-                  : "text-gray-500 hover:bg-gray-100"
-              }`}
+              className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
+                ? "border-2 border-purple-600 text-purple-600"
+                : "text-gray-500 hover:bg-gray-100"
+                }`}
               onClick={() => setCurrentPage(index + 1)}
             >
               {index + 1}
@@ -519,11 +546,10 @@ const MyProperties = () => {
           ))}
 
           <button
-            className={`px-3 py-2 border rounded-full ${
-              currentPage === totalPages
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
-            }`}
+            className={`px-3 py-2 border rounded-full ${currentPage === totalPages
+              ? "text-gray-400 cursor-not-allowed"
+              : "hover:bg-gray-100"
+              }`}
             onClick={() =>
               setCurrentPage((prev) => Math.min(prev + 1, totalPages))
             }
@@ -570,10 +596,10 @@ const MyProperties = () => {
       )}
 
       {/* Render the modal */}
-      <DeleteModal 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
-        onConfirm={() => handleConfirmDelete(selectedProperty?.id)} 
+      <DeleteModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onConfirm={() => handleConfirmDelete(selectedProperty?.id)}
       />
     </>
   );

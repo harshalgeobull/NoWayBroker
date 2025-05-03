@@ -62,7 +62,7 @@ const AddNewProject = () => {
   const [video, setVideo] = useState(null);
   const [videoFile, setVideoFile] = useState(null);
   const videoInputRef = useRef(null);
-  const [videoSource, setVideoSource] = useState("Youtube Video");
+  const [videoSource, setVideoSource] = useState("");
   const [videoURL, setVideoURL] = useState("");
   const [virtualTourLink, setVirtualTourLink] = useState("");
   const history = useHistory();
@@ -603,7 +603,7 @@ const AddNewProject = () => {
                     htmlFor="featured"
                     className="text-gray-700 flex items-center"
                   >
-                    Mark as featured this project{" "}
+                    Showcase Your Project in the Top Projects{" "}
                     <IoIosInformationCircle className="text-yellow-500 ml-1 cursor-pointer text-lg" />
                   </label>
                 </div>
@@ -1568,7 +1568,7 @@ const AddNewProject = () => {
                           <p className="text-xs text-gray-400 mt-2 text-center">
                             Property listing with more than 5 images get 3x more views.
                             <br />
-                            Accepted formats: .jpg, .gif, .bmp, .png | Max size: 10MB
+                            Accepted formats: .jpg, .gif, .bmp, .png | Max size: 50MB
                           </p>
                         </>
                       )}
@@ -1627,6 +1627,14 @@ const AddNewProject = () => {
                       />
                     </div>
 
+                      {/* OR Divider */}
+                      <div className="flex items-center justify-center">
+                      <div className="border-t border-gray-300 w-full"></div>
+                      <span className="px-4 text-gray-700 text-lg font-bold">OR</span>
+                      <div className="border-t border-gray-300 w-full"></div>
+                    </div>
+
+
                     {/* Video Option */}
                     <div className="bg-white  rounded-xl p-6 border-1 border-gray-200">
 
@@ -1636,12 +1644,13 @@ const AddNewProject = () => {
                       </p>
                       <div className="mt-4 flex gap-4">
                         <div className="w-1/2">
-                          <label className="block mb-2 text-gray-700">Upload Video</label>
+                          <label className="block mb-2 text-gray-700">Select Video Source</label>
                           <select
                             value={videoSource}
                             onChange={(e) => setVideoSource(e.target.value)}
                             className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                           >
+                           <option value="">Select Video Source</option>
                             <option value="YouTube">YouTube</option>
                             <option value="Vimeo">Vimeo</option>
                             <option value="Other">Other</option>
@@ -1702,7 +1711,7 @@ const AddNewProject = () => {
                         views.
                         <br />
                         Accepted formats: .jpg, .gif, .bmp, .png | Max size:
-                        10MB
+                        50MB
                       </p>
                     </div>
 
