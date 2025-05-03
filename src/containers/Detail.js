@@ -262,6 +262,7 @@ const Detail = ({ propertyData }) => {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [enquiryStatus, setEnquiryStatus] = useState(null); // success or error
 
   // Existing useEffect (on mount)
   useEffect(() => {
@@ -317,14 +318,17 @@ const Detail = ({ propertyData }) => {
       );
 
       if (response.data.status) {
-        toast.success("Enquiry sent successfully!");
+        setEnquiryStatus({
+          type: "success",
+          message: "Enquiry sent successfully!",
+        });
         setName("");
         setMessage("");
       } else {
-        toast.error("Failed to send enquiry!");
+        setEnquiryStatus({ type: "error", message: "Failed to send enquiry!" });
       }
     } catch (error) {
-      toast.error("Something went wrong!");
+      setEnquiryStatus({ type: "error", message: "Something went wrong!" });
     }
   };
 
@@ -600,52 +604,67 @@ const Detail = ({ propertyData }) => {
           </div>
           {/* Right Side Contact Form with Increased Height */}
           <div className="flex flex-col pt-4">
-            <div className="bg-white shadow-lg rounded-2xl p-4 justify-center sticky top-0">
-              <h3 className="text-xl font-semibold">Contact Details</h3>
-              <div className="flex items-center space-x-6 my-6 border-b-2 border-black">
-                <img
-                  src="/image/dev1.avif"
-                  alt="Agent"
-                  className="w-16 h-16 rounded-full"
-                />
-                <span className="text-lg font-semibold">Augusta Silva</span>
+            <div className="bg-white shadow-lg rounded-2xl p-4 min-h-[650px] flex flex-col justify-between">
+              <div>
+                <h3 className="text-xl font-semibold mb-5">Contact Details</h3>
+                <div className="flex items-center space-x-6 mb-6 border-b-2 border-black pb-3">
+                  <img
+                    src="/image/dev1.avif"
+                    alt="Agent"
+                    className="w-16 h-16 rounded-full"
+                  />
+                  <span className="text-lg font-semibold">Augusta Silva</span>
+                </div>
+
+                <form onSubmit={handleEnquirySubmit} className="flex flex-col">
+                  <input
+                    type="text"
+                    placeholder="Name"
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      handleFieldChange();
+                    }}
+                    className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md text-lg mb-4"
+                    required
+                  />
+                  <input
+                    type="text"
+                    placeholder="Phone Number"
+                    value={contactNumber}
+                    readOnly
+                    className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md text-lg mb-4"
+                  />
+                  <textarea
+                    placeholder="Message"
+                    value={message}
+                    onChange={(e) => {
+                      setMessage(e.target.value);
+                      handleFieldChange();
+                    }}
+                    className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-4 rounded-md text-lg mb-6"
+                    required
+                  ></textarea>
+                  <button
+                    type="submit"
+                    className="w-full bg-purple-600 text-white py-4 rounded-lg text-lg"
+                  >
+                    Send an Enquiry
+                  </button>
+                </form>
               </div>
-              <form onSubmit={handleEnquirySubmit}>
-                <input
-                  type="text"
-                  placeholder="Name"
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                    handleFieldChange();
-                  }}
-                  className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md mb-3 text-lg"
-                  required
-                />
-                <input
-                  type="text"
-                  placeholder="Phone Number"
-                  value={contactNumber}
-                  readOnly
-                  className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md mb-3 text-lg"
-                />
-                <textarea
-                  placeholder="Message"
-                  value={message}
-                  onChange={(e) => {
-                    setMessage(e.target.value);
-                    handleFieldChange();
-                  }}
-                  className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md mb-3 py-4 text-lg"
-                  required
-                ></textarea>
-                <button
-                  type="submit"
-                  className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3"
+
+              {enquiryStatus && (
+                <div
+                  className={`text-center mt-4 text-lg ${
+                    enquiryStatus.type === "success"
+                      ? "text-green-600"
+                      : "text-red-600"
+                  }`}
                 >
-                  Send an Enquiry
-                </button>
-              </form>
+                  {enquiryStatus.message}
+                </div>
+              )}
             </div>
 
             {/* Modals */}
@@ -695,6 +714,20 @@ const Detail = ({ propertyData }) => {
                     className="w-full h-48 object-cover rounded-lg"
                   />
                 ))}
+
+                {/* Property images Video at the end */}
+                {propertyDetails?.property_video && (
+                  <video
+                    controls
+                    className="w-full h-48 object-cover rounded-lg"
+                  >
+                    <source
+                      src={propertyDetails?.property_video}
+                      type="video/mp4"
+                    />
+                    Your browser does not support the video tag.
+                  </video>
+                )}
               </div>
             </div>
           </div>

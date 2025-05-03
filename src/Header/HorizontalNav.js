@@ -164,7 +164,7 @@ const HorizontalNav = () => {
         <div className="flex flex-col md:flex-row md:space-x-4 space-y-4 md:space-y-0">
           <Link
             to="/download"
-            className="text-base font-medium text-purple-900 border-1 border-purple-700 px-4 py-2 rounded transition duration-300 hover:no-underline no-underline hover:text-purple-900 focus:text-purple-900 active:text-purple-900 text-center"
+            className="text-base font-medium text-purple-500 border-1 border-purple-500 px-4 py-2 rounded transition duration-300 hover:no-underline no-underline hover:text-purple-900 focus:text-purple-900 active:text-purple-900 text-center"
           >
             Download Mobile App
           </Link>
