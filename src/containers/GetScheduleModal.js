@@ -2,11 +2,21 @@ import React, { useState } from "react";
 import { IoMdClose } from "react-icons/io";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { toast } from "react-toastify";
+import { useHistory } from "react-router-dom";
 
-const GetScheduleModal = ({ appointment, onClose, activeTab  }) => {
+
+const GetScheduleModal = ({
+  setScheduledDateLabel,
+  onClose,
+  projectDetails,
+  setIsModalOpen,
+  scheduledDateLabel,
+}) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedHour, setSelectedHour] = useState(7);
   const [isAM, setIsAM] = useState(true);
+
+  const [isScheduled, setIsScheduled] = useState(false);
   
 
   // Generate dates for the calendar
@@ -36,46 +46,80 @@ const GetScheduleModal = ({ appointment, onClose, activeTab  }) => {
     setSelectedHour(hour);
   };
 
-  const handleSchedule = async () => {
-    // Verify values in appointment object
-    console.log("appointment", appointment);
-    console.log("activeTab", activeTab);
-  
-    const formData = new FormData();
-    formData.append("user_id", appointment?.user_id || ""); 
-    formData.append("property_owner_id", appointment?.property_owner_id || "");
-    formData.append("property_id", appointment?.property_id || "");
-    formData.append("channel_name","property_1234_virtual_tour");
+  const handleClose = () => {
+    setIsModalOpen(false); // Close the modal without navigating
+  };
 
-  
-    const formattedDate = selectedDate.toISOString().split("T")[0];
-    formData.append("schedule_date", formattedDate);
-    formData.append("timeslot", selectedHour);
-    formData.append("time_unit", isAM ? "AM" : "PM");
-  
+  const handleSchedule = async () => {
     try {
-      const response = await fetch("http://127.0.0.1:8000/cust_api/add_virtual_tour_schedule", {
-        method: "POST",
-        body: formData,
+      // Get required values
+      const user_id = projectDetails?.user_id || ""; // From ProjectDetails API response
+      const property_id = projectDetails?._id || ""; // From ProjectDetails API response
+      const property_owner_id = sessionStorage.getItem("accessToken") || ""; // From sessionStorage
+
+      // Format date
+      const formattedDate = selectedDate.toISOString().split("T")[0];
+      const monthName = selectedDate.toLocaleString("default", {
+        month: "short",
       });
-  
+      const day = selectedDate.getDate();
+      const year = selectedDate.getFullYear().toString().slice(-2); // Last two digits of the year
+
+      // Update the label with the new format
+      const scheduledLabel = `Scheduled ${day} ${monthName} ${year}`;
+
+      // Update scheduled date label
+      setScheduledDateLabel(scheduledLabel);
+
+      const generateUniqueChannelName = () => {
+        const timestamp = Math.floor(new Date().getTime() / 1000).toString(16);
+        const randomPart = "xxxxxxxxxxxxxxxx".replace(/x/g, () =>
+          Math.floor(Math.random() * 16).toString(16)
+        );
+        return `property_${timestamp}${randomPart}_virtual_tour`;
+      };
+
+      // Generate unique channel name
+      const channel_name = generateUniqueChannelName(); // Use your existing utility function
+
+      // Prepare form data
+      const formData = new FormData();
+      formData.append("user_id", user_id);
+      formData.append("property_owner_id", property_owner_id);
+      formData.append("property_id", property_id);
+      formData.append("schedule_date", formattedDate);
+      formData.append("timeslot", selectedHour);
+      formData.append("time_unit", isAM ? "AM" : "PM");
+      formData.append("channel_name", channel_name);
+      formData.append("tour_type", "Project");
+
+      // API Call
+      const response = await fetch(
+        `${process.env.REACT_APP_API_URL}/cust_api/add_virtual_tour_schedule`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+
       const data = await response.json();
-  
+
       if (response.ok) {
         toast.success("Scheduled successfully!");
-        onClose(); 
+        setIsScheduled(true);
+        onClose(); // Close modal
       } else {
         toast.error(data?.msg || "Failed to schedule.");
-        onClose()
+        setIsScheduled(false);
+        onClose();
       }
     } catch (error) {
       console.error("Schedule Error:", error);
-      onClose()
       toast.error("An error occurred while scheduling.");
+      setIsScheduled(false);
+      onClose();
     }
   };
-  
-  
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 p-4">
@@ -85,7 +129,7 @@ const GetScheduleModal = ({ appointment, onClose, activeTab  }) => {
           <h2 className="text-lg font-semibold">Get Schedule</h2>
           <button
             aria-label="Close"
-            onClick={onClose}
+            onClick={handleClose}
             className="text-gray-500 hover:text-gray-700 transition-colors"
           >
             <IoMdClose size={20} />
@@ -246,7 +290,7 @@ const GetScheduleModal = ({ appointment, onClose, activeTab  }) => {
 
           {/* Schedule Button */}
           <div className="flex justify-center mt-6">
-            <button 
+          <button
               onClick={handleSchedule}
               className="bg-purple-600 text-white py-2 px-6 rounded-md hover:bg-purple-700 transition-colors max-w-xs"
             >

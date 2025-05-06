@@ -16,6 +16,10 @@ import { useParams } from "react-router-dom";
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
 import { toast } from "react-toastify";
+import GetScheduleModal from "../containers/GetScheduleModal";
+import { HiOutlineArrowRight } from "react-icons/hi"; // thinner arrow
+import ShareModal from "../containers/ShareModal";
+import ContactDetails from "../containers/ContactDetails";
 
 const ProjectDetail = () => {
   // const [showAllImages, setShowAllImages] = useState(false);
@@ -40,6 +44,10 @@ const ProjectDetail = () => {
   const [longitude, setLongitude] = useState(0);
   const [latitude, setLatitude] = useState(0);
   const [projectDetails, setProjectDetails] = useState({});
+
+  //for schedule virtula tour
+  const [scheduledDateLabel, setScheduledDateLabel] = useState("Virtual Tour");
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [images, setImages] = useState([]);
   const [showAllImages, setShowAllImages] = useState(false);
@@ -297,8 +305,50 @@ const ProjectDetail = () => {
     }
   };
 
+  // related GetScheduleModal to redirect virtual
+  const [openVirtualTourAfterLogin, setOpenVirtualTourAfterLogin] =
+    useState(false);
+  useEffect(() => {
+    const token = sessionStorage.getItem("accessToken");
+    if (token && openVirtualTourAfterLogin) {
+      setIsModalOpen(true); // Open Virtual Tour
+      setOpenVirtualTourAfterLogin(false); // Reset flag
+    }
+  }, [isLoggedIn]);
 
+  //for sharemodel
+
+  const [openShareModalAfterLogin, setOpenShareModalAfterLogin] =
+    useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  useEffect(() => {
+    const token = sessionStorage.getItem("accessToken");
+    if (token && openShareModalAfterLogin) {
+      setIsShareModalOpen(true); // Open Share modal
+      setOpenShareModalAfterLogin(false); // Reset flag
+    }
+  }, [isLoggedIn]);
+
+  const handleCloseShareModal = () => {
+    setIsShareModalOpen(false);
+  };
+
+  //for the contact details
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [openContactModalAfterLogin, setOpenContactModalAfterLogin] = useState(false);
   
+  const userName = sessionStorage.getItem("user_name");
+  const userMobile = sessionStorage.getItem("Mobile_Number");
+  
+
+    useState(false);
+  useEffect(() => {
+    if (sessionStorage.getItem("accessToken") && openContactModalAfterLogin) {
+      setIsContactModalOpen(true);
+      setOpenContactModalAfterLogin(false);
+    }
+  }, [openContactModalAfterLogin]);
+
   return (
     <div className="max-w-full px-4 md:px-16 mx-auto">
       {/* Property Details Section */}
@@ -413,26 +463,115 @@ const ProjectDetail = () => {
           {/* Action Buttons - Stacked on mobile */}
           <div className="flex flex-wrap gap-2 sm:gap-4 mt-4 md:mt-0 w-full sm:w-auto">
             <button
-              className="bg-white border text-purple-600 px-3 py-1 sm:px-4 sm:py-2 rounded-lg text-sm sm:text-lg flex items-center gap-2 w-full sm:w-auto justify-center"
-              onClick={() => history.push("/get-shedule")}
+              className={`px-6 py-2 text-lg flex items-center gap-2 w-full sm:w-auto justify-center 
+    ${
+      scheduledDateLabel === "Virtual Tour"
+        ? "bg-white border text-purple-600 rounded-lg"
+        : "bg-[#FFD700] text-black rounded-full"
+    }`}
+              onClick={() => {
+                const token = sessionStorage.getItem("accessToken");
+                if (token) {
+                  setIsModalOpen(true);
+                } else {
+                  setOpenVirtualTourAfterLogin(true);
+                  setIsLoginModalOpen(true);
+                }
+              }}
             >
-              <PiCubeFocus size={18} />
-              <span>Virtual Tour</span>
+              <PiCubeFocus size={20} />
+              {scheduledDateLabel}
+              {scheduledDateLabel !== "Virtual Tour" && (
+                <HiOutlineArrowRight size={16} />
+              )}
             </button>
+
+            {isModalOpen && (
+              <GetScheduleModal
+                onClose={() => setIsModalOpen(false)}
+                projectDetails={projectDetails}
+                setScheduledDateLabel={setScheduledDateLabel}
+                setIsModalOpen={setIsModalOpen}
+              />
+            )}
+
+            {/* 👇 Login Modal */}
+            <Login1
+              isOpen={isLoginModalOpen}
+              onClose={() => setIsLoginModalOpen(false)}
+              onSwitchToSignUp={() => {
+                setIsLoginModalOpen(false);
+                setIsSignUpModalOpen(true);
+              }}
+              onLoginSuccess={handleLoginSuccess}
+            />
+
+            {/* 👇 Signup Modal */}
+            <SignUp1
+              isOpen={isSignUpModalOpen}
+              onClose={() => setIsSignUpModalOpen(false)}
+              onSwitchToLogin={() => {
+                setIsSignUpModalOpen(false);
+                setIsLoginModalOpen(true);
+              }}
+            />
+
             <button className="bg-white text-black px-3 py-1 sm:px-4 sm:py-2 border rounded-lg text-sm sm:text-lg w-full sm:w-auto">
               Download Brochure
             </button>
-            <button className="bg-purple-600 text-white px-3 py-1 sm:px-4 sm:py-2 rounded-lg text-sm sm:text-lg w-full sm:w-auto">
+            <div
+              className="bg-purple-600 text-white px-3 py-1 sm:px-4 sm:py-2 rounded-lg text-sm sm:text-lg w-full sm:w-auto cursor-pointer"
+              onClick={() => {
+                const token = sessionStorage.getItem("accessToken");
+                if (token) {
+                  setIsContactModalOpen(true);
+                } else {
+                  setOpenContactModalAfterLogin(true);
+                  setIsLoginModalOpen(true);
+                }
+              }}
+            >
               Contact Details
-            </button>
+            </div>
+
+            {isContactModalOpen && (
+              <ContactDetails
+                onClose={() => setIsContactModalOpen(false)}
+                fullName={userName} // pass user's name
+                mobile={userMobile} // pass user's mobile
+              />
+            )}
 
             <div className="flex gap-2 sm:gap-4 w-full sm:w-auto justify-between sm:justify-start">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer">
+              {/* <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer">
                 <FiHeart className="text-gray-600 text-xl sm:text-2xl" />
-              </div>
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer">
+              </div> */}
+
+              <div
+                className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
+                onClick={() => {
+                  const token = sessionStorage.getItem("accessToken");
+                  if (token) {
+                    setIsShareModalOpen(true);
+                  } else {
+                    setOpenShareModalAfterLogin(true);
+                    setIsLoginModalOpen(true);
+                  }
+                }}
+              >
                 <FiShare2 className="text-gray-600 text-xl sm:text-2xl" />
               </div>
+
+              {isShareModalOpen && (
+                <ShareModal
+                  currentShareUrl={window.location.href}
+                  closeShareModal={handleCloseShareModal}
+                  copyLink={() => {
+                    navigator.clipboard.writeText(window.location.href);
+                    alert("Link copied!");
+                  }}
+                />
+              )}
             </div>
           </div>
         </div>
@@ -755,7 +894,7 @@ const ProjectDetail = () => {
           </div>
         </div>
         {/* Right Side Contact Form with Increased Height */}
-        <div className="flex flex-col pt-4">
+        <div className="flex flex-col pt-4 sticky top-0 max-h-screen overflow-auto">
           <div className="bg-white shadow-lg rounded-2xl p-4 min-h-[650px] flex flex-col justify-between">
             <div>
               <h3 className="text-xl font-semibold mb-5">Contact Details</h3>

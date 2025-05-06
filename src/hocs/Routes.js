@@ -56,6 +56,7 @@ import ProjectBuilder from "../containers/ProjectBuilder";
 import ProjectList from "../containers/ProjectList";
 import AllOffers from "../containers/AllOffers";
 import GetScheduleModal from "../containers/GetScheduleModal";
+import GetScheduleVTourproperty from "../containers/GetScheduleVTourproperty";
 import AboutUs from "../dashboard/AboutUs";
 import Privacy from "../dashboard/Privacy";
 import Terms from "../dashboard/Terms";
@@ -69,6 +70,9 @@ import { ToastContainer } from 'react-toastify';
 import FeaturedDashboard from "../containers/FeaturedDashboard";
 import RecommendedPropertiesDashboard from "../containers/RecommendedPropertiesDashboard";
 import RecommendedProperties from "../containers/RecommendedProperties";
+import ShareModal from "../containers/ShareModal";
+import ContactDetails from "../containers/ContactDetails";
+
 
 
 const Routes = () => {
@@ -94,6 +98,7 @@ const Routes = () => {
           <Route exact path="/add_new_project" component={AddNewProject} />
           <Route exact path="/add_new_offer" component={AddNewOffer} />
           <Route exact path="/get-shedule" component={GetScheduleModal} />
+          <Route exact path="/get-shedule-property" component={GetScheduleVTourproperty} />
           <Route path="/allproperties" component={AllProperty} />
           <Route path="/post-property" component={PostProperty} />
           <Route path="/property" component={PropertyDashboard} />
@@ -104,6 +109,8 @@ const Routes = () => {
           <Route path="/allschedules" component={AllScheduled} />
           <Route path="/searchdashboard" component={SearchDashboard} />
           <Route path="/projectdetail/:projectId" component={ProjectDetail} />
+          <Route path="/ShareModal" component={ShareModal} />
+          <Route path="/ContactDetails" component={ContactDetails} />
           {/* </>
         ) : (
           <Route path="/login1" render={() => <Redirect to="/login1" />} />
