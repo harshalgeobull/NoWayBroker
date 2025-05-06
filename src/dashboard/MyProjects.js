@@ -321,7 +321,7 @@ const MyProjects = () => {
             <div
               key={project.id}
               className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative
-                ${project.admin_approval === "Approved"
+                  ${project.admin_approval === "Approved"
                   ? "border-2 border-green-500"
                   : project.admin_approval === "Rejected"
                     ? "border-2 border-red-500"
@@ -333,7 +333,7 @@ const MyProjects = () => {
               {/* Published Badge (Top Left Corner) */}
               <div
                 className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md 
-                 ${project.admin_approval === "Approved"
+                    ${project.admin_approval === "Approved"
                     ? "bg-green-200 text-green-700 border border-green-700"
                     : project.admin_approval === "Rejected"
                       ? "bg-red-200 text-red-700 border border-red-700"
@@ -343,7 +343,7 @@ const MyProjects = () => {
                   }`}
               >
                 {project.admin_approval === "Approved"
-                  ? "Published"
+                  ? "Approved"
                   : project.admin_approval === "Rejected"
                     ? "Rejected"
                     : project.admin_approval === "Pending"
@@ -354,15 +354,17 @@ const MyProjects = () => {
               {/* Left Section (Image + Badge) */}
               <div className="relative w-40 h-28 mt-3">
                 {/* Property Image */}
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = "https://via.placeholder.com/150";
-                  }}
-                  className="w-full h-full object-cover rounded-md"
-                />
+                <Link to={`/projectdetail/${project.id}`} key={project.id} className="block">
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = "https://via.placeholder.com/150";
+                    }}
+                    className="w-full h-full object-cover rounded-md"
+                  />
+                </Link>
               </div>
 
               {/* Middle Section (Details) */}
@@ -417,6 +419,7 @@ const MyProjects = () => {
             </div>
           ))}
         </div>
+
         {/* Pagination */}
         <div className="flex justify-center items-center space-x-3 mt-6">
           <button

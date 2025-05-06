@@ -27,9 +27,9 @@ const AddNewProperty = () => {
   const GOOGLE_MAPS_API_KEY = "AIzaSyCY4i1-nQFNVTSYetMw7aofzBRwGvCH_Ms";
   const userId = sessionStorage.getItem("accessToken");
   const userType = sessionStorage.getItem("user_type");
-  const connect_to_name = sessionStorage.getItem("user_name");
-  const connect_to_no = sessionStorage.getItem("Mobile_Number");
-  const connect_to_email = sessionStorage.getItem("user_email");
+  const user_name = sessionStorage.getItem("user_name");
+  const Mobile_Number = sessionStorage.getItem("Mobile_Number");
+  const user_email = sessionStorage.getItem("user_email");
   const [virtualTourLink, setVirtualTourLink] = useState("");
   const [propertyName, setPropertyName] = useState("");
   const [markAsFeatured, setMarkAsFeatured] = useState("No");
@@ -94,8 +94,8 @@ const AddNewProperty = () => {
   const [pgServices, setPgServices] = useState("");
   const [minLockinPeriod, setMinLockinPeriod] = useState("");
   const [amenitiesList, setAmenitiesList] = useState([]);
+  const [selectedAmenities, setSelectedAmenities] = useState([]);
   const history = useHistory();
-  const [selectedVideoOption, setSelectedVideoOption] = useState(null); // "upload" or "url"
 
 
   const steps = [
@@ -179,8 +179,8 @@ const AddNewProperty = () => {
   }, [propertyCategory, buildingType]);
 
 
-  const [selectedAmenities, setSelectedAmenities] = useState([]);
 
+  // Toggle logic for multiple selection
   const toggleAmenity = (amenity) => {
     console.log("Clicked Amenity:", amenity);
     setSelectedAmenities((prev) =>
@@ -191,6 +191,7 @@ const AddNewProperty = () => {
   };
 
 
+  // Fetch amenities once
   useEffect(() => {
     const fetchAmenities = async () => {
       try {
@@ -210,9 +211,16 @@ const AddNewProperty = () => {
     fetchAmenities();
   }, []);
 
+  // Sync selectedAmenities into formData
+  useEffect(() => {
+    setFormData((prev) => ({
+      ...prev,
+      amenities: selectedAmenities,
+    }));
+  }, [selectedAmenities]);
 
   const [videoURL, setVideoURL] = useState("");
-  const [videoSource, setVideoSource] = useState("Youtube Video");
+  const [videoSource, setVideoSource] = useState("");
 
   // Cover Images - 
   const [coverImage, setCoverImage] = useState('');
@@ -277,7 +285,7 @@ const AddNewProperty = () => {
 
   const handleVideoUpload = (e) => {
     const file = e.target.files[0];
-    const maxSize = 50 * 1024 * 1024; // 50MB
+    const maxSize = 10 * 1024 * 1024;
 
     if (!file) return;
 
@@ -295,10 +303,10 @@ const AddNewProperty = () => {
       toast.error("Only one video allowed.");
       return;
     }
-
     setVideo(URL.createObjectURL(file));
     setVideoFile(file);
   };
+
 
   const handleVideoDelete = () => {
     setVideo(null);
@@ -307,6 +315,7 @@ const AddNewProperty = () => {
       videoInputRef.current.value = "";
     }
   };
+
 
   const handlePlaceChanged = () => {
     const place = autoCompleteRef.current.getPlace();
@@ -335,6 +344,9 @@ const AddNewProperty = () => {
 
   const [formData, setFormData] = useState({
     user_id: userId,
+    connect_to_name: user_name,
+    connect_to_no: Mobile_Number,
+    connect_to_email: user_email,
     building_type: buildingType,
     property_category_type: propertyCategory,
     user_type: userType,
@@ -356,9 +368,6 @@ const AddNewProperty = () => {
     active_status: activeStatus,
     available_status: availableStatus,
     admin_approval: adminApproval,
-    connect_to_name: connect_to_name,
-    connect_to_no: connect_to_no,
-    connect_to_email: connect_to_email,
     possession_status: possessionStatus,
     possession_date: possessionDate,
     age_of_property: ageOfProperty,
@@ -419,9 +428,9 @@ const AddNewProperty = () => {
     }
 
     // Append amenities as array
-    selectedAmenities.forEach((amenityId) => {
-      form.append("amenities", amenityId);
-    });
+    for (let pair of form.entries()) {
+      console.log(pair[0], pair[1]);
+    }
 
     // Location fields
     form.append("address", address);
@@ -441,8 +450,6 @@ const AddNewProperty = () => {
     if (videoFile) {
       form.append("property_video", videoFile);
     }
-
-    console.log("Selected Amenities:", selectedAmenities);
 
     try {
       const response = await axios.post(
@@ -503,11 +510,13 @@ const AddNewProperty = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData({
-      ...formData,
+
+    setFormData((prev) => ({
+      ...prev,
       [name]: value,
-    });
+    }));
   };
+
 
   const handleBuildingTypeChange = (type) => {
     setBuildingType(type);
@@ -543,6 +552,7 @@ const AddNewProperty = () => {
         {/* Form Card */}
         <div className="bg-white p-6 w-full max-w-7xl">
           {/* Render Step Content */}
+
           {activeStep === 0 && (
             <div className="max-w-3xl mx-auto rounded-xl  border border-gray-300 p-3 mb-20">
               <h2 className="text-xl font-semibold text-gray-800 mb-4">
@@ -661,6 +671,7 @@ const AddNewProperty = () => {
               </div>
             </div>
           )}
+
 
           {activeStep === 1 && (
             <>
@@ -786,6 +797,7 @@ const AddNewProperty = () => {
               </div>
             </>
           )}
+
 
           {activeStep === 2 && (
             <div className="max-w-5xl mx-auto bg-white rounded-xl mb-20">
@@ -2057,18 +2069,23 @@ const AddNewProperty = () => {
                       propertyType === "Industrial Plot")
                   ) && (
                       <div>
-                        <label className="text-gray-700 font-medium">
-                          Water Source
-                        </label>
-                        <input
-                          type="text"
-                          name="water_source"
+                        <label className="text-gray-700 font-medium">Water Source</label>
+                        <select
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.water_source}
-                          onChange={handleInputChange}
-                        />
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              water_source: e.target.value,
+                            })
+                          }
+                        >
+                          <option value="">Select Water Source</option>
+                          <option value="Municipal Supply">Municipal Supply</option>
+                          <option value="Borewell/ Underground">Borewell/ Underground</option>
+                          <option value="Others">Others</option>
+                        </select>
                       </div>
-
                     )}
 
 
@@ -2496,66 +2513,23 @@ const AddNewProperty = () => {
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
                       propertyType === "Builder Floor")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
                     || (propertyCategory === "Rent" &&
                       buildingType === "Residential" &&
-                      propertyType === "Apartment")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Villa")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "PG")
-                    || (propertyCategory === "Rent" &&
+                      propertyType === "PG") ||
+                    (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
-                      propertyType === "Office Space 18")
-                    || (propertyCategory === "Rent" &&
+                      propertyType === "Office Space 18") ||
+
+                    (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
-                      propertyType === "Land 22")
-                    || (propertyCategory === "Rent" &&
+                      propertyType === "Land 22") ||
+
+                    (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
-                      propertyType === "Office Space in IT/SEZ")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Industrial Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Co-working Space")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space")
+                      propertyType === "Office Space in IT/SEZ 22")
                     || (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
                       propertyType === "Land")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space in IT/SEZ")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Warehouse")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Industrial Plot")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Co-working Space")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -4276,79 +4250,22 @@ const AddNewProperty = () => {
                         || (propertyCategory === "Buy" &&
                           buildingType === "Residential" &&
                           propertyType === "Builder Floor") |
-                        propertyType === "Plot"))
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Apartment")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Villa")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
-                    || (propertyCategory === "Rent" &&
+                        propertyType === "Plot")) ||
+                    (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
-                      propertyType === "Office Space")
-                    || (propertyCategory === "Rent" &&
+                      propertyType === "Office Space") ||
+
+                    (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
-                      propertyType === "Shop 20")
-                    || (propertyCategory === "Rent" &&
+                      propertyType === "Shop") ||
+
+                    (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
-                      propertyType === "Land 22")
-                    || (propertyCategory === "Rent" &&
+                      propertyType === "Land") ||
+
+                    (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
                       propertyType === "Office Space in IT/SEZ")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Showroom")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Warehouse")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Industrial Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Co-working Space")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Shop")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Land")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space in IT/SEZ")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Showroom")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Warehouse")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Industrial Plot")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Co-working Space")
                   ) && (
 
                       <div>
@@ -4768,7 +4685,7 @@ const AddNewProperty = () => {
                       className="form-checkbox h-5 w-5 text-purple-600 border-gray-300 focus:ring-purple-500"
                     />
                     <span
-                      className={`text-gray-700 ${selectedAmenities.includes(amenity)
+                      className={`text-gray-700 ${selectedAmenities.includes(amenity._id)
                         ? "text-purple-600 font-medium"
                         : ""
                         }`}
@@ -4830,7 +4747,7 @@ const AddNewProperty = () => {
                         <p className="text-xs text-gray-400 mt-2 text-center">
                           Property listing with more than 5 images get 3x more views.
                           <br />
-                          Accepted formats: .jpg, .gif, .bmp, .png | Max size: 10MB
+                          Accepted formats: .jpg, .gif, .bmp, .png | Max size: 50MB
                         </p>
                       </>
                     )}
@@ -4847,11 +4764,12 @@ const AddNewProperty = () => {
                   </div>
                 </div>
 
+
                 {/* Upload Video Section */}
                 <div className="flex flex-col gap-6">
                   <div className="bg-white rounded-xl p-6 border border-gray-200">
                     <h2 className="text-xl text-gray-900">Upload Video</h2>
-                    <p className="text-gray-500 mt-1">You can upload one video. Max size: 10MB.</p>
+                    <p className="text-gray-500 mt-1">You can upload one video. Max size: 50MB.</p>
 
                     {video ? (
                       <div className="relative mt-4">
@@ -4873,7 +4791,7 @@ const AddNewProperty = () => {
                           Upload Video
                         </button>
                         <p className="text-xs text-gray-400 mt-2">
-                          Accepted formats: .mp4, .mov, etc. | Max: 10MB
+                          Accepted formats: .mp4, .mov, etc. | Max: 50MB
                         </p>
                       </div>
                     )}
@@ -4886,6 +4804,8 @@ const AddNewProperty = () => {
                       className="hidden"
                     />
                   </div>
+
+
                   {/* OR Divider */}
                   <div className="flex items-center justify-center">
                     <div className="border-t border-gray-300 w-full"></div>
@@ -4910,9 +4830,10 @@ const AddNewProperty = () => {
                           onChange={handleInputChange}
                           className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                         >
-                          <option>Youtube Video</option>
-                          <option>Vimeo</option>
-                          <option>Other</option>
+                          <option value="">Select Video Source</option>
+                          <option value="YouTube">YouTube</option>
+                          <option value="Vimeo">Vimeo</option>
+                          <option value="Other">Other</option>
                         </select>
                       </div>
 
@@ -4930,6 +4851,7 @@ const AddNewProperty = () => {
                       </div>
                     </div>
                   </div>
+
                 </div>
               </div>
 
@@ -4957,7 +4879,7 @@ const AddNewProperty = () => {
                       Property listing with more than 5 images gets 3x more
                       views.
                       <br />
-                      Accepted formats: .jpg, .gif, .bmp, .png | Max size: 10MB
+                      Accepted formats: .jpg, .gif, .bmp, .png | Max size: 50MB
                     </p>
                     <input
                       type="file"

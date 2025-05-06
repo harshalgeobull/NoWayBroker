@@ -25,7 +25,7 @@ import OfferProperties from "../containers/OfferProperties";
 import AddOffer from "../containers/AddOffer";
 import PlanPurchase from "../containers/PlanPurchase";
 import SearchResults from "../containers/SearchResults";
-import EditProperty from "../containers/EditProperty";
+// import EditProperty from "../containers/EditProperty";
 import Amenities from "../containers/Amenities";
 import UpdateDeveloper from "../containers/UpdateDeveloper";
 import AddDeveloper from "../containers/AddDeveloper";
@@ -44,6 +44,7 @@ import AllScheduled from "../containers/AllScheduled";
 import SearchDashboard from "../containers/SearchDashboard";
 import Dashboard from "../dashboard/Dashboard";
 import AddNewProperty from "../postproperty/AddNewProperty";
+import EditProperty from "../postproperty/EditProperty";
 import AddNewProject from "../postproject/AddNewProject";
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
@@ -91,10 +92,11 @@ const Routes = () => {
 
         {/* {accessToken ? (
           <> */}
-            {/* dashboard routes   */}
+            {/* dashbaord routes   */}
           <Route exact path="/profile" component={Profile} />
           <Route exact path="/dashboard" component={Dashboard} />
           <Route exact path="/add_new_property" component={AddNewProperty} />
+          <Route path="/edit_property/:_id" component={EditProperty} />
           <Route exact path="/add_new_project" component={AddNewProject} />
           <Route exact path="/add_new_offer" component={AddNewOffer} />
           <Route exact path="/get-shedule" component={GetScheduleModal} />
@@ -161,7 +163,7 @@ const Routes = () => {
         {/* <Route path="/propertysearch" component={PropertySearch} /> */}
 
         <Route path="/search/:cityName/:category" component={SearchResults} />
-        <Route path="/editproperty/:_id" component={EditProperty} />
+        {/* <Route path="/editproperty/:_id" component={EditProperty} /> */}
         <Route path="/amenity" component={Amenities} />
         <Route path="/updatedeveloper" component={UpdateDeveloper} />
         <Route path="/add-developer" component={AddDeveloper} />
