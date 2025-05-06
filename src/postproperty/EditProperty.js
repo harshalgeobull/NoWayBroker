@@ -12,9 +12,11 @@ import {
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useHistory } from 'react-router-dom'
+import { useParams } from "react-router-dom";
+import Swal from "sweetalert2";
 
 
-const AddNewProperty = () => {
+const EditProperty = () => {
   const [mapCenter, setMapCenter] = useState({ lat: 18.5204, lng: 73.8567 });
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
@@ -95,7 +97,17 @@ const AddNewProperty = () => {
   const [minLockinPeriod, setMinLockinPeriod] = useState("");
   const [amenitiesList, setAmenitiesList] = useState([]);
   const history = useHistory();
-
+  const { _id } = useParams();
+  const [formData, setFormData] = useState({
+    user_id: "",
+    connect_to_name: "",
+    connect_to_no: "",
+    connect_to_email: ""
+  });
+  const [loading, setLoading] = useState(true);
+  const [videoUrl, setVideoUrl] = useState("");
+  const [propertyDetails, setPropertyDetails] = useState(null);
+  const [imagesToDelete, setImagesToDelete] = useState([]);
 
   const steps = [
     "Basic Info",
@@ -110,9 +122,9 @@ const AddNewProperty = () => {
     setActiveStep((prev) => Math.min(prev + 1, steps.length - 1));
   const prevStep = () => setActiveStep((prev) => Math.max(prev - 1, 0));
 
-  const [propertyCategory, setPropertyCategory] = useState("Buy");
-  const [buildingType, setBuildingType] = useState("Residential");
-  const [propertyType, setPropertyType] = useState("Apartment");
+  const [propertyCategory, setPropertyCategory] = useState("");
+  const [buildingType, setBuildingType] = useState("");
+  const [propertyType, setPropertyType] = useState("");
   const propertyCategories = ["Buy", "Rent"];
   const buildingTypes = ["Residential", "Commercial"];
   const [propertyTypes, setPropertyTypes] = useState([
@@ -125,8 +137,10 @@ const AddNewProperty = () => {
   ]);
 
   useEffect(() => {
+    let types = [];
+
     if (propertyCategory === "Buy" && buildingType === "Commercial") {
-      setPropertyTypes([
+      types = [
         "Office Space",
         "Shop",
         "Land",
@@ -135,24 +149,18 @@ const AddNewProperty = () => {
         "Warehouse",
         "Industrial Plot",
         "Co-working Space",
-      ]);
-      setPropertyType("Office Space");
+      ];
     } else if (propertyCategory === "Buy" && buildingType === "Residential") {
-      setPropertyTypes([
+      types = [
         "Apartment",
         "Plot",
         "Villa",
         "Builder Floor",
         "Penthouse",
         "Independent House",
-      ]);
-      setPropertyType("Apartment");
-    }
-  }, [propertyCategory, buildingType]);
-
-  useEffect(() => {
-    if (propertyCategory === "Rent" && buildingType === "Commercial") {
-      setPropertyTypes([
+      ];
+    } else if (propertyCategory === "Rent" && buildingType === "Commercial") {
+      types = [
         "Office Space",
         "Shop",
         "Land",
@@ -161,10 +169,9 @@ const AddNewProperty = () => {
         "Warehouse",
         "Industrial Plot",
         "Co-working Space",
-      ]);
-      setPropertyType("Office Space 18");
+      ];
     } else if (propertyCategory === "Rent" && buildingType === "Residential") {
-      setPropertyTypes([
+      types = [
         "Apartment",
         "Plot",
         "Villa",
@@ -172,22 +179,33 @@ const AddNewProperty = () => {
         "Penthouse",
         "Independent House",
         "PG",
-      ]);
-      setPropertyType("Apartment");
+      ];
+    }
+
+    setPropertyTypes(types);
+
+    // Reset propertyType only if current is not in new list
+    if (!types.includes(propertyType)) {
+      setPropertyType(types[0]);
+      setFormData((prev) => ({
+        ...prev,
+        property_type: types[0],
+      }));
     }
   }, [propertyCategory, buildingType]);
 
 
+
   const [selectedAmenities, setSelectedAmenities] = useState([]);
 
-  const toggleAmenity = (amenity) => {
-    console.log("Clicked Amenity:", amenity);
+  const toggleAmenity = (amenityId) => {
     setSelectedAmenities((prev) =>
-      prev.includes(amenity)
-        ? prev.filter((item) => item !== amenity)
-        : [...prev, amenity]
+      prev.includes(amenityId)
+        ? prev.filter((id) => id !== amenityId)
+        : [...prev, amenityId]
     );
   };
+
 
 
   useEffect(() => {
@@ -220,7 +238,6 @@ const AddNewProperty = () => {
   const handelCoverImageDelete = () => {
     setCoverImage(null);
   };
-
 
   // Properties Images - 
   const fileInputRef2 = useRef();
@@ -264,10 +281,63 @@ const AddNewProperty = () => {
     e.target.value = '';
   };
 
-  const handleDelete2 = (index) => {
-    const updatedImages = propertyimages.filter((_, i) => i !== index);
-    setPropertyImages(updatedImages);
+  const handleDelete2 = async (index) => {
+    const imageToDelete = propertyimages[index];
+
+    const confirm = await Swal.fire({
+      title: 'Are you sure?',
+      text: 'This image will be permanently deleted.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete it!',
+    });
+
+    if (!confirm.isConfirmed) return;
+
+    if (imageToDelete.fromServer) {
+      try {
+        const formData = new FormData();
+        formData.append("property_image_id", imageToDelete._id);
+
+        const response = await fetch("http://13.127.244.70:4444/cust_api/remove_property_image", {
+          method: "delete",
+          body: formData,
+        });
+
+        const result = await response.json();
+        if (response.ok && result.status === 1) {
+          const updatedImages = propertyimages.filter((_, i) => i !== index);
+          setPropertyImages(updatedImages);
+          Swal.fire('Deleted!', 'Your image has been deleted.', 'success');
+        } else {
+          console.error("Failed to delete image:", result.message);
+          Swal.fire('Error!', result.message || 'Failed to delete image.', 'error');
+        }
+      } catch (error) {
+        console.error("Error deleting image:", error);
+        Swal.fire('Error!', 'An error occurred while deleting the image.', 'error');
+      }
+    } else {
+      // Remove from UI directly
+      const updatedImages = propertyimages.filter((_, i) => i !== index);
+      setPropertyImages(updatedImages);
+
+      setFileData2((prev) => {
+        const localImageIndexes = propertyimages
+          .map((img, i) => (!img.fromServer ? i : null))
+          .filter((i) => i !== null);
+
+        const fileIndexToRemove = localImageIndexes.indexOf(index);
+        return prev.filter((_, i) => i !== fileIndexToRemove);
+      });
+
+      Swal.fire('Deleted!', 'Local image removed.', 'success');
+    }
   };
+
+
 
   // Video Upload Section - 
   const [video, setVideo] = useState(null);
@@ -276,7 +346,7 @@ const AddNewProperty = () => {
 
   const handleVideoUpload = (e) => {
     const file = e.target.files[0];
-    const maxSize = 10 * 1024 * 1024; // 10MB
+    const maxSize = 10 * 1024 * 1024;
 
     if (!file) return;
 
@@ -308,155 +378,242 @@ const AddNewProperty = () => {
   };
 
 
+
   const handlePlaceChanged = () => {
     const place = autoCompleteRef.current.getPlace();
-    if (!place.geometry || !place.address_components) return;
+    const address = place.formatted_address;
+    const latitude = place.geometry.location.lat();
+    const longitude = place.geometry.location.lng();
 
-    const lat = place.geometry.location.lat();
-    const lng = place.geometry.location.lng();
+    setFormData((prev) => ({
+      ...prev,
+      address: address,
+      latitude: latitude,
+      longitude: longitude,
+      city_name: place.address_components.find((comp) => comp.types.includes('locality'))?.long_name,
+      state: place.address_components.find((comp) => comp.types.includes('administrative_area_level_1'))?.long_name,
+      country: place.address_components.find((comp) => comp.types.includes('country'))?.long_name,
+    }));
+  };
 
-    setLatitude(lat);
-    setLongitude(lng);
-    setMapCenter({ lat, lng });
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
 
-    setAddress(place.formatted_address || "");
-
-    for (let comp of place.address_components) {
-      const types = comp.types;
-      if (types.includes("country")) setCountry(comp.long_name);
-      if (types.includes("administrative_area_level_1")) setState(comp.long_name);
-      if (types.includes("locality")) setCity(comp.long_name);
-      if (types.includes("postal_code")) setZipCode(comp.long_name);
-    }
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
 
+  const handleBuildingTypeChange = (type) => {
+    setBuildingType(type);
+    setFormData({ ...formData, building_type: type });
+  };
 
 
-  const [formData, setFormData] = useState({
-    user_id: userId,
-    connect_to_name: user_name,
-    connect_to_no: Mobile_Number,
-    connect_to_email: user_email,
-    building_type: buildingType,
-    property_category_type: propertyCategory,
-    user_type: userType,
-    property_type: propertyType,
-    property_name: propertyName,
-    mark_as_featured: markAsFeatured,
-    property_price: propertyPrice,
-    bhk_type: bhkType,
-    bathroom: bathroom,
-    area: area,
-    area_in: areaIn,
-    area_type: areaType,
-    property_description: propertyDescription,
-    units: units,
-    furnished_type: furnishedType,
-    total_floor: totalFloor,
-    property_floor: propertyFloor,
-    security: security,
-    active_status: activeStatus,
-    available_status: availableStatus,
-    admin_approval: adminApproval,
-    possession_status: possessionStatus,
-    possession_date: possessionDate,
-    age_of_property: ageOfProperty,
-    covered_parking: coveredParking,
-    uncovered_parking: uncoveredParking,
-    balcony: balcony,
-    power_backup: powerBackup,
-    facing: facing,
-    view: view,
-    flooring: flooring,
-    property_video: video,
-    water_source: waterSource,
-    additional_rooms: additionalRooms,
-    lift_availability: liftAvailability,
-    loan_availability: loanAvailability,
-    property_no: propertyNo,
-    office_space_type: officeSpaceType,
-    pantry: pantry,
-    personal_washroom: personalWashroom,
-    ceiling_height: ceilingHeight,
-    parking_availability: parkingAvailability,
-    seat_type: seatType,
-    number_of_seats_available: numberOfSeatsAvailable,
-    rent: rent,
-    rent_duration: rentDuration,
-    maintenance_cost: maintenanceCost,
-    maintenance_frequency: maintenanceFrequency,
-    maintenance_included: maintenanceIncluded,
-    security_deposit_type: securityDepositType,
-    custom_deposit_amount: customDepositAmount,
-    available_for_company_lease: availableForCompanyLease,
-    available_for: availableFor,
-    suited_for: suitedFor,
-    room_type: roomType,
-    food_available: foodAvailable,
-    food_charges_included: foodChargesIncluded,
-    notice_period: noticePeriod,
-    notice_period_other_days: noticePeriodOtherDays,
-    electricity_charges_included: electricityChargesIncluded,
-    total_beds: totalBeds,
-    pg_rules: pgRules,
-    gate_closing_time: gateClosingTime,
-    gate_closing_hour: gateClosingHour,
-    pg_services: pgServices,
-    min_lockin_period: minLockinPeriod,
-    video_url: videoURL,
-    video_url_type: videoSource,
-    virtual_tour_availability: virtualTourLink ? "Yes" : "No",
-  });
+  useEffect(() => {
+    const fetchPropertyDetails = async () => {
+
+      try {
+        const response = await axios.post(
+          "http://13.127.244.70:4444/cust_api/get_property_details",
+          { property_id: _id }
+        );
+
+        const data = response.data?.data;
+        console.log("Data: ", data)
+
+        // Now set formData with the fetched values
+        setFormData({
+          user_id: data.property_details.user_id,
+          connect_to_name: data.property_details.connect_to_name,
+          connect_to_no: data.property_details.connect_to_no,
+          connect_to_email: data.property_details.connect_to_email,
+          building_type: data.property_details.building_type,
+          property_category_type: data.property_details.property_category_type,
+          user_type: data.property_details.user_type,
+          property_type: data.property_details.property_type,
+          property_name: data.property_details.property_name,
+          mark_as_featured: data.property_details.mark_as_featured,
+          property_price: data.property_details.property_price,
+          bhk_type: data.property_details.bhk_type,
+          bathroom: data.property_details.bathroom,
+          area: data.property_details.area,
+          area_in: data.property_details.area_in,
+          area_type: data.property_details.area_type,
+          property_description: data.property_details.property_description,
+          units: data.property_details.units,
+          furnished_type: data.property_details.furnished_type,
+          total_floor: data.property_details.total_floor,
+          property_floor: data.property_details.property_floor,
+          security: data.property_details.security,
+          active_status: data.property_details.active_status,
+          available_status: data.property_details.available_status,
+          admin_approval: data.property_details.admin_approval,
+          possession_status: data.property_details.possession_status,
+          possession_date: data.property_details.possession_date,
+          age_of_property: data.property_details.age_of_property,
+          covered_parking: data.property_details.covered_parking,
+          uncovered_parking: data.property_details.uncovered_parking,
+          balcony: data.property_details.balcony,
+          power_backup: data.property_details.power_backup,
+          facing: data.property_details.facing,
+          view: data.property_details.view,
+          flooring: data.property_details.flooring,
+          property_video: data.property_details.property_video,
+          water_source: data.property_details.water_source,
+          additional_rooms: data.property_details.additional_rooms,
+          lift_availability: data.property_details.lift_availability,
+          loan_availability: data.property_details.loan_availability,
+          property_no: data.property_details.property_no,
+          office_space_type: data.property_details.office_space_type,
+          pantry: data.property_details.pantry,
+          personal_washroom: data.property_details.personal_washroom,
+          ceiling_height: data.property_details.ceiling_height,
+          parking_availability: data.property_details.parking_availability,
+          seat_type: data.property_details.seat_type,
+          number_of_seats_available: data.property_details.number_of_seats_available,
+          rent: data.property_details.rent,
+          rent_duration: data.property_details.rent_duration,
+          maintenance_cost: data.property_details.maintenance_cost,
+          maintenance_frequency: data.property_details.maintenance_frequency,
+          maintenance_included: data.property_details.maintenance_included,
+          security_deposit_type: data.property_details.security_deposit_type,
+          custom_deposit_amount: data.property_details.custom_deposit_amount,
+          available_for_company_lease: data.property_details.available_for_company_lease,
+          available_for: data.property_details.available_for,
+          suited_for: data.property_details.suited_for,
+          room_type: data.property_details.room_type,
+          food_available: data.property_details.food_available,
+          food_charges_included: data.property_details.food_charges_included,
+          notice_period: data.property_details.notice_period,
+          notice_period_other_days: data.property_details.notice_period_other_days,
+          electricity_charges_included: data.property_details.electricity_charges_included,
+          total_beds: data.property_details.total_beds,
+          pg_rules: data.property_details.pg_rules,
+          gate_closing_time: data.property_details.gate_closing_time,
+          gate_closing_hour: data.property_details.gate_closing_hour,
+          pg_services: data.property_details.pg_services,
+          min_lockin_period: data.property_details.min_lockin_period,
+          video_url: data.property_details.video_url,
+          video_url_type: data.property_details.video_url_type,
+          virtual_tour_availability: data.property_details.virtual_tour_availability,
+
+          // Location fields (add here)
+          address: data.property_details.address,
+          city_name: data.property_details.city_name,
+          country: data.property_details.country,
+          state: data.property_details.state,
+          zip_code: data.property_details.zip_code,
+          latitude: data.property_details.latitude,
+          longitude: data.property_details.longitude,
+        });
 
 
-  const handleSubmit = async (e) => {
+        console.log("Amenities from API:", data.amenities);
+
+        if (data.amenities && Array.isArray(data.amenities)) {
+          // Step 1: Extract just the _ids to track selected ones
+          const selectedIds = data.amenities.map((a) => a._id);
+          setSelectedAmenities(selectedIds);
+
+          // Step 2: Merge new amenities into existing amenitiesList
+          setAmenitiesList((prev) => {
+            const existingIds = new Set(prev.map((a) => a._id));
+            const newOnes = data.amenities.filter((a) => !existingIds.has(a._id));
+            return [...prev, ...newOnes];
+          });
+        }
+
+
+        setPropertyDetails(data.property_details);
+        setCoverImage(data.property_details.cover_image);
+        setVideo(data.property_details.property_video);
+        setVideoUrl(data.property_details.video_url || "");
+
+        // Add this after setVideoUrl or wherever appropriate
+        if (data.property_images && data.property_images.length > 0) {
+          const existingImages = data.property_images.map((img) => ({
+            _id: img._id,
+            img: img.image,         // image URL from backend
+            fromServer: true,       // flag to distinguish server images
+          }));
+          setPropertyImages(existingImages);  // Assume this replaces: setPropertyImages([...])
+        }
+
+
+        setLoading(false);
+      } catch (error) {
+        console.error("Failed to fetch property details:", error);
+      }
+    };
+
+    fetchPropertyDetails();
+  }, [_id]);
+
+
+  useEffect(() => {
+    if (formData.property_category_type) {
+      setPropertyCategory(formData.property_category_type);
+    }
+    if (formData.building_type) {
+      setBuildingType(formData.building_type);
+    }
+    if (formData.property_type) {
+      setPropertyType(formData.property_type);
+    }
+  }, [formData]);
+
+
+  // Handle To Edit Property - 
+  const handleEdit = async (e) => {
     e.preventDefault();
 
-    const form = new FormData();
-    for (const key in formData) {
-      form.append(key, formData[key]);
-    }
-
-    // Append amenities as array
-    selectedAmenities.forEach((amenityId) => {
-      form.append("amenities", amenityId);
-    });
-
-    // Location fields
-    form.append("address", address);
-    form.append("city_name", city);
-    form.append("country", country);
-    form.append("state", state);
-    form.append("zip_code", zipCode);
-    form.append("latitude", latitude);
-    form.append("longitude", longitude);
-
-    // Cover image
-    if (coverImage) {
-      form.append("cover_image", coverImage);
-    }
-
-    // Video file
-    if (videoFile) {
-      form.append("property_video", videoFile);
-    }
-
-    console.log("Selected Amenities:", selectedAmenities);
-
     try {
-      const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/post_property`,
-        form,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
+      const form = new FormData();
+
+      // Append all formData fields except files
+      Object.entries(formData).forEach(([key, value]) => {
+        if (
+          value !== null &&
+          value !== undefined &&
+          value !== "" &&
+          key !== "cover_image" &&
+          key !== "property_video"
+        ) {
+          form.append(key, value);
         }
+      });
+
+      // Append separate fields
+      form.append("address", formData.address || "");
+      form.append("city_name", formData.city_name || "");
+      form.append("state", formData.state || "");
+      form.append("country", formData.country || "");
+      form.append("zip_code", formData.zip_code || "");
+      form.append("latitude", formData.latitude || "");
+      form.append("longitude", formData.longitude || "");
+
+      if (videoFile instanceof File) {
+        form.append("property_video", videoFile);
+      }
+
+      //Append amenities
+      for (let pair of form.entries()) {
+        console.log(pair[0], pair[1]);
+      }
+      
+      // Append property_id
+      form.append("property_id", _id);
+
+      // Send request
+      const res = await axios.post(
+        "http://13.127.244.70:4444/cust_api/edit_property",
+        form
       );
 
-      const propertyData = response.data;
-      const property_id = propertyData?.data?._id;
+
 
       // Upload images
       let imagesSuccess = 0;
@@ -464,7 +621,8 @@ const AddNewProperty = () => {
 
       for (let i = 0; i < fileData2.length; i++) {
         const imageForm = new FormData();
-        imageForm.append("property_id", property_id);
+        // Append property_id
+        imageForm.append("property_id", _id);
         imageForm.append("property_image", fileData2[i]);
 
         try {
@@ -491,33 +649,22 @@ const AddNewProperty = () => {
       if (imagesSuccess > 0) toast.success(`${imagesSuccess} image(s) uploaded successfully.`);
       if (imagesFailure > 0) toast.error(`${imagesFailure} image(s) failed to upload.`);
 
-      toast.success("Property posted successfully.");
-      history.push("/dashboard");
 
-    } catch (error) {
-      console.error("Error posting property:", error);
-      toast.error("Failed to post property.");
+      if (res.data?.status === 1) {
+        toast.success("Property edited successfully");
+        history.push("/dashboard");
+
+      } else {
+        toast.error("Edit failed");
+        history.push("/dashboard");
+
+      }
+    } catch (err) {
+      toast.error("Something went wrong while editing property.");
     }
   };
 
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-
-  const handleBuildingTypeChange = (type) => {
-    setBuildingType(type);
-    setFormData({ ...formData, building_type: type });
-  };
-
-
-  // To Edite the Property data -
 
 
 
@@ -547,6 +694,7 @@ const AddNewProperty = () => {
 
         {/* Form Card */}
         <div className="bg-white p-6 w-full max-w-7xl">
+
           {/* Render Step Content */}
           {activeStep === 0 && (
             <div className="max-w-3xl mx-auto rounded-xl  border border-gray-300 p-3 mb-20">
@@ -602,16 +750,18 @@ const AddNewProperty = () => {
                   {propertyCategories.map((category) => (
                     <button
                       key={category}
-                      className={`px-4 py-2 rounded-full border transition ${propertyCategory === category
-                        ? "bg-purple-100 text-purple-700 border-purple-500"
-                        : "border-gray-300 text-gray-600 hover:bg-gray-100"
-                        }`}
+                      disabled={!!propertyCategory} // disable all if one is selected
+                      className={`px-4 py-2 rounded-full border transition 
+          ${propertyCategory === category
+                          ? "bg-purple-100 text-purple-700 border-purple-500"
+                          : "border-gray-300 text-gray-600"} 
+          ${propertyCategory && propertyCategory !== category ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-100"}
+        `}
                       onClick={() => {
-                        setPropertyCategory(category);
-                        setFormData({
-                          ...formData,
-                          property_category_type: category,
-                        });
+                        if (!propertyCategory) {
+                          setPropertyCategory(category);
+                          setFormData({ ...formData, property_category_type: category });
+                        }
                       }}
                     >
                       {category}
@@ -629,11 +779,16 @@ const AddNewProperty = () => {
                   {buildingTypes.map((type) => (
                     <button
                       key={type}
-                      className={`px-4 py-2 rounded-full border transition ${buildingType === type
-                        ? "bg-purple-100 text-purple-700 border-purple-500"
-                        : "border-gray-300 text-gray-600 hover:bg-gray-100"
-                        }`}
-                      onClick={() => handleBuildingTypeChange(type)}
+                      disabled={!!buildingType}
+                      className={`px-4 py-2 rounded-full border transition 
+          ${buildingType === type
+                          ? "bg-purple-100 text-purple-700 border-purple-500"
+                          : "border-gray-300 text-gray-600"} 
+          ${buildingType && buildingType !== type ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-100"}
+        `}
+                      onClick={() => {
+                        if (!buildingType) handleBuildingTypeChange(type);
+                      }}
                     >
                       {type}
                     </button>
@@ -650,13 +805,18 @@ const AddNewProperty = () => {
                   {propertyTypes.map((type) => (
                     <button
                       key={type}
-                      className={`px-4 py-2 rounded-full border transition ${propertyType === type
-                        ? "bg-purple-100 text-purple-700 border-purple-500"
-                        : "border-gray-300 text-gray-600 hover:bg-gray-100"
-                        }`}
+                      disabled={!!propertyType}
+                      className={`px-4 py-2 rounded-full border transition 
+          ${propertyType === type
+                          ? "bg-purple-100 text-purple-700 border-purple-500"
+                          : "border-gray-300 text-gray-600"} 
+          ${propertyType && propertyType !== type ? "opacity-50 cursor-not-allowed" : "hover:bg-gray-100"}
+        `}
                       onClick={() => {
-                        setPropertyType(type);
-                        setFormData({ ...formData, property_type: type });
+                        if (!propertyType) {
+                          setPropertyType(type);
+                          setFormData({ ...formData, property_type: type });
+                        }
                       }}
                     >
                       {type}
@@ -667,130 +827,106 @@ const AddNewProperty = () => {
             </div>
           )}
 
-          {activeStep === 1 && (
-            <>
-              <div className="max-w-5xl mx-auto bg-white rounded-xl mb-32">
-                <h2 className="text-2xl text-gray-900">Project Address</h2>
-                <p className="text-gray-500 mt-1">
-                  Place the listing pin on the map
-                </p>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-                  <div className="w-full h-80 rounded-lg overflow-hidden bg-gray-200">
+
+          {/* Render Step 1 (Map & Address) */}
+          {activeStep === 1 && (
+            <div className="max-w-5xl mx-auto bg-white rounded-xl mb-32">
+              <h2 className="text-2xl text-gray-900">Project Address</h2>
+              <p className="text-gray-500 mt-1">Place the listing pin on the map</p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div className="w-full h-80 rounded-lg overflow-hidden bg-gray-200">
+                  <LoadScript googleMapsApiKey={GOOGLE_MAPS_API_KEY} libraries={["places"]}>
+                    <GoogleMap
+                      mapContainerStyle={{ width: "100%", height: "100%" }}
+                      center={{
+                        lat: parseFloat(formData.latitude),
+                        lng: parseFloat(formData.longitude),
+                      }}
+                      zoom={14}
+                    >
+                      <Marker
+                        position={{
+                          lat: parseFloat(formData.latitude),
+                          lng: parseFloat(formData.longitude),
+                        }}
+                      />
+                    </GoogleMap>
+                  </LoadScript>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="col-span-2">
+                    <label className="text-gray-700 font-medium">Address</label>
                     <LoadScript googleMapsApiKey={GOOGLE_MAPS_API_KEY} libraries={["places"]}>
-                      <GoogleMap
-                        mapContainerStyle={{ width: "100%", height: "100%" }}
-                        center={mapCenter}
-                        zoom={14}
+                      <Autocomplete
+                        onLoad={(ac) => (autoCompleteRef.current = ac)}
+                        onPlaceChanged={handlePlaceChanged}
                       >
-                        <Marker position={mapCenter} />
-                      </GoogleMap>
+                        <input
+                          type="text"
+                          value={formData.address || ""}
+                          onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
+                          className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                        />
+                      </Autocomplete>
                     </LoadScript>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="col-span-2">
-                      <label className="text-gray-700 font-medium">
-                        Address
-                      </label>
-                      <LoadScript googleMapsApiKey={GOOGLE_MAPS_API_KEY} libraries={["places"]}>
-                        <Autocomplete
-                          onLoad={(ac) => (autoCompleteRef.current = ac)}
-                          onPlaceChanged={handlePlaceChanged}
-                        >
-                          <input
-                            type="text"
-                            value={address}
-                            onChange={(e) => setAddress(e.target.value)}
-                            className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
-                          />
-                        </Autocomplete>
-                      </LoadScript>
-                    </div>
+                  <div>
+                    <label className="text-gray-700 font-medium">Country</label>
+                    <select
+                      value={formData.country || ""}
+                      onChange={(e) => setFormData(prev => ({ ...prev, country: e.target.value }))}
+                      className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                    >
+                      <option value="">Select Country</option>
+                      <option value="India">India</option>
+                      <option value="USA">USA</option>
+                    </select>
+                  </div>
 
-                    <div>
-                      <label className="text-gray-700 font-medium">
-                        Country
-                      </label>
-                      <select
-                        value={country}
-                        onChange={(e) => setCountry(e.target.value)}
-                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
-                        <option value="">Select Country</option>
-                        <option value="India">India</option>
-                        <option value="USA">USA</option>
-                      </select>
-                    </div>
+                  <div>
+                    <label className="text-gray-700 font-medium">State</label>
+                    <select
+                      name="state"
+                      value={formData.state || ""}
+                      onChange={(e) => setFormData(prev => ({ ...prev, state: e.target.value }))}
+                      className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                    >
+                      <option value="">Select State</option>
+                      {/* Dynamically render state options here if needed */}
+                    </select>
+                  </div>
 
-                    <div>
-                      <label className="text-gray-700 font-medium">State</label>
-                      <select
-                        name="state"
-                        value={state}
-                        onChange={(e) => setState(e.target.value)}
-                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
-                        <option value="">Select State</option>
-                        <option value="Andhra Pradesh">Andhra Pradesh</option>
-                        <option value="Arunachal Pradesh">Arunachal Pradesh</option>
-                        <option value="Assam">Assam</option>
-                        <option value="Bihar">Bihar</option>
-                        <option value="Chhattisgarh">Chhattisgarh</option>
-                        <option value="Goa">Goa</option>
-                        <option value="Gujarat">Gujarat</option>
-                        <option value="Haryana">Haryana</option>
-                        <option value="Himachal Pradesh">Himachal Pradesh</option>
-                        <option value="Jharkhand">Jharkhand</option>
-                        <option value="Karnataka">Karnataka</option>
-                        <option value="Kerala">Kerala</option>
-                        <option value="Madhya Pradesh">Madhya Pradesh</option>
-                        <option value="Maharashtra">Maharashtra</option>
-                        <option value="Manipur">Manipur</option>
-                        <option value="Meghalaya">Meghalaya</option>
-                        <option value="Mizoram">Mizoram</option>
-                        <option value="NagaLand">NagaLand</option>
-                        <option value="Odisha">Odisha</option>
-                        <option value="Punjab">Punjab</option>
-                        <option value="Rajasthan">Rajasthan</option>
-                        <option value="Sikkim">Sikkim</option>
-                        <option value="Tamil Nadu">Tamil Nadu</option>
-                        <option value="Telangana">Telangana</option>
-                        <option value="Tripura">Tripura</option>
-                        <option value="Uttar Pradesh">Uttar Pradesh</option>
-                        <option value="Uttarakhand">Uttarakhand</option>
-                        <option value="West Bengal">West Bengal</option>
-                        <option value="Delhi">Delhi</option>
-                        <option value="Jammu and Kashmir">Jammu and Kashmir</option>
-                        <option value="Ladakh">Ladakh</option>
-                      </select>
-                    </div>
+                  <div>
+                    <label className="text-gray-700 font-medium">City</label>
+                    <input
+                      type="text"
+                      value={formData.city_name || ""}
+                      onChange={(e) => setFormData(prev => ({ ...prev, city_name: e.target.value }))}
+                      placeholder="Enter City"
+                      className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                    />
+                  </div>
 
-                    <div>
-                      <label className="text-gray-700 font-medium">City</label>
-                      <input
-                        type="text"
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                        placeholder="Enter City"
-                        className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
-                      />
-                    </div>
-
-                    {/* Zip Code */}
-                    <div>
-                      <label className="text-gray-700 font-medium">Zip</label>
-                      <input
-                        type="text"
-                        placeholder="Zip Code"
-                        value={zipCode}
-                        onChange={(e) => setZipCode(e.target.value)}
-                        className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
-                      />
-                    </div>
+                  <div>
+                    <label className="text-gray-700 font-medium">Zip</label>
+                    <input
+                      type="text"
+                      placeholder="Zip Code"
+                      value={formData.zip_code || ""}
+                      onChange={(e) => setFormData(prev => ({ ...prev, zip_code: e.target.value }))}
+                      className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                    />
                   </div>
                 </div>
               </div>
-            </>
+            </div>
           )}
+
+
 
           {activeStep === 2 && (
             <div className="max-w-5xl mx-auto bg-white rounded-xl mb-20">
@@ -2062,18 +2198,23 @@ const AddNewProperty = () => {
                       propertyType === "Industrial Plot")
                   ) && (
                       <div>
-                        <label className="text-gray-700 font-medium">
-                          Water Source
-                        </label>
-                        <input
-                          type="text"
-                          name="water_source"
+                        <label className="text-gray-700 font-medium">Water Source</label>
+                        <select
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.water_source}
-                          onChange={handleInputChange}
-                        />
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              water_source: e.target.value,
+                            })
+                          }
+                        >
+                          <option value="">Select Water Source</option>
+                          <option value="Municipal Supply">Municipal Supply</option>
+                          <option value="Borewell/ Underground">Borewell/ Underground</option>
+                          <option value="Others">Others</option>
+                        </select>
                       </div>
-
                     )}
 
 
@@ -2500,70 +2641,24 @@ const AddNewProperty = () => {
                       propertyType === "Plot")
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
+                      propertyType === "Builder Floor") ||
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space 18") ||
+
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land 22") ||
+
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space in IT/SEZ 22")
                     || (propertyCategory === "Buy" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Apartment")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Villa")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
+                      buildingType === "Commercial" &&
+                      propertyType === "Land")
                     || (propertyCategory === "Rent" &&
                       buildingType === "Residential" &&
                       propertyType === "PG")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space 18")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Land 22")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space in IT/SEZ")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Industrial Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Co-working Space")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Land")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space in IT/SEZ")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Warehouse")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Industrial Plot")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Co-working Space")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Land")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -4284,82 +4379,22 @@ const AddNewProperty = () => {
                         || (propertyCategory === "Buy" &&
                           buildingType === "Residential" &&
                           propertyType === "Builder Floor") |
-                        propertyType === "Plot"))
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Apartment")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Villa")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
-                    || (propertyCategory === "Rent" &&
+                        propertyType === "Plot")) ||
+                    (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
-                      propertyType === "Office Space")
-                    || (propertyCategory === "Rent" &&
+                      propertyType === "Office Space") ||
+
+                    (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
-                      propertyType === "Shop 20")
-                    || (propertyCategory === "Rent" &&
+                      propertyType === "Shop") ||
+
+                    (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
-                      propertyType === "Land 22")
-                    || (propertyCategory === "Rent" &&
+                      propertyType === "Land") ||
+
+                    (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
                       propertyType === "Office Space in IT/SEZ")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Showroom")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Warehouse")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Industrial Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Co-working Space")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Shop")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Land")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Office Space in IT/SEZ")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Showroom")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Warehouse")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Industrial Plot")
-                    || (propertyCategory === "Buy" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Co-working Space")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Land")
                   ) && (
 
                       <div>
@@ -4757,7 +4792,7 @@ const AddNewProperty = () => {
           )}
 
 
-          {(activeStep === 3) && (
+          {activeStep === 3 && (
             <div className="max-w-5xl mx-auto bg-white rounded-xl border border-gray-300 p-3 mb-3">
               <div>
                 <h2 className="text-2xl text-gray-900">Amenities</h2>
@@ -4768,22 +4803,14 @@ const AddNewProperty = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
                 {amenitiesList.map((amenity, index) => (
-                  <label
-                    key={index}
-                    className="flex items-center space-x-2 cursor-pointer"
-                  >
+                  <label key={index} className="flex items-center space-x-2 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={selectedAmenities.includes(amenity._id)}
                       onChange={() => toggleAmenity(amenity._id)}
                       className="form-checkbox h-5 w-5 text-purple-600 border-gray-300 focus:ring-purple-500"
                     />
-                    <span
-                      className={`text-gray-700 ${selectedAmenities.includes(amenity)
-                        ? "text-purple-600 font-medium"
-                        : ""
-                        }`}
-                    >
+                    <span className={`text-gray-700 ${selectedAmenities.includes(amenity._id) ? "text-purple-600 font-medium" : ""}`}>
                       {amenity.amenity_name}
                     </span>
                   </label>
@@ -4792,27 +4819,23 @@ const AddNewProperty = () => {
             </div>
           )}
 
+
           {activeStep === 4 && (
             <div className="max-w-5xl mx-auto p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
                 {/* Upload Property Cover Photo */}
-                <div className="bg-white  rounded-xl p-6 border-1 border-gray-200">
-                  <h2 className="text-xl  text-gray-900">
-                    Upload property cover photo
-                  </h2>
-                  <p className="text-gray-500 mt-1">
-                    This step allows users to upload cover photo.
-                  </p>
+                <div className="bg-white rounded-xl p-6 border border-gray-200">
+                  <h2 className="text-xl text-gray-900">Upload property cover photo</h2>
+                  <p className="text-gray-500 mt-1">This step allows users to upload cover photo.</p>
+
                   <div className="border-dashed border-2 border-gray-300 rounded-lg p-6 flex flex-col items-center mt-4 relative">
                     {coverImage ? (
                       <div className="relative w-full">
-                        {/* Uploaded Image */}
                         <img
-                          src={URL.createObjectURL(coverImage)}
+                          src={typeof coverImage === "string" ? coverImage : URL.createObjectURL(coverImage)}
                           alt="Uploaded Preview"
                           className="w-full h-64 object-cover rounded-md"
                         />
-                        {/* Delete Button */}
                         <button
                           onClick={handelCoverImageDelete}
                           className="absolute top-2 right-2 bg-black bg-opacity-50 p-1 rounded-full"
@@ -4822,22 +4845,16 @@ const AddNewProperty = () => {
                       </div>
                     ) : (
                       <>
-                        {/* Upload Section (only visible when no image) */}
                         <div className="text-gray-400 text-8xl">
                           <MdOutlineDriveFolderUpload />
                         </div>
-
-                        <p className="text-gray-500 mt-2">
-                          Drag and Drop Imag or Upload
-                        </p>
-
+                        <p className="text-gray-500 mt-2">Drag and Drop Image or Upload</p>
                         <button
                           onClick={() => imageInputRef.current.click()}
                           className="mt-2 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
                         >
                           + Add Photos
                         </button>
-
                         <p className="text-xs text-gray-400 mt-2 text-center">
                           Property listing with more than 5 images get 3x more views.
                           <br />
@@ -4846,7 +4863,6 @@ const AddNewProperty = () => {
                       </>
                     )}
 
-                    {/* Hidden Input (always present) */}
                     <input
                       type="file"
                       name="cover_image"
@@ -4858,92 +4874,95 @@ const AddNewProperty = () => {
                   </div>
                 </div>
 
-
                 {/* Upload Video Section */}
                 <div className="flex flex-col gap-6">
-                    <div className="bg-white rounded-xl p-6 border border-gray-200">
-                      <h2 className="text-xl text-gray-900">Upload Video</h2>
-                      <p className="text-gray-500 mt-1">You can upload one video. Max size: 50MB.</p>
+                  <div className="bg-white rounded-xl p-6 border border-gray-200">
+                    <h2 className="text-xl text-gray-900">Upload Video</h2>
+                    <p className="text-gray-500 mt-1">You can upload one video. Max size: 50MB.</p>
 
-                      {video ? (
-                        <div className="relative mt-4">
-                          <video controls src={video} className="w-full h-72 object-cover rounded-lg" />
-                          <button
-                            onClick={handleVideoDelete}
-                            className="absolute top-2 right-2 bg-black bg-opacity-50 p-2 rounded-full"
-                          >
-                            <Trash className="text-white w-5 h-5" />
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="mt-4">
-                          <button
-                            type="button"
-                            onClick={() => videoInputRef.current && videoInputRef.current.click()}
-                            className="bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
-                          >
-                            Upload Video
-                          </button>
-                          <p className="text-xs text-gray-400 mt-2">
-                            Accepted formats: .mp4, .mov, etc. | Max: 10MB
-                          </p>
-                        </div>
-                      )}
+                    {video ? (
+                      <div className="relative mt-4">
+                        <video
+                          controls
+                          src={typeof video === "string" ? video : URL.createObjectURL(video)}
+                          className="w-full h-72 object-cover rounded-lg"
+                        />
+                        <button
+                          onClick={handleVideoDelete}
+                          className="absolute top-2 right-2 bg-black bg-opacity-50 p-2 rounded-full"
+                        >
+                          <Trash className="text-white w-5 h-5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="mt-4">
+                        <button
+                          type="button"
+                          onClick={() => videoInputRef.current && videoInputRef.current.click()}
+                          className="bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
+                        >
+                          Upload Video
+                        </button>
+                        <p className="text-xs text-gray-400 mt-2">
+                          Accepted formats: .mp4, .mov, etc. | Max: 50MB
+                        </p>
+                      </div>
+                    )}
 
-                      <input
-                        ref={videoInputRef}
-                        type="file"
-                        accept="video/*"
-                        onChange={handleVideoUpload}
-                        className="hidden"
-                      />
-                    </div>
+                    <input
+                      ref={videoInputRef}
+                      type="file"
+                      accept="video/*"
+                      onChange={(e) => setVideo(e.target.files[0])}
+                      className="hidden"
+                    />
+                  </div>
 
                   {/* OR Divider */}
-                    <div className="flex items-center justify-center">
-                      <div className="border-t border-gray-300 w-full"></div>
-                      <span className="px-4 text-gray-700 text-lg font-bold">OR</span>
-                      <div className="border-t border-gray-300 w-full"></div>
-                    </div>
+                  <div className="flex items-center justify-center">
+                    <div className="border-t border-gray-300 w-full"></div>
+                    <span className="px-4 text-gray-700 text-lg font-bold">OR</span>
+                    <div className="border-t border-gray-300 w-full"></div>
+                  </div>
 
                   {/* Video  Url Section */}
-                    <div className="bg-white rounded-xl p-6 border-1 border-gray-200">
-                      <h2 className="text-xl text-gray-900">Video Option</h2>
-                      <p className="text-gray-500 mt-1">
-                        This step allows users to upload video UR.
-                      </p>
-                      <div className="mt-4 flex gap-4">
-                        <div className="w-1/2">
-                          <label className="block mb-2 text-gray-700">
-                            Select Video Source
-                          </label>
-                          <select
-                            name="video_url_type"
-                            value={formData.video_url_type}
-                            onChange={handleInputChange}
-                            className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-                          >
-                            <option value="">Select Video Source</option>
-                            <option value="YouTube">YouTube</option>
-                            <option value="Vimeo">Vimeo</option>
-                            <option value="Other">Other</option>
-                          </select>
-                        </div>
+                  <div className="bg-white rounded-xl p-6 border-1 border-gray-200">
+                    <h2 className="text-xl text-gray-900">Video Option</h2>
+                    <p className="text-gray-500 mt-1">
+                      This step allows users to upload video UR.
+                    </p>
+                    <div className="mt-4 flex gap-4">
+                      <div className="w-1/2">
+                        <label className="block mb-2 text-gray-700">
+                          Select Video Source
+                        </label>
+                        <select
+                          name="video_url_type"
+                          value={formData.video_url_type}
+                          onChange={handleInputChange}
+                          className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        >
+                          <option value="">Select Video Source</option>
+                          <option value="YouTube">YouTube</option>
+                          <option value="Vimeo">Vimeo</option>
+                          <option value="Other">Other</option>
+                        </select>
+                      </div>
 
-                        <div className="w-1/2">
-                          <label className="block mb-2 text-gray-700">
-                            Enter Video URL
-                          </label>
-                          <input
-                            type="text"
-                            name="video_url"
-                            value={formData.video_url}
-                            onChange={handleInputChange}
-                            className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-                          />
-                        </div>
+                      <div className="w-1/2">
+                        <label className="block mb-2 text-gray-700">
+                          Enter Video URL
+                        </label>
+                        <input
+                          type="text"
+                          name="video_url"
+                          value={formData.video_url}
+                          onChange={handleInputChange}
+                          className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        />
                       </div>
                     </div>
+                  </div>
 
                 </div>
               </div>
@@ -4964,7 +4983,10 @@ const AddNewProperty = () => {
                     <p className="text-gray-700 mt-2">Drag and Drop Image Or</p>
                     <button
                       onClick={() => imageInputRef2.current.click()}
-                      className="mt-2 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
+                      disabled={propertyimages.length >= 5}
+                      className={`mt-2 px-4 py-2 rounded-md transition
+                        ${propertyimages.length >= 5 ? "bg-gray-300 cursor-not-allowed" : "bg-purple-600 text-white hover:bg-purple-700"}
+                     `}
                     >
                       + Add Photos
                     </button>
@@ -4989,7 +5011,7 @@ const AddNewProperty = () => {
                     {propertyimages.map((image, index) => (
                       <div key={index} className="relative">
                         <img
-                          src={image}
+                          src={image.img || image}
                           alt={`Uploaded ${index}`}
                           className="w-full h-24 object-cover rounded-lg"
                         />
@@ -5054,9 +5076,9 @@ const AddNewProperty = () => {
               </button>
             ) : (
               <button
-                onClick={handleSubmit}
+                onClick={handleEdit}
                 className="bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700">
-                Submit
+                Edit
               </button>
             )}
           </div>
@@ -5066,4 +5088,5 @@ const AddNewProperty = () => {
   );
 };
 
-export default AddNewProperty;
+
+export default EditProperty;

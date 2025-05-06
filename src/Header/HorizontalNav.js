@@ -78,7 +78,7 @@ const HorizontalNav = () => {
           } md:flex md:items-center md:space-x-7 w-full md:w-auto mt-4 md:mt-0`}
       >
         {/* Show Search Bar on specific pages */}
-        {["/searchdashboard", "/property", "/advisordashboard"].includes(location.pathname) && (
+        {["/searchdashboard", "/property", "/advisordashboard", "/featuredDashboard"].includes(location.pathname) && (
           <div className="w-full md:w-auto flex flex-col md:flex-row items-center justify-between gap-4 mt-2 md:mt-0">
 
             {/* Search Bar */}
@@ -107,7 +107,7 @@ const HorizontalNav = () => {
         
         {/* Show tab links only if NOT on dashboard/search pages */}
         {
-          !["/searchdashboard", "/property", "/advisordashboard"].includes(location.pathname) && (
+          !["/searchdashboard", "/property", "/advisordashboard", "/featuredDashboard"].includes(location.pathname) && (
             <ul className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-10 w-full md:w-auto">
               <li>
                 <Link

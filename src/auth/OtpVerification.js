@@ -100,6 +100,7 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
       toast.error(error.response?.data?.message || "Something went wrong. Please try again.");
     }
   };
+  
 
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 px-4 z-50">

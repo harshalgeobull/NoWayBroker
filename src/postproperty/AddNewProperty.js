@@ -94,6 +94,7 @@ const AddNewProperty = () => {
   const [pgServices, setPgServices] = useState("");
   const [minLockinPeriod, setMinLockinPeriod] = useState("");
   const [amenitiesList, setAmenitiesList] = useState([]);
+  const [selectedAmenities, setSelectedAmenities] = useState([]);
   const history = useHistory();
 
 
@@ -178,8 +179,8 @@ const AddNewProperty = () => {
   }, [propertyCategory, buildingType]);
 
 
-  const [selectedAmenities, setSelectedAmenities] = useState([]);
 
+  // Toggle logic for multiple selection
   const toggleAmenity = (amenity) => {
     console.log("Clicked Amenity:", amenity);
     setSelectedAmenities((prev) =>
@@ -190,6 +191,7 @@ const AddNewProperty = () => {
   };
 
 
+  // Fetch amenities once
   useEffect(() => {
     const fetchAmenities = async () => {
       try {
@@ -209,6 +211,13 @@ const AddNewProperty = () => {
     fetchAmenities();
   }, []);
 
+  // Sync selectedAmenities into formData
+  useEffect(() => {
+    setFormData((prev) => ({
+      ...prev,
+      amenities: selectedAmenities,
+    }));
+  }, [selectedAmenities]);
 
   const [videoURL, setVideoURL] = useState("");
   const [videoSource, setVideoSource] = useState("");
@@ -419,9 +428,9 @@ const AddNewProperty = () => {
     }
 
     // Append amenities as array
-    selectedAmenities.forEach((amenityId) => {
-      form.append("amenities", amenityId);
-    });
+    for (let pair of form.entries()) {
+      console.log(pair[0], pair[1]);
+    }
 
     // Location fields
     form.append("address", address);
@@ -441,8 +450,6 @@ const AddNewProperty = () => {
     if (videoFile) {
       form.append("property_video", videoFile);
     }
-
-    console.log("Selected Amenities:", selectedAmenities);
 
     try {
       const response = await axios.post(
@@ -545,6 +552,7 @@ const AddNewProperty = () => {
         {/* Form Card */}
         <div className="bg-white p-6 w-full max-w-7xl">
           {/* Render Step Content */}
+
           {activeStep === 0 && (
             <div className="max-w-3xl mx-auto rounded-xl  border border-gray-300 p-3 mb-20">
               <h2 className="text-xl font-semibold text-gray-800 mb-4">
@@ -663,6 +671,7 @@ const AddNewProperty = () => {
               </div>
             </div>
           )}
+
 
           {activeStep === 1 && (
             <>
@@ -788,6 +797,7 @@ const AddNewProperty = () => {
               </div>
             </>
           )}
+
 
           {activeStep === 2 && (
             <div className="max-w-5xl mx-auto bg-white rounded-xl mb-20">
@@ -2502,18 +2512,24 @@ const AddNewProperty = () => {
                       propertyType === "Plot")
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
-                      propertyType === "Builder Floor")||
-                      (propertyCategory === "Buy" &&
-                        buildingType === "Commercial" &&
-                        propertyType === "Office Space 18")||
+                      propertyType === "Builder Floor")
+                    || (propertyCategory === "Rent" &&
+                      buildingType === "Residential" &&
+                      propertyType === "PG") ||
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space 18") ||
 
-                        (propertyCategory === "Buy" &&
-                          buildingType === "Commercial" &&
-                          propertyType === "Land 22")||
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land 22") ||
 
-                          (propertyCategory === "Buy" &&
-                            buildingType === "Commercial" &&
-                            propertyType === "Office Space in IT/SEZ 22")
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space in IT/SEZ 22")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -4234,22 +4250,22 @@ const AddNewProperty = () => {
                         || (propertyCategory === "Buy" &&
                           buildingType === "Residential" &&
                           propertyType === "Builder Floor") |
-                        propertyType === "Plot"))||
-                        (propertyCategory === "Buy" &&
-                          buildingType === "Commercial" &&
-                          propertyType === "Office Space 18")||
+                        propertyType === "Plot")) ||
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space") ||
 
-                          (propertyCategory === "Buy" &&
-                            buildingType === "Commercial" &&
-                            propertyType === "Shop 20")||
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Shop") ||
 
-                            (propertyCategory === "Buy" &&
-                              buildingType === "Commercial" &&
-                              propertyType === "Land 22")||
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land") ||
 
-                              (propertyCategory === "Buy" &&
-                                buildingType === "Commercial" &&
-                                propertyType === "Office Space in IT/SEZ 22")
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space in IT/SEZ")
                   ) && (
 
                       <div>
@@ -4669,7 +4685,7 @@ const AddNewProperty = () => {
                       className="form-checkbox h-5 w-5 text-purple-600 border-gray-300 focus:ring-purple-500"
                     />
                     <span
-                      className={`text-gray-700 ${selectedAmenities.includes(amenity)
+                      className={`text-gray-700 ${selectedAmenities.includes(amenity._id)
                         ? "text-purple-600 font-medium"
                         : ""
                         }`}
@@ -4775,7 +4791,7 @@ const AddNewProperty = () => {
                           Upload Video
                         </button>
                         <p className="text-xs text-gray-400 mt-2">
-                          Accepted formats: .mp4, .mov, etc. | Max: 10MB
+                          Accepted formats: .mp4, .mov, etc. | Max: 50MB
                         </p>
                       </div>
                     )}
@@ -4787,6 +4803,14 @@ const AddNewProperty = () => {
                       onChange={handleVideoUpload}
                       className="hidden"
                     />
+                  </div>
+
+
+                  {/* OR Divider */}
+                  <div className="flex items-center justify-center">
+                    <div className="border-t border-gray-300 w-full"></div>
+                    <span className="px-4 text-gray-700 text-lg font-bold">OR</span>
+                    <div className="border-t border-gray-300 w-full"></div>
                   </div>
 
                   {/* Video  Url Section */}

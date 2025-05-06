@@ -603,7 +603,7 @@ const Detail = ({ propertyData }) => {
             </div>
           </div>
           {/* Right Side Contact Form with Increased Height */}
-          <div className="flex flex-col pt-4">
+          <div className="flex flex-col pt-4 sticky top-0 max-h-screen overflow-auto">
             <div className="bg-white shadow-lg rounded-2xl p-4 min-h-[650px] flex flex-col justify-between">
               <div>
                 <h3 className="text-xl font-semibold mb-5">Contact Details</h3>
