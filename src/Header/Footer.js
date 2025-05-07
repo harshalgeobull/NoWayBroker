@@ -47,7 +47,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 border-b border-gray-300 pb-8">
           <div className="md:col-span-12 grid grid-cols-1 md:grid-cols-12 gap-8">
             {/* Company Info */}
-            <div className="md:col-span-4 flex flex-col items-start">
+            <div className="md:col-span-5 flex flex-col items-start">
               <img src="/image/app.png" alt="Houzza Logo" className="h-20 w-24 mb-4 object-cover" />
               <p className="text-gray-500 text-[17px] leading-relaxed">
                 We offer full-stack services for all real estate needs, including home loans, pay rent, packers and movers, legal assistance, property valuation, and expert advice.
@@ -55,7 +55,7 @@ const Footer = () => {
             </div>
 
             {/* Company Links */}
-            <div className="md:col-span-4 ">
+            <div className="md:col-span-2 ">
               <h3 className="text-gray-700 text-[18px] font-semibold mb-4 ml-4">COMPANY</h3>
               <ul className="space-y-3">
                 {['About', 'FAQ', 'Contact Us'].map((item) => (
@@ -67,7 +67,7 @@ const Footer = () => {
             </div>
 
             {/* Properties in India */}
-            <div className="md:col-span-4 -ml-28">
+            <div className="md:col-span-5">
               <h3 className="text-gray-700 text-[18px] font-semibold mb-4">PROPERTIES IN INDIA</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {["New Delhi", "Mumbai", "Chennai", "Pune", "Noida", "Gurgaon"].map((city) => (

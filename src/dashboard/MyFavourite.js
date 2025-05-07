@@ -70,7 +70,7 @@ const MyFavourite = () => {
           >
             <div className="relative">
               <img
-                src={`${process.env.REACT_APP_API_URL}${property.property_name}`}
+                src={`${process.env.REACT_APP_API_URL}${property.cover_image}`}
                 alt={property.property_name}
                 className="w-full h-64 object-cover"
               />

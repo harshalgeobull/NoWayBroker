@@ -16,6 +16,10 @@ import { useParams } from "react-router-dom";
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
 import { toast } from "react-toastify";
+import GetScheduleModal from "../containers/GetScheduleModal";
+import { HiOutlineArrowRight } from "react-icons/hi"; // thinner arrow
+import ShareModal from "../containers/ShareModal";
+import ContactDetails from "../containers/ContactDetails";
 
 const ProjectDetail = () => {
   // const [showAllImages, setShowAllImages] = useState(false);
@@ -40,6 +44,13 @@ const ProjectDetail = () => {
   const [longitude, setLongitude] = useState(0);
   const [latitude, setLatitude] = useState(0);
   const [projectDetails, setProjectDetails] = useState({});
+
+  //for schedule virtula tour
+  const [scheduledDateLabel, setScheduledDateLabel] = useState("Virtual Tour");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const [images, setImages] = useState([]);
+  const [showAllImages, setShowAllImages] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -82,6 +93,12 @@ const ProjectDetail = () => {
 
           if (result.data.project_details) {
             setProjectDetails(result.data.project_details);
+          }
+
+          if (result.data.project_images) {
+            setImages(result.data.project_images); // <-- Add this
+          } else {
+            setImages([]);
           }
 
           const pd = result.data.project_details;
@@ -195,34 +212,6 @@ const ProjectDetail = () => {
     ],
   };
 
-  // for the image section
-  const [images, setImages] = useState([]);
-  const [showAllImages, setShowAllImages] = useState(false);
-
-  useEffect(() => {
-    const fetchImages = async () => {
-      setImages([]); // Clear old images immediately
-
-      try {
-        const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/get_project_images`,
-          { project_id: projectId }
-        );
-
-        if (response.data.status === 1 && response.data.data.length > 0) {
-          setImages(response.data.data);
-        }
-      } catch (error) {
-        console.error("Error fetching images:", error);
-      }
-    };
-
-    if (projectId) {
-      fetchImages();
-      window.scrollTo(0, 0); // Scroll to top when project changes
-    }
-  }, [projectId]);
-
   // for send Enquiry 'add_property_enquiry' api
 
   const [name, setName] = useState("");
@@ -231,6 +220,7 @@ const ProjectDetail = () => {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [enquiryStatus, setEnquiryStatus] = useState(null); // success or error
 
   // Existing useEffect (on mount)
   useEffect(() => {
@@ -284,14 +274,17 @@ const ProjectDetail = () => {
       );
 
       if (response.data.status) {
-        toast.success("Enquiry sent successfully!");
+        setEnquiryStatus({
+          type: "success",
+          message: "Enquiry sent successfully!",
+        });
         setName("");
         setMessage("");
       } else {
-        toast.error("Failed to send enquiry!");
+        setEnquiryStatus({ type: "error", message: "Failed to send enquiry!" });
       }
     } catch (error) {
-      toast.error("Something went wrong!");
+      setEnquiryStatus({ type: "error", message: "Something went wrong!!" });
     }
   };
 
@@ -311,6 +304,50 @@ const ProjectDetail = () => {
       setIsLoginModalOpen(false);
     }
   };
+
+  // related GetScheduleModal to redirect virtual
+  const [openVirtualTourAfterLogin, setOpenVirtualTourAfterLogin] =
+    useState(false);
+  useEffect(() => {
+    const token = sessionStorage.getItem("accessToken");
+    if (token && openVirtualTourAfterLogin) {
+      setIsModalOpen(true); // Open Virtual Tour
+      setOpenVirtualTourAfterLogin(false); // Reset flag
+    }
+  }, [isLoggedIn]);
+
+  //for sharemodel
+
+  const [openShareModalAfterLogin, setOpenShareModalAfterLogin] =
+    useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  useEffect(() => {
+    const token = sessionStorage.getItem("accessToken");
+    if (token && openShareModalAfterLogin) {
+      setIsShareModalOpen(true); // Open Share modal
+      setOpenShareModalAfterLogin(false); // Reset flag
+    }
+  }, [isLoggedIn]);
+
+  const handleCloseShareModal = () => {
+    setIsShareModalOpen(false);
+  };
+
+  //for the contact details
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [openContactModalAfterLogin, setOpenContactModalAfterLogin] = useState(false);
+  
+  const userName = sessionStorage.getItem("user_name");
+  const userMobile = sessionStorage.getItem("Mobile_Number");
+  
+
+    useState(false);
+  useEffect(() => {
+    if (sessionStorage.getItem("accessToken") && openContactModalAfterLogin) {
+      setIsContactModalOpen(true);
+      setOpenContactModalAfterLogin(false);
+    }
+  }, [openContactModalAfterLogin]);
 
   return (
     <div className="max-w-full px-4 md:px-16 mx-auto">
@@ -426,26 +463,115 @@ const ProjectDetail = () => {
           {/* Action Buttons - Stacked on mobile */}
           <div className="flex flex-wrap gap-2 sm:gap-4 mt-4 md:mt-0 w-full sm:w-auto">
             <button
-              className="bg-white border text-purple-600 px-3 py-1 sm:px-4 sm:py-2 rounded-lg text-sm sm:text-lg flex items-center gap-2 w-full sm:w-auto justify-center"
-              onClick={() => history.push("/get-shedule")}
+              className={`px-6 py-2 text-lg flex items-center gap-2 w-full sm:w-auto justify-center 
+    ${
+      scheduledDateLabel === "Virtual Tour"
+        ? "bg-white border text-purple-600 rounded-lg"
+        : "bg-[#FFD700] text-black rounded-full"
+    }`}
+              onClick={() => {
+                const token = sessionStorage.getItem("accessToken");
+                if (token) {
+                  setIsModalOpen(true);
+                } else {
+                  setOpenVirtualTourAfterLogin(true);
+                  setIsLoginModalOpen(true);
+                }
+              }}
             >
-              <PiCubeFocus size={18} />
-              <span>Virtual Tour</span>
+              <PiCubeFocus size={20} />
+              {scheduledDateLabel}
+              {scheduledDateLabel !== "Virtual Tour" && (
+                <HiOutlineArrowRight size={16} />
+              )}
             </button>
+
+            {isModalOpen && (
+              <GetScheduleModal
+                onClose={() => setIsModalOpen(false)}
+                projectDetails={projectDetails}
+                setScheduledDateLabel={setScheduledDateLabel}
+                setIsModalOpen={setIsModalOpen}
+              />
+            )}
+
+            {/* 👇 Login Modal */}
+            <Login1
+              isOpen={isLoginModalOpen}
+              onClose={() => setIsLoginModalOpen(false)}
+              onSwitchToSignUp={() => {
+                setIsLoginModalOpen(false);
+                setIsSignUpModalOpen(true);
+              }}
+              onLoginSuccess={handleLoginSuccess}
+            />
+
+            {/* 👇 Signup Modal */}
+            <SignUp1
+              isOpen={isSignUpModalOpen}
+              onClose={() => setIsSignUpModalOpen(false)}
+              onSwitchToLogin={() => {
+                setIsSignUpModalOpen(false);
+                setIsLoginModalOpen(true);
+              }}
+            />
+
             <button className="bg-white text-black px-3 py-1 sm:px-4 sm:py-2 border rounded-lg text-sm sm:text-lg w-full sm:w-auto">
               Download Brochure
             </button>
-            <button className="bg-purple-600 text-white px-3 py-1 sm:px-4 sm:py-2 rounded-lg text-sm sm:text-lg w-full sm:w-auto">
+            <div
+              className="bg-purple-600 text-white px-3 py-1 sm:px-4 sm:py-2 rounded-lg text-sm sm:text-lg w-full sm:w-auto cursor-pointer"
+              onClick={() => {
+                const token = sessionStorage.getItem("accessToken");
+                if (token) {
+                  setIsContactModalOpen(true);
+                } else {
+                  setOpenContactModalAfterLogin(true);
+                  setIsLoginModalOpen(true);
+                }
+              }}
+            >
               Contact Details
-            </button>
+            </div>
+
+            {isContactModalOpen && (
+              <ContactDetails
+                onClose={() => setIsContactModalOpen(false)}
+                fullName={userName} // pass user's name
+                mobile={userMobile} // pass user's mobile
+              />
+            )}
 
             <div className="flex gap-2 sm:gap-4 w-full sm:w-auto justify-between sm:justify-start">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer">
+              {/* <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer">
                 <FiHeart className="text-gray-600 text-xl sm:text-2xl" />
-              </div>
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer">
+              </div> */}
+
+              <div
+                className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
+                onClick={() => {
+                  const token = sessionStorage.getItem("accessToken");
+                  if (token) {
+                    setIsShareModalOpen(true);
+                  } else {
+                    setOpenShareModalAfterLogin(true);
+                    setIsLoginModalOpen(true);
+                  }
+                }}
+              >
                 <FiShare2 className="text-gray-600 text-xl sm:text-2xl" />
               </div>
+
+              {isShareModalOpen && (
+                <ShareModal
+                  currentShareUrl={window.location.href}
+                  closeShareModal={handleCloseShareModal}
+                  copyLink={() => {
+                    navigator.clipboard.writeText(window.location.href);
+                    alert("Link copied!");
+                  }}
+                />
+              )}
             </div>
           </div>
         </div>
@@ -455,7 +581,7 @@ const ProjectDetail = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 h-auto md:h-[550px]">
         <div className="col-span-2 grid grid-cols-1 md:grid-cols-1 gap-1">
           <div className="flex flex-col md:flex-row gap-2 mt-6">
-            {/* Left Side - Main Image */}
+            {/* Left Side - Main Image (Always shown) */}
             <div className="md:basis-[60%]">
               <img
                 src={projects[0]?.project_details?.cover_image}
@@ -478,22 +604,27 @@ const ProjectDetail = () => {
                     .slice(0, 2)
                     .map((img, idx) => (
                       <div
-                        key={idx}
+                        key={img._id || idx}
                         className={idx === 1 ? "relative cursor-pointer" : ""}
                         onClick={
                           idx === 1 ? () => setShowAllImages(true) : undefined
                         }
                       >
                         <img
-                          src={`${process.env.REACT_APP_API_URL}${img.image}`}
+                          src={img.image}
                           alt={`Sub ${idx + 1}`}
                           className="rounded-2xl w-full h-32 md:h-48 object-cover"
                         />
-                        {idx === 1 && images.length > 3 && (
-                          <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
-                            +{images.length - 3} View All
-                          </div>
-                        )}
+                        {idx === 1 &&
+                          images.filter(
+                            (img) =>
+                              img.image !==
+                              projects[0]?.project_details?.cover_image
+                          ).length > 2 && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
+                              +{images.length - 2} View All
+                            </div>
+                          )}
                       </div>
                     ))}
                 </>
@@ -504,6 +635,45 @@ const ProjectDetail = () => {
               )}
             </div>
           </div>
+
+          {showAllImages && (
+            <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
+              <div className="bg-white p-6 rounded-lg w-11/12 h-5/6 overflow-auto relative">
+                <button
+                  className="absolute top-4 right-4 text-black text-3xl"
+                  onClick={() => setShowAllImages(false)}
+                >
+                  ×
+                </button>
+                <h2 className="text-2xl font-semibold mb-4">Gallery</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                  {/* All Images */}
+                  {images.map((img, index) => (
+                    <img
+                      key={img._id || index}
+                      src={img.image}
+                      alt={`Gallery ${index}`}
+                      className="w-full h-48 object-cover rounded-lg"
+                    />
+                  ))}
+
+                  {/* Project Video at the end */}
+                  {projects[0]?.project_details?.property_video && (
+                    <video
+                      controls
+                      className="w-full h-48 object-cover rounded-lg"
+                    >
+                      <source
+                        src={projects[0]?.project_details?.property_video}
+                        type="video/mp4"
+                      />
+                      Your browser does not support the video tag.
+                    </video>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* About Property Section */}
           <div className="bg-white shadow-md mt-4 rounded-2xl p-4">
@@ -597,11 +767,11 @@ const ProjectDetail = () => {
             </div>
 
             {/* Floor Plan Details */}
-            <div className="flex flex-col md:flex-row mt-4 gap-4">
+            <div className="flex flex-col lg:flex-row mt-4 gap-0">
               {filteredProperties.length > 0 ? (
                 <>
                   {/* Area list */}
-                  <div className="w-20 md:w-2/2 space-y-2">
+                  <div className="w-fit lg:w-1/5 pr-1 mr-[1px] space-y-1">
                     {filteredProperties.map((item, idx) => (
                       <p
                         key={idx}
@@ -617,9 +787,9 @@ const ProjectDetail = () => {
                     ))}
                   </div>
 
-                  {/* Image + Price block with reduced gap */}
-                  <div className="flex gap-11">
-                    {/* Selected Image */}
+                  {/* Image + Price block */}
+                  <div className="flex flex-col sm:flex-row gap-6 sm:gap-11 w-full">
+                    {/* Image */}
                     <img
                       src={
                         filteredProperties.find(
@@ -627,12 +797,12 @@ const ProjectDetail = () => {
                         )?.image || filteredProperties[0].image
                       }
                       alt="Floor Plan"
-                      className="w-96 object-cover rounded-xl cursor-pointer"
+                      className="w-full sm:w-1/2 lg:w-96 object-cover rounded-xl cursor-pointer"
                       onClick={() => setIsOpen(true)}
                     />
 
                     {/* Price and Carpet Area */}
-                    <div className="w-96 md:w-1/4 text-right">
+                    <div className="w-full sm:w-1/2 lg:w-96 sm:text-right text-left">
                       <p className="text-gray-400">Price</p>
                       <p className="text-xl font-bold">
                         ₹{" "}
@@ -724,53 +894,68 @@ const ProjectDetail = () => {
           </div>
         </div>
         {/* Right Side Contact Form with Increased Height */}
-        <div className="flex flex-col pt-4">
-          <div className="bg-white shadow-lg rounded-2xl p-4 justify-center sticky top-0">
-            <h3 className="text-xl font-semibold">Contact Details</h3>
-            <div className="flex items-center space-x-6 my-6 border-b-2 border-black">
-              <img
-                src="/image/dev1.avif"
-                alt="Agent"
-                className="w-16 h-16 rounded-full"
-              />
-              <span className="text-lg font-semibold">Augusta Silva</span>
+        <div className="flex flex-col pt-4 sticky top-0 max-h-screen overflow-auto">
+          <div className="bg-white shadow-lg rounded-2xl p-4 min-h-[650px] flex flex-col justify-between">
+            <div>
+              <h3 className="text-xl font-semibold mb-5">Contact Details</h3>
+              <div className="flex items-center space-x-6 mb-6 border-b-2 border-black pb-3">
+                <img
+                  src="/image/dev1.avif"
+                  alt="Agent"
+                  className="w-16 h-16 rounded-full"
+                />
+                <span className="text-lg font-semibold">Augusta Silva</span>
+              </div>
+
+              <form onSubmit={handleEnquirySubmit} className="flex flex-col">
+                <input
+                  type="text"
+                  placeholder="Name"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    handleFieldChange();
+                  }}
+                  className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md text-lg mb-4"
+                  required
+                />
+                <input
+                  type="text"
+                  placeholder="Phone Number"
+                  value={contactNumber}
+                  readOnly
+                  className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md text-lg mb-4"
+                />
+                <textarea
+                  placeholder="Message"
+                  value={message}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    handleFieldChange();
+                  }}
+                  className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-4 rounded-md text-lg mb-6"
+                  required
+                ></textarea>
+                <button
+                  type="submit"
+                  className="w-full bg-purple-600 text-white py-4 rounded-lg text-lg"
+                >
+                  Send an Enquiry
+                </button>
+              </form>
             </div>
-            <form onSubmit={handleEnquirySubmit}>
-              <input
-                type="text"
-                placeholder="Name"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  handleFieldChange();
-                }}
-                className="w-full border p-3 rounded-md mb-3 text-lg"
-                required
-              />
-              <input
-                type="text"
-                placeholder="Phone Number"
-                value={contactNumber}
-                readOnly
-                className="w-full border p-3 rounded-md mb-3 text-lg"
-              />
-              <textarea
-                placeholder="Message"
-                value={message}
-                onChange={(e) => {
-                  setMessage(e.target.value);
-                  handleFieldChange();
-                }}
-                className="w-full border p-3 rounded-md mb-3 py-4 text-lg"
-                required
-              ></textarea>
-              <button
-                type="submit"
-                className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3"
+
+            {enquiryStatus && (
+              <div
+                className={`text-center mt-4 text-lg ${
+                  enquiryStatus.type === "success"
+                    ? "text-green-600"
+                    : "text-red-600"
+                }`}
               >
-                Send an Enquiry
-              </button>
-            </form>
+                {enquiryStatus.message}
+              </div>
+            )}
           </div>
 
           {/* Modals */}
@@ -800,30 +985,6 @@ const ProjectDetail = () => {
         </div>
       </div>
 
-      {/* Modal for Viewing All Images */}
-      {showAllImages && (
-        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center">
-          <div className="bg-white p-6 rounded-lg w-11/12 h-5/6 overflow-auto">
-            <button
-              className="absolute top-4 right-4 text-white text-3xl"
-              onClick={() => setShowAllImages(false)}
-            >
-              ×
-            </button>
-            <h2 className="text-2xl font-semibold mb-4">Gallery</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              {images.map((img, index) => (
-                <img
-                  key={img._id || index}
-                  src={`${process.env.REACT_APP_API_URL}${img.image}`}
-                  alt={`Gallery ${index}`}
-                  className="w-full h-48 object-cover rounded-lg"
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
       {/* Other Projects Section Start */}
       <div className="bg-white py-4 rounded-2xl mt-8">
         <div className="flex flex-col md:flex-row items-center justify-between px-4">

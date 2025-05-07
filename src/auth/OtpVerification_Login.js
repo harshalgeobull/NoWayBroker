@@ -81,6 +81,8 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
           sessionStorage.setItem("Country_code", userData.user.country_code || "N/A");
           sessionStorage.setItem("Mobile_Number", userData.user.mobile_number || "N/A");
           sessionStorage.setItem("user_type", userData.user.user_type || "N/A"); 
+          sessionStorage.setItem("user_name", userData.user.full_name || "N/A"); 
+          sessionStorage.setItem("user_email", userData.user.email || "N/A"); 
           onClose()
           toast.success("Login successful!");
         }

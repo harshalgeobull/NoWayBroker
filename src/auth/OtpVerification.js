@@ -83,6 +83,8 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
           sessionStorage.setItem("User_Type", userData.user_type || "N/A");
           sessionStorage.setItem("Country_code", userData.country_code || "N/A");
           sessionStorage.setItem("Mobile_Number", userData.mobile_number || "N/A");
+          sessionStorage.setItem("user_name", userData.user.full_name || "N/A"); 
+          sessionStorage.setItem("user_email", userData.user.email || "N/A"); 
         
           onClose()
           toast.success("Registration successful!");
@@ -98,6 +100,7 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
       toast.error(error.response?.data?.message || "Something went wrong. Please try again.");
     }
   };
+  
 
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 px-4 z-50">

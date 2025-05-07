@@ -17,6 +17,9 @@ const AddNewProject = () => {
   const [isFeatured, setIsFeatured] = useState(false);
   const userId = sessionStorage.getItem("accessToken")
   const user_type = sessionStorage.getItem("user_type")
+  const user_name = sessionStorage.getItem("user_name");
+  const Mobile_Number = sessionStorage.getItem("Mobile_Number");
+  const user_email = sessionStorage.getItem("user_email");
   const [buildingType, setBuildingType] = useState('');
   const [propertyType, setPropertyType] = useState('');
   const [address, setAddress] = useState('');
@@ -59,7 +62,7 @@ const AddNewProject = () => {
   const [video, setVideo] = useState(null);
   const [videoFile, setVideoFile] = useState(null);
   const videoInputRef = useRef(null);
-  const [videoSource, setVideoSource] = useState("Youtube Video");
+  const [videoSource, setVideoSource] = useState("");
   const [videoURL, setVideoURL] = useState("");
   const [virtualTourLink, setVirtualTourLink] = useState("");
   const history = useHistory();
@@ -327,6 +330,9 @@ const AddNewProject = () => {
     const projectData = {
       user_id: userId,
       user_type: user_type,
+      connect_to_name: user_name,
+      connect_to_no: Mobile_Number,
+      connect_to_email: user_email,
       project_name: projectName,
       mark_as_featured: isFeatured ? "Yes" : "No",
       building_type: buildingType,
@@ -366,7 +372,7 @@ const AddNewProject = () => {
       project_description: description,
       amenities: selectedAmenities,
       video_url: videoUrl,
-      video_url_type: "YouTube",
+      video_url_type: videoSource,
     };
 
     console.log("Form data before appending:", projectData);
@@ -392,7 +398,7 @@ const AddNewProject = () => {
     // 5. Append virtual tour link (if available)
     if (virtualTourLink) {
       console.log("Appending virtual tour link:", virtualTourLink);
-      formData.append("virtual_tour_availability", "Yes");
+      formData.append("virtual_tour_availability", virtualTourLink);
     }
 
     try {
@@ -510,59 +516,26 @@ const AddNewProject = () => {
 
   const handlePlaceChanged = () => {
     const place = autoCompleteRef.current.getPlace();
-    if (!place || !place.geometry) return;
+    if (!place.geometry) return;
 
     const lat = place.geometry.location.lat();
     const lng = place.geometry.location.lng();
     setMapCenter({ lat, lng });
-    setLatitude(lat);
-    setLongitude(lng);
+    setLatitude(lat); // Save latitude
+    setLongitude(lng); // Save longitude
 
-    const formattedAddress = place.formatted_address || "";
-    setAddress(formattedAddress);
+    setAddress(place.formatted_address || "");
 
-    const addressComponents = place.address_components || [];
-    let zip = "";
-    console.log("Address Components:", addressComponents); // 🔍 Debug
-
+    const addressComponents = place.address_components;
     for (let comp of addressComponents) {
       const types = comp.types;
       if (types.includes("country")) setCountry(comp.long_name);
-      if (types.includes("administrative_area_level_1")) setState(comp.long_name);
+      if (types.includes("administrative_area_level_1"))
+        setState(comp.long_name);
       if (types.includes("locality")) setCity(comp.long_name);
-      if (types.includes("postal_code")) {
-        zip = comp.long_name;
-        setZipCode(zip);
-      }
-    }
-
-    // Fallback: extract ZIP from alternative fields like "sublocality" or regex
-    if (!zip) {
-      for (let comp of addressComponents) {
-        if (
-          comp.types.includes("sublocality") ||
-          comp.types.includes("neighborhood") ||
-          comp.types.includes("route")
-        ) {
-          const match = comp.long_name.match(/\b\d{5,6}\b/);
-          if (match) {
-            zip = match[0];
-            setZipCode(zip);
-            break;
-          }
-        }
-      }
-    }
-
-    // Final fallback: regex on full address
-    if (!zip && formattedAddress) {
-      const match = formattedAddress.match(/\b\d{5,6}\b/);
-      if (match) {
-        setZipCode(match[0]);
-      }
+      if (types.includes("postal_code")) setZipCode(comp.long_name);
     }
   };
-
 
 
   return (
@@ -630,7 +603,7 @@ const AddNewProject = () => {
                     htmlFor="featured"
                     className="text-gray-700 flex items-center"
                   >
-                    Mark as featured this project{" "}
+                    Showcase Your Project in the Top Projects{" "}
                     <IoIosInformationCircle className="text-yellow-500 ml-1 cursor-pointer text-lg" />
                   </label>
                 </div>
@@ -729,7 +702,7 @@ const AddNewProject = () => {
                       <select
                         value={country}
                         onChange={(e) => setCountry(e.target.value)}
-                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500">
+                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
                         <option value="">Select Country</option>
                         <option value="India">India</option>
                         <option value="USA">USA</option>
@@ -741,7 +714,7 @@ const AddNewProject = () => {
                       <select
                         value={state}
                         onChange={(e) => setState(e.target.value)}
-                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500">
+                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
                         <option value="">Select State</option>
                         <option value="Andhra Pradesh">Andhra Pradesh</option>
                         <option value="Arunachal Pradesh">Arunachal Pradesh</option>
@@ -1595,7 +1568,7 @@ const AddNewProject = () => {
                           <p className="text-xs text-gray-400 mt-2 text-center">
                             Property listing with more than 5 images get 3x more views.
                             <br />
-                            Accepted formats: .jpg, .gif, .bmp, .png | Max size: 10MB
+                            Accepted formats: .jpg, .gif, .bmp, .png | Max size: 50MB
                           </p>
                         </>
                       )}
@@ -1654,6 +1627,14 @@ const AddNewProject = () => {
                       />
                     </div>
 
+                      {/* OR Divider */}
+                      <div className="flex items-center justify-center">
+                      <div className="border-t border-gray-300 w-full"></div>
+                      <span className="px-4 text-gray-700 text-lg font-bold">OR</span>
+                      <div className="border-t border-gray-300 w-full"></div>
+                    </div>
+
+
                     {/* Video Option */}
                     <div className="bg-white  rounded-xl p-6 border-1 border-gray-200">
 
@@ -1663,12 +1644,13 @@ const AddNewProject = () => {
                       </p>
                       <div className="mt-4 flex gap-4">
                         <div className="w-1/2">
-                          <label className="block mb-2 text-gray-700">Upload Video</label>
+                          <label className="block mb-2 text-gray-700">Select Video Source</label>
                           <select
                             value={videoSource}
                             onChange={(e) => setVideoSource(e.target.value)}
                             className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                           >
+                           <option value="">Select Video Source</option>
                             <option value="YouTube">YouTube</option>
                             <option value="Vimeo">Vimeo</option>
                             <option value="Other">Other</option>
@@ -1729,7 +1711,7 @@ const AddNewProject = () => {
                         views.
                         <br />
                         Accepted formats: .jpg, .gif, .bmp, .png | Max size:
-                        10MB
+                        50MB
                       </p>
                     </div>
 

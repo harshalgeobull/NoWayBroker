@@ -32,6 +32,10 @@ import { toast } from "react-toastify";
 import { FiUser } from "react-icons/fi";
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
+import GetScheduleVTourproperty from "../containers/GetScheduleVTourproperty";
+import { HiOutlineArrowRight } from "react-icons/hi"; // thinner arrow
+import ShareModal from "../containers/ShareModal";
+import ContactDetails from "../containers/ContactDetails";
 
 const defaultImage = "/image/appstore.png";
 
@@ -42,6 +46,7 @@ const Detail = ({ propertyData }) => {
   // const [isLoggedIn, setIsLoggedIn] = useState(false);
   const sliderRef = useRef(null);
   const [currentShareUrl1, setcurrentShareUrl1] = useState("");
+  const [propertyDetails, setPropertyDetails] = useState({});
 
   useEffect(() => {
     const userId = sessionStorage.getItem("AccessToken");
@@ -91,62 +96,106 @@ const Detail = ({ propertyData }) => {
     fetchRecommendedProperties();
   }, []);
 
-  const toggleSaveProperty = async (propertyId) => {
-    if (savedProperties.includes(propertyId)) {
-      await removeFromFavorites(propertyId);
-      setSavedProperties(savedProperties.filter((id) => id !== propertyId));
-    } else {
-      await addToFavorites(propertyId);
-      setSavedProperties([...savedProperties, propertyId]);
-    }
-  };
+  // const toggleSaveProperty = async (propertyId) => {
+  //   if (savedProperties.includes(propertyId)) {
+  //     await removeFromFavorites(propertyId);
+  //     setSavedProperties(savedProperties.filter((id) => id !== propertyId));
+  //   } else {
+  //     await addToFavorites(propertyId);
+  //     setSavedProperties([...savedProperties, propertyId]);
+  //   }
+  // };
 
-  const addToFavorites = async (propertyId) => {
-    const userId = sessionStorage.getItem("AccessToken");
+
+  //add to favorite started
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [favoriteId, setFavoriteId] = useState(null); // Store the favorite_id for removal
+  
+  // ✅ Check if the property is a favorite on page load or when propertyDetails changes
+  useEffect(() => {
+    const checkIfFavorite = async () => {
+      const userId = sessionStorage.getItem("accessToken");
+      if (!userId || !propertyDetails?._id) return;
+  
+      try {
+        const response = await axios.post(
+          `${process.env.REACT_APP_API_URL}/cust_api/get_favorite_properties`,
+          { user_id: userId }
+        );
+  
+        const favoriteList = response.data.data || [];
+        const matchedFavorite = favoriteList.find(
+          (fav) => String(fav._id) === String(propertyDetails._id)
+        );
+  
+        if (matchedFavorite) {
+          setIsFavorite(true);
+          setFavoriteId(matchedFavorite.favorite_id); // Save favorite_id for removal
+        } else {
+          setIsFavorite(false);
+          setFavoriteId(null);
+        }
+      } catch (error) {
+        console.error("Error checking favorite status:", error);
+      }
+    };
+  
+    checkIfFavorite();
+  }, [propertyDetails?._id]);
+  
+  // ✅ Add to favorites
+  const addToFavorites = async () => {
+    const userId = sessionStorage.getItem("accessToken");
+  
     if (!userId) {
-      alert("Please log in to save properties to your favorites.");
+      setIsLoginModalOpen(true);
       return;
     }
-    const data = { user_id: userId, property_id: propertyId };
+  
     try {
-      await axios.post(
+      const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/add_to_favorite`,
-        data
+        {
+          user_id: userId,
+          property_id: propertyDetails._id,
+        }
       );
-      alert("Property has been saved to your favorites!");
+      setIsFavorite(true); // Immediately set isFavorite to true
+      setFavoriteId(response.data.favorite_id); // Save the favorite_id from the response
+      toast.success("Property has been saved to your favorites!");
     } catch (error) {
       console.error("Error adding property to favorites:", error);
-      alert("Failed to save the property. Please try again.");
+      toast.error("Failed to save the property. Please try again.");
     }
   };
-
-  const removeFromFavorites = async (propertyId) => {
-    const userId = sessionStorage.getItem("AccessToken");
-    if (!userId) {
-      alert("Please log in to remove properties from your favorites.");
-      return;
-    }
-    const data = { user_id: userId, property_id: propertyId };
+  
+  // ✅ Remove from favorites
+  const removeFromFavorites = async () => {
+    if (!favoriteId) return;
+  
     try {
-      await axios.post(
+      await axios.delete(
         `${process.env.REACT_APP_API_URL}/cust_api/remove_from_favorite`,
-        data
+        { data: { favorite_id: favoriteId } } // DELETE request with body
       );
-      alert("Property has been removed from your favorites.");
+      setIsFavorite(false); // Immediately set isFavorite to false
+      setFavoriteId(null); // Reset favoriteId after removal
+      toast.success("Property removed from your favorites.");
     } catch (error) {
       console.error("Error removing property from favorites:", error);
-      alert("Failed to remove the property. Please try again.");
+      toast.error("Failed to remove the property. Please try again.");
     }
   };
-
-  const handleBookmarkClick = (propertyId) => {
-    if (isLoggedIn) {
-      toggleSaveProperty(propertyId);
+  
+  // ✅ Toggle favorite status
+  const handleFavoriteToggle = async () => {
+    if (isFavorite) {
+      await removeFromFavorites();
     } else {
-      alert("Please log in to save properties to your favorites.");
+      await addToFavorites();
     }
   };
-
+       
   const settings = {
     infinite: true,
     speed: 500,
@@ -200,7 +249,7 @@ const Detail = ({ propertyData }) => {
 
   const { _id } = useParams();
   const [aboutPropertyText, setAboutPropertyText] = useState("");
-  const [propertyDetails, setPropertyDetails] = useState({});
+
   const [showAll, setShowAll] = useState(false);
   const [allAmenities, setAllAmenities] = useState([]);
   const visibleAmenities = showAll ? allAmenities : allAmenities.slice(0, 8);
@@ -262,6 +311,7 @@ const Detail = ({ propertyData }) => {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [enquiryStatus, setEnquiryStatus] = useState(null); // success or error
 
   // Existing useEffect (on mount)
   useEffect(() => {
@@ -317,14 +367,17 @@ const Detail = ({ propertyData }) => {
       );
 
       if (response.data.status) {
-        toast.success("Enquiry sent successfully!");
+        setEnquiryStatus({
+          type: "success",
+          message: "Enquiry sent successfully!",
+        });
         setName("");
         setMessage("");
       } else {
-        toast.error("Failed to send enquiry!");
+        setEnquiryStatus({ type: "error", message: "Failed to send enquiry!" });
       }
     } catch (error) {
-      toast.error("Something went wrong!");
+      setEnquiryStatus({ type: "error", message: "Something went wrong!" });
     }
   };
 
@@ -344,6 +397,53 @@ const Detail = ({ propertyData }) => {
       setIsLoginModalOpen(false);
     }
   };
+
+  // for the schedule virtula tour
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [scheduledDateLabel, setScheduledDateLabel] = useState("Virtual Tour");
+  const [openVirtualTourAfterLogin, setOpenVirtualTourAfterLogin] =
+    useState(false);
+  useEffect(() => {
+    const token = sessionStorage.getItem("accessToken");
+    if (token && openVirtualTourAfterLogin) {
+      setIsModalOpen(true); // Open Virtual Tour
+      setOpenVirtualTourAfterLogin(false); // Reset flag
+    }
+  }, [isLoggedIn]);
+
+  // for share model
+  const [openShareModalAfterLogin, setOpenShareModalAfterLogin] =
+    useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  useEffect(() => {
+    const token = sessionStorage.getItem("accessToken");
+    if (token && openShareModalAfterLogin) {
+      setIsShareModalOpen(true); // Open Share modal
+      setOpenShareModalAfterLogin(false); // Reset flag
+    }
+  }, [isLoggedIn]);
+
+  const handleCloseShareModal = () => {
+    setIsShareModalOpen(false);
+  };
+
+  //for the contact details
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [openContactModalAfterLogin, setOpenContactModalAfterLogin] =
+    useState(false);
+
+  const userName = sessionStorage.getItem("user_name");
+  const userMobile = sessionStorage.getItem("Mobile_Number");
+
+  useState(false);
+  useEffect(() => {
+    if (sessionStorage.getItem("accessToken") && openContactModalAfterLogin) {
+      setIsContactModalOpen(true);
+      setOpenContactModalAfterLogin(false);
+    }
+  }, [openContactModalAfterLogin]);
+
+  //for add in favorite
 
   return (
     <>
@@ -391,19 +491,112 @@ const Detail = ({ propertyData }) => {
             </div>
           </div>
           <div className="flex justify-end mt-6 space-x-4">
-            <button className="bg-white border text-purple-600 px-6 py-2 rounded-lg text-lg flex items-center gap-2">
+            <button
+              className={`px-6 py-2 text-lg flex items-center gap-2 w-full sm:w-auto justify-center 
+    ${
+      scheduledDateLabel === "Virtual Tour"
+        ? "bg-white border text-purple-600 rounded-lg"
+        : "bg-[#FFD700] text-black rounded-full"
+    }`}
+              onClick={() => {
+                const token = sessionStorage.getItem("accessToken");
+                if (token) {
+                  setIsModalOpen(true);
+                } else {
+                  setOpenVirtualTourAfterLogin(true);
+                  setIsLoginModalOpen(true);
+                }
+              }}
+            >
               <PiCubeFocus size={20} />
-              Virtual Tour
+              {scheduledDateLabel}
+              {scheduledDateLabel !== "Virtual Tour" && (
+                <HiOutlineArrowRight size={16} />
+              )}
             </button>
-            <button className="bg-purple-600 text-white px-6 py-2 rounded-lg text-lg">
+            {isModalOpen && (
+              <GetScheduleVTourproperty
+                onClose={() => setIsModalOpen(false)}
+                propertyDetails={propertyDetails}
+                setScheduledDateLabel={setScheduledDateLabel}
+                setIsModalOpen={setIsModalOpen}
+              />
+            )}
+            {/* 👇 Login Modal */}
+            <Login1
+              isOpen={isLoginModalOpen}
+              onClose={() => setIsLoginModalOpen(false)}
+              onSwitchToSignUp={() => {
+                setIsLoginModalOpen(false);
+                setIsSignUpModalOpen(true);
+              }}
+              onLoginSuccess={handleLoginSuccess}
+            />
+            {/* 👇 Signup Modal */}
+            <SignUp1
+              isOpen={isSignUpModalOpen}
+              onClose={() => setIsSignUpModalOpen(false)}
+              onSwitchToLogin={() => {
+                setIsSignUpModalOpen(false);
+                setIsLoginModalOpen(true);
+              }}
+            />
+            <div
+              className="bg-purple-600 text-white px-3 py-1 sm:px-4 sm:py-2 rounded-lg text-sm sm:text-lg w-full sm:w-auto cursor-pointer"
+              onClick={() => {
+                const token = sessionStorage.getItem("accessToken");
+                if (token) {
+                  setIsContactModalOpen(true);
+                } else {
+                  setOpenContactModalAfterLogin(true);
+                  setIsLoginModalOpen(true);
+                }
+              }}
+            >
               Contact Details
-            </button>
-            <div className="w-10 h-10 bg-white flex items-center justify-center rounded-md cursor-pointer">
-              <FiHeart className="text-gray-600 text-2xl" />
             </div>
-            <div className="w-10 h-10 bg-white flex items-center justify-center rounded-md cursor-pointer">
-              <FiShare2 className="text-gray-600 text-2xl" />
+            {isContactModalOpen && (
+              <ContactDetails
+                onClose={() => setIsContactModalOpen(false)}
+                fullName={userName} // pass user's name
+                mobile={userMobile} // pass user's mobile
+              />
+            )}
+            <div
+              className="w-10 h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
+              onClick={handleFavoriteToggle}
+            >
+              <FiHeart
+                className={`text-2xl ${
+                  isFavorite ? "text-red-600 fill-red-600" : "text-gray-600"
+                }`}
+              />
             </div>
+            ;
+            <div
+              className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
+              onClick={() => {
+                const token = sessionStorage.getItem("accessToken");
+                if (token) {
+                  setIsShareModalOpen(true);
+                } else {
+                  setOpenShareModalAfterLogin(true);
+                  setIsLoginModalOpen(true);
+                }
+              }}
+            >
+              <FiShare2 className="text-gray-600 text-xl sm:text-2xl" />
+            </div>
+            {isShareModalOpen && (
+              <ShareModal
+                currentShareUrl={window.location.href}
+                closeShareModal={handleCloseShareModal}
+                copyLink={() => {
+                  navigator.clipboard.writeText(window.location.href);
+                  alert("Link copied!");
+                }}
+              />
+            )}
           </div>
         </div>
 
@@ -599,53 +792,68 @@ const Detail = ({ propertyData }) => {
             </div>
           </div>
           {/* Right Side Contact Form with Increased Height */}
-          <div className="flex flex-col pt-4">
-            <div className="bg-white shadow-lg rounded-2xl p-4 justify-center sticky top-0">
-              <h3 className="text-xl font-semibold">Contact Details</h3>
-              <div className="flex items-center space-x-6 my-6 border-b-2 border-black">
-                <img
-                  src="/image/dev1.avif"
-                  alt="Agent"
-                  className="w-16 h-16 rounded-full"
-                />
-                <span className="text-lg font-semibold">Augusta Silva</span>
+          <div className="flex flex-col pt-4 sticky top-0 max-h-screen overflow-auto">
+            <div className="bg-white shadow-lg rounded-2xl p-4 min-h-[650px] flex flex-col justify-between">
+              <div>
+                <h3 className="text-xl font-semibold mb-5">Contact Details</h3>
+                <div className="flex items-center space-x-6 mb-6 border-b-2 border-black pb-3">
+                  <img
+                    src="/image/dev1.avif"
+                    alt="Agent"
+                    className="w-16 h-16 rounded-full"
+                  />
+                  <span className="text-lg font-semibold">Augusta Silva</span>
+                </div>
+
+                <form onSubmit={handleEnquirySubmit} className="flex flex-col">
+                  <input
+                    type="text"
+                    placeholder="Name"
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      handleFieldChange();
+                    }}
+                    className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md text-lg mb-4"
+                    required
+                  />
+                  <input
+                    type="text"
+                    placeholder="Phone Number"
+                    value={contactNumber}
+                    readOnly
+                    className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md text-lg mb-4"
+                  />
+                  <textarea
+                    placeholder="Message"
+                    value={message}
+                    onChange={(e) => {
+                      setMessage(e.target.value);
+                      handleFieldChange();
+                    }}
+                    className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-4 rounded-md text-lg mb-6"
+                    required
+                  ></textarea>
+                  <button
+                    type="submit"
+                    className="w-full bg-purple-600 text-white py-4 rounded-lg text-lg"
+                  >
+                    Send an Enquiry
+                  </button>
+                </form>
               </div>
-              <form onSubmit={handleEnquirySubmit}>
-                <input
-                  type="text"
-                  placeholder="Name"
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                    handleFieldChange();
-                  }}
-                  className="w-full border p-3 rounded-md mb-3 text-lg"
-                  required
-                />
-                <input
-                  type="text"
-                  placeholder="Phone Number"
-                  value={contactNumber}
-                  readOnly
-                  className="w-full border p-3 rounded-md mb-3 text-lg"
-                />
-                <textarea
-                  placeholder="Message"
-                  value={message}
-                  onChange={(e) => {
-                    setMessage(e.target.value);
-                    handleFieldChange();
-                  }}
-                  className="w-full border p-3 rounded-md mb-3 py-4 text-lg"
-                  required
-                ></textarea>
-                <button
-                  type="submit"
-                  className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg mb-3"
+
+              {enquiryStatus && (
+                <div
+                  className={`text-center mt-4 text-lg ${
+                    enquiryStatus.type === "success"
+                      ? "text-green-600"
+                      : "text-red-600"
+                  }`}
                 >
-                  Send an Enquiry
-                </button>
-              </form>
+                  {enquiryStatus.message}
+                </div>
+              )}
             </div>
 
             {/* Modals */}
@@ -695,6 +903,20 @@ const Detail = ({ propertyData }) => {
                     className="w-full h-48 object-cover rounded-lg"
                   />
                 ))}
+
+                {/* Property images Video at the end */}
+                {propertyDetails?.property_video && (
+                  <video
+                    controls
+                    className="w-full h-48 object-cover rounded-lg"
+                  >
+                    <source
+                      src={propertyDetails?.property_video}
+                      type="video/mp4"
+                    />
+                    Your browser does not support the video tag.
+                  </video>
+                )}
               </div>
             </div>
           </div>

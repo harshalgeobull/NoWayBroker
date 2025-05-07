@@ -25,7 +25,7 @@ import OfferProperties from "../containers/OfferProperties";
 import AddOffer from "../containers/AddOffer";
 import PlanPurchase from "../containers/PlanPurchase";
 import SearchResults from "../containers/SearchResults";
-import EditProperty from "../containers/EditProperty";
+// import EditProperty from "../containers/EditProperty";
 import Amenities from "../containers/Amenities";
 import UpdateDeveloper from "../containers/UpdateDeveloper";
 import AddDeveloper from "../containers/AddDeveloper";
@@ -44,17 +44,20 @@ import AllScheduled from "../containers/AllScheduled";
 import SearchDashboard from "../containers/SearchDashboard";
 import Dashboard from "../dashboard/Dashboard";
 import AddNewProperty from "../postproperty/AddNewProperty";
+import EditProperty from "../postproperty/EditProperty";
 import AddNewProject from "../postproject/AddNewProject";
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
 import OtpVerification from "../auth/OtpVerification";
 import AddNewOffer from "../addoffer/AddNewOffer";
 import ProjectDetail from "../containers/ProjectDetail";
+// import FeaturedDashboard from "../containers/FeaturedDashboard";
 import AgentDetail from "../containers/AgentDetail";
 import ProjectBuilder from "../containers/ProjectBuilder";
 import ProjectList from "../containers/ProjectList";
 import AllOffers from "../containers/AllOffers";
 import GetScheduleModal from "../containers/GetScheduleModal";
+import GetScheduleVTourproperty from "../containers/GetScheduleVTourproperty";
 import AboutUs from "../dashboard/AboutUs";
 import Privacy from "../dashboard/Privacy";
 import Terms from "../dashboard/Terms";
@@ -65,6 +68,12 @@ import OfferNotApprovedModal from "../dashboard/OfferNotApprovedModal";
 import AdsNotApprovedModal from "../dashboard/AdsNotApprovedModal";
 import AppDownloadPopup from "../containers/AppDownloadPopup";
 import { ToastContainer } from 'react-toastify';
+import FeaturedDashboard from "../containers/FeaturedDashboard";
+import RecommendedPropertiesDashboard from "../containers/RecommendedPropertiesDashboard";
+import RecommendedProperties from "../containers/RecommendedProperties";
+import ShareModal from "../containers/ShareModal";
+import ContactDetails from "../containers/ContactDetails";
+
 
 
 const Routes = () => {
@@ -83,21 +92,27 @@ const Routes = () => {
 
         {/* {accessToken ? (
           <> */}
-            {/* dashboard routes   */}
+            {/* dashbaord routes   */}
           <Route exact path="/profile" component={Profile} />
           <Route exact path="/dashboard" component={Dashboard} />
           <Route exact path="/add_new_property" component={AddNewProperty} />
+          <Route path="/edit_property/:_id" component={EditProperty} />
           <Route exact path="/add_new_project" component={AddNewProject} />
           <Route exact path="/add_new_offer" component={AddNewOffer} />
           <Route exact path="/get-shedule" component={GetScheduleModal} />
+          <Route exact path="/get-shedule-property" component={GetScheduleVTourproperty} />
           <Route path="/allproperties" component={AllProperty} />
           <Route path="/post-property" component={PostProperty} />
           <Route path="/property" component={PropertyDashboard} />
+          <Route path="/featuredDashboard" component={FeaturedDashboard} />
+          <Route path="/recommendedpropertiesDashboard" component={RecommendedPropertiesDashboard} />
           <Route path="/advisordashboard" component={AdvisorDashboard} />
           <Route path="/mytour" component={MyTour} />
           <Route path="/allschedules" component={AllScheduled} />
           <Route path="/searchdashboard" component={SearchDashboard} />
           <Route path="/projectdetail/:projectId" component={ProjectDetail} />
+          <Route path="/ShareModal" component={ShareModal} />
+          <Route path="/ContactDetails" component={ContactDetails} />
           {/* </>
         ) : (
           <Route path="/login1" render={() => <Redirect to="/login1" />} />
@@ -148,7 +163,7 @@ const Routes = () => {
         {/* <Route path="/propertysearch" component={PropertySearch} /> */}
 
         <Route path="/search/:cityName/:category" component={SearchResults} />
-        <Route path="/editproperty/:_id" component={EditProperty} />
+        {/* <Route path="/editproperty/:_id" component={EditProperty} /> */}
         <Route path="/amenity" component={Amenities} />
         <Route path="/updatedeveloper" component={UpdateDeveloper} />
         <Route path="/add-developer" component={AddDeveloper} />
