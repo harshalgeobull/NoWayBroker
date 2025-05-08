@@ -72,7 +72,7 @@ const MyProperties = () => {
             if (item.available_status === "Sold") {
               status = "Sold Property";
             } else if (item.available_status === "Available") {
-              status = "Available Property";
+              status = "Soldout Property";
             }
 
             return {
@@ -253,7 +253,7 @@ const MyProperties = () => {
         if (maxPrice) formData.append("max_price", maxPrice);
 
         const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/my_properties_filter`,
+          `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
           formData
         );
 
@@ -749,11 +749,19 @@ const MyProperties = () => {
 
             {/* Property Card */}
             <div className="flex items-center bg-white p-3 rounded-lg">
-              <img
-                src={selectedProperty.image}
-                alt="Property Cover Image"
-                className="w-16 h-16 rounded-md object-cover"
-              />
+              {/* Image */}
+              <div className="relative w-24 h-24">
+                <img
+                  src={selectedProperty.image}
+                  alt="Property Image"
+                  className="w-full h-full rounded-lg object-cover"
+                />
+                <span
+                  className={`absolute top-1 left-1 text-xs px-2 rounded-md text-white ${selectedProperty.badgeColor}`}
+                >
+                  {selectedProperty.type || "UNKNOWN"}
+                </span>
+              </div>
               <div className="ml-3">
                 <p className="font-semibold">{selectedProperty.title}</p>
                 <p className="text-gray-500 text-sm">

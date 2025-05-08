@@ -4,15 +4,18 @@ import { IoCloseCircleOutline } from "react-icons/io5";
 import { IoArrowBackCircleOutline } from "react-icons/io5";
 import { IoIosSearch } from "react-icons/io";
 import axios from "axios";
+import { Trash } from "lucide-react";
+import { Toast } from "bootstrap";
+import { toast } from "react-toastify";
 
-const Offer = ({ isEdit }) => {
+const Offer = () => {
   const [projects, setProjects] = useState([])
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [showNextModal, setShowNextModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
+  const itemsPerPage = 10;
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const [totalCount, setTotalCount] = useState(0);
@@ -25,9 +28,30 @@ const Offer = ({ isEdit }) => {
   const [offerTime, setOfferTime] = useState("");
   const [offerDescription, setOfferDescription] = useState("");
   const [offerPhoto, setOfferPhoto] = useState(null);
+  const [offerPhotoPreview, setOfferPhotoPreview] = useState(null);
 
 
   const totalPages = Math.ceil(totalCount / itemsPerPage);
+
+  const fetchProjects = async () => {
+    try {
+      const formData = new FormData();
+      formData.append("user_id", userId);
+      formData.append("page", currentPage);
+      formData.append("page_size", itemsPerPage);
+
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/get_property_list`,
+        formData
+      );
+
+      if (response.data?.data) {
+        setProjects(response.data.data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch properties:", error);
+    }
+  };
 
 
   const fetchOffers = async () => {
@@ -75,12 +99,16 @@ const Offer = ({ isEdit }) => {
     }
   };
 
-  const filteredProjects = projects.filter((project) => {
-    const lowerSearch = searchTerm.toLowerCase();
-    const title = project.offer_name?.toLowerCase() || "";
-    const location = project.location?.toLowerCase() || "";
-    return title.includes(lowerSearch) || location.includes(lowerSearch);
+  const filteredProjects = (projects || []).filter((project) => {
+    if (!project || typeof project !== "object") return false;
+
+    const search = (searchTerm || "").toString();
+    const title = (project.property_name || "").toString();
+    const location = (project.address || "").toString();
+
+    return title.includes(search) || location.includes(search);
   });
+
 
   const handlePropertyClick = (project) => {
     setSelectedProperty(project);
@@ -94,12 +122,12 @@ const Offer = ({ isEdit }) => {
 
   const handleOfferSubmit = async () => {
     if (!userId) {
-      alert("You must be logged in to create an offer.");
+      Toast.error("You must be logged in to create an offer.");
       return;
     }
 
     if (!offerName || !offerTime || !offerDescription || !offerPhoto || !selectedProperty?._id) {
-      alert("Please fill all fields and upload an image.");
+      toast.error("Please fill all fields and upload an image.");
       return;
     }
 
@@ -119,7 +147,7 @@ const Offer = ({ isEdit }) => {
 
       const data = await res.json();
       if (res.ok) {
-        alert("Offer Edite successfully!");
+        toast.success("Offer Edite successfully!");
         // Reset state or close modals
         setShowNextModal(false);
         setSelectedProperties([]);
@@ -131,22 +159,30 @@ const Offer = ({ isEdit }) => {
         setTotalCount(res.data.total_count || 0);
       } else {
         setTotalCount(0);
-        alert(data?.message || "Something went wrong");
+        toast.error(data?.message || "Something went wrong");
       }
     } catch (error) {
       console.error("Error submitting offer:", error);
     }
   };
 
+  useEffect(() => {
+    if (showEditModal && selectedProperty) {
+      setOfferName(selectedProperty.offer_name);
+      setOfferTime(selectedProperty.offer_time);
+      setOfferDescription(selectedProperty.offer_description);
+      setOfferPhoto(null);
+    }
+  }, [showEditModal, selectedProperty]);
 
   const handleAddOffer = async () => {
     if (!userId) {
-      alert("You must be logged in to create an offer.");
+      toast.error("You must be logged in to create an offer.");
       return;
     }
 
     if (!offerName || !offerTime || !offerDescription || !offerPhoto || !selectedProperty?._id) {
-      alert("Please fill all fields and upload an image.");
+      toast.error("Please fill all fields and upload an image.");
       return;
     }
 
@@ -165,8 +201,7 @@ const Offer = ({ isEdit }) => {
       });
 
       const data = await res.json();
-      if (res.ok) {
-        alert("Offer created successfully!");
+      if (res.ok && data.status === 1) {
         // Reset state or close modals
         setShowNextModal(false);
         setSelectedProperties([]);
@@ -177,16 +212,25 @@ const Offer = ({ isEdit }) => {
         setOfferDescription("");
         setOfferPhoto(null);
         setTotalCount(res.data.total_count || 0);
+
+        toast.success("Offer created successfully!");
       } else {
         setTotalCount(0);
-        alert(data?.message || "Something went wrong");
+        toast.error(data?.message || "Something went wrong");
       }
     } catch (error) {
-      console.error("Error creating offer:", error);
-      alert("Failed to create offer.");
+      toast.error("Failed to create offer.");
     }
   };
 
+  const handleCoverImageDelete = () => {
+    setOfferPhoto(null);
+    setOfferPhotoPreview(null);
+  };
+
+   useEffect(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, [currentPage]);
 
   return (
     <>
@@ -211,7 +255,10 @@ const Offer = ({ isEdit }) => {
 
           <button
             className="bg-purple-500 text-white px-4 py-2 rounded-lg flex items-center"
-            onClick={() => setShowModal(true)}
+            onClick={() => {
+              setShowModal(true);
+              fetchProjects();
+            }}
           >
             Create New Offer
           </button>
@@ -223,11 +270,11 @@ const Offer = ({ isEdit }) => {
             <div
               key={project._id}
               className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative 
-                  ${project.status.toLowerCase() === "approved"
+                  ${project.status === "Approved"
                   ? "border-1 border-green-500"
-                  : project.status.toLowerCase() === "rejected"
+                  : project.status === "Rejected"
                     ? "border-1 border-red-500"
-                    : project.status.toLowerCase() === "pending"
+                    : project.status === "Pending"
                       ? "border-1 border-yellow-500"
                       : ""
                 }`}
@@ -261,7 +308,11 @@ const Offer = ({ isEdit }) => {
                 <p className="text-gray-500 text-sm mb-0">{project.location}</p>
                 <p className="text-black font-bold ">{project.bhk_type}</p>
                 <p className="text-gray-400 text-sm ">
-                  Posted on: {project.created_at}
+                  Posted on: {new Date(project.created_at).toLocaleDateString('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  })}
                 </p>
               </div>
 
@@ -347,6 +398,7 @@ const Offer = ({ isEdit }) => {
           </button>
         </div>
       </div>
+
       {showModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
           <div className="bg-gray-100 rounded-lg w-full max-w-md md:max-w-3xl relative">
@@ -361,7 +413,7 @@ const Offer = ({ isEdit }) => {
               </button>
             </div>
 
-            {/* 🔍 Search Box */}
+            {/* Search Box */}
             <div className="px-4 pt-4">
               <div className="relative w-full">
                 <IoIosSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
@@ -379,7 +431,7 @@ const Offer = ({ isEdit }) => {
             <div className="max-h-80 overflow-y-auto px-4 pt-4">
               {filteredProjects.map((project) => (
                 <div
-                  key={project.property_id}
+                  key={project._id}
                   className="flex items-center gap-4 bg-white rounded-xl p-2 mb-3 shadow-sm hover:shadow-md transition"
                 >
                   <input
@@ -392,21 +444,21 @@ const Offer = ({ isEdit }) => {
                   {/* Image */}
                   <div className="relative w-24 h-24">
                     <img
-                      src={`${process.env.REACT_APP_API_URL}${project.cover_image}`}
-                      alt="Image"
+                      src={project.cover_image}
+                      alt="Cover Image"
                       className="w-full h-full rounded-lg object-cover"
                     />
                     <span
-                      className={`absolute top-1 left-1 text-xs px-2 rounded-md ${project.status === "Buy"
-                          ? "bg-purple-600 text-white"
-                          : project.status === "Rent"
-                            ? "bg-green-600 text-white"
-                            : "bg-gray-400 text-white"
+                      className={`absolute top-1 left-1 text-xs px-2 rounded-md ${project.property_category_type === "Buy"
+                        ? "bg-purple-600 text-white"
+                        : project.property_category_type === "Rent"
+                          ? "bg-green-600 text-white"
+                          : "bg-gray-400 text-white"
                         }`}
                     >
-                      {project.status === "Buy"
+                      {project.property_category_type === "Buy"
                         ? "FOR SALE"
-                        : project.status === "Rent"
+                        : project.property_category_type === "Rent"
                           ? "FOR RENT"
                           : "UNKNOWN"}
                     </span>
@@ -414,10 +466,10 @@ const Offer = ({ isEdit }) => {
 
                   {/* Info */}
                   <div className="flex-1">
-                    <h3 className="text-lg font-medium">{project.title}</h3>
-                    <p className="text-gray-500 text-sm">{project.location}</p>
+                    <h3 className="text-lg font-medium">{project.property_name}</h3>
+                    <p className="text-gray-500 text-sm">{project.address}</p>
                     <p className="text-lg font-bold mt-1">
-                      ${project.price}/month
+                      ₹{project.property_price}/month
                     </p>
                   </div>
                 </div>
@@ -444,12 +496,13 @@ const Offer = ({ isEdit }) => {
         </div>
       )}
 
+
       {/* Offer Edite Modal */}
       {showEditModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
           <div className="bg-gray-100 rounded-lg w-full max-w-md md:max-w-3xl relative max-h-[90vh] overflow-y-auto">
             <div className="bg-white p-4 flex justify-center items-center border-b">
-              <h2 className="text-xl font-semibold">Edite A Offer</h2>
+              <h2 className="text-xl font-semibold">Edit A Offer</h2>
               <button
                 className="absolute top-2 right-2 text-black hover:text-black text-2xl"
                 onClick={() => setShowEditModal(false)}
@@ -460,18 +513,34 @@ const Offer = ({ isEdit }) => {
 
             {/* Property Card */}
             <div className="flex items-center bg-white p-3 rounded-lg">
-              <img
-                src={`${process.env.REACT_APP_API_URL}${selectedProperty.cover_image}`}
-                alt={selectedProperty.cover_image}
-                className="w-16 h-16 rounded-md object-cover"
-              />
+              <div className="relative w-24 h-24">
+                <img
+                  src={selectedProperty.cover_image}
+                  alt="Property Image"
+                  className="w-full h-full rounded-lg object-cover"
+                />
+                <span
+                  className={`absolute top-1 left-1 text-xs px-2 rounded-md ${selectedProperty.property_category_type === "Buy"
+                    ? "bg-purple-600 text-white"
+                    : selectedProperty.property_category_type === "Rent"
+                      ? "bg-green-600 text-white"
+                      : "bg-gray-400 text-white"
+                    }`}
+                >
+                  {selectedProperty.property_category_type === "Buy"
+                    ? "FOR SALE"
+                    : selectedProperty.property_category_type === "Rent"
+                      ? "FOR RENT"
+                      : "UNKNOWN"}
+                </span>
+              </div>
               <div className="ml-3">
-                <p className="font-semibold">{selectedProperty.title}</p>
+                <p className="font-semibold">{selectedProperty.property_name}</p>
                 <p className="text-gray-500 text-sm">
                   {selectedProperty.address}
                 </p>
                 <p className="text-black font-bold">
-                  ₹{selectedProperty.price}  <span className="text-gray-500">/month</span>
+                  ₹{selectedProperty.property_price}  <span className="text-gray-500">/month</span>
                 </p>
               </div>
             </div>
@@ -480,12 +549,12 @@ const Offer = ({ isEdit }) => {
             <div className="flex flex-col md:flex-row p-4 gap-6 bg-white">
               {/* Left Section - Upload Images */}
               <div className="md:w-1/2 flex flex-col items-center justify-center bg-gray-100 p-2 border-dashed border-2 border-gray-300 rounded-xl">
-                <div className="   p-6 text-center w-full">
+                <div className="p-6 text-center w-full">
                   <p className="text-gray-500 mb-2">Upload Images</p>
                   <button
                     type="button"
                     className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm"
-                    onClick={() => document.getElementById('offer_img').click()}
+                    onClick={() => document.getElementById("offer_img").click()}
                   >
                     + Add Photos
                   </button>
@@ -494,10 +563,9 @@ const Offer = ({ isEdit }) => {
                     id="offer_img"
                     type="file"
                     accept="image/*"
-                    style={{ display: 'none' }}
-                    onChange={(e) => setOfferPhoto((e.target.files[0]))}
+                    style={{ display: "none" }}
+                    onChange={(e) => setOfferPhoto(e.target.files[0])}
                   />
-
                 </div>
               </div>
 
@@ -571,18 +639,35 @@ const Offer = ({ isEdit }) => {
 
             {/* Property Card */}
             <div className="flex items-center bg-white p-3 rounded-lg">
-              <img
-                src={`${process.env.REACT_APP_API_URL}${selectedProperty.cover_image}`}
-                alt={selectedProperty.cover_image}
-                className="w-16 h-16 rounded-md object-cover"
-              />
+              {/* Image */}
+              <div className="relative w-24 h-24">
+                <img
+                  src={selectedProperty.cover_image}
+                  alt="Property Image"
+                  className="w-full h-full rounded-lg object-cover"
+                />
+                <span
+                  className={`absolute top-1 left-1 text-xs px-2 rounded-md ${selectedProperty.property_category_type === "Buy"
+                    ? "bg-purple-600 text-white"
+                    : selectedProperty.property_category_type === "Rent"
+                      ? "bg-green-600 text-white"
+                      : "bg-gray-400 text-white"
+                    }`}
+                >
+                  {selectedProperty.property_category_type === "Buy"
+                    ? "FOR SALE"
+                    : selectedProperty.property_category_type === "Rent"
+                      ? "FOR RENT"
+                      : "UNKNOWN"}
+                </span>
+              </div>
               <div className="ml-3">
-                <p className="font-semibold">{selectedProperty.title}</p>
+                <p className="font-semibold">{selectedProperty.property_name}</p>
                 <p className="text-gray-500 text-sm">
                   {selectedProperty.address}
                 </p>
                 <p className="text-black font-bold">
-                  ₹{selectedProperty.price}  <span className="text-gray-500">/month</span>
+                  ₹{selectedProperty.property_price}  <span className="text-gray-500">/month</span>
                 </p>
               </div>
             </div>
@@ -591,24 +676,49 @@ const Offer = ({ isEdit }) => {
             <div className="flex flex-col md:flex-row p-4 gap-6 bg-white">
               {/* Left Section - Upload Images */}
               <div className="md:w-1/2 flex flex-col items-center justify-center bg-gray-100 p-2 border-dashed border-2 border-gray-300 rounded-xl">
-                <div className="   p-6 text-center w-full">
-                  <p className="text-gray-500 mb-2">Upload Images</p>
-                  <button
-                    type="button"
-                    className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm"
-                    onClick={() => document.getElementById('offer_img').click()}
-                  >
-                    + Add Photos
-                  </button>
-                  {/* Hidden file input */}
+                <div className="p-6 text-center w-full">
+                  {offerPhotoPreview ? (
+                    <div className="relative inline-block w-full">
+                      <img
+                        src={offerPhotoPreview}
+                        alt="Offer Preview"
+                        className="w-full h-40 object-cover rounded-lg shadow"
+                      />
+                      {/* Delete Button at top-right */}
+                      <button
+                        onClick={handleCoverImageDelete}
+                        className="absolute top-2 right-2 bg-black bg-opacity-60 p-1 rounded-full z-10"
+                      >
+                        <Trash className="text-white w-5 h-5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="text-gray-500 mb-2">Upload Image</p>
+                      <button
+                        type="button"
+                        className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm"
+                        onClick={() => document.getElementById('offer_img').click()}
+                      >
+                        + Add Photos
+                      </button>
+                    </>
+                  )}
+
+                  {/* Hidden File Input */}
                   <input
                     id="offer_img"
                     type="file"
                     accept="image/*"
                     style={{ display: 'none' }}
-                    onChange={(e) => setOfferPhoto((e.target.files[0]))}
+                    onChange={(e) => {
+                      const file = e.target.files[0];
+                      if (file) {
+                        setOfferPhoto(file);
+                        setOfferPhotoPreview(URL.createObjectURL(file));
+                      }
+                    }}
                   />
-
                 </div>
               </div>
 
@@ -621,6 +731,7 @@ const Offer = ({ isEdit }) => {
                   onChange={(e) => setOfferName(e.target.value)}
                   className="w-full border rounded-lg p-2 mb-3"
                 />
+
                 <input
                   type="text"
                   placeholder="Offer Time"
@@ -628,6 +739,7 @@ const Offer = ({ isEdit }) => {
                   onChange={(e) => setOfferTime(e.target.value)}
                   className="w-full border rounded-lg p-2 mb-3"
                 />
+
                 <textarea
                   placeholder="Offer Description"
                   value={offerDescription}
