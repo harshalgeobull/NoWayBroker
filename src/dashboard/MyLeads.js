@@ -64,7 +64,7 @@
 
 //     fetchLeads();
 //   }, [currentPage, search, sortBy]);
-  
+
 
 //   useEffect(() => {
 //     const fetchLeads = async () => {
@@ -112,7 +112,7 @@
 
 //     fetchLeads();
 //   }, [currentPage, search, sortBy]);
-  
+
 
 //   return (
 //     <>
@@ -282,7 +282,7 @@ const MyLeads = () => {
       const endpoint =
         activeTab === "property"
           ? "/cust_api/get_property_enquiry"
-          : "/cust_api/get_project_enquiry"; // NEW
+          : "/cust_api/get_project_enquiry";
 
       try {
         const response = await axios.post(
@@ -291,26 +291,32 @@ const MyLeads = () => {
         );
 
         if (response.data.status === 1) {
-          const formattedLeads = response.data.data.map((item, index) => ({
-            id: index + 1,
-            name: item.name,
-            type: item.user_type || "Individual",
-            phone: item.contact_number,
-            status: item.enquiry_property_category_type || item.enquiry_project_category_type,
-            title: item.enquiry_property_name || item.enquiry_project_name,
-            location: item.enquiry_address,
-            price: `₹${item.enquiry_property_price || item.enquiry_project_price}`,
-            receivedOn: new Date(item.created_at).toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            }),
-            message: item.message,
-            image: item.enquiry_cover_image
-              ? `${process.env.REACT_APP_API_URL}/${item.enquiry_cover_image}`
-              : "",
-          }));
+          const formattedLeads = response.data.data.map((item, index) => {
+            const isProperty = !!item.enquiry_property_name || !!item.enquiry_property_price;
+            const isProject = !!item.enquiry_average_project_price || !!item.enquiry_project_name;
 
+            return {
+              id: index + 1,
+              name: item.name,
+              type: item.user_type || "Individual",
+              phone: item.contact_number,
+              status: item.enquiry_property_category_type,
+              title: item.enquiry_property_name || item.enquiry_project_name,
+              location: item.enquiry_address || item.enquiry_address || "Not provided",
+              price: isProperty
+                ? `₹${Number(item.enquiry_property_price).toLocaleString("en-IN")}`
+                : isProject
+                  ? `₹${Number(item.enquiry_average_project_price).toLocaleString("en-IN")}`
+                  : "N/A",
+              receivedOn: new Date(item.created_at).toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              }),
+              message: item.message || "",
+              image: item.enquiry_cover_image
+            };
+          });
           setLeads(formattedLeads);
           setTotalCount(response.data.total_count);
         }
@@ -322,17 +328,21 @@ const MyLeads = () => {
     fetchLeads();
   }, [currentPage, search, sortBy, activeTab]);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage]);
+
+
   return (
     <>
       <div className="p-6 max-w-6xl mx-auto">
         {/* Tabs */}
         <div className="flex gap-4 mb-6 border-b">
           <button
-            className={`px-4 py-2 font-semibold border-b-2 ${
-              activeTab === "property"
-                ? "border-purple-600 text-purple-600"
-                : "border-transparent text-gray-500"
-            }`}
+            className={`px-4 py-2 font-semibold border-b-2 ${activeTab === "property"
+              ? "border-purple-600 text-purple-600"
+              : "border-transparent text-gray-500"
+              }`}
             onClick={() => {
               setActiveTab("property");
               setCurrentPage(1);
@@ -341,11 +351,10 @@ const MyLeads = () => {
             Leads on Property
           </button>
           <button
-            className={`px-4 py-2 font-semibold border-b-2 ${
-              activeTab === "project"
-                ? "border-purple-600 text-purple-600"
-                : "border-transparent text-gray-500"
-            }`}
+            className={`px-4 py-2 font-semibold border-b-2 ${activeTab === "project"
+              ? "border-purple-600 text-purple-600"
+              : "border-transparent text-gray-500"
+              }`}
             onClick={() => {
               setActiveTab("project");
               setCurrentPage(1);
@@ -411,13 +420,35 @@ const MyLeads = () => {
             <div className="flex gap-4 relative">
               <div className="relative w-36 h-24">
                 <img
-                  src={lead.image}
-                  alt={lead.title}
+                  src={
+                    lead?.image
+                      ? `http://13.127.244.70:4444/media/${lead.image}`
+                      : "https://via.placeholder.com/400x300?text=No+Image"
+                  }
+                  alt={lead?.title || "Image"}
                   className="w-full h-full object-cover rounded-md"
                 />
-                <span className="absolute top-0 left-0 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded-md">
-                  {lead.status}
-                </span>
+                {activeTab === "property" 
+                && (
+                  <span
+                    className={`absolute top-0 left-0 text-white text-xs font-semibold px-2 py-1 rounded-md ${lead.status === "Buy"
+                        ? "bg-green-600"
+                        : lead.status === "Rent"
+                          ? "bg-blue-600"
+                          : lead.status === "Residential"
+                            ? "bg-purple-600"
+                            : "bg-yellow-600"
+                      }`}
+                  >
+                    {lead.status === "Buy"
+                      ? "For Buy"
+                      : lead.status === "Rent"
+                        ? "For Rent"
+                        : lead.status === "Residential"
+                          ? "Residential"
+                          : "Commercial"}
+                  </span>
+                )}
               </div>
               <div className="flex-1">
                 <p className="font-semibold mb-0">{lead.title}</p>
@@ -440,11 +471,10 @@ const MyLeads = () => {
         {/* Pagination */}
         <div className="flex justify-center items-center space-x-3 mt-6">
           <button
-            className={`px-3 py-2 border rounded-full ${
-              currentPage === 1
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
-            }`}
+            className={`px-3 py-2 border rounded-full ${currentPage === 1
+              ? "text-gray-400 cursor-not-allowed"
+              : "hover:bg-gray-100"
+              }`}
             onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
           >
@@ -454,11 +484,10 @@ const MyLeads = () => {
           {[...Array(totalPages)].map((_, index) => (
             <button
               key={index}
-              className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${
-                currentPage === index + 1
-                  ? "border-2 border-purple-600 text-purple-600"
-                  : "text-gray-500 hover:bg-gray-100"
-              }`}
+              className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
+                ? "border-2 border-purple-600 text-purple-600"
+                : "text-gray-500 hover:bg-gray-100"
+                }`}
               onClick={() => setCurrentPage(index + 1)}
             >
               {index + 1}
@@ -466,11 +495,10 @@ const MyLeads = () => {
           ))}
 
           <button
-            className={`px-3 py-2 border rounded-full ${
-              currentPage === totalPages
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
-            }`}
+            className={`px-3 py-2 border rounded-full ${currentPage === totalPages
+              ? "text-gray-400 cursor-not-allowed"
+              : "hover:bg-gray-100"
+              }`}
             onClick={() =>
               setCurrentPage((prev) => Math.min(prev + 1, totalPages))
             }

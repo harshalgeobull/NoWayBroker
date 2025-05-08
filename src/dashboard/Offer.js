@@ -23,13 +23,20 @@ const Offer = () => {
   const userId = sessionStorage.getItem("accessToken");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedProperties, setSelectedProperties] = useState([]);
-  const [selectedProperty, setSelectedProperty] = useState(null); // Store clicked property
+  const [selectedProperty, setSelectedProperty] = useState(null);
+
+  // For Edit a Offer -
   const [offerName, setOfferName] = useState("");
   const [offerTime, setOfferTime] = useState("");
   const [offerDescription, setOfferDescription] = useState("");
   const [offerPhoto, setOfferPhoto] = useState(null);
-  const [offerPhotoPreview, setOfferPhotoPreview] = useState(null);
 
+  // For cretae a new Offer - 
+  const [createOfferName, setCreateOfferName] = useState("");
+  const [createOfferTime, setCreateOfferTime] = useState("");
+  const [createOfferDescription, setCreateOfferDescription] = useState("");
+  const [createOfferPhoto, setCreateOfferPhoto] = useState(null);
+  const [offerPhotoPreview, setOfferPhotoPreview] = useState(null);
 
   const totalPages = Math.ceil(totalCount / itemsPerPage);
 
@@ -37,8 +44,6 @@ const Offer = () => {
     try {
       const formData = new FormData();
       formData.append("user_id", userId);
-      formData.append("page", currentPage);
-      formData.append("page_size", itemsPerPage);
 
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_property_list`,
@@ -176,12 +181,13 @@ const Offer = () => {
   }, [showEditModal, selectedProperty]);
 
   const handleAddOffer = async () => {
+
     if (!userId) {
       toast.error("You must be logged in to create an offer.");
       return;
     }
 
-    if (!offerName || !offerTime || !offerDescription || !offerPhoto || !selectedProperty?._id) {
+    if (!createOfferName || !createOfferTime || !createOfferDescription || !createOfferPhoto || !selectedProperty?._id) {
       toast.error("Please fill all fields and upload an image.");
       return;
     }
@@ -189,48 +195,40 @@ const Offer = () => {
     const formData = new FormData();
     formData.append("user_id", selectedProperty.user_id);
     formData.append("property_id", selectedProperty._id);
-    formData.append("offer_name", offerName);
-    formData.append("offer_time", offerTime);
-    formData.append("offer_description", offerDescription);
-    formData.append("offer_img", offerPhoto);
+    formData.append("offer_name", createOfferName);
+    formData.append("offer_time", createOfferTime);
+    formData.append("offer_description", createOfferDescription);
+    formData.append("offer_img", createOfferPhoto);
 
-    try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_offer`, {
-        method: "POST",
-        body: formData,
-      });
 
-      const data = await res.json();
-      if (res.ok && data.status === 1) {
-        // Reset state or close modals
-        setShowNextModal(false);
-        setSelectedProperties([]);
-        setSelectedProperty({});
-        setOfferName("");
-        setOfferName("");
-        setOfferTime("");
-        setOfferDescription("");
-        setOfferPhoto(null);
-        setTotalCount(res.data.total_count || 0);
 
-        toast.success("Offer created successfully!");
-      } else {
-        setTotalCount(0);
-        toast.error(data?.message || "Something went wrong");
-      }
-    } catch (error) {
-      toast.error("Failed to create offer.");
+    const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_offer`, {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await res.json();
+    if (res.ok && data.status === 1) {
+      toast.success("Offer created successfully!");
+      // Reset state or close modals
+      setShowNextModal(false);
+      setSelectedProperties([]);
+      setSelectedProperty({});
+      setCreateOfferName("");
+      setCreateOfferTime("");
+      setCreateOfferDescription("");
+      setCreateOfferPhoto(null);
+      setTotalCount(res.data.total_count || 0);
+
+    } else {
+      setTotalCount(0);
+      toast.error(data?.message || "Something went wrong");
     }
   };
 
-  const handleCoverImageDelete = () => {
-    setOfferPhoto(null);
-    setOfferPhotoPreview(null);
-  };
-
-   useEffect(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, [currentPage]);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage]);
 
   return (
     <>
@@ -296,17 +294,21 @@ const Offer = () => {
               <div className="relative w-40 h-28 mt-3">
                 {/* Property Image */}
                 <img
-                  src={`${process.env.REACT_APP_API_URL}${project.offer_img}`}
-                  alt={project.offer_img}
+                  src={
+                    project.property_data?.cover_image
+                      ? `${process.env.REACT_APP_API_URL}${project.property_data?.cover_image}`
+                      : "/default-image.jpg"
+                  }
+                  alt={project.property_data?.property_name || "Property Image"}
                   className="w-full h-full object-cover rounded-md"
                 />
               </div>
 
               {/* Middle Section (Details) */}
               <div className="ml-4 flex-1 mt-3">
-                <h3 className="text-lg font-semibold mb-0">{project.offer_name}</h3>
-                <p className="text-gray-500 text-sm mb-0">{project.location}</p>
-                <p className="text-black font-bold ">{project.bhk_type}</p>
+                <h3 className="text-lg font-semibold mb-0">{project.property_data?.property_name}</h3>
+                <p className="text-gray-500 text-sm mb-0">{project.property_data?.address}</p>
+                <p className="text-black font-bold ">{project.property_data?.bhk_type}</p>
                 <p className="text-gray-400 text-sm ">
                   Posted on: {new Date(project.created_at).toLocaleDateString('en-GB', {
                     day: '2-digit',
@@ -322,11 +324,11 @@ const Offer = () => {
                 <div className="flex gap-20 mt-3">
                   <div className="text-center">
                     <p className="text-gray-500 text-sm">Views</p>
-                    <p className="text-black font-semibold">0</p>
+                    <p className="text-black font-semibold">{project.property_data?.views || 0}</p>
                   </div>
                   <div className="text-center">
                     <p className="text-gray-500 text-sm">Leads</p>
-                    <p className="text-black font-semibold">0</p>
+                    <p className="text-black font-semibold">{project.property_data?.leads || 0}</p>
                   </div>
                 </div>
 
@@ -515,32 +517,36 @@ const Offer = () => {
             <div className="flex items-center bg-white p-3 rounded-lg">
               <div className="relative w-24 h-24">
                 <img
-                  src={selectedProperty.cover_image}
+                  src={
+                    selectedProperty.property_data?.cover_image
+                      ? `${process.env.REACT_APP_API_URL}${selectedProperty.property_data?.cover_image}`
+                      : "/default-image.jpg"
+                  }
                   alt="Property Image"
                   className="w-full h-full rounded-lg object-cover"
                 />
                 <span
-                  className={`absolute top-1 left-1 text-xs px-2 rounded-md ${selectedProperty.property_category_type === "Buy"
+                  className={`absolute top-1 left-1 text-xs px-2 rounded-md ${selectedProperty.property_data?.property_category_type === "Buy"
                     ? "bg-purple-600 text-white"
-                    : selectedProperty.property_category_type === "Rent"
+                    : selectedProperty.property_data?.property_category_type === "Rent"
                       ? "bg-green-600 text-white"
                       : "bg-gray-400 text-white"
                     }`}
                 >
-                  {selectedProperty.property_category_type === "Buy"
+                  {selectedProperty.property_data?.property_category_type === "Buy"
                     ? "FOR SALE"
-                    : selectedProperty.property_category_type === "Rent"
+                    : selectedProperty.property_data?.property_category_type === "Rent"
                       ? "FOR RENT"
                       : "UNKNOWN"}
                 </span>
               </div>
               <div className="ml-3">
-                <p className="font-semibold">{selectedProperty.property_name}</p>
+                <p className="font-semibold">{selectedProperty.property_data?.property_name}</p>
                 <p className="text-gray-500 text-sm">
-                  {selectedProperty.address}
+                  {selectedProperty.property_data?.address}
                 </p>
                 <p className="text-black font-bold">
-                  ₹{selectedProperty.property_price}  <span className="text-gray-500">/month</span>
+                  ₹{selectedProperty.property_data?.property_price}  <span className="text-gray-500">/month</span>
                 </p>
               </div>
             </div>
@@ -677,47 +683,21 @@ const Offer = () => {
               {/* Left Section - Upload Images */}
               <div className="md:w-1/2 flex flex-col items-center justify-center bg-gray-100 p-2 border-dashed border-2 border-gray-300 rounded-xl">
                 <div className="p-6 text-center w-full">
-                  {offerPhotoPreview ? (
-                    <div className="relative inline-block w-full">
-                      <img
-                        src={offerPhotoPreview}
-                        alt="Offer Preview"
-                        className="w-full h-40 object-cover rounded-lg shadow"
-                      />
-                      {/* Delete Button at top-right */}
-                      <button
-                        onClick={handleCoverImageDelete}
-                        className="absolute top-2 right-2 bg-black bg-opacity-60 p-1 rounded-full z-10"
-                      >
-                        <Trash className="text-white w-5 h-5" />
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <p className="text-gray-500 mb-2">Upload Image</p>
-                      <button
-                        type="button"
-                        className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm"
-                        onClick={() => document.getElementById('offer_img').click()}
-                      >
-                        + Add Photos
-                      </button>
-                    </>
-                  )}
-
-                  {/* Hidden File Input */}
+                  <p className="text-gray-500 mb-2">Upload Images</p>
+                  <button
+                    type="button"
+                    className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm"
+                    onClick={() => document.getElementById("offer_img").click()}
+                  >
+                    + Add Photos
+                  </button>
+                  {/* Hidden file input */}
                   <input
                     id="offer_img"
                     type="file"
                     accept="image/*"
-                    style={{ display: 'none' }}
-                    onChange={(e) => {
-                      const file = e.target.files[0];
-                      if (file) {
-                        setOfferPhoto(file);
-                        setOfferPhotoPreview(URL.createObjectURL(file));
-                      }
-                    }}
+                    style={{ display: "none" }}
+                    onChange={(e) => setCreateOfferPhoto(e.target.files[0])}
                   />
                 </div>
               </div>
@@ -727,23 +707,21 @@ const Offer = () => {
                 <input
                   type="text"
                   placeholder="Offer Name"
-                  value={offerName}
-                  onChange={(e) => setOfferName(e.target.value)}
+                  value={createOfferName}
+                  onChange={(e) => setCreateOfferName(e.target.value)}
                   className="w-full border rounded-lg p-2 mb-3"
                 />
-
                 <input
                   type="text"
                   placeholder="Offer Time"
-                  value={offerTime}
-                  onChange={(e) => setOfferTime(e.target.value)}
+                  value={createOfferTime}
+                  onChange={(e) => setCreateOfferTime(e.target.value)}
                   className="w-full border rounded-lg p-2 mb-3"
                 />
-
                 <textarea
                   placeholder="Offer Description"
-                  value={offerDescription}
-                  onChange={(e) => setOfferDescription(e.target.value)}
+                  value={createOfferDescription}
+                  onChange={(e) => setCreateOfferDescription(e.target.value)}
                   className="w-full border rounded-lg p-2 mb-3"
                 />
               </div>

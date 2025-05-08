@@ -198,15 +198,15 @@ const EditProperty = () => {
 
   const [selectedAmenities, setSelectedAmenities] = useState([]);
 
-  const toggleAmenity = (amenityId) => {
-    setSelectedAmenities((prev) =>
-      prev.includes(amenityId)
-        ? prev.filter((id) => id !== amenityId)
-        : [...prev, amenityId]
-    );
+  const toggleAmenity = (id) => {
+    setSelectedAmenities((prev) => {
+      const updated = prev.includes(id)
+        ? prev.filter((item) => item !== id)
+        : [...prev, id];
+      console.log("Updated Selected Amenities:", updated);
+      return updated;
+    });
   };
-
-
 
   useEffect(() => {
     const fetchAmenities = async () => {
@@ -511,35 +511,26 @@ const EditProperty = () => {
         });
 
 
-        console.log("Amenities from API:", data.amenities);
+        console.log("Amenities from API:", data.property_details.amenities);
 
-        if (data.amenities && Array.isArray(data.amenities)) {
-          // Step 1: Extract just the _ids to track selected ones
-          const selectedIds = data.amenities.map((a) => a._id);
-          setSelectedAmenities(selectedIds);
-
-          // Step 2: Merge new amenities into existing amenitiesList
-          setAmenitiesList((prev) => {
-            const existingIds = new Set(prev.map((a) => a._id));
-            const newOnes = data.amenities.filter((a) => !existingIds.has(a._id));
-            return [...prev, ...newOnes];
-          });
+        if (data.property_details.amenities && typeof data.property_details.amenities === "string") {
+          const selectedNames = data.property_details.amenities.split(",").map((name) => name.trim());
+          setSelectedAmenities(selectedNames);
         }
 
 
         setPropertyDetails(data.property_details);
         setCoverImage(data.property_details.cover_image);
         setVideo(data.property_details.property_video);
-        setVideoUrl(data.property_details.video_url || "");
 
         // Add this after setVideoUrl or wherever appropriate
         if (data.property_images && data.property_images.length > 0) {
           const existingImages = data.property_images.map((img) => ({
             _id: img._id,
-            img: img.image,         // image URL from backend
-            fromServer: true,       // flag to distinguish server images
+            img: img.image,
+            fromServer: true,
           }));
-          setPropertyImages(existingImages);  // Assume this replaces: setPropertyImages([...])
+          setPropertyImages(existingImages);
         }
 
 
@@ -599,11 +590,9 @@ const EditProperty = () => {
         form.append("property_video", videoFile);
       }
 
-      //Append amenities
-      for (let pair of form.entries()) {
-        console.log(pair[0], pair[1]);
-      }
-      
+      // Example: amenities = ['Gym', 'Pool', 'Parking']
+      form.append("amenities", selectedAmenities.join(","));
+
       // Append property_id
       form.append("property_id", _id);
 
@@ -897,37 +886,37 @@ const EditProperty = () => {
                     >
                       <option value="">Select State</option>
                       <option value="">Select State</option>
-                        <option value="Andhra Pradesh">Andhra Pradesh</option>
-                        <option value="Arunachal Pradesh">Arunachal Pradesh</option>
-                        <option value="Assam">Assam</option>
-                        <option value="Bihar">Bihar</option>
-                        <option value="Chhattisgarh">Chhattisgarh</option>
-                        <option value="Goa">Goa</option>
-                        <option value="Gujarat">Gujarat</option>
-                        <option value="Haryana">Haryana</option>
-                        <option value="Himachal Pradesh">Himachal Pradesh</option>
-                        <option value="Jharkhand">Jharkhand</option>
-                        <option value="Karnataka">Karnataka</option>
-                        <option value="Kerala">Kerala</option>
-                        <option value="Madhya Pradesh">Madhya Pradesh</option>
-                        <option value="Maharashtra">Maharashtra</option>
-                        <option value="Manipur">Manipur</option>
-                        <option value="Meghalaya">Meghalaya</option>
-                        <option value="Mizoram">Mizoram</option>
-                        <option value="NagaLand">NagaLand</option>
-                        <option value="Odisha">Odisha</option>
-                        <option value="Punjab">Punjab</option>
-                        <option value="Rajasthan">Rajasthan</option>
-                        <option value="Sikkim">Sikkim</option>
-                        <option value="Tamil Nadu">Tamil Nadu</option>
-                        <option value="Telangana">Telangana</option>
-                        <option value="Tripura">Tripura</option>
-                        <option value="Uttar Pradesh">Uttar Pradesh</option>
-                        <option value="Uttarakhand">Uttarakhand</option>
-                        <option value="West Bengal">West Bengal</option>
-                        <option value="Delhi">Delhi</option>
-                        <option value="Jammu and Kashmir">Jammu and Kashmir</option>
-                        <option value="Ladakh">Ladakh</option>
+                      <option value="Andhra Pradesh">Andhra Pradesh</option>
+                      <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                      <option value="Assam">Assam</option>
+                      <option value="Bihar">Bihar</option>
+                      <option value="Chhattisgarh">Chhattisgarh</option>
+                      <option value="Goa">Goa</option>
+                      <option value="Gujarat">Gujarat</option>
+                      <option value="Haryana">Haryana</option>
+                      <option value="Himachal Pradesh">Himachal Pradesh</option>
+                      <option value="Jharkhand">Jharkhand</option>
+                      <option value="Karnataka">Karnataka</option>
+                      <option value="Kerala">Kerala</option>
+                      <option value="Madhya Pradesh">Madhya Pradesh</option>
+                      <option value="Maharashtra">Maharashtra</option>
+                      <option value="Manipur">Manipur</option>
+                      <option value="Meghalaya">Meghalaya</option>
+                      <option value="Mizoram">Mizoram</option>
+                      <option value="NagaLand">NagaLand</option>
+                      <option value="Odisha">Odisha</option>
+                      <option value="Punjab">Punjab</option>
+                      <option value="Rajasthan">Rajasthan</option>
+                      <option value="Sikkim">Sikkim</option>
+                      <option value="Tamil Nadu">Tamil Nadu</option>
+                      <option value="Telangana">Telangana</option>
+                      <option value="Tripura">Tripura</option>
+                      <option value="Uttar Pradesh">Uttar Pradesh</option>
+                      <option value="Uttarakhand">Uttarakhand</option>
+                      <option value="West Bengal">West Bengal</option>
+                      <option value="Delhi">Delhi</option>
+                      <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                      <option value="Ladakh">Ladakh</option>
                     </select>
                   </div>
 

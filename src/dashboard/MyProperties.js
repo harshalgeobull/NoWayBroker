@@ -70,9 +70,9 @@ const MyProperties = () => {
 
             // Set the status based on the available status field
             if (item.available_status === "Sold") {
-              status = "Sold Property";
+              status = "Property Sold out";
             } else if (item.available_status === "Available") {
-              status = "Soldout Property";
+              status = "Sold Property";
             }
 
             return {
@@ -180,7 +180,9 @@ const MyProperties = () => {
         const transformed = response.data.data.map((item) => {
           let badgeColor = "bg-gray-400";
           let type = "UNKNOWN";
+          let status = "Unknown Status";
 
+          // Set the badge color and type based on the property category type
           if (item.property_category_type === "Buy") {
             badgeColor = "bg-green-600";
             type = "FOR BUY";
@@ -192,12 +194,18 @@ const MyProperties = () => {
             type = "PG";
           }
 
+          // Set the status based on the available status field
+          if (item.available_status === "Sold") {
+            status = "Property Sold out";
+          } else if (item.available_status === "Available") {
+            status = "Sold Property";
+          }
+
           return {
             id: item._id,
             type,
             title: item.property_name,
             location: item.address,
-            city: item.city_name,
             price: `₹ ${item.property_price}`,
             date: item.created_at
               ? new Date(item.created_at).toLocaleDateString("en-GB", {
@@ -207,8 +215,8 @@ const MyProperties = () => {
               })
               : "N/A",
             badgeColor,
-            status: "Sold Property",
-            soldOut: false,
+            status,
+            soldOut: item.available_status === "Sold",
             image: `${process.env.REACT_APP_API_URL}${item.cover_image}` || "https://via.placeholder.com/300x200?text=No+Image",
             published: item.admin_approval,
           };
@@ -253,7 +261,7 @@ const MyProperties = () => {
         if (maxPrice) formData.append("max_price", maxPrice);
 
         const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/my_properties_filter`,
+          `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
           formData
         );
 
@@ -263,7 +271,9 @@ const MyProperties = () => {
           const transformed = response.data.data.map((item) => {
             let badgeColor = "bg-gray-400";
             let type = "UNKNOWN";
+            let status = "Unknown Status";
 
+            // Set the badge color and type based on the property category type
             if (item.property_category_type === "Buy") {
               badgeColor = "bg-green-600";
               type = "FOR BUY";
@@ -275,12 +285,18 @@ const MyProperties = () => {
               type = "PG";
             }
 
+            // Set the status based on the available status field
+            if (item.available_status === "Sold") {
+              status = "Property Sold out";
+            } else if (item.available_status === "Available") {
+              status = "Sold Property";
+            }
+
             return {
               id: item._id,
               type,
               title: item.property_name,
               location: item.address,
-              city: item.city_name,
               price: `₹ ${item.property_price}`,
               date: item.created_at
                 ? new Date(item.created_at).toLocaleDateString("en-GB", {
@@ -290,8 +306,8 @@ const MyProperties = () => {
                 })
                 : "N/A",
               badgeColor,
-              status: "Sold Property",
-              soldOut: false,
+              status,
+              soldOut: item.available_status === "Sold",
               image: item.cover_image || "https://via.placeholder.com/300x200?text=No+Image",
               published: item.admin_approval,
             };
