@@ -253,7 +253,7 @@ const MyProperties = () => {
         if (maxPrice) formData.append("max_price", maxPrice);
 
         const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
+          `${process.env.REACT_APP_API_URL}/cust_api/my_properties_filter`,
           formData
         );
 
