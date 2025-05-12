@@ -396,9 +396,9 @@ const MyProjects = () => {
 
                 {/* Buttons - Now positioned below Views & Leads */}
                 <div className="flex gap-4">
-                  <button className="border-1 bg-purple-500 text-white px-4 py-1 rounded-lg">
+                  {/* <button className="border-1 bg-purple-500 text-white px-4 py-1 rounded-lg">
                     Create Offers
-                  </button>
+                  </button> */}
                   <button
                         className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg"
                         onClick={(e) => {
