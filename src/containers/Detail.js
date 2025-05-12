@@ -112,36 +112,37 @@ const Detail = ({ propertyData }) => {
   const [favoriteId, setFavoriteId] = useState(null); // Store the favorite_id for removal
   
   // ✅ Check if the property is a favorite on page load or when propertyDetails changes
-  useEffect(() => {
-    const checkIfFavorite = async () => {
-      const userId = sessionStorage.getItem("accessToken");
-      if (!userId || !propertyDetails?._id) return;
+  const checkIfFavorite = async (propertyId) => {
+    const userId = sessionStorage.getItem("accessToken");
+    if (!userId || !propertyId) return;
   
-      try {
-        const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/get_favorite_properties`,
-          { user_id: userId }
-        );
+    try {
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/get_favorite_properties`,
+        { user_id: userId }
+      );
   
-        const favoriteList = response.data.data || [];
-        const matchedFavorite = favoriteList.find(
-          (fav) => String(fav._id) === String(propertyDetails._id)
-        );
+      const favoriteList = response.data.data || [];
+      const matchedFavorite = favoriteList.find(
+        (fav) => String(fav._id) === String(propertyId)
+      );
   
-        if (matchedFavorite) {
-          setIsFavorite(true);
-          setFavoriteId(matchedFavorite.favorite_id); // Save favorite_id for removal
-        } else {
-          setIsFavorite(false);
-          setFavoriteId(null);
-        }
-      } catch (error) {
-        console.error("Error checking favorite status:", error);
+      if (matchedFavorite) {
+        setIsFavorite(true);
+        setFavoriteId(matchedFavorite.favorite_id); // Save favorite_id for removal
+      } else {
+        setIsFavorite(false);
+        setFavoriteId(null);
       }
-    };
+    } catch (error) {
+      console.error("Error checking favorite status:", error);
+    }
+  };
   
-    checkIfFavorite();
+  useEffect(() => {
+    checkIfFavorite(propertyDetails?._id);
   }, [propertyDetails?._id]);
+  
   
   // ✅ Add to favorites
   const addToFavorites = async () => {
@@ -161,8 +162,9 @@ const Detail = ({ propertyData }) => {
         }
       );
       setIsFavorite(true); // Immediately set isFavorite to true
-      setFavoriteId(response.data.favorite_id); // Save the favorite_id from the response
+      checkIfFavorite(_id);// Save the favorite_id from the response
       toast.success("Property has been saved to your favorites!");
+      fetchPropertyDetails(_id);
     } catch (error) {
       console.error("Error adding property to favorites:", error);
       toast.error("Failed to save the property. Please try again.");
@@ -178,9 +180,10 @@ const Detail = ({ propertyData }) => {
         `${process.env.REACT_APP_API_URL}/cust_api/remove_from_favorite`,
         { data: { favorite_id: favoriteId } } // DELETE request with body
       );
-      setIsFavorite(false); // Immediately set isFavorite to false
-      setFavoriteId(null); // Reset favoriteId after removal
+     
       toast.success("Property removed from your favorites.");
+      checkIfFavorite(_id);
+      fetchPropertyDetails(_id);
     } catch (error) {
       console.error("Error removing property from favorites:", error);
       toast.error("Failed to remove the property. Please try again.");
@@ -259,49 +262,53 @@ const Detail = ({ propertyData }) => {
   const [longitude, setLongitude] = useState(0);
   const [latitude, setLatitude] = useState(0);
 
-  useEffect(() => {
-    axios
-      .post(`${process.env.REACT_APP_API_URL}/cust_api/get_property_details`, {
-        property_id: _id,
-      })
-      .then((res) => {
-        if (res.data?.data?.property_images?.length > 0) {
-          setPropertyImages(res.data.data.property_images);
-        } else {
-          setPropertyImages([]);
-        }
-
-        // ✅ Fetch and set amenities dynamically
-        if (res.data?.data?.amenities?.length > 0) {
-          setAllAmenities(res.data.data.amenities);
-        } else {
-          setAllAmenities([]);
-        }
-
-        if (res.data?.data?.property_details?.property_description) {
-          setAboutPropertyText(
-            res.data.data.property_details.property_description
-          );
-        } else {
-          setAboutPropertyText("");
-        }
-
-        if (res.data?.data?.property_details) {
-          setPropertyDetails(res.data.data.property_details);
-        } else {
-          setPropertyDetails({});
-        }
-
-        const pd = res.data.data.property_details;
-        setLatitude(pd.latitude);
-        setLongitude(pd.longitude);
-      })
-      .catch((err) => {
-        console.error("Error fetching property details", err);
+  const fetchPropertyDetails = async (id) => {
+    try {
+      const res = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/get_property_details`,
+        { property_id: id }
+      );
+  
+      const data = res.data?.data;
+  
+      if (data?.property_images?.length > 0) {
+        setPropertyImages(data.property_images);
+      } else {
         setPropertyImages([]);
+      }
+  
+      if (data?.amenities?.length > 0) {
+        setAllAmenities(data.amenities);
+      } else {
         setAllAmenities([]);
-      });
+      }
+  
+      if (data?.property_details?.property_description) {
+        setAboutPropertyText(data.property_details.property_description);
+      } else {
+        setAboutPropertyText("");
+      }
+  
+      if (data?.property_details) {
+        setPropertyDetails(data.property_details);
+      } else {
+        setPropertyDetails({});
+      }
+  
+      const pd = data.property_details;
+      setLatitude(pd.latitude);
+      setLongitude(pd.longitude);
+    } catch (err) {
+      console.error("Error fetching property details", err);
+      setPropertyImages([]);
+      setAllAmenities([]);
+    }
+  };
+  
+  useEffect(() => {
+    fetchPropertyDetails(_id);
   }, [_id]);
+  
 
   // for send Enquiry 'add_property_enquiry' api
 
@@ -572,7 +579,7 @@ const Detail = ({ propertyData }) => {
                 }`}
               />
             </div>
-            ;
+            
             <div
               className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
               onClick={() => {

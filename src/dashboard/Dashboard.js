@@ -12,34 +12,36 @@ import SavedSerches from "./SavedSerches";
 import MyFavourite from "./MyFavourite";
 import Offer from "./Offer";
 import Advertisement from "./Advertisement";
-import { useHistory } from 'react-router-dom';
-
+import { useHistory } from "react-router-dom";
 
 const Dashboard = () => {
   const location = useLocation();
   const page = location.state?.page || "dashboard";
   const history = useHistory();
 
-
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // const [activeSection, setActiveSection] = useState("profile");
-   // Set active section based on received state or default to "profile"
-   const [activeSection, setActiveSection] = useState(location.state?.page || "profile");
+  // Set active section based on received state or default to "profile"
+  const [activeSection, setActiveSection] = useState(
+    location.state?.page || "profile"
+  );
 
-   useEffect(() => {
-     if (location.state?.page) {
-       setActiveSection(location.state.page);
-     }
-   }, [location.state]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
-   const handleLogout = () => {
+  useEffect(() => {
+    if (location.state?.page) {
+      setActiveSection(location.state.page);
+    }
+  }, [location.state]);
+
+  const handleLogout = () => {
     sessionStorage.removeItem("accessToken");
-    sessionStorage.clear()
-    history.push('/');
-
+    sessionStorage.clear();
+    history.push("/");
   };
-  
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -48,7 +50,12 @@ const Dashboard = () => {
         <h1 className="text-xl">Dashboard</h1>
         <div className="flex items-center gap-4">
           <div className="text-gray-500 text-sm">
-            <Link to="/" className="text-gray-500 no-underline hover:no-underline hover:text-gray-700">Home</Link> 
+            <Link
+              to="/"
+              className="text-gray-500 no-underline hover:no-underline hover:text-gray-700"
+            >
+              Home
+            </Link>
             <span className="mx-1">›</span>
             <span className="text-purple-600 font-medium">Dashboard</span>
           </div>
@@ -244,21 +251,21 @@ const Dashboard = () => {
             </>
           )}
 
-{activeSection === "offers" && (
+          {activeSection === "offers" && (
             <>
               <Offer />
             </>
           )}
 
-{activeSection === "advertisement" && (
+          {activeSection === "advertisement" && (
             <>
               <Advertisement />
             </>
           )}
 
-       {activeSection === "logout" && (
+          {activeSection === "logout" && (
             <>
-              <logout/>
+              <logout />
             </>
           )}
         </main>

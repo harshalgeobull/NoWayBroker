@@ -6,6 +6,8 @@ import { IoCloseCircleOutline } from "react-icons/io5";
 import DeleteProject from "./DeleteProject";
 import axios from "axios";
 import { toast } from 'react-toastify';
+import { useHistory } from "react-router-dom";
+
 
 
 const MyProjects = () => {
@@ -22,6 +24,7 @@ const MyProjects = () => {
   const [selectedProject, setSelectedProject] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState("");
+  const history = useHistory();
 
 
   const handleDeleteClick = (project) => {
@@ -396,9 +399,15 @@ const MyProjects = () => {
                   <button className="border-1 bg-purple-500 text-white px-4 py-1 rounded-lg">
                     Create Offers
                   </button>
-                  <button className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg">
-                    Edit Project
-                  </button>
+                  <button
+                        className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          history.push(`/Editproject/${project.id}`);
+                        }}
+                      >
+                        Edit Project
+                      </button>
                   <button className="text-red-500 p-2 rounded-lg hover:bg-red-100 transition border-1 border-red-500"
                     onClick={() => handleDeleteClick(project)}>
                     <Trash />

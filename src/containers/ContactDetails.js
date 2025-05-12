@@ -37,12 +37,12 @@ const ContactDetails = ({ fullName, mobile, onClose, onContinue }) => {
         </div>
 
         {/* Continue Button */}
-        <button
+        {/* <button
           onClick={onContinue}
           className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg font-medium hover:bg-purple-700 transition"
         >
           Continue
-        </button>
+        </button> */}
       </div>
     </div>
   );
