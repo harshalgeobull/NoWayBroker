@@ -316,6 +316,22 @@ const ProjectDetail = () => {
     }
   }, [isLoggedIn]);
 
+  const handleClick = () => {
+    const token = sessionStorage.getItem("accessToken");
+
+    if (scheduledDateLabel !== "Virtual Tour") {
+      // Redirect to MyVirtualTour if already scheduled
+      history.push("/my-virtual-tour");
+    } else {
+      if (token) {
+        setIsModalOpen(true);
+      } else {
+        setOpenVirtualTourAfterLogin(true);
+        setIsLoginModalOpen(true);
+      }
+    }
+  };
+
   //for sharemodel
 
   const [openShareModalAfterLogin, setOpenShareModalAfterLogin] =
@@ -335,11 +351,12 @@ const ProjectDetail = () => {
 
   //for the contact details
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
-  const [openContactModalAfterLogin, setOpenContactModalAfterLogin] = useState(false);
+  const [openContactModalAfterLogin, setOpenContactModalAfterLogin] =
+    useState(false);
 
   const userName = sessionStorage.getItem("user_name");
   const userMobile = sessionStorage.getItem("Mobile_Number");
-
+  
 
   useState(false);
   useEffect(() => {
@@ -460,7 +477,7 @@ const ProjectDetail = () => {
             </div>
           </div>
 
-          {/* Action Buttons - Stacked on mobile */}
+          {/* Action Buttons - Stacked on mobile 'virtual tour */}
           <div className="flex flex-wrap gap-2 sm:gap-4 mt-4 md:mt-0 w-full sm:w-auto">
             <button
               className={`px-6 py-2 text-lg flex items-center gap-2 w-full sm:w-auto justify-center 
@@ -470,11 +487,18 @@ const ProjectDetail = () => {
                 }`}
               onClick={() => {
                 const token = sessionStorage.getItem("accessToken");
-                if (token) {
-                  setIsModalOpen(true);
+
+                if (scheduledDateLabel !== "Virtual Tour") {
+                  // ✅ Redirect to MyVirtualTour if already scheduled
+                  history.push("/MyVirtualTour");
                 } else {
-                  setOpenVirtualTourAfterLogin(true);
-                  setIsLoginModalOpen(true);
+                  // ✅ Your original logic - untouched
+                  if (token) {
+                    setIsModalOpen(true);
+                  } else {
+                    setOpenVirtualTourAfterLogin(true);
+                    setIsLoginModalOpen(true);
+                  }
                 }
               }}
             >

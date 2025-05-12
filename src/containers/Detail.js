@@ -116,18 +116,18 @@ const Detail = ({ propertyData }) => {
     const checkIfFavorite = async () => {
       const userId = sessionStorage.getItem("accessToken");
       if (!userId || !propertyDetails?._id) return;
-
+  
       try {
         const response = await axios.post(
           `${process.env.REACT_APP_API_URL}/cust_api/get_favorite_properties`,
           { user_id: userId }
         );
-
+  
         const favoriteList = response.data.data || [];
         const matchedFavorite = favoriteList.find(
           (fav) => String(fav._id) === String(propertyDetails._id)
         );
-
+  
         if (matchedFavorite) {
           setIsFavorite(true);
           setFavoriteId(matchedFavorite.favorite_id); // Save favorite_id for removal
@@ -139,10 +139,10 @@ const Detail = ({ propertyData }) => {
         console.error("Error checking favorite status:", error);
       }
     };
-
+  
     checkIfFavorite();
   }, [propertyDetails?._id]);
-
+  
   // ✅ Add to favorites
   const addToFavorites = async () => {
     const userId = sessionStorage.getItem("accessToken");
@@ -161,8 +161,9 @@ const Detail = ({ propertyData }) => {
         }
       );
       setIsFavorite(true); // Immediately set isFavorite to true
-      setFavoriteId(response.data.favorite_id); // Save the favorite_id from the response
+      checkIfFavorite(_id);// Save the favorite_id from the response
       toast.success("Property has been saved to your favorites!");
+      fetchPropertyDetails(_id);
     } catch (error) {
       console.error("Error adding property to favorites:", error);
       toast.error("Failed to save the property. Please try again.");
@@ -178,9 +179,10 @@ const Detail = ({ propertyData }) => {
         `${process.env.REACT_APP_API_URL}/cust_api/remove_from_favorite`,
         { data: { favorite_id: favoriteId } } // DELETE request with body
       );
-      setIsFavorite(false); // Immediately set isFavorite to false
-      setFavoriteId(null); // Reset favoriteId after removal
+     
       toast.success("Property removed from your favorites.");
+      checkIfFavorite(_id);
+      fetchPropertyDetails(_id);
     } catch (error) {
       console.error("Error removing property from favorites:", error);
       toast.error("Failed to remove the property. Please try again.");
@@ -268,12 +270,11 @@ const Detail = ({ propertyData }) => {
       .then((res) => {
         if (res.data?.data?.property_images?.length > 0) {
           setPropertyImages(res.data.data.property_images);
-          setPropertyVideo(res.data.data.property_video);
         } else {
           setPropertyImages([]);
         }
 
-        // Fetch and set amenities dynamically
+        // ✅ Fetch and set amenities dynamically
         if (res.data?.data?.amenities?.length > 0) {
           setAllAmenities(res.data.data.amenities);
         } else {
@@ -304,6 +305,7 @@ const Detail = ({ propertyData }) => {
         setAllAmenities([]);
       });
   }, [_id]);
+  
 
   // for send Enquiry 'add_property_enquiry' api
 
@@ -574,7 +576,7 @@ const Detail = ({ propertyData }) => {
                   }`}
               />
             </div>
-            ;
+            
             <div
               className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
               onClick={() => {

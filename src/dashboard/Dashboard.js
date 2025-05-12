@@ -12,20 +12,24 @@ import SavedSerches from "./SavedSerches";
 import MyFavourite from "./MyFavourite";
 import Offer from "./Offer";
 import Advertisement from "./Advertisement";
-import { useHistory } from 'react-router-dom';
-
+import { useHistory } from "react-router-dom";
 
 const Dashboard = () => {
   const location = useLocation();
   const page = location.state?.page || "dashboard";
   const history = useHistory();
 
-
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // const [activeSection, setActiveSection] = useState("profile");
   // Set active section based on received state or default to "profile"
-  const [activeSection, setActiveSection] = useState(location.state?.page || "profile");
+  const [activeSection, setActiveSection] = useState(
+    location.state?.page || "profile"
+  );
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   useEffect(() => {
     if (location.state?.page) {
@@ -35,11 +39,9 @@ const Dashboard = () => {
 
   const handleLogout = () => {
     sessionStorage.removeItem("accessToken");
-    sessionStorage.clear()
-    history.push('/');
-
+    sessionStorage.clear();
+    history.push("/");
   };
-
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -48,7 +50,12 @@ const Dashboard = () => {
         <h1 className="text-xl">Dashboard</h1>
         <div className="flex items-center gap-4">
           <div className="text-gray-500 text-sm">
-            <Link to="/" className="text-gray-500 no-underline hover:no-underline hover:text-gray-700">Home</Link>
+            <Link
+              to="/"
+              className="text-gray-500 no-underline hover:no-underline hover:text-gray-700"
+            >
+              Home
+            </Link>
             <span className="mx-1">›</span>
             <span className="text-purple-600 font-medium">Dashboard</span>
           </div>
@@ -58,9 +65,11 @@ const Dashboard = () => {
       <div className="flex flex-1 flex-col md:flex-row">
         {/* Sidebar */}
         <aside
-          className={`w-full md:w-64 bg-white text-black p-4 md:block fixed top-0 bottom-0 left-0 md:sticky`}
-          style={{ height: "100vh" }}
+          className={`w-full md:w-64 bg-white text-black p-4 md:block ${
+            isSidebarOpen ? "block" : "hidden"
+          }`}
         >
+          {/* <h2 className="text-xl font-bold mb-4">Dashboard</h2> */}
           <nav className="flex flex-col space-y-2">
             <button
               onClick={() => setActiveSection("profile")}
@@ -153,6 +162,16 @@ const Dashboard = () => {
             >
               Offers
             </button>
+            <button
+              onClick={() => setActiveSection("advertisement")}
+              className={`py-3 px-4 rounded-md text-left ${
+                activeSection === "advertisement"
+                  ? "bg-gray-200 text-purple-600"
+                  : " text-gray-700 hover:bg-gray-300"
+              }`}
+            >
+              Advertisement
+            </button>
 
             <button
               onClick={handleLogout}
@@ -183,18 +202,72 @@ const Dashboard = () => {
         </div>
 
         {/* Main Content */}
-        <main className="flex-1 overflow-y-auto p-4">
-          {activeSection === "profile" && <Profile />}
-          {activeSection === "myProperties" && <MyProperties />}
-          {activeSection === "myProjects" && <MyProjects />}
-          {activeSection === "myLeads" && <MyLeads />}
-          {activeSection === "myVirtualtour" && <MyVirtualTour />}
-          {activeSection === "mySubscriptions" && <Subscription />}
-          {activeSection === "saveSerches" && <SavedSerches />}
-          {activeSection === "myFavourite" && <MyFavourite />}
-          {activeSection === "offers" && <Offer />}
-          {activeSection === "advertisement" && <Advertisement />}
-          {activeSection === "logout" && <logout />}
+        <main className="flex-1">
+          {activeSection === "profile" && (
+            <>
+              <Profile />
+            </>
+          )}
+
+          {activeSection === "myProperties" && (
+            <>
+              <MyProperties />
+            </>
+          )}
+
+          {activeSection === "myProjects" && (
+            <>
+              <MyProjects />
+            </>
+          )}
+
+          {activeSection === "myLeads" && (
+            <>
+              <MyLeads />
+            </>
+          )}
+
+          {activeSection === "myVirtualtour" && (
+            <>
+              <MyVirtualTour />
+            </>
+          )}
+
+          {activeSection === "mySubscriptions" && (
+            <>
+              <Subscription />
+            </>
+          )}
+
+          {activeSection === "saveSerches" && (
+            <>
+              <SavedSerches />
+            </>
+          )}
+
+          {activeSection === "myFavourite" && (
+            <>
+              <MyFavourite />
+            </>
+          )}
+
+          {activeSection === "offers" && (
+            <>
+              <Offer />
+            </>
+          )}
+
+          {activeSection === "advertisement" && (
+            <>
+              <Advertisement />
+            </>
+          )}
+
+          {activeSection === "logout" && (
+            <>
+              <logout />
+            </>
+          )}
         </main>
       </div>
     </div>

@@ -46,6 +46,7 @@ import Dashboard from "../dashboard/Dashboard";
 import AddNewProperty from "../postproperty/AddNewProperty";
 import EditProperty from "../postproperty/EditProperty";
 import AddNewProject from "../postproject/AddNewProject";
+import Editproject from "../postproject/Editproject";
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
 import OtpVerification from "../auth/OtpVerification";
@@ -98,6 +99,7 @@ const Routes = () => {
           <Route exact path="/add_new_property" component={AddNewProperty} />
           <Route path="/edit_property/:_id" component={EditProperty} />
           <Route exact path="/add_new_project" component={AddNewProject} />
+          <Route exact path="/Editproject/:_id" component={Editproject} />
           <Route exact path="/add_new_offer" component={AddNewOffer} />
           <Route exact path="/get-shedule" component={GetScheduleModal} />
           <Route exact path="/get-shedule-property" component={GetScheduleVTourproperty} />
