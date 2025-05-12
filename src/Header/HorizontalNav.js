@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useRef } from "react";
 import { FiUser, FiMenu } from "react-icons/fi";
 import { Link, useLocation } from "react-router-dom";
 import { SearchContext } from "../containers/SearchContext";
@@ -12,7 +12,7 @@ const HorizontalNav = () => {
   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
+  const dropdownRef = useRef(null); // Reference to the dropdown menu
   const { city, setCity } = useContext(SearchContext);
   const [searchQuery, setSearchQuery] = useState("");
   const [type, setType] = useState("");
@@ -48,6 +48,16 @@ const HorizontalNav = () => {
     history.push('/');
 
   };
+
+  useEffect(() => {
+    if (isDropdownOpen) {
+      const timer = setTimeout(() => {
+        setIsDropdownOpen(false); 
+      }, 3000); // 3000ms = 3 seconds
+
+      return () => clearTimeout(timer);
+    }
+  }, [isDropdownOpen]); 
 
 
   return (
