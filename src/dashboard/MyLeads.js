@@ -264,7 +264,7 @@ const MyLeads = () => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("latest");
   const [leads, setLeads] = useState([]);
-  const [activeTab, setActiveTab] = useState("property"); // NEW
+  const [activeTab, setActiveTab] = useState("property");
   const user_id = sessionStorage.getItem("accessToken");
 
   const itemsPerPage = 10;
@@ -312,6 +312,8 @@ const MyLeads = () => {
                 day: "2-digit",
                 month: "short",
                 year: "numeric",
+                rent: item.enquiry_property_rent,
+                rent_duration: item.enquiry_property_rent_duration
               }),
               message: item.message || "",
               image: item.enquiry_cover_image
@@ -428,32 +430,38 @@ const MyLeads = () => {
                   alt={lead?.title || "Image"}
                   className="w-full h-full object-cover rounded-md"
                 />
-                {activeTab === "property" 
-                && (
-                  <span
-                    className={`absolute top-0 left-0 text-white text-xs font-semibold px-2 py-1 rounded-md ${lead.status === "Buy"
+                {activeTab === "property"
+                  && (
+                    <span
+                      className={`absolute top-0 left-0 text-white text-xs font-semibold px-2 py-1 rounded-md ${lead.status === "Buy"
                         ? "bg-green-600"
                         : lead.status === "Rent"
                           ? "bg-blue-600"
                           : lead.status === "Residential"
                             ? "bg-purple-600"
                             : "bg-yellow-600"
-                      }`}
-                  >
-                    {lead.status === "Buy"
-                      ? "For Buy"
-                      : lead.status === "Rent"
-                        ? "For Rent"
-                        : lead.status === "Residential"
-                          ? "Residential"
-                          : "Commercial"}
-                  </span>
-                )}
+                        }`}
+                    >
+                      {lead.status === "Buy"
+                        ? "For Buy"
+                        : lead.status === "Rent"
+                          ? "For Rent"
+                          : lead.status === "Residential"
+                            ? "Residential"
+                            : "Commercial"}
+                    </span>
+                  )}
               </div>
               <div className="flex-1">
                 <p className="font-semibold mb-0">{lead.title}</p>
                 <p className="text-gray-500 text-sm">{lead.location}</p>
-                <p className="text-black font-semibold">{lead.price}</p>
+                {lead.status === "Rent" ? (
+                  <p className="text-black font-semibold">
+                    ₹{lead.rent} / {lead.rent_duration}
+                  </p>
+                ) : (
+                  <p className="text-black font-semibold">{lead.price}</p>
+                )}
               </div>
               <div className="text-right text-gray-500">
                 <p className="text-sm">Received On</p>

@@ -336,12 +336,12 @@ const ProjectDetail = () => {
   //for the contact details
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [openContactModalAfterLogin, setOpenContactModalAfterLogin] = useState(false);
-  
+
   const userName = sessionStorage.getItem("user_name");
   const userMobile = sessionStorage.getItem("Mobile_Number");
-  
 
-    useState(false);
+
+  useState(false);
   useEffect(() => {
     if (sessionStorage.getItem("accessToken") && openContactModalAfterLogin) {
       setIsContactModalOpen(true);
@@ -366,11 +366,11 @@ const ProjectDetail = () => {
               ? ""
               : projects[0]?.project_details?.total_project_size &&
                 projects[0]?.project_details?.average_project_price
-              ? `₹${Math.round(
+                ? `₹${Math.round(
                   parseInt(projects[0].project_details.average_project_price) /
-                    parseInt(projects[0].project_details.total_project_size)
+                  parseInt(projects[0].project_details.total_project_size)
                 )} per sqft`
-              : ""}
+                : ""}
           </p>
         </div>
 
@@ -446,11 +446,11 @@ const ProjectDetail = () => {
                 <span className="ml-1">
                   {projects[0]?.project_details?.possession_start
                     ? new Date(
-                        projects[0].project_details.possession_start
-                      ).toLocaleString("default", {
-                        month: "short",
-                        year: "numeric",
-                      })
+                      projects[0].project_details.possession_start
+                    ).toLocaleString("default", {
+                      month: "short",
+                      year: "numeric",
+                    })
                     : "Jun, 2030"}
                 </span>
               </p>
@@ -464,11 +464,10 @@ const ProjectDetail = () => {
           <div className="flex flex-wrap gap-2 sm:gap-4 mt-4 md:mt-0 w-full sm:w-auto">
             <button
               className={`px-6 py-2 text-lg flex items-center gap-2 w-full sm:w-auto justify-center 
-    ${
-      scheduledDateLabel === "Virtual Tour"
-        ? "bg-white border text-purple-600 rounded-lg"
-        : "bg-[#FFD700] text-black rounded-full"
-    }`}
+    ${scheduledDateLabel === "Virtual Tour"
+                  ? "bg-white border text-purple-600 rounded-lg"
+                  : "bg-[#FFD700] text-black rounded-full"
+                }`}
               onClick={() => {
                 const token = sessionStorage.getItem("accessToken");
                 if (token) {
@@ -586,53 +585,61 @@ const ProjectDetail = () => {
               <img
                 src={projects[0]?.project_details?.cover_image}
                 alt="Main"
-                className="rounded-2xl w-full h-64 md:h-[390px] object-cover"
+                className="rounded-2xl w-full h-64 md:h-[400px] object-cover"
               />
             </div>
 
-            {/* Right Side - Other Images or Message */}
+            {/* Right Side - Video and Other Images */}
             <div className="md:basis-[40%] flex flex-col justify-start gap-2 px-2">
-              {images.filter(
-                (img) => img.image !== projects[0]?.project_details?.cover_image
-              ).length > 0 ? (
-                <>
-                  {images
-                    .filter(
-                      (img) =>
-                        img.image !== projects[0]?.project_details?.cover_image
-                    )
-                    .slice(0, 2)
-                    .map((img, idx) => (
-                      <div
-                        key={img._id || idx}
-                        className={idx === 1 ? "relative cursor-pointer" : ""}
-                        onClick={
-                          idx === 1 ? () => setShowAllImages(true) : undefined
-                        }
-                      >
-                        <img
-                          src={img.image}
-                          alt={`Sub ${idx + 1}`}
-                          className="rounded-2xl w-full h-32 md:h-48 object-cover"
-                        />
-                        {idx === 1 &&
-                          images.filter(
-                            (img) =>
-                              img.image !==
-                              projects[0]?.project_details?.cover_image
-                          ).length > 2 && (
-                            <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
-                              +{images.length - 2} View All
-                            </div>
-                          )}
-                      </div>
-                    ))}
-                </>
+              {/* Property Video Section (if available) */}
+              {projects[0]?.project_details?.property_video ? (
+                <div className="relative cursor-pointer">
+                  <video
+                    src={projects[0]?.project_details?.property_video}
+                    controls
+                    className="rounded-2xl w-full h-48 md:h-[195px] object-cover"
+                  />
+                </div>
               ) : (
-                <p className="text-gray-500 text-lg text-center mt-4">
-                  No images available for this project.
+                <p className="text-gray-500 text-lg text-center mt-2">
+                  No video available for this project.
                 </p>
               )}
+
+              {/* Property Images Section */}
+              <div className="grid grid-cols-1 gap-2 mt-2">
+                {(() => {
+                  const filteredImages = images.filter(
+                    (img) => img.image !== projects[0]?.project_details?.cover_image
+                  );
+
+                  if (filteredImages.length === 0) {
+                    return (
+                      <p className="text-gray-500 text-lg text-center mt-4">
+                        No images available for this project.
+                      </p>
+                    );
+                  }
+
+                  return (
+                    <div
+                      className="relative cursor-pointer"
+                      onClick={() => setShowAllImages(true)}
+                    >
+                      <img
+                        src={filteredImages[0].image}
+                        alt="Preview"
+                        className="rounded-2xl w-full h-48 md:h-[190px] object-cover"
+                      />
+                      {filteredImages.length > 1 && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
+                          +{filteredImages.length - 1} View All
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+              </div>
             </div>
           </div>
 
@@ -656,20 +663,6 @@ const ProjectDetail = () => {
                       className="w-full h-48 object-cover rounded-lg"
                     />
                   ))}
-
-                  {/* Project Video at the end */}
-                  {projects[0]?.project_details?.property_video && (
-                    <video
-                      controls
-                      className="w-full h-48 object-cover rounded-lg"
-                    >
-                      <source
-                        src={projects[0]?.project_details?.property_video}
-                        type="video/mp4"
-                      />
-                      Your browser does not support the video tag.
-                    </video>
-                  )}
                 </div>
               </div>
             </div>
@@ -688,12 +681,14 @@ const ProjectDetail = () => {
           </div>
 
           {/* Property Location Section */}
-          <div className="bg-white shadow-sm mt-6 rounded-lg p-3">
-            <h3 className="text-xl font-bold">Property Location</h3>
-            <p className="text-lg text-black mt-1">
-              {projects[0]?.project_details?.address || "Project Address"}
-            </p>
-          </div>
+          {projects[0]?.project_details?.address && (
+            <div className="bg-white shadow-sm mt-6 rounded-lg p-3">
+              <h3 className="text-xl font-bold">Property Location</h3>
+              <p className="text-lg text-black mt-1">
+                {projects[0].project_details.address}
+              </p>
+            </div>
+          )}
 
           {/* Overview Section */}
           <div className="bg-white shadow-sm rounded-lg mt-4 p-4">
@@ -748,11 +743,10 @@ const ProjectDetail = () => {
                     setSelectedBHK(bhk);
                     setSelectedFloorPlan(null); // Reset on BHK change
                   }}
-                  className={`${
-                    selectedBHK === bhk
-                      ? "bg-purple-50 text-purple-600"
-                      : "bg-gray-100"
-                  } border px-4 py-2 rounded-lg`}
+                  className={`${selectedBHK === bhk
+                    ? "bg-purple-50 text-purple-600"
+                    : "bg-gray-100"
+                    } border px-4 py-2 rounded-lg`}
                 >
                   {bhk} BHK
                   <br />₹{" "}
@@ -776,11 +770,10 @@ const ProjectDetail = () => {
                       <p
                         key={idx}
                         onClick={() => setSelectedFloorPlan(item.area)}
-                        className={`cursor-pointer ${
-                          item.area === selectedFloorPlan
-                            ? "text-purple-600 underline"
-                            : "text-gray-400"
-                        }`}
+                        className={`cursor-pointer ${item.area === selectedFloorPlan
+                          ? "text-purple-600 underline"
+                          : "text-gray-400"
+                          }`}
                       >
                         {item.area} {item.area_in}
                       </p>
@@ -947,11 +940,10 @@ const ProjectDetail = () => {
 
             {enquiryStatus && (
               <div
-                className={`text-center mt-4 text-lg ${
-                  enquiryStatus.type === "success"
-                    ? "text-green-600"
-                    : "text-red-600"
-                }`}
+                className={`text-center mt-4 text-lg ${enquiryStatus.type === "success"
+                  ? "text-green-600"
+                  : "text-red-600"
+                  }`}
               >
                 {enquiryStatus.message}
               </div>

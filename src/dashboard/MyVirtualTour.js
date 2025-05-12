@@ -40,71 +40,71 @@
 //         formData.append("page", currentPage);
 //         formData.append("page_size", itemsPerPage);
 
-//         try {
-//           const response = await axios.post(
-//             `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
-//             formData
-//           );
+//     try {
+//       const response = await axios.post(
+//         `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
+//         formData
+//       );
 
-//           const mappedAppointments = response.data.data.map((item) => {
-//             // Use the correct user info depending on the tab
-//             const userInfo =
-//             activeTab === "sent"
-//               ? item.property_owner_details
-//               : item.user_details;
+//       const mappedAppointments = response.data.data.map((item) => {
+//         // Use the correct user info depending on the tab
+//         const userInfo =
+//         activeTab === "sent"
+//           ? item.property_owner_details
+//           : item.user_details;
 
-//             let status = item.status || "Pending";
-//             let borderColor = {
-//               Booked: "border-yellow-400",
-//               Accepted: "border-green-400",
-//               Rejected: "border-red-400",
-//             }[status] || "border-yellow-400";
+//         let status = item.status || "Pending";
+//         let borderColor = {
+//           Booked: "border-yellow-400",
+//           Accepted: "border-green-400",
+//           Rejected: "border-red-400",
+//         }[status] || "border-yellow-400";
 
-//             // Determine type based on property_type
-//             const type = item.property_details?.property_category_type === "Buy"
-//             ? "FOR BUY"
-//             : item.property_details?.property_category_type === "Rent"
-//             ? "FOR RENT"
-//             : "FOR VIRTUAL TOUR"; 
+//         // Determine type based on property_type
+//         const type = item.property_details?.property_category_type === "Buy"
+//         ? "FOR BUY"
+//         : item.property_details?.property_category_type === "Rent"
+//         ? "FOR RENT"
+//         : "FOR VIRTUAL TOUR"; 
 
-//             return {
-//               id: item._id,
-//               user_id: item.user_id,
-//               property_id:item.property_id,
-//               property_owner_id:item.property_owner_id,
-//               name: userInfo?.full_name || "N/A",
-//               role: userInfo?.user_type || "N/A",
-//               phone: userInfo?.mobile_number || "N/A",
-//               email: userInfo?.email || "N/A",
-//               status: item.status,
-//               date: new Date(item.schedule_date).toLocaleDateString("en-IN", {
-//                 day: "2-digit",
-//                 month: "short",
-//                 year: "numeric",
-//               }),
-//               time: item.timeslot,
-//               type: type,
-//               property_name: item.property_details.property_name,
-//               price: `₹${item.property_details.property_price}/month`,
-//               location: item.property_details.address,
-//               borderColor,
-//               image: item.property_details.cover_image
-//                 ? `${process.env.REACT_APP_API_URL}/${item.property_details.cover_image}`
-//                 : "https://via.placeholder.com/300x200?text=No+Image",
-//             };
-//           });
+//         return {
+//           id: item._id,
+//           user_id: item.user_id,
+//           property_id:item.property_id,
+//           property_owner_id:item.property_owner_id,
+//           name: userInfo?.full_name || "N/A",
+//           role: userInfo?.user_type || "N/A",
+//           phone: userInfo?.mobile_number || "N/A",
+//           email: userInfo?.email || "N/A",
+//           status: item.status,
+//           date: new Date(item.schedule_date).toLocaleDateString("en-IN", {
+//             day: "2-digit",
+//             month: "short",
+//             year: "numeric",
+//           }),
+//           time: item.timeslot,
+//           type: type,
+//           property_name: item.property_details.property_name,
+//           price: `₹${item.property_details.property_price}/month`,
+//           location: item.property_details.address,
+//           borderColor,
+//           image: item.property_details.cover_image
+//             ? `${process.env.REACT_APP_API_URL}/${item.property_details.cover_image}`
+//             : "https://via.placeholder.com/300x200?text=No+Image",
+//         };
+//       });
 
-//           setAppointments(mappedAppointments);
-//           setTotalCount(response.data.total_count);
-//           const totalPages = Math.ceil(totalCount / itemsPerPage);
+//       setAppointments(mappedAppointments);
+//       setTotalCount(response.data.total_count);
+//       const totalPages = Math.ceil(totalCount / itemsPerPage);
 
-//         } catch (error) {
-//           console.error("Error fetching appointments:", error);
-//         }
-//       };
+//     } catch (error) {
+//       console.error("Error fetching appointments:", error);
+//     }
+//   };
 
-//       fetchAppointments();
-//     }, [currentPage,user_id, activeTab]);
+//   fetchAppointments();
+// }, [currentPage,user_id, activeTab]);
 
 
 //       // Sent Invitation API
@@ -701,6 +701,17 @@
 // export default MyVirtualTour;
 
 
+
+
+
+
+
+
+
+
+
+
+
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { AiOutlineUser } from "react-icons/ai";
@@ -722,7 +733,7 @@ const MyVirtualTour = () => {
   const [senttotalCount, setSendTotalCount] = useState(0);
   const [recivetotalCount, setReciveTotalCount] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
-  const itemsPerPage = 5;
+  const itemsPerPage = 10;
   const totalPages = Math.ceil(totalCount / itemsPerPage);
   const [showModal, setShowModal] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
@@ -748,55 +759,65 @@ const MyVirtualTour = () => {
           `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
           formData
         );
-
         const mappedAppointments = response.data.data.map((item) => {
-          // Common mapping for both property and project tours
-          const mappedItem = {
+          // Use the correct user info depending on the tab
+          const userInfo =
+            activeTab === "sent" ? item.property_owner_details : item.user_details;
+
+          let status = item.status || "Pending";
+          let borderColor = {
+            Booked: "border-yellow-400",
+            Accepted: "border-green-400",
+            Rejected: "border-red-400",
+          }[status] || "border-yellow-400";
+
+          // Common keys to be used in UI
+          let appointmentData = {
             id: item._id,
             user_id: item.user_id,
+            property_id: item.property_id,
             property_owner_id: item.property_owner_id,
-            name: item.tour_type === "property" ? item.property_owner_details?.full_name : item.user_details?.full_name || "N/A",
-            role: item.tour_type === "property" ? item.property_owner_details?.user_type : item.user_details?.user_type || "N/A",
-            phone: item.tour_type === "property" ? item.property_owner_details?.mobile_number : item.user_details?.mobile_number || "N/A",
-            email: item.tour_type === "property" ? item.property_owner_details?.email : item.user_details?.email || "N/A",
-            status: item.status || "Pending",
+            name: userInfo?.full_name || "N/A",
+            role: userInfo?.user_type || "N/A",
+            phone: userInfo?.mobile_number || "N/A",
+            email: userInfo?.email || "N/A",
+            status: item.status,
             date: new Date(item.schedule_date).toLocaleDateString("en-IN", {
               day: "2-digit",
               month: "short",
               year: "numeric",
             }),
-            time: item.timeslot,
-            type: item.property_details?.property_category_type === "Buy"
-              ? "FOR BUY"
-              : item.property_details?.property_category_type === "Rent"
-                ? "FOR RENT"
-                : "FOR VIRTUAL TOUR",
-            price: item.tour_type === "property"
-              ? `₹${item.property_details?.property_price}/month`
-              : `₹${item.project_details?.project_price}/month`, // Assuming project price is there
-            location: item.tour_type === "property"
-              ? item.property_details?.address
-              : item.project_details?.address || "N/A",
-            borderColor: {
-              Booked: "border-yellow-400",
-              Accepted: "border-green-400",
-              Rejected: "border-red-400",
-            }[item.status] || "border-yellow-400",
-            image: item.tour_type === "property"
-              ? item.property_details?.cover_image
-                ? `${process.env.REACT_APP_API_URL}/${item.property_details.cover_image}`
-                : "https://via.placeholder.com/300x200?text=No+Image"
-              : item.project_details?.cover_image
-                ? `${process.env.REACT_APP_API_URL}/${item.project_details.cover_image}`
-                : "https://via.placeholder.com/300x200?text=No+Image",
+            borderColor
+
           };
 
-          // Conditional property/project name
-          mappedItem.name = item.tour_type === "property"
-            ? item.property_details?.property_name
-            : item.project_details?.project_name;
+          // If the tour type is Property, set the property details
+          if (item.tour_type === "Property") {
+            appointmentData = {
+              ...appointmentData,
+              property_name: item.property_details.property_name,
+              price: `₹${item.property_details.property_price}`,
+              price: `₹${item.property_details.property_price}`,
+              location: item.property_details.address,
+              type: item.property_details.property_category_type,
+              image: item.property_details.cover_image,
+              rent: item.property_details.rent,
+              rent_duration: item.property_details.rent_duration
+            };
+          }
+          // If the tour type is Project, set the project details
+          else if (item.tour_type === "Project") {
+            appointmentData = {
+              ...appointmentData,
+              property_name: item.project_details.project_name,
+              price: `₹${item.project_details.average_project_price}`,
+              location: item.project_details.address,
+              image: item.project_details.cover_image
 
-          return mappedItem;
+            };
+          }
+
+          return appointmentData;
         });
 
         setAppointments(mappedAppointments);
@@ -809,10 +830,11 @@ const MyVirtualTour = () => {
     };
 
     fetchAppointments();
-  }, [currentPage, user_id, activeTab]);
+  }, [currentPage, user_id, activeTab, totalCount, itemsPerPage]);
 
 
-  // Sent Invitation API
+
+  // // Sent Invitation API
   const handleSend = async () => {
     try {
       const formData = new FormData();
@@ -830,6 +852,7 @@ const MyVirtualTour = () => {
       console.error("Error fetching sent invitations:", err);
     }
   };
+
 
   // Received Invitation API
   const handleReceive = async () => {
@@ -1008,20 +1031,31 @@ const MyVirtualTour = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                     {/* Left Column: Property Details */}
                     <div className="flex items-start gap-4">
-                      {/* Image Wrapper with Appointment Type at the Top Left Corner */}
+                      {/* Image Wrapper */}
                       <div className="relative w-32 h-24">
                         <img
-                          src={appointment.image}
-                          alt="Property"
-                          className="w-full h-full object-cover rounded-lg"
+                          src={
+                            appointment.image?.startsWith("http")
+                              ? appointment.image
+                              : `${process.env.REACT_APP_API_URL}/media/${appointment.image}`
+                          }
+                          alt="Property Cover"
+                          className="w-full h-full object-cover rounded-md"
                         />
                         <span
-                          className={`absolute top-0 left-0 text-white text-xs px-2 py-1 rounded-md ${appointment.type === "FOR BUY"
+                          className={`absolute top-2 left-2 text-white text-xs px-2 py-1 rounded-md ${appointment.type === "Buy"
                             ? "bg-green-500"
-                            : "bg-purple-500"
+                            : appointment.type === "Rent"
+                              ? "bg-blue-500"
+                              : "bg-gray-800"
                             }`}
                         >
-                          {appointment.type}
+                          {appointment.type === 'Buy'
+                            ? 'For Buy'
+                            : appointment.type === 'Rent'
+                              ? 'For Rent'
+                              : 'For Project'
+                          }
                         </span>
                       </div>
                       {/* Property Details */}
@@ -1030,7 +1064,20 @@ const MyVirtualTour = () => {
                           {appointment.property_name}
                         </h4>
                         <p className="text-gray-500">{appointment.location}</p>
-                        <p className="font-bold">{appointment.price}</p>
+                        <p className="font-bold">
+                          {appointment.type === "Rent" ? (
+                            <>
+                              ₹ {appointment.rent}
+                              {appointment.rent_duration && appointment.rent_duration !== "N/A"
+                                ? ` / ${appointment.rent_duration}`
+                                : ""}
+                            </>
+                          ) : (
+                            appointment.price && appointment.price !== "N/A" && (
+                              <>{appointment.price}</>
+                            )
+                          )}
+                        </p>
                         {appointment.status === "Accepted" ? (
                           <p className="text-green-600 font-medium mt-2 flex items-center gap-2">
                             <span className="bg-green-100 px-2 py-1 rounded-md text-sm">
@@ -1232,12 +1279,27 @@ const MyVirtualTour = () => {
                       {/* Image Wrapper */}
                       <div className="relative w-32 h-24">
                         <img
-                          src={appointment.image}
-                          alt="Property"
-                          className="w-full h-full object-cover rounded-lg"
+                          src={
+                            appointment.image?.startsWith("http")
+                              ? appointment.image
+                              : `${process.env.REACT_APP_API_URL}/media/${appointment.image}`
+                          }
+                          alt="Property Cover"
+                          className="w-full h-full object-cover rounded-md"
                         />
-                        <span className="absolute top-2 left-2 bg-gray-800 text-white text-xs px-2 py-1 rounded-md">
-                          {appointment.type}
+                        <span
+                          className={`absolute top-2 left-2 text-white text-xs px-2 py-1 rounded-md ${appointment.type === 'Buy'
+                            ? 'bg-green-600'
+                            : appointment.type === 'Rent'
+                              ? 'bg-blue-600'
+                              : 'bg-gray-800'
+                            }`}
+                        >
+                          {appointment.type === 'Buy'
+                            ? 'For Buy'
+                            : appointment.type === 'Rent'
+                              ? 'For Rent'
+                              : 'For Project'}
                         </span>
                       </div>
                       {/* Property Details */}
@@ -1304,10 +1366,10 @@ const MyVirtualTour = () => {
                         >
                           Reject
                         </button>
-                        {/* <button 
-                            className="border border-purple-600 text-purple-600 px-4 py-2 rounded-md"
-                            onClick={() => handleRescheduleClick(appointment)}
-                          >
+                        {/* <button
+                          className="border border-purple-600 text-purple-600 px-4 py-2 rounded-md"
+                          onClick={() => handleRescheduleClick(appointment)}
+                        >
                           Reschedule Appointment
                         </button> */}
                         {showModal && (
@@ -1321,16 +1383,20 @@ const MyVirtualTour = () => {
                     ) : (
                       <>
                         {appointment.status === "Accepted" && (
-                          <button className="bg-purple-600 text-white px-4 py-2 rounded-md">
-                            Go To Mobile App
-                          </button>
+                          <div className="flex justify-end">
+                            <button
+                              className=" bg-white  text-purple-500 px-4 py-2 rounded-lg border-1 border-purple-500"
+                              onClick={() => setIsModalOpen(true)}
+                            >
+                              Go To Mobile App
+                            </button>
+                          </div>
                         )}
-
                         {appointment.status === "Rejected" && (
                           <div className="flex justify-end">
-                            {/* <button 
-                              className="bg-white  text-purple-500 px-4 py-2 rounded-lg border-1 border-purple-500 "
+                            {/* <button
                               onClick={() => handleRescheduleClick(appointment)}
+                              className="bg-purple-500 text-white px-4 py-2 rounded-lg"
                             >
                               Resheduled Appointment
                             </button> */}
@@ -1352,6 +1418,7 @@ const MyVirtualTour = () => {
           </>
         )}
       </div>
+
       <div className="flex justify-center items-center space-x-3 mt-6">
         <button
           className={`px-3 py-2 border rounded-full ${currentPage === 1

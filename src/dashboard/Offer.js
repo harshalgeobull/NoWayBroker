@@ -10,6 +10,7 @@ import { toast } from "react-toastify";
 
 const Offer = () => {
   const [projects, setProjects] = useState([])
+  const [offerProjects, setOfferProjects] = useState([])
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [showNextModal, setShowNextModal] = useState(false);
@@ -42,12 +43,12 @@ const Offer = () => {
 
   const fetchProjects = async () => {
     try {
-      const formData = new FormData();
-      formData.append("user_id", userId);
+      const formData2 = new FormData();
+      formData2.append("user_id", userId);
 
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_property_list`,
-        formData
+        formData2
       );
 
       if (response.data?.data) {
@@ -74,10 +75,10 @@ const Offer = () => {
       );
 
       if (response.data && response.data.data) {
-        setProjects(response.data.data);
+        setOfferProjects(response.data.data);
         setTotalCount(response.data.total_count || 0);
       } else {
-        setProjects([]);
+        setOfferProjects([]);
         setTotalCount(0);
       }
     } catch (error) {
@@ -114,6 +115,16 @@ const Offer = () => {
     return title.includes(search) || location.includes(search);
   });
 
+  const filteredProjectsOffer = (offerProjects || []).filter((project) => {
+    if (!project || typeof project !== "object") return false;
+
+    const search = (searchTerm || "").toString();
+    const title = (project.property_name || "").toString();
+    const location = (project.address || "").toString();
+
+    return title.includes(search) || location.includes(search);
+  });
+
 
   const handlePropertyClick = (project) => {
     setSelectedProperty(project);
@@ -136,18 +147,18 @@ const Offer = () => {
       return;
     }
 
-    const formData = new FormData();
-    formData.append("user_id", selectedProperty.user_id);
-    formData.append("offer_auto_id", selectedProperty._id);
-    formData.append("offer_name", offerName);
-    formData.append("offer_time", offerTime);
-    formData.append("offer_description", offerDescription);
-    formData.append("offer_img", offerPhoto);
+    const formData3 = new FormData();
+    formData3.append("user_id", selectedProperty.user_id);
+    formData3.append("offer_auto_id", selectedProperty._id);
+    formData3.append("offer_name", offerName);
+    formData3.append("offer_time", offerTime);
+    formData3.append("offer_description", offerDescription);
+    formData3.append("offer_img", offerPhoto);
 
     try {
       const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/update_offer`, {
         method: "POST",
-        body: formData,
+        body: formData3,
       });
 
       const data = await res.json();
@@ -192,19 +203,19 @@ const Offer = () => {
       return;
     }
 
-    const formData = new FormData();
-    formData.append("user_id", selectedProperty.user_id);
-    formData.append("property_id", selectedProperty._id);
-    formData.append("offer_name", createOfferName);
-    formData.append("offer_time", createOfferTime);
-    formData.append("offer_description", createOfferDescription);
-    formData.append("offer_img", createOfferPhoto);
+    const formData4 = new FormData();
+    formData4.append("user_id", selectedProperty.user_id);
+    formData4.append("property_id", selectedProperty._id);
+    formData4.append("offer_name", createOfferName);
+    formData4.append("offer_time", createOfferTime);
+    formData4.append("offer_description", createOfferDescription);
+    formData4.append("offer_img", createOfferPhoto);
 
 
 
     const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_offer`, {
       method: "POST",
-      body: formData,
+      body: formData4,
     });
 
     const data = await res.json();
@@ -212,13 +223,13 @@ const Offer = () => {
       toast.success("Offer created successfully!");
       // Reset state or close modals
       setShowNextModal(false);
+      fetchOffers();
       setSelectedProperties([]);
       setSelectedProperty({});
       setCreateOfferName("");
       setCreateOfferTime("");
       setCreateOfferDescription("");
       setCreateOfferPhoto(null);
-      setTotalCount(res.data.total_count || 0);
 
     } else {
       setTotalCount(0);
@@ -264,7 +275,7 @@ const Offer = () => {
 
         {/* Property Listings */}
         <div className="mt-6 space-y-4">
-          {filteredProjects.map((project) => (
+          {filteredProjectsOffer.map((project) => (
             <div
               key={project._id}
               className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative 
@@ -470,9 +481,19 @@ const Offer = () => {
                   <div className="flex-1">
                     <h3 className="text-lg font-medium">{project.property_name}</h3>
                     <p className="text-gray-500 text-sm">{project.address}</p>
-                    <p className="text-lg font-bold mt-1">
-                      ₹{project.property_price}/month
-                    </p>
+                    {project.property_category_type === "Rent" ? (
+                      <p className="text-black font-bold mt-1">
+                        ₹ {project.rent}
+                        {project.rent_duration && project.rent_duration !== "N/A"
+                          ? ` / ${project.rent_duration}`
+                          : ""}
+                      </p>
+                    ) : (
+                      project.property_price &&
+                      project.property_price !== "N/A" && (
+                        <p className="text-black font-bold mt-1">₹ {project.property_price}</p>
+                      )
+                    )}
                   </div>
                 </div>
               ))}
@@ -545,9 +566,19 @@ const Offer = () => {
                 <p className="text-gray-500 text-sm">
                   {selectedProperty.property_data?.address}
                 </p>
-                <p className="text-black font-bold">
-                  ₹{selectedProperty.property_data?.property_price}  <span className="text-gray-500">/month</span>
-                </p>
+               {selectedProperty.property_data?.property_category_type === "Rent" ? (
+                  <p className="text-black font-bold mt-1">
+                    ₹ {selectedProperty.property_data?.rent}
+                    {selectedProperty.property_data?.rent_duration && selectedProperty.property_data?.rent_duration !== "N/A"
+                      ? ` / ${selectedProperty.property_data?.rent_duration}`
+                      : ""}
+                  </p>
+                ) : (
+                  selectedProperty.property_data?.property_price &&
+                  selectedProperty.property_data?.property_price !== "N/A" && (
+                    <p className="text-black font-bold mt-1">₹ {selectedProperty.property_data?.property_price}</p>
+                  )
+                )}
               </div>
             </div>
 
@@ -672,9 +703,19 @@ const Offer = () => {
                 <p className="text-gray-500 text-sm">
                   {selectedProperty.address}
                 </p>
-                <p className="text-black font-bold">
-                  ₹{selectedProperty.property_price}  <span className="text-gray-500">/month</span>
-                </p>
+                {selectedProperty.property_category_type === "Rent" ? (
+                  <p className="text-black font-bold mt-1">
+                    ₹ {selectedProperty.rent}
+                    {selectedProperty.rent_duration && selectedProperty.rent_duration !== "N/A"
+                      ? ` / ${selectedProperty.rent_duration}`
+                      : ""}
+                  </p>
+                ) : (
+                  selectedProperty.property_price &&
+                  selectedProperty.property_price !== "N/A" && (
+                    <p className="text-black font-bold mt-1">₹ {selectedProperty.property_price}</p>
+                  )
+                )}
               </div>
             </div>
 

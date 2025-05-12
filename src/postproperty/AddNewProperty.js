@@ -593,7 +593,7 @@ const AddNewProperty = () => {
                   htmlFor="featured"
                   className="text-gray-700 flex items-center"
                 >
-                  Showcase Your Future Property{" "}
+                  Showcase Your Features Property{" "}
                   <IoIosInformationCircle className="text-yellow-500 ml-1 cursor-pointer text-lg" />
                 </label>
               </div>
@@ -1568,16 +1568,19 @@ const AddNewProperty = () => {
                       propertyType === "Co-working Space")
                   ) && (
                       <div>
-                        <label className="text-gray-700 font-medium">
-                          Additional Rooms
-                        </label>
-                        <input
-                          type="text"
+                        <label className="text-gray-700 font-medium">Additional Rooms</label>
+                        <select
                           name="additional_rooms"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.additional_rooms}
-                          onChange={handleInputChange}
-                        />
+                          onChange={(e) => setFormData({ ...formData, additional_rooms: e.target.value })}
+                        >
+                          <option value="">Select Additional Room</option>
+                          <option value="Pooja Room">Pooja Room</option>
+                          <option value="Servant Room">Servant Room</option>
+                          <option value="Study Room">Study Room</option>
+                          <option value="Extra Room">Extra Room</option>
+                        </select>
                       </div>
 
                     )}
@@ -1883,13 +1886,17 @@ const AddNewProperty = () => {
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">Balcony</label>
-                        <input
-                          type="text"
+                        <select
                           name="balcony"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.balcony}
                           onChange={handleInputChange}
-                        />
+                        >
+                          <option value="">Select Balcony Type</option>
+                          <option value="Connected">Connected</option>
+                          <option value="Individual">Individual</option>
+                          <option value="Room-attached">Room-attached</option>
+                        </select>
                       </div>
                     )}
 
@@ -4260,6 +4267,10 @@ const AddNewProperty = () => {
                       propertyType === "Shop") ||
 
                     (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land") ||
+
+                    (propertyCategory === "Rent" &&
                       buildingType === "Commercial" &&
                       propertyType === "Land") ||
 

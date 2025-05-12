@@ -37,77 +37,81 @@ const MyProperties = () => {
   const [offerPhotoPreview, setOfferPhotoPreview] = useState(null);
 
 
-  useEffect(() => {
-    const fetchProperties = async () => {
-      const formData = new FormData();
-      formData.append("page", currentPage);
-      formData.append("page_size", itemsPerPage);
-      formData.append("user_id", userId);
+  const fetchProperties = async () => {
+    const formData = new FormData();
+    formData.append("page", currentPage);
+    formData.append("page_size", itemsPerPage);
+    formData.append("user_id", userId);
 
-      try {
-        const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/get-listing-properties`,
-          formData
-        );
+    try {
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/get-listing-properties`,
+        formData
+      );
 
-        if (response.data.status === 1) {
-          const transformed = response.data.data.map((item) => {
-            let badgeColor = "bg-gray-400";
-            let type = "UNKNOWN";
-            let status = "Unknown Status";
+      if (response.data.status === 1) {
+        const transformed = response.data.data.map((item) => {
+          let badgeColor = "bg-gray-400";
+          let type = "UNKNOWN";
+          let status = "Unknown Status";
 
-            // Set the badge color and type based on the property category type
-            if (item.property_category_type === "Buy") {
-              badgeColor = "bg-green-600";
-              type = "FOR BUY";
-            } else if (item.property_category_type === "Rent") {
-              badgeColor = "bg-blue-600";
-              type = "FOR RENT";
-            } else if (item.property_category_type === "PG") {
-              badgeColor = "bg-yellow-500";
-              type = "PG";
-            }
+          // Set the badge color and type based on the property category type
+          if (item.property_category_type === "Buy") {
+            badgeColor = "bg-green-600";
+            type = "FOR BUY";
+          } else if (item.property_category_type === "Rent") {
+            badgeColor = "bg-blue-600";
+            type = "FOR RENT";
+          } else if (item.property_category_type === "PG") {
+            badgeColor = "bg-yellow-500";
+            type = "PG";
+          }
 
-            // Set the status based on the available status field
-            if (item.available_status === "Sold") {
-              status = "Property Sold out";
-            } else if (item.available_status === "Available") {
-              status = "Sold Property";
-            }
+          // Set the status based on the available status field
+          if (item.available_status === "Sold") {
+            status = "Property Sold out";
+          } else if (item.available_status === "Available") {
+            status = "Sold Property";
+          }
 
-            return {
-              id: item._id,
-              type,
-              title: item.property_name,
-              location: item.address,
-              price: `₹ ${item.property_price}`,
-              date: item.created_at
-                ? new Date(item.created_at).toLocaleDateString("en-GB", {
-                  day: "2-digit",
-                  month: "long",
-                  year: "numeric",
-                })
-                : "N/A",
-              badgeColor,
-              status,
-              soldOut: item.available_status === "Sold",
-              image: item.cover_image,
-              published: item.admin_approval,
-            };
-          });
+          return {
+            id: item._id,
+            type,
+            title: item.property_name,
+            location: item.address,
+            price: `₹ ${item.property_price}`,
+            date: item.created_at
+              ? new Date(item.created_at).toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "long",
+                year: "numeric",
+              })
+              : "N/A",
+            badgeColor,
+            status,
+            soldOut: item.available_status,
+            image: item.cover_image,
+            published: item.admin_approval,
+            rent: item.rent,
+            rent_duration: item.rent_duration,
+          };
+        });
 
-          setProperties(transformed);
-          setTotalCount(response.data.total_count);
-          const totalPages = Math.ceil(totalCount / itemsPerPage);
-          const currentItems = properties;
+        setProperties(transformed);
+        setTotalCount(response.data.total_count);
+        const totalPages = Math.ceil(totalCount / itemsPerPage);
+        const currentItems = properties;
 
-        }
-      } catch (err) {
-        console.error("Failed to fetch property enquiries", err);
       }
-    };
+    } catch (err) {
+      console.error("Failed to fetch property enquiries", err);
+    }
+  };
+
+  useEffect(() => {
 
     fetchProperties();
+
   }, [userId, currentPage]);
 
 
@@ -154,15 +158,6 @@ const MyProperties = () => {
     }
   };
 
-  const handleStatusClick = (property) => {
-    if (property.status === "Available") {
-      setSelectedProperty(property);
-      setShowModal(true);
-    }
-    else {
-      setShowModal(false);
-    }
-  };
 
   const handleSearch = async () => {
     const formData = new FormData();
@@ -216,9 +211,11 @@ const MyProperties = () => {
               : "N/A",
             badgeColor,
             status,
-            soldOut: item.available_status === "Sold",
+            soldOut: item.available_status,
             image: `${process.env.REACT_APP_API_URL}${item.cover_image}` || "https://via.placeholder.com/300x200?text=No+Image",
             published: item.admin_approval,
+            rent: item.rent,
+            rent_duration: item.rent_duration,
           };
         });
 
@@ -307,9 +304,11 @@ const MyProperties = () => {
                 : "N/A",
               badgeColor,
               status,
-              soldOut: item.available_status === "Sold",
+              soldOut: item.available_status,
               image: item.cover_image || "https://via.placeholder.com/300x200?text=No+Image",
               published: item.admin_approval,
+              rent: item.rent,
+              rent_duration: item.rent_duration,
             };
           });
 
@@ -346,8 +345,9 @@ const MyProperties = () => {
     const formData = new FormData();
     formData.append("property_id", selectedPropertyId);
     formData.append("user_id", userId);
-    formData.append("available_status", "Sold");
+    formData.append("available_status", selectedProperty.status === "Sold Property" ? "Sold" : "Available");
 
+    console.log("Avialable_status", selectedProperty.status === "Sold Property" ? "Sold" : "Available");
     try {
       const response = await axios.post(
         "http://13.127.244.70:4444/cust_api/change_property_status",
@@ -371,6 +371,14 @@ const MyProperties = () => {
     }
   };
 
+  const handleStatusClick = (property) => {
+    if (property.status === "Sold Property" || property.status === "Property Sold out") {
+      setSelectedProperty(property);
+      setShowModal(true);
+    } else {
+      setShowModal(false);
+    }
+  };
 
   // Handle property click
   const handlePropertyClick = (property) => {
@@ -597,7 +605,19 @@ const MyProperties = () => {
                 <p className="text-gray-500 text-sm mb-0">
                   {property.location}
                 </p>
-                <p className="text-black font-bold mt-1">{property.price}</p>
+                {property.type === "FOR RENT" ? (
+                  <p className="text-black font-bold mt-1">
+                    ₹ {property.rent}
+                    {property.rent_duration && property.rent_duration !== "N/A"
+                      ? ` / ${property.rent_duration}`
+                      : ""}
+                  </p>
+                ) : (
+                  property.price &&
+                  property.price !== "N/A" && (
+                    <p className="text-black font-bold mt-1"> {property.price}</p>
+                  )
+                )}
                 <p className="text-gray-400 text-sm mt-1">
                   Posted on: {property.date}
                 </p>
@@ -626,7 +646,7 @@ const MyProperties = () => {
                     Create Offer
                   </button>
 
-                  {!property.soldOut && (
+                  {property.status === "Sold Property" && (
                     <>
                       <button
                         className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg"
@@ -648,16 +668,14 @@ const MyProperties = () => {
 
               {/* Status Badge */}
               <div
-                className={`absolute top-2 right-2 px-3 py-2 text-sm rounded-lg cursor-pointer ${property.soldOut
-                  ? "bg-gray-300 text-gray-600 cursor-not-allowed"
-                  : "border border-black cursor-pointer"
+                className={`absolute top-2 right-2 px-3 py-2 text-sm rounded-lg cursor-pointer ${property.status === "Property Sold out"
+                  ? "bg-gray-300 text-gray-600"
+                  : "border border-black"
                   }`}
                 onClick={() => {
-                  if (!property.soldOut) {
-                    handleStatusClick(property);
-                    setSelectedPropertyId(property.id);
-                    setShowModal(true);
-                  }
+                  handleStatusClick(property);
+                  setSelectedPropertyId(property.id);
+                  setShowModal(true);
                 }}
               >
                 {property.status}
@@ -718,16 +736,29 @@ const MyProperties = () => {
             >
               <IoCloseCircleOutline />
             </button>
+            <h2 className="text-2xl font-semibold">
+              {selectedProperty?.status === "Sold Property"
+                ? "Sold Property"
+                : selectedProperty?.status === "Property Sold out"
+                  ? "Property Available"
+                  : null}
+            </h2>
 
-            <h2 className="text-2xl font-semibold"> Sold Property</h2>
             <p className="text-gray-500 mt-2">
-              Are you sure your property is Sold?
+              {selectedProperty?.status === "Sold Property"
+                ? "Are you sure your property is marked as Sold?"
+                : selectedProperty?.status === "Property Sold out"
+                  ? "Are you sure your property is still Available?"
+                  : null}
             </p>
-
             <div className="flex justify-center gap-8 mt-4">
               <button
                 className="bg-purple-600 text-white px-16 py-2 rounded-md"
-                onClick={handleMarkAsSold}
+                onClick={async () => {
+                  await handleMarkAsSold();
+                  setShowModal(false);
+                  fetchProperties();
+                }}
               >
                 Yes
               </button>

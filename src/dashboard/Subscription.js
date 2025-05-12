@@ -149,21 +149,31 @@ const Subscription = () => {
               <div className="flex-1">
                 <h3 className="text-xl font-semibold">{plan.plan_name}</h3>
                 <div className="flex items-center space-x-2 mt-1">
-                  <span className="bg-green-200 text-green-700 text-xs font-semibold px-2 py-1 rounded-md">
-                    {plan.status}
-                  </span>
+                  {activeTab === "my" && (
+                    <span className="bg-green-200 text-green-700 text-xs font-semibold px-2 py-1 rounded-md">
+                      {plan.plan_status}
+                    </span>
+                  )}
                   <span className="text-gray-500 text-sm">Plan ID: {plan._id || plan.id}</span>
                 </div>
                 <div className="mt-4">
                   <div className="flex justify-between text-base text-gray-500 font-medium">
                     <span>Price</span>
                     <span>Validity</span>
-                    <span>Expiry Date</span>
+                    {activeTab !== "all" && <span>Expiry Date</span>}
                   </div>
                   <div className="flex justify-between text-base font-semibold text-gray-800 mt-1">
                     <span>₹{plan.final_price}</span>
                     <span>{plan.validity} {plan.validity_unit}</span>
-                    <span>{plan.no_of_units}</span>
+                    {activeTab !== "all" && (
+                      <span>
+                        {new Date(plan.plan_expiry_date).toLocaleDateString("en-GB", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <div className="mt-4">
@@ -242,22 +252,22 @@ const Subscription = () => {
             <h2 className="text-2xl font-bold mb-4 text-center">Plan Details</h2>
 
             <img
-              src={selectedPlan.subscription_details.plan_image}
+              src={`${BASE_URL}/${selectedPlan.plan_image}`}
               alt={selectedPlan.plan_name}
               className="w-full h-40 object-cover rounded-md mb-4"
             />
 
             <div className="space-y-2 text-sm">
-              <p><strong>Plan Name:</strong> {selectedPlan.subscription_details.plan_name || selectedPlan.plan_name}</p>
-              <p><strong>Category Type:</strong> {selectedPlan.subscription_details.category_type || selectedPlan.category_type}</p>
-              <p><strong>Features:</strong> {selectedPlan.subscription_details.features || selectedPlan.features}</p>
-              <p><strong>Price:</strong> ₹{selectedPlan.subscription_details.plan_price || selectedPlan.plan_price}</p>
-              <p><strong>Final Price:</strong> ₹{selectedPlan.subscription_details.final_price || selectedPlan.final_price}</p>
-              <p><strong>Validity:</strong> {selectedPlan.subscription_details.validity || selectedPlan.validity} {selectedPlan.validity_unit || selectedPlan.category_type}</p>
-              <p><strong>Offer:</strong> {selectedPlan.subscription_details.offer_percentage || selectedPlan.offer_percentage}%</p>
-              <p><strong>No. of Units:</strong> {selectedPlan.subscription_details.no_of_units || selectedPlan.no_of_units}</p>
-              <p><strong>Status:</strong> {selectedPlan.plan_status || selectedPlan.plan_status}</p>
-              <p><strong>Description:</strong> {selectedPlan.subscription_details.description || selectedPlan.description}</p>
+              <p><strong>Plan Name:</strong> {selectedPlan.plan_name}</p>
+              <p><strong>Category Type:</strong> {selectedPlan.category_type}</p>
+              <p><strong>Features:</strong> {selectedPlan.features}</p>
+              <p><strong>Price:</strong> ₹{selectedPlan.plan_price}</p>
+              <p><strong>Final Price:</strong> ₹{selectedPlan.final_price}</p>
+              <p><strong>Validity:</strong> {selectedPlan.validity} {selectedPlan.category_type}</p>
+              <p><strong>Offer:</strong> {selectedPlan.offer_percentage}%</p>
+              <p><strong>No. of Units:</strong> {selectedPlan.no_of_units}</p>
+              <p><strong>Status:</strong> {selectedPlan.plan_status}</p>
+              <p><strong>Description:</strong> {selectedPlan.description}</p>
             </div>
 
             <button
@@ -289,7 +299,6 @@ const Subscription = () => {
               <p><strong>Validity:</strong> {selectedPlan.validity} {selectedPlan.validity_unit}</p>
               <p><strong>Offer:</strong> {selectedPlan.offer_percentage}%</p>
               <p><strong>No. of Units:</strong> {selectedPlan.no_of_units}</p>
-              <p><strong>Status:</strong> {selectedPlan.status}</p>
               <p><strong>Description:</strong> {selectedPlan.description}</p>
             </div>
 
