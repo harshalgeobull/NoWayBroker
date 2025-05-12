@@ -107,6 +107,9 @@ const SavedSerches = () => {
     setActiveShareId(null);
   };
 
+   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage]);
 
   return (
     <>

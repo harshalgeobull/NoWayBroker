@@ -7,7 +7,7 @@ const Layout = (props) => {
   const location = useLocation();
 
   // Define base routes where Footer should be hidden
-  const noFooterRoutes = ["/add_new_property", "/add_new_project", "/edit_property/"];
+  const noFooterRoutes = ["/add_new_property", "/add_new_project", "/edit_property/", "/Editproject/"];
 
   // Check if the current path starts with any route in noFooterRoutes
   const hideFooter = noFooterRoutes.some(route => location.pathname.startsWith(route));

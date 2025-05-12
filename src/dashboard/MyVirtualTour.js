@@ -762,7 +762,7 @@ const MyVirtualTour = () => {
         const mappedAppointments = response.data.data.map((item) => {
           // Use the correct user info depending on the tab
           const userInfo =
-            activeTab === "sent" ? item.property_owner_details : item.user_details;
+            activeTab === "sent" ? item.user_details : item.property_owner_details;
 
           let status = item.status || "Pending";
           let borderColor = {
@@ -797,7 +797,6 @@ const MyVirtualTour = () => {
               ...appointmentData,
               property_name: item.property_details.property_name,
               price: `₹${item.property_details.property_price}`,
-              price: `₹${item.property_details.property_price}`,
               location: item.property_details.address,
               type: item.property_details.property_category_type,
               image: item.property_details.cover_image,
@@ -819,6 +818,7 @@ const MyVirtualTour = () => {
 
           return appointmentData;
         });
+
 
         setAppointments(mappedAppointments);
         setTotalCount(response.data.total_count);
@@ -883,7 +883,7 @@ const MyVirtualTour = () => {
     try {
       const formData = new FormData();
       formData.append("tour_schedule_id", tour_schedule_id);
-      formData.append("status", status); // Accepted or Rejected
+      formData.append("status", status);
 
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/update_tour_status`,
@@ -927,6 +927,10 @@ const MyVirtualTour = () => {
 
     return status === activeFilter;
   });
+
+   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage]);
 
   return (
     <>
@@ -1308,7 +1312,20 @@ const MyVirtualTour = () => {
                           {appointment.property_name}
                         </h4>
                         <p className="text-gray-500">{appointment.location}</p>
-                        <p className="font-bold">{appointment.price}</p>
+                        <p className="font-bold">
+                          {appointment.type === "Rent" ? (
+                            <>
+                              ₹ {appointment.rent}
+                              {appointment.rent_duration && appointment.rent_duration !== "N/A"
+                                ? ` / ${appointment.rent_duration}`
+                                : ""}
+                            </>
+                          ) : (
+                            appointment.price && appointment.price !== "N/A" && (
+                              <>{appointment.price}</>
+                            )
+                          )}
+                        </p>
                         {appointment.status === "Accepted" ? (
                           <p className="text-green-600 font-medium mt-2 flex items-center gap-2">
                             <span className="bg-green-100 px-2 py-1 rounded-md text-sm">

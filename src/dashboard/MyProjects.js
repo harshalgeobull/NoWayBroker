@@ -241,6 +241,10 @@ const MyProjects = () => {
   const totalPages = Math.ceil(totalCount / itemsPerPage);
   const currentItems = projects;
 
+   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage]);
+
   return (
     <>
       <div className="p-6 max-w-6xl mx-auto">

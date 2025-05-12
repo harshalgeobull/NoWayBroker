@@ -15,10 +15,14 @@ const Subscription = () => {
   const [currentPageAll, setCurrentPageAll] = useState(1);
   const [currentPageMy, setCurrentPageMy] = useState(1);
 
-  const itemsPerPage = 10;
+  const itemsPerPage = 6;
   const BASE_URL = process.env.REACT_APP_API_URL;
   const [isPlanModalOpen, setIsPlanModalOpen] = useState(false);
   const [isAllPlanModalOpen, setIsAllPlanModalOpen] = useState(false);
+
+   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPageAll]);
 
   useEffect(() => {
     const fetchPlans = async () => {
