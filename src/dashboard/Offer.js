@@ -115,12 +115,12 @@ const Offer = () => {
     return title.includes(search) || location.includes(search);
   });
 
-  const filteredProjectsOffer = (offerProjects || []).filter((project) => {
-    if (!project || typeof project !== "object") return false;
+  const filteredProjectsOffer = (offerProjects || []).filter((OfferProject) => {
+    if (!OfferProject || typeof OfferProject !== "object") return false;
 
     const search = String(searchTerm).toLowerCase().trim();
-    const title = String(project.property_nama).toLowerCase().trim();
-    const location = String(project.address).toLowerCase().trim();
+    const title = String(OfferProject.property_nama).toLowerCase().trim();
+    const location = String(OfferProject.address).toLowerCase().trim();
 
     return title.includes(search) || location.includes(search);
   });
@@ -275,29 +275,29 @@ const Offer = () => {
 
         {/* Property Listings */}
         <div className="mt-6 space-y-4">
-          {filteredProjectsOffer.map((project) => (
+          {filteredProjectsOffer.map((OfferProject) => (
             <div
-              key={project._id}
+              key={OfferProject._id}
               className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative 
-                  ${project.status === "Approved"
+                  ${OfferProject.status === "Approved"
                   ? "border-1 border-green-500"
-                  : project.status === "Rejected"
+                  : OfferProject.status === "Rejected"
                     ? "border-1 border-red-500"
-                    : project.status === "Pending"
+                    : OfferProject.status === "Pending"
                       ? "border-1 border-yellow-500"
                       : ""
                 }`}
             >
               {/* Published Badge (Top Left Corner) */}
               <div
-                className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md ${project.status === "Approved"
+                className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md ${OfferProject.status === "Approved"
                   ? "bg-green-200 text-green-700"
-                  : project.status === "Rejected"
+                  : OfferProject.status === "Rejected"
                     ? "bg-red-200 text-red-700"
                     : "bg-yellow-200 text-yellow-700"
                   }`}
               >
-                {project.status}
+                {OfferProject.status}
 
               </ div>
 
@@ -306,22 +306,22 @@ const Offer = () => {
                 {/* Property Image */}
                 <img
                   src={
-                    project.property_data?.cover_image
-                      ? `${process.env.REACT_APP_API_URL}${project.property_data?.cover_image}`
+                    OfferProject.property_data?.cover_image
+                      ? `${process.env.REACT_APP_API_URL}${OfferProject.property_data?.cover_image}`
                       : "/default-image.jpg"
                   }
-                  alt={project.property_data?.property_name || "Property Image"}
+                  alt={OfferProject.property_data?.property_name || "Property Image"}
                   className="w-full h-full object-cover rounded-md"
                 />
               </div>
 
               {/* Middle Section (Details) */}
               <div className="ml-4 flex-1 mt-3">
-                <h3 className="text-lg font-semibold mb-0">{project.property_data?.property_name}</h3>
-                <p className="text-gray-500 text-sm mb-0">{project.property_data?.address}</p>
-                <p className="text-black font-bold ">{project.property_data?.bhk_type}</p>
+                <h3 className="text-lg font-semibold mb-0">{OfferProject.property_data?.property_name}</h3>
+                <p className="text-gray-500 text-sm mb-0">{OfferProject.property_data?.address}</p>
+                <p className="text-black font-bold ">{OfferProject.property_data?.bhk_type}</p>
                 <p className="text-gray-400 text-sm ">
-                  Posted on: {new Date(project.created_at).toLocaleDateString('en-GB', {
+                  Posted on: {new Date(OfferProject.created_at).toLocaleDateString('en-GB', {
                     day: '2-digit',
                     month: 'short',
                     year: 'numeric',
@@ -335,30 +335,30 @@ const Offer = () => {
                 <div className="flex gap-20 mt-3">
                   <div className="text-center">
                     <p className="text-gray-500 text-sm">Views</p>
-                    <p className="text-black font-semibold">{project.property_data?.views || 0}</p>
+                    <p className="text-black font-semibold">{OfferProject.property_data?.views || 0}</p>
                   </div>
                   <div className="text-center">
                     <p className="text-gray-500 text-sm">Leads</p>
-                    <p className="text-black font-semibold">{project.property_data?.leads || 0}</p>
+                    <p className="text-black font-semibold">{OfferProject.property_data?.leads || 0}</p>
                   </div>
                 </div>
 
                 {/* Buttons - Now positioned below Views & Leads */}
                 <div className="flex gap-4">
                   <button
-                    onClick={() => handlePropertyClick(project)}
+                    onClick={() => handlePropertyClick(OfferProject)}
                     className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg"
                   >
                     Edit Offer
                   </button>
 
-                  {project.status === "Approved" ? (
+                  {OfferProject.status === "Approved" ? (
                     <button
                       className="border bg-white text-red-500 px-4 py-1 rounded-lg border-red-500"
                     >
                       Stop
                     </button>
-                  ) : project.status === "Rejected" ? (
+                  ) : OfferProject.status === "Rejected" ? (
                     <button
                       className="border bg-white text-black px-4 py-1 rounded-lg border-black border-1"
                     >

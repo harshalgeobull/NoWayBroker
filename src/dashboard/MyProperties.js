@@ -27,6 +27,7 @@ const MyProperties = () => {
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [selectedPropertyId, setSelectedPropertyId] = useState(null);
 
+  
   // Define state variables using useState
   // State Setup
   const [showNextModal, setShowNextModal] = useState(false);

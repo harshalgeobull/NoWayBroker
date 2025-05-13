@@ -11,6 +11,8 @@ import Subscription from "./Subscription";
 import SavedSerches from "./SavedSerches";
 import MyFavourite from "./MyFavourite";
 import Offer from "./Offer";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const Dashboard = () => {
   const location = useLocation();
@@ -31,6 +33,7 @@ const Dashboard = () => {
   const handleLogout = () => {
     sessionStorage.clear();
     history.push("/");
+    toast.success("Logout Successfully");
   };
 
   return (
