@@ -108,9 +108,9 @@ const Offer = () => {
   const filteredProjects = (projects || []).filter((project) => {
     if (!project || typeof project !== "object") return false;
 
-    const search = (searchTerm || "").toString();
-    const title = (project.property_name || "").toString();
-    const location = (project.address || "").toString();
+    const search = String(searchTerm).toLowerCase().trim();
+    const title = String(project.property_name).toLowerCase().trim();
+    const location = String(project.address).toLowerCase().trim();
 
     return title.includes(search) || location.includes(search);
   });
@@ -118,9 +118,9 @@ const Offer = () => {
   const filteredProjectsOffer = (offerProjects || []).filter((project) => {
     if (!project || typeof project !== "object") return false;
 
-    const search = (searchTerm || "").toString();
-    const title = (project.property_name || "").toString();
-    const location = (project.address || "").toString();
+    const search = String(searchTerm).toLowerCase().trim();
+    const title = String(project.property_nama).toLowerCase().trim();
+    const location = String(project.address).toLowerCase().trim();
 
     return title.includes(search) || location.includes(search);
   });
@@ -566,7 +566,7 @@ const Offer = () => {
                 <p className="text-gray-500 text-sm">
                   {selectedProperty.property_data?.address}
                 </p>
-               {selectedProperty.property_data?.property_category_type === "Rent" ? (
+                {selectedProperty.property_data?.property_category_type === "Rent" ? (
                   <p className="text-black font-bold mt-1">
                     ₹ {selectedProperty.property_data?.rent}
                     {selectedProperty.property_data?.rent_duration && selectedProperty.property_data?.rent_duration !== "N/A"

@@ -746,9 +746,9 @@ const MyVirtualTour = () => {
 
       // Conditional formData field based on activeTab
       if (activeTab === "sent") {
-        formData.append("user_id", user_id);
-      } else if (activeTab === "received") {
         formData.append("property_owner_id", user_id);
+      } else if (activeTab === "received") {
+        formData.append("user_id", user_id);
       }
 
       formData.append("page", currentPage);
@@ -787,6 +787,8 @@ const MyVirtualTour = () => {
               month: "short",
               year: "numeric",
             }),
+            time: item.timeslot,
+            time_unit: item.time_unit,
             borderColor
 
           };
@@ -838,7 +840,7 @@ const MyVirtualTour = () => {
   const handleSend = async () => {
     try {
       const formData = new FormData();
-      formData.append("user_id", user_id);
+      formData.append("property_owner_id", user_id);
 
       const send_res = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
@@ -858,7 +860,7 @@ const MyVirtualTour = () => {
   const handleReceive = async () => {
     try {
       const formData = new FormData();
-      formData.append("property_owner_id", user_id);
+      formData.append("user_id", user_id);
 
       const recive_res = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
@@ -928,7 +930,7 @@ const MyVirtualTour = () => {
     return status === activeFilter;
   });
 
-   useEffect(() => {
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
@@ -1124,7 +1126,7 @@ const MyVirtualTour = () => {
                       <div className="text-gray-500">
                         <p className="mb-0">Appointment Time:</p>
                         <span className="text-black block font-bold">
-                          {appointment.time}
+                          {appointment.time} {appointment.time_unit}
                         </span>
                       </div>
                     </div>
@@ -1361,7 +1363,7 @@ const MyVirtualTour = () => {
                       <p className="text-gray-500">
                         Appointment Time
                         <span className="text-black block font-bold">
-                          {appointment.time}
+                          {appointment.time} {appointment.time_unit}
                         </span>
                       </p>
                     </div>
