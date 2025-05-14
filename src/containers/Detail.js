@@ -146,6 +146,11 @@ const Detail = ({ propertyData }) => {
 
   // ✅ Add to favorites
   const addToFavorites = async () => {
+<<<<<<< HEAD
+=======
+    const userId = sessionStorage.getItem("accessToken");
+
+>>>>>>> 4d210a5548d3e43ecfb6993094c46ed2edc0a190
     if (!userId) {
       setIsLoginModalOpen(true);
       return;
@@ -286,6 +291,7 @@ const Detail = ({ propertyData }) => {
         setAllAmenities([]);
       }
 
+<<<<<<< HEAD
       if (data?.tour_schedule?.length > 0) {
         const dateParts = data.tour_schedule[0].schedule_date.split("-");
         const year = dateParts[0].slice(-2); // "25"
@@ -302,6 +308,8 @@ const Detail = ({ propertyData }) => {
         setScheduledDateLabel("Virtual Tour");
       }
 
+=======
+>>>>>>> 4d210a5548d3e43ecfb6993094c46ed2edc0a190
       if (data?.property_details?.property_description) {
         setAboutPropertyText(data.property_details.property_description);
       } else {
@@ -314,11 +322,14 @@ const Detail = ({ propertyData }) => {
         setPropertyDetails({});
       }
 
+<<<<<<< HEAD
       if (data.user_details) {
         setuserDetails(data.user_details[0]); // <-- Add this
       }
       console.log("userdetails", userDetails);
 
+=======
+>>>>>>> 4d210a5548d3e43ecfb6993094c46ed2edc0a190
       const pd = data.property_details;
       setLatitude(pd.latitude);
       setLongitude(pd.longitude);

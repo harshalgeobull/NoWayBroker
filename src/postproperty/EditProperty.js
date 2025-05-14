@@ -237,6 +237,8 @@ const EditProperty = () => {
 
   const handelCoverImageDelete = () => {
     setCoverImage(null);
+    // Optional: mark cover image for deletion
+    setFormData((prev) => ({ ...prev, cover_image: "" }));
   };
 
   // Properties Images - 
@@ -370,13 +372,13 @@ const EditProperty = () => {
 
 
   const handleVideoDelete = () => {
-    setVideo(null);
+    setVideo(null); // remove preview
     setVideoFile(null);
-    if (videoInputRef.current) {
-      videoInputRef.current.value = "";
-    }
+    setFormData((prev) => ({
+      ...prev,
+      property_video: "",
+    }));
   };
-
 
 
   const handlePlaceChanged = () => {
@@ -570,12 +572,18 @@ const EditProperty = () => {
           value !== null &&
           value !== undefined &&
           value !== "" &&
-          key !== "cover_image" &&
           key !== "property_video"
         ) {
           form.append(key, value);
         }
       });
+
+      if (coverImage instanceof File) {
+        form.append("cover_image", coverImage);
+      } else if (coverImage === null) {
+        // Optional: Tell backend to delete old cover image
+        form.append("cover_image", "");
+      }
 
       // Append separate fields
       form.append("address", formData.address || "");
@@ -586,9 +594,14 @@ const EditProperty = () => {
       form.append("latitude", formData.latitude || "");
       form.append("longitude", formData.longitude || "");
 
+      // If a new video is uploaded
       if (videoFile instanceof File) {
         form.append("property_video", videoFile);
+      } else if (videoFile === null) {
+        // Optional: tell backend to remove existing video
+        form.append("property_video", "");
       }
+
 
       // Example: amenities = ['Gym', 'Pool', 'Parking']
       form.append("amenities", selectedAmenities.join(","));
@@ -4417,6 +4430,9 @@ const EditProperty = () => {
                     (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
                       propertyType === "Land") ||
+                    (propertyCategory === "Rent" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land") ||
 
                     (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
@@ -4857,11 +4873,13 @@ const EditProperty = () => {
                   <div className="border-dashed border-2 border-gray-300 rounded-lg p-6 flex flex-col items-center mt-4 relative">
                     {coverImage ? (
                       <div className="relative w-full">
-                        <img
-                          src={typeof coverImage === "string" ? coverImage : URL.createObjectURL(coverImage)}
-                          alt="Uploaded Preview"
-                          className="w-full h-64 object-cover rounded-md"
-                        />
+                        {coverImage && (
+                          <img
+                            src={typeof coverImage === "string" ? coverImage : URL.createObjectURL(coverImage)}
+                            alt="Uploaded Preview"
+                            className="w-full h-64 object-cover rounded-md"
+                          />
+                        )}
                         <button
                           onClick={handelCoverImageDelete}
                           className="absolute top-2 right-2 bg-black bg-opacity-50 p-1 rounded-full"
@@ -4939,7 +4957,11 @@ const EditProperty = () => {
                       ref={videoInputRef}
                       type="file"
                       accept="video/*"
-                      onChange={(e) => setVideo(e.target.files[0])}
+                      onChange={(e) => {
+                        const file = e.target.files[0];
+                        setVideo(file);
+                        setVideoFile(file);
+                      }}
                       className="hidden"
                     />
                   </div>

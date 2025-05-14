@@ -5,6 +5,8 @@ import { SearchContext } from "../containers/SearchContext";
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
 import { useHistory } from 'react-router-dom';
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const HorizontalNav = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -46,6 +48,7 @@ const HorizontalNav = () => {
     sessionStorage.clear()
     setIsLoggedIn(false);
     history.push('/');
+    toast.success("Logout Successfully");
 
   };
 

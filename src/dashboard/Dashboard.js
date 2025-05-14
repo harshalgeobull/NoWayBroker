@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useHistory } from "react-router-dom";
 
 import { FaBars, FaTimes } from "react-icons/fa";
 import Profile from "./Profile";
@@ -11,21 +11,14 @@ import Subscription from "./Subscription";
 import SavedSerches from "./SavedSerches";
 import MyFavourite from "./MyFavourite";
 import Offer from "./Offer";
-import Advertisement from "./Advertisement";
-import { useHistory } from "react-router-dom";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const Dashboard = () => {
   const location = useLocation();
-  const page = location.state?.page || "dashboard";
   const history = useHistory();
-
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-  // const [activeSection, setActiveSection] = useState("profile");
-  // Set active section based on received state or default to "profile"
-  const [activeSection, setActiveSection] = useState(
-    location.state?.page || "profile"
-  );
+  const [activeSection, setActiveSection] = useState(location.state?.page || "profile");
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -38,9 +31,9 @@ const Dashboard = () => {
   }, [location.state]);
 
   const handleLogout = () => {
-    sessionStorage.removeItem("accessToken");
     sessionStorage.clear();
     history.push("/");
+    toast.success("Logout Successfully");
   };
 
   return (
@@ -50,10 +43,7 @@ const Dashboard = () => {
         <h1 className="text-xl">Dashboard</h1>
         <div className="flex items-center gap-4">
           <div className="text-gray-500 text-sm">
-            <Link
-              to="/"
-              className="text-gray-500 no-underline hover:no-underline hover:text-gray-700"
-            >
+            <Link to="/" className="hover:text-gray-700">
               Home
             </Link>
             <span className="mx-1">›</span>
@@ -65,18 +55,17 @@ const Dashboard = () => {
       <div className="flex flex-1 flex-col md:flex-row">
         {/* Sidebar */}
         <aside
-          className={`w-full md:w-64 bg-white text-black p-4 md:block ${
+          className={`w-full md:w-64 bg-white text-black p-4 md:block h-screen sticky top-0 overflow-y-auto ${
             isSidebarOpen ? "block" : "hidden"
           }`}
         >
-          {/* <h2 className="text-xl font-bold mb-4">Dashboard</h2> */}
           <nav className="flex flex-col space-y-2">
             <button
               onClick={() => setActiveSection("profile")}
               className={`py-3 px-4 rounded-md text-left ${
                 activeSection === "profile"
                   ? "bg-gray-200 text-purple-600"
-                  : " text-gray-700 hover:bg-gray-300"
+                  : "text-gray-700 hover:bg-gray-300"
               }`}
             >
               Profile
@@ -86,7 +75,7 @@ const Dashboard = () => {
               className={`py-3 px-4 rounded-md text-left ${
                 activeSection === "myProperties"
                   ? "bg-gray-200 text-purple-600"
-                  : " text-gray-700 hover:bg-gray-300"
+                  : "text-gray-700 hover:bg-gray-300"
               }`}
             >
               My Properties
@@ -96,7 +85,7 @@ const Dashboard = () => {
               className={`py-3 px-4 rounded-md text-left ${
                 activeSection === "myProjects"
                   ? "bg-gray-200 text-purple-600"
-                  : " text-gray-700 hover:bg-gray-300"
+                  : "text-gray-700 hover:bg-gray-300"
               }`}
             >
               My Projects
@@ -106,7 +95,7 @@ const Dashboard = () => {
               className={`py-3 px-4 rounded-md text-left ${
                 activeSection === "myLeads"
                   ? "bg-gray-200 text-purple-600"
-                  : " text-gray-700 hover:bg-gray-300"
+                  : "text-gray-700 hover:bg-gray-300"
               }`}
             >
               My Leads
@@ -116,18 +105,17 @@ const Dashboard = () => {
               className={`py-3 px-4 rounded-md text-left ${
                 activeSection === "myVirtualtour"
                   ? "bg-gray-200 text-purple-600"
-                  : " text-gray-700 hover:bg-gray-300"
+                  : "text-gray-700 hover:bg-gray-300"
               }`}
             >
               My Virtual Tour
             </button>
-
             <button
               onClick={() => setActiveSection("mySubscriptions")}
               className={`py-3 px-4 rounded-md text-left ${
                 activeSection === "mySubscriptions"
                   ? "bg-gray-200 text-purple-600"
-                  : " text-gray-700 hover:bg-gray-300"
+                  : "text-gray-700 hover:bg-gray-300"
               }`}
             >
               Subscriptions
@@ -137,7 +125,7 @@ const Dashboard = () => {
               className={`py-3 px-4 rounded-md text-left ${
                 activeSection === "myFavourite"
                   ? "bg-gray-200 text-purple-600"
-                  : " text-gray-700 hover:bg-gray-300"
+                  : "text-gray-700 hover:bg-gray-300"
               }`}
             >
               My Favourites
@@ -147,7 +135,7 @@ const Dashboard = () => {
               className={`py-3 px-4 rounded-md text-left ${
                 activeSection === "saveSerches"
                   ? "bg-gray-200 text-purple-600"
-                  : " text-gray-700 hover:bg-gray-300"
+                  : "text-gray-700 hover:bg-gray-300"
               }`}
             >
               Saved Searches
@@ -157,29 +145,14 @@ const Dashboard = () => {
               className={`py-3 px-4 rounded-md text-left ${
                 activeSection === "offers"
                   ? "bg-gray-200 text-purple-600"
-                  : " text-gray-700 hover:bg-gray-300"
+                  : "text-gray-700 hover:bg-gray-300"
               }`}
             >
               Offers
             </button>
             <button
-              onClick={() => setActiveSection("advertisement")}
-              className={`py-3 px-4 rounded-md text-left ${
-                activeSection === "advertisement"
-                  ? "bg-gray-200 text-purple-600"
-                  : " text-gray-700 hover:bg-gray-300"
-              }`}
-            >
-              Advertisement
-            </button>
-
-            <button
               onClick={handleLogout}
-              className={`py-3 px-4 rounded-md text-left ${
-                activeSection === "logout"
-                  ? "bg-gray-200 text-purple-600"
-                  : " text-gray-700 hover:bg-gray-300"
-              }`}
+              className="py-3 px-4 rounded-md text-left text-gray-700 hover:bg-gray-300"
             >
               Logout
             </button>
@@ -203,71 +176,15 @@ const Dashboard = () => {
 
         {/* Main Content */}
         <main className="flex-1">
-          {activeSection === "profile" && (
-            <>
-              <Profile />
-            </>
-          )}
-
-          {activeSection === "myProperties" && (
-            <>
-              <MyProperties />
-            </>
-          )}
-
-          {activeSection === "myProjects" && (
-            <>
-              <MyProjects />
-            </>
-          )}
-
-          {activeSection === "myLeads" && (
-            <>
-              <MyLeads />
-            </>
-          )}
-
-          {activeSection === "myVirtualtour" && (
-            <>
-              <MyVirtualTour />
-            </>
-          )}
-
-          {activeSection === "mySubscriptions" && (
-            <>
-              <Subscription />
-            </>
-          )}
-
-          {activeSection === "saveSerches" && (
-            <>
-              <SavedSerches />
-            </>
-          )}
-
-          {activeSection === "myFavourite" && (
-            <>
-              <MyFavourite />
-            </>
-          )}
-
-          {activeSection === "offers" && (
-            <>
-              <Offer />
-            </>
-          )}
-
-          {activeSection === "advertisement" && (
-            <>
-              <Advertisement />
-            </>
-          )}
-
-          {activeSection === "logout" && (
-            <>
-              <logout />
-            </>
-          )}
+          {activeSection === "profile" && <Profile />}
+          {activeSection === "myProperties" && <MyProperties />}
+          {activeSection === "myProjects" && <MyProjects />}
+          {activeSection === "myLeads" && <MyLeads />}
+          {activeSection === "myVirtualtour" && <MyVirtualTour />}
+          {activeSection === "mySubscriptions" && <Subscription />}
+          {activeSection === "saveSerches" && <SavedSerches />}
+          {activeSection === "myFavourite" && <MyFavourite />}
+          {activeSection === "offers" && <Offer />}
         </main>
       </div>
     </div>

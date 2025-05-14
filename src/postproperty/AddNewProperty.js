@@ -97,6 +97,29 @@ const AddNewProperty = () => {
   const [selectedAmenities, setSelectedAmenities] = useState([]);
   const history = useHistory();
 
+  const [showModal, setShowModal] = useState(false);
+
+  useEffect(() => {
+    const freePost = sessionStorage.getItem("free_post_count");
+    const paidPost = sessionStorage.getItem("paid_post_count");
+
+    if (freePost === "0" && paidPost === "0") {
+      setShowModal(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (showModal) {
+      document.body.classList.add("overflow-hidden");
+    } else {
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    // Cleanup on component unmount
+    return () => {
+      document.body.classList.remove("overflow-hidden");
+    };
+  }, [showModal]);
 
   const steps = [
     "Basic Info",
@@ -422,6 +445,8 @@ const AddNewProperty = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+
+
     const form = new FormData();
     for (const key in formData) {
       form.append(key, formData[key]);
@@ -498,8 +523,51 @@ const AddNewProperty = () => {
       if (imagesSuccess > 0) toast.success(`${imagesSuccess} image(s) uploaded successfully.`);
       if (imagesFailure > 0) toast.error(`${imagesFailure} image(s) failed to upload.`);
 
+
+      // Step 7: Fetch user profile
+      const profileForm = new FormData();
+      profileForm.append("user_id", userId);
+
+      const profileResponse = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
+        profileForm,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      const profileData = profileResponse?.data?.data;
+      let freePostCount = profileData?.free_post_count || 0;
+      let paidPostCount = profileData?.paid_post_count || 0;
+
+      // Step 8: Decrement the appropriate post count
+      let updatedFreePostCount = freePostCount;
+      let updatedPaidPostCount = paidPostCount;
+
+      if (updatedFreePostCount > 0) {
+        updatedFreePostCount = updatedFreePostCount - 1;
+      } else if (updatedPaidPostCount > 0) {
+        updatedPaidPostCount = updatedPaidPostCount - 1;
+      }
+
+      // Step 9: Call add_count API to update backend counts
+      const countForm = new FormData();
+      countForm.append("user_id", userId);
+      countForm.append("free_post_count", freePostCount);
+      countForm.append("paid_post_count", paidPostCount);
+
+      await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/add_count`,
+        countForm
+      );
+
+      // Step 10: Store updated counts in sessionStorage
+      sessionStorage.setItem("free_post_count", freePostCount);
+      sessionStorage.setItem("paid_post_count", paidPostCount);
       toast.success("Property posted successfully.");
-      history.push("/dashboard");
+      history.push("/dashboard", { myProperties: "myProperties" });
 
     } catch (error) {
       console.error("Error posting property:", error);
@@ -593,7 +661,7 @@ const AddNewProperty = () => {
                   htmlFor="featured"
                   className="text-gray-700 flex items-center"
                 >
-                  Showcase Your Future Property{" "}
+                  Showcase Your Features Property{" "}
                   <IoIosInformationCircle className="text-yellow-500 ml-1 cursor-pointer text-lg" />
                 </label>
               </div>
@@ -1568,16 +1636,19 @@ const AddNewProperty = () => {
                       propertyType === "Co-working Space")
                   ) && (
                       <div>
-                        <label className="text-gray-700 font-medium">
-                          Additional Rooms
-                        </label>
-                        <input
-                          type="text"
+                        <label className="text-gray-700 font-medium">Additional Rooms</label>
+                        <select
                           name="additional_rooms"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.additional_rooms}
-                          onChange={handleInputChange}
-                        />
+                          onChange={(e) => setFormData({ ...formData, additional_rooms: e.target.value })}
+                        >
+                          <option value="">Select Additional Room</option>
+                          <option value="Pooja Room">Pooja Room</option>
+                          <option value="Servant Room">Servant Room</option>
+                          <option value="Study Room">Study Room</option>
+                          <option value="Extra Room">Extra Room</option>
+                        </select>
                       </div>
 
                     )}
@@ -1883,13 +1954,17 @@ const AddNewProperty = () => {
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">Balcony</label>
-                        <input
-                          type="text"
+                        <select
                           name="balcony"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.balcony}
                           onChange={handleInputChange}
-                        />
+                        >
+                          <option value="">Select Balcony Type</option>
+                          <option value="Connected">Connected</option>
+                          <option value="Individual">Individual</option>
+                          <option value="Room-attached">Room-attached</option>
+                        </select>
                       </div>
                     )}
 
@@ -2530,6 +2605,9 @@ const AddNewProperty = () => {
                     || (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
                       propertyType === "Land")
+                    || (propertyCategory === "Rent" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -2911,6 +2989,9 @@ const AddNewProperty = () => {
                     || (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
                       propertyType === "Co-working Space")
+                    || (propertyCategory === "Rent" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land")
                   ) && (
 
                       <div>
@@ -3071,6 +3152,9 @@ const AddNewProperty = () => {
                     || (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
                       propertyType === "Co-working Space")
+                    || (propertyCategory === "Rent" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land")
                   ) && (
 
                       <div>
@@ -4263,6 +4347,10 @@ const AddNewProperty = () => {
                       buildingType === "Commercial" &&
                       propertyType === "Land") ||
 
+                    (propertyCategory === "Rent" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land") ||
+
                     (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
                       propertyType === "Office Space in IT/SEZ")
@@ -4969,6 +5057,38 @@ const AddNewProperty = () => {
           </div>
         </div>
       </div >
+
+      {showModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+          <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md">
+            <h2 className="text-xl font-semibold mb-4 text-red-600">Free Property Posting Limit Reached</h2>
+            <p className="mb-6 text-gray-700">
+              Your free property posting limit has ended. Please purchase a plan to continue posting properties.
+            </p>
+            <div className="flex justify-end space-x-4">
+              <button
+                onClick={() => {
+                  setShowModal(false);
+                 history.push("/dashboard", { mySubscriptions: "mySubscriptions" });
+                }}
+                className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+              >
+                Purchase Plan
+              </button>
+              <button
+                onClick={() => {
+                  setShowModal(false);
+                  history.push("/");
+                }}
+                className="bg-gray-300 text-black px-4 py-2 rounded hover:bg-gray-400"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div >
+      )}
+
     </>
   );
 };

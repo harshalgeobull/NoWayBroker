@@ -20,6 +20,7 @@ import {
 } from "react-icons/fa";
 
 import { FiSmartphone } from "react-icons/fi";
+import ShareModal from "../containers/ShareModal";
 
 const SavedSerches = () => {
   const [activeTa, setActiveTa] = useState("Buy");
@@ -30,7 +31,10 @@ const SavedSerches = () => {
   const [totalCount, setTotalCount] = useState(0);
   const itemsPerPage = 5;
   const user_id = sessionStorage.getItem('accessToken')
-  
+  const [currentShareUrl, setCurrentShareUrl] = useState("");
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [activeShareId, setActiveShareId] = useState(null);
+
   const tabs = ["Buy", "Rent", "PG", "Commercial"];
 
   const fetchSavedSearches = async () => {
@@ -68,21 +72,21 @@ const SavedSerches = () => {
       const formData = new FormData();
       formData.append("saved_search_id", saved_search_id);
       console.log("Deleted ID is:", saved_search_id);
-  
+
       // Make DELETE request with FormData
       const response = await axios.delete(
         `${process.env.REACT_APP_API_URL}/cust_api/delete_save_search`,
         {
           headers: {
-            "Content-Type": "multipart/form-data", 
+            "Content-Type": "multipart/form-data",
           },
-          data: formData, 
+          data: formData,
         }
       );
-  
+
       if (response.data.status === 1) {
         toast.success("Saved search deleted successfully!");
-        fetchSavedSearches(); 
+        fetchSavedSearches();
       } else {
         toast.error(response.data.message || "Failed to delete saved search.");
       }
@@ -91,7 +95,22 @@ const SavedSerches = () => {
       console.error("Error deleting saved search:", error);
     }
   };
-  
+
+  const openShareModal1 = (url, propertyId) => {
+    setCurrentShareUrl(url);
+    setActiveShareId(propertyId);
+    setIsShareModalOpen(true);
+  };
+
+  const handleCloseShareModal = () => {
+    setIsShareModalOpen(false);
+    setActiveShareId(null);
+  };
+
+   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage]);
+
   return (
     <>
       <div className="p-6 max-w-6xl mx-auto">
@@ -104,11 +123,10 @@ const SavedSerches = () => {
           {tabs.map((tab) => (
             <button
               key={tab}
-              className={`pb-2 text-lg font-medium ${
-                activeTa === tab
-                  ? "text-purple-600 border-b-2 border-purple-600"
-                  : "text-gray-500"
-              }`}
+              className={`pb-2 text-lg font-medium ${activeTa === tab
+                ? "text-purple-600 border-b-2 border-purple-600"
+                : "text-gray-500"
+                }`}
               onClick={() => setActiveTa(tab)}
             >
               {tab}
@@ -129,17 +147,37 @@ const SavedSerches = () => {
                 </p>
                 <p className="text-sm text-gray-500">
                   Saved on: {new Date(search.saved_on).toLocaleDateString("en-GB", {
-                      day: "2-digit",
-                      month: "long",
-                      year: "numeric",
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric",
                   })}
                 </p>
               </div>
               <div className="flex space-x-3">
                 <button className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200">
-                  <FaShareAlt className="text-gray-600" />
+                  <FaShareAlt
+                    className="text-gray-600"
+                    onClick={() =>
+                      openShareModal1(
+                        `${window.location.origin}/property/${search._id}`,
+                        search._id
+                      )
+                    }
+                  />
+                  {isShareModalOpen && activeShareId === search._id && (
+                    <div className="absolute z-50 right-0">
+                      <ShareModal
+                        currentShareUrl={currentShareUrl}
+                        closeShareModal={handleCloseShareModal}
+                        copyLink={() => {
+                          navigator.clipboard.writeText(currentShareUrl);
+                          alert("Link copied!");
+                        }}
+                      />
+                    </div>
+                  )}
                 </button>
-                <button 
+                <button
                   className="p-2 rounded-lg bg-red-100 hover:bg-red-200"
                   onClick={() => handleDelete(search._id)}
                 >
@@ -152,11 +190,10 @@ const SavedSerches = () => {
         {/* Pagination */}
         <div className="flex justify-center items-center space-x-3 mt-6">
           <button
-            className={`px-3 py-2 border rounded-full ${
-              currentPage === 1
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
-            }`}
+            className={`px-3 py-2 border rounded-full ${currentPage === 1
+              ? "text-gray-400 cursor-not-allowed"
+              : "hover:bg-gray-100"
+              }`}
             onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
           >
@@ -166,11 +203,10 @@ const SavedSerches = () => {
           {[...Array(totalPages)].map((_, index) => (
             <button
               key={index}
-              className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${
-                currentPage === index + 1
-                  ? "border-2 border-purple-600 text-purple-600"
-                  : "text-gray-500 hover:bg-gray-100"
-              }`}
+              className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
+                ? "border-2 border-purple-600 text-purple-600"
+                : "text-gray-500 hover:bg-gray-100"
+                }`}
               onClick={() => setCurrentPage(index + 1)}
             >
               {index + 1}
@@ -178,11 +214,10 @@ const SavedSerches = () => {
           ))}
 
           <button
-            className={`px-3 py-2 border rounded-full ${
-              currentPage === totalPages
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
-            }`}
+            className={`px-3 py-2 border rounded-full ${currentPage === totalPages
+              ? "text-gray-400 cursor-not-allowed"
+              : "hover:bg-gray-100"
+              }`}
             onClick={() =>
               setCurrentPage((prev) => Math.min(prev + 1, totalPages))
             }

@@ -45,7 +45,7 @@ const GetScheduleModal = ({
   };
 
   const handleClose = () => {
-    setIsModalOpen(false); // Close the modal without navigating
+    onClose()
   };
 
   const handleSchedule = async () => {
