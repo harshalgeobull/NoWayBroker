@@ -146,11 +146,6 @@ const Detail = ({ propertyData }) => {
 
   // ✅ Add to favorites
   const addToFavorites = async () => {
-<<<<<<< HEAD
-=======
-    const userId = sessionStorage.getItem("accessToken");
-
->>>>>>> 4d210a5548d3e43ecfb6993094c46ed2edc0a190
     if (!userId) {
       setIsLoginModalOpen(true);
       return;
@@ -275,7 +270,7 @@ const Detail = ({ propertyData }) => {
       const res = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_property_details`,
         { property_id: id, user_id: userId }
-      );
+      );   
 
       const data = res.data?.data;
 
@@ -291,7 +286,6 @@ const Detail = ({ propertyData }) => {
         setAllAmenities([]);
       }
 
-<<<<<<< HEAD
       if (data?.tour_schedule?.length > 0) {
         const dateParts = data.tour_schedule[0].schedule_date.split("-");
         const year = dateParts[0].slice(-2); // "25"
@@ -308,8 +302,6 @@ const Detail = ({ propertyData }) => {
         setScheduledDateLabel("Virtual Tour");
       }
 
-=======
->>>>>>> 4d210a5548d3e43ecfb6993094c46ed2edc0a190
       if (data?.property_details?.property_description) {
         setAboutPropertyText(data.property_details.property_description);
       } else {
@@ -322,14 +314,12 @@ const Detail = ({ propertyData }) => {
         setPropertyDetails({});
       }
 
-<<<<<<< HEAD
       if (data.user_details) {
         setuserDetails(data.user_details[0]); // <-- Add this
       }
       console.log("userdetails", userDetails);
 
-=======
->>>>>>> 4d210a5548d3e43ecfb6993094c46ed2edc0a190
+
       const pd = data.property_details;
       setLatitude(pd.latitude);
       setLongitude(pd.longitude);
@@ -562,12 +552,9 @@ const Detail = ({ propertyData }) => {
             Flat For Sale
           </h2>
 
-          {propertyDetails?.city_name && (
-            <p className="text-xl text-gray-700 font-bold ml-6">
-              {propertyDetails.city_name}
-            </p>
-          )}
-
+          <p className="text-xl text-gray-700 font-bold ml-6">
+            {propertyDetails?.city_name || "City Name N/A"}
+          </p>
           <div className="flex items-center space-x-8 mt-6 ml-5">
             {propertyDetails?.bhk_type && (
               <div className="flex items-center space-x-2">
