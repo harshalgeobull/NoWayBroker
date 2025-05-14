@@ -88,7 +88,7 @@ const ProjectDetail = () => {
             possession_starts: formatDate(
               result.data?.project_details?.possession_start
             ),
-            configurations:
+            construction_status:
               result.data?.project_details?.construction_status || "N/A",
             rera_id: result.data?.project_details?.rera_id || "N/A",
           };
@@ -162,14 +162,12 @@ const ProjectDetail = () => {
           } else {
             setScheduledDateLabel("Virtual Tour");
           }
-          
 
           // console.log("userOwner details",result.data.user_details)
           if (result.data.user_details) {
             setuserDetails(result.data.user_details[0]); // <-- Add this
           }
-          console.log('userdetails',userDetails)
-
+          console.log("userdetails", userDetails);
 
           setProjects([result.data]);
         }
@@ -383,7 +381,6 @@ const ProjectDetail = () => {
 
   const userName = sessionStorage.getItem("user_name");
   const userMobile = sessionStorage.getItem("Mobile_Number");
-  
 
   useState(false);
   useEffect(() => {
@@ -393,29 +390,60 @@ const ProjectDetail = () => {
     }
   }, [openContactModalAfterLogin]);
 
+  const formatPrice = (price) => {
+    if (!price) return "";
+    price = parseInt(price);
+    if (price >= 10000000) {
+      return (price / 10000000).toFixed(1) + " Cr";
+    } else if (price >= 100000) {
+      return (price / 100000).toFixed(1) + " L";
+    } else if (price >= 1000) {
+      return (price / 1000).toFixed(1) + " K";
+    } else {
+      return price.toString();
+    }
+  };
+
   return (
     <div className="max-w-full px-4 md:px-16 mx-auto">
       {/* Property Details Section */}
       <div className="bg-purple-50 shadow-sm rounded-lg p-4 mb-4 relative">
         {/* Price Section - Moved to top on mobile */}
         <div className="flex flex-col sm:absolute sm:top-4 sm:right-4 items-start sm:items-end space-y-1 mb-4 sm:mb-0">
-          <p className="text-xl sm:text-2xl font-bold text-purple-600 flex items-center">
-            <FaRupeeSign className="mr-2" />
-            {loading
-              ? "Loading..."
-              : projects[0]?.project_details?.average_project_price || "N/A"}
-          </p>
-          <p className="text-base sm:text-lg font-bold text-black flex items-center sm:-mt-2">
-            {loading
-              ? ""
-              : projects[0]?.project_details?.total_project_size &&
-                projects[0]?.project_details?.average_project_price
-                ? `₹${Math.round(
-                  parseInt(projects[0].project_details.average_project_price) /
-                  parseInt(projects[0].project_details.total_project_size)
-                )} per sqft`
-                : ""}
-          </p>
+          {loading ? (
+            <p className="text-xl sm:text-2xl font-bold text-purple-600">
+              Loading...
+            </p>
+          ) : (
+            <>
+              {projects[0]?.project_details?.average_project_price && (
+                <p className="text-xl sm:text-2xl font-bold text-purple-600 flex items-center">
+                  <FaRupeeSign className="mr-2" />
+                  {formatPrice(
+                    projects[0].project_details.average_project_price
+                  )}
+                </p>
+              )}
+
+              {projects[0]?.project_details?.average_project_price &&
+                projects[0]?.project_details?.total_project_size && (
+                  <p className="text-base sm:text-lg font-bold text-black flex items-center sm:-mt-2">
+                    ₹
+                    {formatPrice(
+                      Math.round(
+                        parseInt(
+                          projects[0].project_details.average_project_price
+                        ) /
+                          parseInt(
+                            projects[0].project_details.total_project_size
+                          )
+                      )
+                    )}{" "}
+                    per sqft
+                  </p>
+                )}
+            </>
+          )}
         </div>
 
         {/* Property Title and Info */}
@@ -426,7 +454,7 @@ const ProjectDetail = () => {
             </h2>
 
             {/* RERA badge  */}
-            <div className="flex items-center gap-1 px-2 py-1 bg-white  shadow-sm">
+            {/* <div className="flex items-center gap-1 px-2 py-1 bg-white  shadow-sm">
               <div className="w-6 h-6 rounded-full bg-green-400 flex items-center justify-center">
                 <svg
                   className="w-4 h-4 text-white"
@@ -443,18 +471,39 @@ const ProjectDetail = () => {
                 </svg>
               </div>
               <span className="text-sm text-gray-700 font-medium">RERA</span>
-            </div>
+            </div> */}
           </div>
 
-          <p className="text-xl sm:text-xl text-gray-700 font-bold">
-            By <span className="text-purple-500">Sales Enquiry</span>
-          </p>
-          <p className="text-gray-600 text-base sm:text-lg mt-1">
-            {projects[0]?.project_details?.address || "Project Address"}
-            <br className="hidden sm:block" />
-            {projects[0]?.project_details?.city_name || "City"},{" "}
-            {projects[0]?.project_details?.state || "State"}
-          </p>
+          {(projects[0]?.project_details?.address ||
+            projects[0]?.project_details?.city_name ||
+            projects[0]?.project_details?.state) && (
+            <>
+              <p className="text-xl sm:text-xl text-gray-700 font-bold">
+                By <span className="text-purple-500">Sales Enquiry</span>
+              </p>
+
+              <p className="text-gray-600 text-base sm:text-lg mt-1">
+                {projects[0]?.project_details?.address && (
+                  <>
+                    {projects[0].project_details.address}
+                    <br className="hidden sm:block" />
+                  </>
+                )}
+
+                {(projects[0]?.project_details?.city_name ||
+                  projects[0]?.project_details?.state) && (
+                  <>
+                    {projects[0]?.project_details?.city_name || ""}
+                    {projects[0]?.project_details?.city_name &&
+                    projects[0]?.project_details?.state
+                      ? ", "
+                      : ""}
+                    {projects[0]?.project_details?.state || ""}
+                  </>
+                )}
+              </p>
+            </>
+          )}
         </div>
 
         {/* Property Features */}
@@ -466,7 +515,7 @@ const ProjectDetail = () => {
                 {projects[0]?.project_details?.congfigurations || "2, 3, 4 BHK"}
               </p>
               <span className="text-base sm:text-lg text-gray-600 leading-none">
-                Apartment Conf
+                {projects[0]?.project_details?.project_type} Conf
               </span>
             </div>
 
@@ -490,11 +539,11 @@ const ProjectDetail = () => {
                 <span className="ml-1">
                   {projects[0]?.project_details?.possession_start
                     ? new Date(
-                      projects[0].project_details.possession_start
-                    ).toLocaleString("default", {
-                      month: "short",
-                      year: "numeric",
-                    })
+                        projects[0].project_details.possession_start
+                      ).toLocaleString("default", {
+                        month: "short",
+                        year: "numeric",
+                      })
                     : "Jun, 2030"}
                 </span>
               </p>
@@ -508,10 +557,11 @@ const ProjectDetail = () => {
           <div className="flex flex-wrap gap-2 sm:gap-4 mt-4 md:mt-0 w-full sm:w-auto">
             <button
               className={`px-6 py-2 text-lg flex items-center gap-2 w-full sm:w-auto justify-center 
-    ${scheduledDateLabel === "Virtual Tour"
-                  ? "bg-white border text-purple-600 rounded-lg"
-                  : "bg-[#FFD700] text-black rounded-full"
-                }`}
+    ${
+      scheduledDateLabel === "Virtual Tour"
+        ? "bg-white border text-purple-600 rounded-lg"
+        : "bg-[#FFD700] text-black rounded-full"
+    }`}
               onClick={() => {
                 const token = sessionStorage.getItem("accessToken");
 
@@ -667,7 +717,8 @@ const ProjectDetail = () => {
               <div className="grid grid-cols-1 gap-2 mt-2">
                 {(() => {
                   const filteredImages = images.filter(
-                    (img) => img.image !== projects[0]?.project_details?.cover_image
+                    (img) =>
+                      img.image !== projects[0]?.project_details?.cover_image
                   );
 
                   if (filteredImages.length === 0) {
@@ -761,25 +812,27 @@ const ProjectDetail = () => {
                   "Possessions Starts",
                   projects[0]?.overview?.possession_starts,
                 ],
-                ["Configurations", projects[0]?.overview?.configurations],
+                ["Construction Status", projects[0]?.overview?.construction_status],
                 ["RERA ID", projects[0]?.overview?.rera_id],
-              ].map(([key, value], index) => (
-                <div
-                  key={index}
-                  className="flex justify-start p-2 border-gray-200"
-                >
-                  <span className="text-gray-500 w-1/2">{key}</span>
-                  <span
-                    className={
-                      key === "RERA ID"
-                        ? "font-semibold text-purple-600"
-                        : "font-semibold"
-                    }
+              ]
+                .filter(([_, value]) => value && value !== "N/A")
+                .map(([key, value], index) => (
+                  <div
+                    key={index}
+                    className="flex justify-start p-2 border-gray-200"
                   >
-                    {value || "N/A"}
-                  </span>
-                </div>
-              ))}
+                    <span className="text-gray-500 w-1/2">{key}</span>
+                    <span
+                      className={
+                        key === "RERA ID"
+                          ? "font-semibold text-purple-600"
+                          : "font-semibold"
+                      }
+                    >
+                      {value}
+                    </span>
+                  </div>
+                ))}
             </div>
           </div>
 
@@ -800,10 +853,11 @@ const ProjectDetail = () => {
                     setSelectedBHK(bhk);
                     setSelectedFloorPlan(null); // Reset on BHK change
                   }}
-                  className={`${selectedBHK === bhk
-                    ? "bg-purple-50 text-purple-600"
-                    : "bg-gray-100"
-                    } border px-4 py-2 rounded-lg`}
+                  className={`${
+                    selectedBHK === bhk
+                      ? "bg-purple-50 text-purple-600"
+                      : "bg-gray-100"
+                  } border px-4 py-2 rounded-lg`}
                 >
                   {bhk} BHK
                   <br />₹{" "}
@@ -827,10 +881,11 @@ const ProjectDetail = () => {
                       <p
                         key={idx}
                         onClick={() => setSelectedFloorPlan(item.area)}
-                        className={`cursor-pointer ${item.area === selectedFloorPlan
-                          ? "text-purple-600 underline"
-                          : "text-gray-400"
-                          }`}
+                        className={`cursor-pointer ${
+                          item.area === selectedFloorPlan
+                            ? "text-purple-600 underline"
+                            : "text-gray-400"
+                        }`}
                       >
                         {item.area} {item.area_in}
                       </p>
@@ -898,7 +953,6 @@ const ProjectDetail = () => {
                   )}
                   {amenity.name}
                 </p>
-
               ))}
             </div>
             {amenitiesList.length > 8 && !showAllAmenities && (
@@ -921,27 +975,34 @@ const ProjectDetail = () => {
             "Door and Window",
             "Electrical",
             "Security System",
-          ].map((section, index) => (
-            <div
-              key={index}
-              className="bg-whitev text-lg shadow-sm mt-4 rounded-lg p-4"
-            >
-              <h3 className="text-xl font-bold">{section}</h3>
-              <div className="grid grid-cols-1  text-lg md:grid-cols-2 gap-y-2 text-gray-700 mt-4">
-                {(projects[0]?.finishingData[section] || []).map(
-                  ([key, value], i) => (
+          ].map((section, index) => {
+            const validItems = (
+              projects[0]?.finishingData[section] || []
+            ).filter(([_, value]) => value && value !== "N/A");
+
+            // If no valid items, skip rendering the whole section
+            if (validItems.length === 0) return null;
+
+            return (
+              <div
+                key={index}
+                className="bg-white text-lg shadow-sm mt-4 rounded-lg p-4"
+              >
+                <h3 className="text-xl font-bold">{section}</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 text-gray-700 mt-4">
+                  {validItems.map(([key, value], i) => (
                     <div
                       key={i}
                       className="flex justify-start p-2 border-gray-200"
                     >
                       <span className="text-gray-500 w-1/2">{key}</span>
-                      <span className="font-semibold">{value || "N/A"}</span>
+                      <span className="font-semibold">{value}</span>
                     </div>
-                  )
-                )}
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           {/* Location Section with Map */}
           <div className="bg-white shadow-sm mt-4 rounded-2xl p-4">
@@ -963,13 +1024,21 @@ const ProjectDetail = () => {
               <h3 className="text-xl font-semibold mb-5">Contact Details</h3>
               <div className="flex items-center space-x-6 mb-6 border-b-2 border-black pb-3">
                 <img
-                   src={userDetails.profile_image ? userDetails.profile_image : "/image/app.png"}
+                  src={
+                    userDetails.profile_image
+                      ? userDetails.profile_image
+                      : "/image/app.png"
+                  }
                   alt="Agent"
                   className="w-16 h-16 rounded-full object-contain"
                 />
                 <div className="flex flex-col items-center">
-                  <span className="text-lg font-semibold">{userDetails.full_name}</span>
-                  <span className="text-sm font-semibold">{userDetails.user_type}</span>
+                  <span className="text-lg font-semibold">
+                    {userDetails.full_name}
+                  </span>
+                  <span className="text-sm font-semibold">
+                    {userDetails.user_type}
+                  </span>
                 </div>
               </div>
 
@@ -1013,10 +1082,11 @@ const ProjectDetail = () => {
 
             {enquiryStatus && (
               <div
-                className={`text-center mt-4 text-lg ${enquiryStatus.type === "success"
-                  ? "text-green-600"
-                  : "text-red-600"
-                  }`}
+                className={`text-center mt-4 text-lg ${
+                  enquiryStatus.type === "success"
+                    ? "text-green-600"
+                    : "text-red-600"
+                }`}
               >
                 {enquiryStatus.message}
               </div>
@@ -1087,11 +1157,14 @@ const ProjectDetail = () => {
         </div>
 
         <Slider ref={sliderRef} {...settings} className="mx-auto mt-4">
-          {projectList.map(
-            (
-              project,
-              index // Corrected variable
-            ) => (
+          {projectList
+            .filter(
+              (project) =>
+                project?.cover_image &&
+                project?.project_name &&
+                project?.average_project_price
+            )
+            .map((project, index) => (
               <div
                 key={index}
                 className="px-4 cursor-pointer"
@@ -1100,7 +1173,7 @@ const ProjectDetail = () => {
                 <div className="max-w-[500px] w-full bg-white rounded-3xl">
                   <div className="relative">
                     <img
-                      src={project.cover_image || "default_image_url"} // Handle cover_image
+                      src={project.cover_image}
                       alt={project.project_name}
                       className="w-full h-64 md:h-96 object-cover rounded-3xl"
                     />
@@ -1108,7 +1181,7 @@ const ProjectDetail = () => {
                     <div className="absolute left-1/2 transform -translate-x-1/2 bottom-0 w-80 h-24 bg-gray-800/60 backdrop-blur-md flex flex-col justify-end p-4 rounded-t-3xl">
                       <div className="absolute -top-7 left-1/2 transform -translate-x-1/2 bg-white border-2 border-gray-200 w-14 h-14 rounded-full flex justify-center items-center shadow-lg overflow-hidden">
                         <img
-                          src={project.cover_image || "default_image_url"} // Handle cover_image
+                          src={project.cover_image}
                           alt={project.project_name}
                           className="w-full h-full object-cover"
                         />
@@ -1123,7 +1196,7 @@ const ProjectDetail = () => {
                   <div className="px-4">
                     <div className="bg-white shadow-sm p-3 text-center rounded-b-3xl">
                       <p className="text-lg sm:text-base text-gray-500">
-                        {project.project_description}
+                        {project.project_description || "No description"}
                       </p>
                       <h4 className="text-lg sm:text-md font-bold text-gray-800 mt-2">
                         {project.average_project_price}
@@ -1132,8 +1205,7 @@ const ProjectDetail = () => {
                   </div>
                 </div>
               </div>
-            )
-          )}
+            ))}
         </Slider>
       </div>
       {/* Other Projects Section End */}

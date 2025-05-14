@@ -499,36 +499,102 @@ const Detail = ({ propertyData }) => {
 
   //more details
 
-  const moreDetailsFields = [
-    [
-      "Price",
-      propertyDetails?.property_price
-        ? `₹${propertyDetails.property_price}` +
-          (propertyDetails?.maintenance_cost
-            ? ` | ₹${propertyDetails.maintenance_cost} | Registration Charges ₹${propertyDetails.maintenance_cost} Monthly`
-            : "")
-        : null,
-    ],
-    [
-      "Booking Amount",
-      propertyDetails?.custom_deposit_amount
-        ? `₹${propertyDetails.custom_deposit_amount}`
-        : null,
-    ],
-    ["RERA ID", propertyDetails?.property_no || null],
-    [
-      "Address",
-      propertyDetails?.address &&
-      propertyDetails?.city_name &&
-      propertyDetails?.state &&
-      propertyDetails?.zip_code
-        ? `${propertyDetails.address}, ${propertyDetails.city_name}, ${propertyDetails.state}, ${propertyDetails.zip_code}`
-        : null,
-    ],
-    ["Landmarks", propertyDetails?.landmarks || null],
-    ["Furnishing", propertyDetails?.furnished_type || null],
-    ["Flooring", propertyDetails?.flooring || null],
-  ].filter(([_, value]) => value);
+const moreDetailsFields = [
+  [
+    "Price",
+    propertyDetails?.property_price
+      ? `₹${formatPrice(propertyDetails.property_price)}` +
+        (propertyDetails?.maintenance_cost
+          ? ` | ₹${formatPrice(propertyDetails.maintenance_cost)} | Maintenance Cost ₹${propertyDetails.maintenance_cost}`
+          : "")
+      : null,
+  ],
+  [
+    "Booking Amount",
+    propertyDetails?.custom_deposit_amount
+      ? `₹${propertyDetails.custom_deposit_amount}`
+      : null,
+  ],
+  // ["RERA ID", propertyDetails?.property_no || null],
+  [
+    "Address",
+    propertyDetails?.address &&
+    propertyDetails?.city_name &&
+    propertyDetails?.state &&
+    propertyDetails?.zip_code
+      ? `${propertyDetails.address}, ${propertyDetails.city_name}, ${propertyDetails.state}, ${propertyDetails.zip_code}`
+      : null,
+  ],
+  ["Landmarks", propertyDetails?.landmarks || null],
+  ["Furnishing", propertyDetails?.furnished_type || null],
+  ["Flooring", propertyDetails?.flooring || null],
+  ["Near Landmark", propertyDetails?.near_landmark || null],
+  ["Flat Name", propertyDetails?.flat_name || null],
+  ["Maintenance Frequency", propertyDetails?.maintenance_frequency || null],
+  [
+    "Maintenance Included",
+    propertyDetails?.maintenance_included ? "Yes" : "No",
+  ],
+  ["Security Deposit Type", propertyDetails?.security_deposit_type || null],
+  [
+    "Available for Company Lease",
+    propertyDetails?.available_for_company_lease || null,
+  ],
+  ["Available For", propertyDetails?.available_for || null],
+  ["Suited For", propertyDetails?.suited_for || null],
+  ["Room Type", propertyDetails?.room_type || null],
+  ["Food Available", propertyDetails?.food_available || null],
+  ["Food Charges Included", propertyDetails?.food_charges_included || null],
+  ["Notice Period", propertyDetails?.notice_period || null],
+  [
+    "Notice Period Other Days",
+    propertyDetails?.notice_period_other_days || null,
+  ],
+  [
+    "Electricity Charges Included",
+    propertyDetails?.electricity_charges_included || null,
+  ],
+  ["Total Beds", propertyDetails?.total_beds || null],
+  ["PG Rules", propertyDetails?.pg_rules || null],
+  ["Gate Closing Time", propertyDetails?.gate_closing_time || null],
+  ["Gate Closing Hour", propertyDetails?.gate_closing_hour || null],
+  ["PG Services", propertyDetails?.pg_services || null],
+  ["Min Lockin Period", propertyDetails?.min_lockin_period || null],
+  [
+    "Virtual Tour Availability",
+    propertyDetails?.virtual_tour_availability || null,
+  ],
+  ["Property Category Type", propertyDetails?.property_category_type || null],
+  ["Water Source", propertyDetails?.water_source || null],
+  ["Additional Rooms", propertyDetails?.additional_rooms || null],
+  ["Lift Availability", propertyDetails?.lift_availability || null],
+  ["Loan Availability", propertyDetails?.loan_availability || null],
+  ["Office Space Type", propertyDetails?.office_space_type || null],
+  ["Pantry", propertyDetails?.pantry || null],
+  ["Personal Washroom", propertyDetails?.personal_washroom || null],
+  ["Ceiling Height", propertyDetails?.ceiling_height || null],
+  ["Parking Availability", propertyDetails?.parking_availability || null],
+  ["Seat Type", propertyDetails?.seat_type || null],
+  ["Number of Seats Available", propertyDetails?.number_of_seats_available || null],
+  ["Rent", propertyDetails?.rent || null],
+  ["Rent Duration", propertyDetails?.rent_duration || null],
+  ["Property Added Date", propertyDetails?.property_added_date || null],
+  ["Possession Status", propertyDetails?.possession_status || null],
+  ["Possession Date", propertyDetails?.possession_date || null],
+  ["Age of Property", propertyDetails?.age_of_property || null],
+  ["Covered Parking", propertyDetails?.covered_parking || null],
+  ["Uncovered Parking", propertyDetails?.uncovered_parking || null],
+  ["Balcony", propertyDetails?.balcony || null],
+  ["Power Backup", propertyDetails?.power_backup || null],
+  ["Facing", propertyDetails?.facing || null],
+  ["View", propertyDetails?.view || null],
+  ["Area In", propertyDetails?.area_in || null],
+  ["Area Type", propertyDetails?.area_type || null],
+  ["Total Floor", propertyDetails?.total_floor || null],
+  ["Property Floor", propertyDetails?.property_floor || null],
+  ["Available Status", propertyDetails?.available_status || null],
+].filter(([_, value]) => value);
+
 
   return (
     <>
@@ -539,7 +605,7 @@ const Detail = ({ propertyData }) => {
             <div className="absolute top-4 right-4 flex items-center space-x-4">
               <p className="text-3xl font-bold text-purple-600 flex mt-5 items-center">
                 <FaRupeeSign className="mr-2" />
-                {(propertyDetails.property_price / 100000).toFixed(1)} Lacs
+                {formatPrice(propertyDetails.property_price)}
               </p>
             </div>
           )}
@@ -771,19 +837,24 @@ const Detail = ({ propertyData }) => {
             )}
 
             {/* More Details Section */}
-            {moreDetailsFields.length > 0 && (
-              <div className="bg-white shadow-sm mt-4 rounded-lg p-2 w-full">
-                <h3 className="text-3xl font-semibold ml-4">More Details</h3>
-                <div className="grid grid-cols-1 gap-4 mt-4 text-[18px] text-black ml-6">
-                  {moreDetailsFields.map(([label, value], index) => (
-                    <p key={index}>
-                      <span className="text-gray-500">{label}:</span>{" "}
-                      <span className="ml-20">{value}</span>
-                    </p>
-                  ))}
-                </div>
-              </div>
-            )}
+{moreDetailsFields.length > 0 && (
+  <div className="bg-white shadow-sm mt-4 rounded-lg p-4 w-full overflow-auto">
+    <h3 className="text-3xl font-semibold mb-4 ml-2">More Details</h3>
+    <table className="min-w-full table-auto text-left text-[16px] text-black ml-2">
+      <tbody>
+        {moreDetailsFields.map(([label, value], index) => (
+          <tr key={index} className="align-top">
+            <td className="py-1 pr-2 sm:pr-6 md:pr-12 lg:pr-20 text-gray-500 whitespace-nowrap">
+              {label}:
+            </td>
+            <td className="py-1 pl-1 break-words">{value}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}
+
 
             {/* Amenities Section */}
             <div className="bg-white shadow-sm mt-4 rounded-lg p-3 w-full">
