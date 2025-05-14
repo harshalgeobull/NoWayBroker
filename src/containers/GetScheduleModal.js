@@ -4,7 +4,6 @@ import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { useHistory } from "react-router-dom";
 
-
 const GetScheduleModal = ({
   setScheduledDateLabel,
   onClose,
@@ -17,7 +16,6 @@ const GetScheduleModal = ({
   const [isAM, setIsAM] = useState(true);
 
   const [isScheduled, setIsScheduled] = useState(false);
-  
 
   // Generate dates for the calendar
   const getMonthDays = () => {
@@ -53,12 +51,12 @@ const GetScheduleModal = ({
   const handleSchedule = async () => {
     try {
       // Get required values
-      const user_id = projectDetails?.user_id || ""; // From ProjectDetails API response
+      const property_owner_id = projectDetails?.user_id || ""; // From ProjectDetails API response
       const property_id = projectDetails?._id || ""; // From ProjectDetails API response
-      const property_owner_id = sessionStorage.getItem("accessToken") || ""; // From sessionStorage
+      const user_id = sessionStorage.getItem("accessToken") || ""; // From sessionStorage
 
       // Format date
-      const formattedDate = selectedDate.toISOString().split("T")[0];
+      const formattedDate = selectedDate.toLocaleDateString("en-CA");
       const monthName = selectedDate.toLocaleString("default", {
         month: "short",
       });
@@ -290,7 +288,7 @@ const GetScheduleModal = ({
 
           {/* Schedule Button */}
           <div className="flex justify-center mt-6">
-          <button
+            <button
               onClick={handleSchedule}
               className="bg-purple-600 text-white py-2 px-6 rounded-md hover:bg-purple-700 transition-colors max-w-xs"
             >

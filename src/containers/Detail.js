@@ -26,7 +26,7 @@ import "../styles/RecommendedProperties.css";
 import { BsHouseDoorFill, BsArrowsFullscreen } from "react-icons/bs";
 import { faShareNodes } from "@fortawesome/free-solid-svg-icons";
 import { useHistory } from "react-router-dom"; // import for routing
-import { PiCubeFocus } from "react-icons/pi";
+import { PiCubeFocus, PiCricketThin } from "react-icons/pi";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { FiUser } from "react-icons/fi";
@@ -47,9 +47,11 @@ const Detail = ({ propertyData }) => {
   const sliderRef = useRef(null);
   const [currentShareUrl1, setcurrentShareUrl1] = useState("");
   const [propertyDetails, setPropertyDetails] = useState({});
+  const userId = sessionStorage.getItem("accessToken");
+  const history = useHistory();
 
   useEffect(() => {
-    const userId = sessionStorage.getItem("AccessToken");
+    // const userId = sessionStorage.getItem("AccessToken");
     if (userId) {
       setIsLoggedIn(true);
       fetchSavedProperties(userId);
@@ -59,7 +61,7 @@ const Detail = ({ propertyData }) => {
   }, []);
 
   const fetchSavedProperties = async () => {
-    const userId = sessionStorage.getItem("AccessToken");
+    // const userId = sessionStorage.getItem("AccessToken");
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_favorite_properties`,
@@ -106,27 +108,26 @@ const Detail = ({ propertyData }) => {
   //   }
   // };
 
-
   //add to favorite started
   const [isFavorite, setIsFavorite] = useState(false);
   const [favoriteId, setFavoriteId] = useState(null); // Store the favorite_id for removal
-  
+
   // ✅ Check if the property is a favorite on page load or when propertyDetails changes
   const checkIfFavorite = async (propertyId) => {
-    const userId = sessionStorage.getItem("accessToken");
+    // const userId = sessionStorage.getItem("accessToken");
     if (!userId || !propertyId) return;
-  
+
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_favorite_properties`,
         { user_id: userId }
       );
-  
+
       const favoriteList = response.data.data || [];
       const matchedFavorite = favoriteList.find(
         (fav) => String(fav._id) === String(propertyId)
       );
-  
+
       if (matchedFavorite) {
         setIsFavorite(true);
         setFavoriteId(matchedFavorite.favorite_id); // Save favorite_id for removal
@@ -138,21 +139,18 @@ const Detail = ({ propertyData }) => {
       console.error("Error checking favorite status:", error);
     }
   };
-  
+
   useEffect(() => {
     checkIfFavorite(propertyDetails?._id);
   }, [propertyDetails?._id]);
-  
-  
+
   // ✅ Add to favorites
   const addToFavorites = async () => {
-    const userId = sessionStorage.getItem("accessToken");
-  
     if (!userId) {
       setIsLoginModalOpen(true);
       return;
     }
-  
+
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/add_to_favorite`,
@@ -162,7 +160,7 @@ const Detail = ({ propertyData }) => {
         }
       );
       setIsFavorite(true); // Immediately set isFavorite to true
-      checkIfFavorite(_id);// Save the favorite_id from the response
+      checkIfFavorite(_id); // Save the favorite_id from the response
       toast.success("Property has been saved to your favorites!");
       fetchPropertyDetails(_id);
     } catch (error) {
@@ -170,17 +168,17 @@ const Detail = ({ propertyData }) => {
       toast.error("Failed to save the property. Please try again.");
     }
   };
-  
+
   // ✅ Remove from favorites
   const removeFromFavorites = async () => {
     if (!favoriteId) return;
-  
+
     try {
       await axios.delete(
         `${process.env.REACT_APP_API_URL}/cust_api/remove_from_favorite`,
         { data: { favorite_id: favoriteId } } // DELETE request with body
       );
-     
+
       toast.success("Property removed from your favorites.");
       checkIfFavorite(_id);
       fetchPropertyDetails(_id);
@@ -189,7 +187,7 @@ const Detail = ({ propertyData }) => {
       toast.error("Failed to remove the property. Please try again.");
     }
   };
-  
+
   // ✅ Toggle favorite status
   const handleFavoriteToggle = async () => {
     if (isFavorite) {
@@ -198,7 +196,7 @@ const Detail = ({ propertyData }) => {
       await addToFavorites();
     }
   };
-       
+
   const settings = {
     infinite: true,
     speed: 500,
@@ -261,40 +259,66 @@ const Detail = ({ propertyData }) => {
   const [showAllImages, setShowAllImages] = useState(false);
   const [longitude, setLongitude] = useState(0);
   const [latitude, setLatitude] = useState(0);
+  const [userDetails, setuserDetails] = useState([]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [_id]);
 
   const fetchPropertyDetails = async (id) => {
     try {
       const res = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_property_details`,
-        { property_id: id }
+        { property_id: id, user_id: userId }
       );
-  
+
       const data = res.data?.data;
-  
+
       if (data?.property_images?.length > 0) {
         setPropertyImages(data.property_images);
       } else {
         setPropertyImages([]);
       }
-  
+
       if (data?.amenities?.length > 0) {
         setAllAmenities(data.amenities);
       } else {
         setAllAmenities([]);
       }
-  
+
+      if (data?.tour_schedule?.length > 0) {
+        const dateParts = data.tour_schedule[0].schedule_date.split("-");
+        const year = dateParts[0].slice(-2); // "25"
+        const month = parseInt(dateParts[1], 10) - 1; // month index
+        const day = parseInt(dateParts[2], 10); // 24
+
+        const monthName = new Date(0, month).toLocaleString("default", {
+          month: "short",
+        });
+
+        const scheduledLabel = `Scheduled ${day} ${monthName} ${year}`;
+        setScheduledDateLabel(scheduledLabel);
+      } else {
+        setScheduledDateLabel("Virtual Tour");
+      }
+
       if (data?.property_details?.property_description) {
         setAboutPropertyText(data.property_details.property_description);
       } else {
         setAboutPropertyText("");
       }
-  
+
       if (data?.property_details) {
         setPropertyDetails(data.property_details);
       } else {
         setPropertyDetails({});
       }
-  
+
+      if (data.user_details) {
+        setuserDetails(data.user_details[0]); // <-- Add this
+      }
+      console.log("userdetails", userDetails);
+
       const pd = data.property_details;
       setLatitude(pd.latitude);
       setLongitude(pd.longitude);
@@ -304,11 +328,10 @@ const Detail = ({ propertyData }) => {
       setAllAmenities([]);
     }
   };
-  
+
   useEffect(() => {
     fetchPropertyDetails(_id);
   }, [_id]);
-  
 
   // for send Enquiry 'add_property_enquiry' api
 
@@ -345,12 +368,12 @@ const Detail = ({ propertyData }) => {
     return () => clearInterval(interval); // Cleanup
   }, [isLoginModalOpen, contactNumber]);
 
+  const userType = sessionStorage.getItem("user_type");
   // Handle Enquiry Form submission
   const handleEnquirySubmit = async (e) => {
     e.preventDefault();
 
     const accessToken = sessionStorage.getItem("accessToken");
-    const userType = sessionStorage.getItem("user_type");
 
     if (!accessToken) {
       setIsLoginModalOpen(true);
@@ -450,53 +473,119 @@ const Detail = ({ propertyData }) => {
     }
   }, [openContactModalAfterLogin]);
 
-  //for add in favorite
+  // ✅ Add this line below all useState declarations or just before return:
+  const overviewFields = [
+    [
+      "Area",
+      propertyDetails?.area
+        ? `${propertyDetails.area} ${propertyDetails.area_in || ""}`
+        : null,
+    ],
+    ["Status", propertyDetails?.available_status || null],
+    ["Developer", propertyDetails?.developer || null],
+    ["Additional Rooms", propertyDetails?.additional_rooms || null],
+    ["Project", propertyDetails?.property_name || null],
+    ["Facing", propertyDetails?.facing || null],
+    [
+      "Floor",
+      propertyDetails?.property_floor && propertyDetails?.total_floor
+        ? `${propertyDetails.property_floor} (Out of ${propertyDetails.total_floor} Floors)`
+        : null,
+    ],
+    ["Lifts", propertyDetails?.lift_availability || null],
+    ["Transaction Type", propertyDetails?.property_category_type || null],
+  ].filter(([_, value]) => value);
+
+  //more details
+
+  const moreDetailsFields = [
+    [
+      "Price",
+      propertyDetails?.property_price
+        ? `₹${propertyDetails.property_price}` +
+          (propertyDetails?.maintenance_cost
+            ? ` | ₹${propertyDetails.maintenance_cost} | Registration Charges ₹${propertyDetails.maintenance_cost} Monthly`
+            : "")
+        : null,
+    ],
+    [
+      "Booking Amount",
+      propertyDetails?.custom_deposit_amount
+        ? `₹${propertyDetails.custom_deposit_amount}`
+        : null,
+    ],
+    ["RERA ID", propertyDetails?.property_no || null],
+    [
+      "Address",
+      propertyDetails?.address &&
+      propertyDetails?.city_name &&
+      propertyDetails?.state &&
+      propertyDetails?.zip_code
+        ? `${propertyDetails.address}, ${propertyDetails.city_name}, ${propertyDetails.state}, ${propertyDetails.zip_code}`
+        : null,
+    ],
+    ["Landmarks", propertyDetails?.landmarks || null],
+    ["Furnishing", propertyDetails?.furnished_type || null],
+    ["Flooring", propertyDetails?.flooring || null],
+  ].filter(([_, value]) => value);
 
   return (
     <>
       <div className="max-w-full px-4 sm:px-16 mx-auto">
         {/* Property Details Section */}
         <div className="bg-purple-50 shadow-sm rounded-lg p-2 mb-4 w-full h-auto relative">
-          <div className="absolute top-4 right-4 flex items-center space-x-4">
-            <p className="text-3xl font-bold text-purple-600 flex mt-5 items-center">
-              <FaRupeeSign className="mr-2" />{" "}
-              {propertyDetails?.property_price
-                ? `${(propertyDetails.property_price / 100000).toFixed(1)} Lacs`
-                : "Price N/A"}
-            </p>
-          </div>
+          {propertyDetails?.property_price && (
+            <div className="absolute top-4 right-4 flex items-center space-x-4">
+              <p className="text-3xl font-bold text-purple-600 flex mt-5 items-center">
+                <FaRupeeSign className="mr-2" />
+                {(propertyDetails.property_price / 100000).toFixed(1)} Lacs
+              </p>
+            </div>
+          )}
+
           <h2 className="text-3xl font-normal ml-6 mt-2">
-            {propertyDetails?.bhk_type || "BHK Info N/A"}{" "}
+            {propertyDetails?.bhk_type ? `${propertyDetails.bhk_type} ` : ""}
             {propertyDetails?.carpet_area
-              ? `${propertyDetails.carpet_area} Sq-ft`
-              : ""}{" "}
+              ? `${propertyDetails.carpet_area} Sq-ft `
+              : ""}
             Flat For Sale
           </h2>
-          <p className="text-xl text-gray-700 font-bold ml-6">
-            {propertyDetails?.city_name || "City Name N/A"}
-          </p>
+
+          {propertyDetails?.city_name && (
+            <p className="text-xl text-gray-700 font-bold ml-6">
+              {propertyDetails.city_name}
+            </p>
+          )}
+
           <div className="flex items-center space-x-8 mt-6 ml-5">
-            <div className="flex items-center space-x-2">
-              <FaBed className="text-purple-600 text-2xl" />
-              <span className="text-lg font-bold">
-                {propertyDetails?.bhk_type || "N/A"}
-              </span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <FaRulerCombined className="text-purple-600 text-2xl" />
-              <span className="text-lg font-bold">
-                {propertyDetails?.area
-                  ? `${propertyDetails.area} sqft`
-                  : "Area N/A"}
-              </span>
-            </div>
-            <div className="flex items-center space-x-2 ">
-              <FaBath className="text-purple-600 text-2xl" />
-              <span className="text-lg font-bold">
-                {propertyDetails?.bathroom || "N/A"} Bathroom
-              </span>
-            </div>
+            {propertyDetails?.bhk_type && (
+              <div className="flex items-center space-x-2">
+                <FaBed className="text-purple-600 text-2xl" />
+                <span className="text-lg font-bold">
+                  {propertyDetails.bhk_type}
+                </span>
+              </div>
+            )}
+
+            {propertyDetails?.area && (
+              <div className="flex items-center space-x-2">
+                <FaRulerCombined className="text-purple-600 text-2xl" />
+                <span className="text-lg font-bold">
+                  {propertyDetails.area} sqft
+                </span>
+              </div>
+            )}
+
+            {propertyDetails?.bathroom && (
+              <div className="flex items-center space-x-2">
+                <FaBath className="text-purple-600 text-2xl" />
+                <span className="text-lg font-bold">
+                  {propertyDetails.bathroom} Bathroom
+                </span>
+              </div>
+            )}
           </div>
+
           <div className="flex justify-end mt-6 space-x-4">
             <button
               className={`px-6 py-2 text-lg flex items-center gap-2 w-full sm:w-auto justify-center 
@@ -507,11 +596,21 @@ const Detail = ({ propertyData }) => {
     }`}
               onClick={() => {
                 const token = sessionStorage.getItem("accessToken");
-                if (token) {
-                  setIsModalOpen(true);
+
+                if (scheduledDateLabel !== "Virtual Tour") {
+                  // Already scheduled → redirect to Dashboard → MyVirtualTour
+                  history.push({
+                    pathname: "/dashboard",
+                    state: { page: "myVirtualtour" },
+                  });
                 } else {
-                  setOpenVirtualTourAfterLogin(true);
-                  setIsLoginModalOpen(true);
+                  // Not scheduled → show modal if logged in
+                  if (token) {
+                    setIsModalOpen(true);
+                  } else {
+                    setOpenVirtualTourAfterLogin(true);
+                    setIsLoginModalOpen(true);
+                  }
                 }
               }}
             >
@@ -529,7 +628,7 @@ const Detail = ({ propertyData }) => {
                 setIsModalOpen={setIsModalOpen}
               />
             )}
-            {/* 👇 Login Modal */}
+            {/* 👇 Login Modal
             <Login1
               isOpen={isLoginModalOpen}
               onClose={() => setIsLoginModalOpen(false)}
@@ -538,16 +637,16 @@ const Detail = ({ propertyData }) => {
                 setIsSignUpModalOpen(true);
               }}
               onLoginSuccess={handleLoginSuccess}
-            />
+            /> */}
             {/* 👇 Signup Modal */}
-            <SignUp1
+            {/* <SignUp1
               isOpen={isSignUpModalOpen}
               onClose={() => setIsSignUpModalOpen(false)}
               onSwitchToLogin={() => {
                 setIsSignUpModalOpen(false);
                 setIsLoginModalOpen(true);
               }}
-            />
+            /> */}
             <div
               className="bg-purple-600 text-white px-3 py-1 sm:px-4 sm:py-2 rounded-lg text-sm sm:text-lg w-full sm:w-auto cursor-pointer"
               onClick={() => {
@@ -565,8 +664,8 @@ const Detail = ({ propertyData }) => {
             {isContactModalOpen && (
               <ContactDetails
                 onClose={() => setIsContactModalOpen(false)}
-                fullName={userName} // pass user's name
-                mobile={userMobile} // pass user's mobile
+                fullName={userDetails.full_name} // pass user's name
+                mobile={userDetails.mobile_number} // pass user's mobile
               />
             )}
             <div
@@ -579,31 +678,24 @@ const Detail = ({ propertyData }) => {
                 }`}
               />
             </div>
-            
+
             <div
               className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
+              // onClick={() => {
+              //   const token = sessionStorage.getItem("accessToken");
+              //   if (token) {
+              //     setIsShareModalOpen(true);
+              //   } else {
+              //     setOpenShareModalAfterLogin(true);
+              //     setIsLoginModalOpen(true);
+              //   }
+              // }}
               onClick={() => {
-                const token = sessionStorage.getItem("accessToken");
-                if (token) {
-                  setIsShareModalOpen(true);
-                } else {
-                  setOpenShareModalAfterLogin(true);
-                  setIsLoginModalOpen(true);
-                }
+                setIsShareModalOpen(true);
               }}
             >
               <FiShare2 className="text-gray-600 text-xl sm:text-2xl" />
             </div>
-            {isShareModalOpen && (
-              <ShareModal
-                currentShareUrl={window.location.href}
-                closeShareModal={handleCloseShareModal}
-                copyLink={() => {
-                  navigator.clipboard.writeText(window.location.href);
-                  alert("Link copied!");
-                }}
-              />
-            )}
           </div>
         </div>
 
@@ -663,103 +755,54 @@ const Detail = ({ propertyData }) => {
             </div>
 
             {/* Add the Overview Component Below */}
-            <div className="bg-white shadow-sm rounded-lg w-full p-4">
-              <h3 className="text-3xl font-semibold mb-4">Overview</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 text-[18px]">
-                {[
-                  [
-                    "Area",
-                    `${propertyDetails?.area || "-"} ${
-                      propertyDetails?.area_in || ""
-                    }`,
-                  ],
-                  ["Status", propertyDetails?.available_status || "-"],
-                  ["Developer", "Lak and Hanware Realty LLP"], //  Developer not available in response, keeping static
-                  [
-                    "Additional Rooms",
-                    propertyDetails?.additional_rooms || "-",
-                  ],
-                  ["Project", propertyDetails?.property_name || "-"],
-                  ["Facing", propertyDetails?.facing || "-"],
-                  [
-                    "Floor",
-                    propertyDetails?.property_floor
-                      ? `${propertyDetails.property_floor} (Out of ${propertyDetails.total_floor} Floors)`
-                      : "-",
-                  ],
-                  ["Lifts", propertyDetails?.lift_availability || "-"],
-                  [
-                    "Transaction Type",
-                    propertyDetails?.property_category_type || "-",
-                  ],
-                ].map(([key, value], index) => (
-                  <div
-                    key={index}
-                    className="flex justify-start p-2 border-gray-200"
-                  >
-                    <span className="text-gray-500 w-1/2">{key}</span>
-                    <span>{value}</span>
-                  </div>
-                ))}
+            {overviewFields.length > 0 && (
+              <div className="bg-white shadow-sm rounded-lg w-full p-4">
+                <h3 className="text-3xl font-semibold mb-4">Overview</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 text-[18px]">
+                  {overviewFields.map(([key, value], index) => (
+                    <div
+                      key={index}
+                      className="flex justify-start p-2 border-gray-200"
+                    >
+                      <span className="text-gray-500 w-1/2">{key}</span>
+                      <span>{value}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* More Details Section */}
-            <div className="bg-white shadow-sm mt-4 rounded-lg p-2 w-full">
-              <h3 className="text-3xl font-semibold ml-4">More Details</h3>
-              <div className="grid grid-cols-1 gap-4 mt-4 text-[18px] text-black ml-6">
-                <p>
-                  <span className="text-gray-500">Price:</span>{" "}
-                  <span className="ml-28">
-                    ₹{propertyDetails?.property_price} | ₹
-                    {propertyDetails?.maintenance_cost} |{" "}
-                  </span>
-                  Registration Charges ₹{propertyDetails?.maintenance_cost}{" "}
-                  Monthly
-                </p>
-                <p>
-                  <span className="text-gray-500">Booking Amount:</span>{" "}
-                  <span className="ml-6">
-                    ₹{propertyDetails?.custom_deposit_amount}
-                  </span>
-                </p>
-                <p>
-                  <span className="text-gray-500">RERA ID:</span>{" "}
-                  <span className="ml-24">{propertyDetails?.property_no}</span>
-                </p>
-                <p>
-                  <span className="text-gray-500">Address:</span>
-                  <span className="ml-24">
-                    {propertyDetails?.address}, {propertyDetails?.city_name},{" "}
-                    {propertyDetails?.state}, {propertyDetails?.zip_code}
-                  </span>
-                </p>
-                <p>
-                  <span className="text-gray-500">Landmarks:</span>{" "}
-                  <span className="ml-20">
-                    {propertyDetails?.landmarks || "Not Available"}
-                  </span>
-                </p>
-                <p>
-                  <span className="text-gray-500">Furnishing:</span>{" "}
-                  <span className="ml-20">
-                    {propertyDetails?.furnished_type}
-                  </span>
-                </p>
-                <p>
-                  <span className="text-gray-500">Flooring:</span>{" "}
-                  <span className="ml-24">{propertyDetails?.flooring}</span>
-                </p>
+            {moreDetailsFields.length > 0 && (
+              <div className="bg-white shadow-sm mt-4 rounded-lg p-2 w-full">
+                <h3 className="text-3xl font-semibold ml-4">More Details</h3>
+                <div className="grid grid-cols-1 gap-4 mt-4 text-[18px] text-black ml-6">
+                  {moreDetailsFields.map(([label, value], index) => (
+                    <p key={index}>
+                      <span className="text-gray-500">{label}:</span>{" "}
+                      <span className="ml-20">{value}</span>
+                    </p>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Amenities Section */}
             <div className="bg-white shadow-sm mt-4 rounded-lg p-3 w-full">
               <h3 className="text-lm font-semibold ml-4">Amenities</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1 mt-4 ml-4 text-[18px]">
                 {visibleAmenities.map((amenity, index) => (
-                  <p key={index} className="flex items-center">
-                    <span className="mr-2">•</span> {amenity.name}
+                  <p key={index} className="flex items-center text-lg">
+                    {amenity.icon ? (
+                      <img
+                        src={`http://13.127.244.70:4444/media/${amenity.icon}`}
+                        alt={amenity.name}
+                        className="w-10 h-10 mr-2"
+                      />
+                    ) : (
+                      <PiCricketThin className="text-black text-lg mr-2" />
+                    )}
+                    {amenity.name}
                   </p>
                 ))}
               </div>
@@ -805,11 +848,22 @@ const Detail = ({ propertyData }) => {
                 <h3 className="text-xl font-semibold mb-5">Contact Details</h3>
                 <div className="flex items-center space-x-6 mb-6 border-b-2 border-black pb-3">
                   <img
-                    src="/image/dev1.avif"
+                    src={
+                      userDetails.profile_image
+                        ? userDetails.profile_image
+                        : "/image/app.png"
+                    }
                     alt="Agent"
-                    className="w-16 h-16 rounded-full"
+                    className="w-16 h-16 rounded-full object-contain"
                   />
-                  <span className="text-lg font-semibold">Augusta Silva</span>
+                  <div className="flex flex-col items-center">
+                    <span className="text-lg font-semibold">
+                      {userDetails.full_name}
+                    </span>
+                    <span className="text-sm font-semibold">
+                      {userDetails.user_type}
+                    </span>
+                  </div>
                 </div>
 
                 <form onSubmit={handleEnquirySubmit} className="flex flex-col">
@@ -862,31 +916,6 @@ const Detail = ({ propertyData }) => {
                 </div>
               )}
             </div>
-
-            {/* Modals */}
-            {isLoggedIn ? (
-              <div>Welcome, {contactNumber}</div> // Display logged-in content
-            ) : (
-              <>
-                <Login1
-                  isOpen={isLoginModalOpen}
-                  onClose={() => setIsLoginModalOpen(false)}
-                  onSwitchToSignUp={() => {
-                    setIsLoginModalOpen(false);
-                    setIsSignUpModalOpen(true); // Open sign-up modal
-                  }}
-                  onLoginSuccess={handleLoginSuccess} // Pass the callback to Login1 component
-                />
-                <SignUp1
-                  isOpen={isSignUpModalOpen}
-                  onClose={() => setIsSignUpModalOpen(false)}
-                  onSwitchToLogin={() => {
-                    setIsSignUpModalOpen(false);
-                    setIsLoginModalOpen(true); // Open login modal
-                  }}
-                />
-              </>
-            )}
           </div>
         </div>
 
@@ -1119,6 +1148,41 @@ const Detail = ({ propertyData }) => {
             </div>
           )}
         </div>
+        {isShareModalOpen && (
+          <ShareModal
+            currentShareUrl={window.location.href}
+            closeShareModal={handleCloseShareModal}
+            copyLink={() => {
+              navigator.clipboard.writeText(window.location.href);
+              alert("Link copied!");
+            }}
+          />
+        )}
+
+        {/* Modals */}
+        {isLoggedIn ? (
+          <div>Welcome, {contactNumber}</div> // Display logged-in content
+        ) : (
+          <>
+            <Login1
+              isOpen={isLoginModalOpen}
+              onClose={() => setIsLoginModalOpen(false)}
+              onSwitchToSignUp={() => {
+                setIsLoginModalOpen(false);
+                setIsSignUpModalOpen(true); // Open sign-up modal
+              }}
+              onLoginSuccess={handleLoginSuccess} // Pass the callback to Login1 component
+            />
+            <SignUp1
+              isOpen={isSignUpModalOpen}
+              onClose={() => setIsSignUpModalOpen(false)}
+              onSwitchToLogin={() => {
+                setIsSignUpModalOpen(false);
+                setIsLoginModalOpen(true); // Open login modal
+              }}
+            />
+          </>
+        )}
       </div>
     </>
   );

@@ -25,12 +25,15 @@ import { GoArrowRight } from "react-icons/go";
 import { PiCubeFocus } from "react-icons/pi";
 const defaultImage = "/image/appstore.png";
 
-const ManyMore = () => {
+const ManyMore = ( { openRecommendedShareModal,
+  closeShareModal,
+  copyLink,
+  currentShareUrl}) => {
   const [savedProperties, setSavedProperties] = useState([]);
   const [properties, setProperties] = useState([]);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const sliderRef = useRef(null);
-  const [currentShareUrl, setcurrentShareUrl] = useState("");
+  // const [currentShareUrl, setcurrentShareUrl] = useState("");
   const history = useHistory();
 
   useEffect(() => {
@@ -197,27 +200,27 @@ const ManyMore = () => {
     }
   };
 
-  const openShareModal = (url) => {
-    setcurrentShareUrl(url);
-    const modal = document.getElementById("shareModal");
-    if (modal) {
-      modal.style.display = "block";
-    }
-  };
+  // const openShareModal = (url) => {
+  //   setcurrentShareUrl(url);
+  //   const modal = document.getElementById("shareModal");
+  //   if (modal) {
+  //     modal.style.display = "block";
+  //   }
+  // };
 
-  const closeShareModal = () => {
-    const modal = document.getElementById("shareModal");
-    if (modal) {
-      modal.style.display = "none";
-    }
-  };
+  // const closeShareModal = () => {
+  //   const modal = document.getElementById("shareModal");
+  //   if (modal) {
+  //     modal.style.display = "none";
+  //   }
+  // };
 
-  const copyLink = (e) => {
-    e.preventDefault(); // Prevent the default action of the button
-    console.log("Copy link clicked:", currentShareUrl); // Debugging line
-    navigator.clipboard.writeText(currentShareUrl);
-    alert("Link copied: " + currentShareUrl);
-  };
+  // const copyLink = (e) => {
+  //   e.preventDefault(); // Prevent the default action of the button
+  //   console.log("Copy link clicked:", currentShareUrl); // Debugging line
+  //   navigator.clipboard.writeText(currentShareUrl);
+  //   alert("Link copied: " + currentShareUrl);
+  // };
   const [activeIndex, setActiveIndex] = useState(0);
   const images = [properties.cover_image, "image2_url", "image3_url"]; // Add your image URLs here
 
@@ -347,8 +350,8 @@ const ManyMore = () => {
                               className="text-gray-500 bg-white p-2 rounded shadow cursor-pointer"
                               onClick={(e) => {
                                 e.preventDefault();
-                                openShareModal(
-                                  `${window.location.origin}/propertydetails/${property._id}`
+                                openRecommendedShareModal(
+                                  property._id
                                 );
                               }}
                             />

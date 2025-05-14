@@ -10,9 +10,12 @@ import Search from "../containers/Search";
 import ExploreServices from "../containers/ExploreServices";
 import Shots from "../containers/Shots";
 import axios from "axios";
+import ShareModal from "../containers/ShareModal";
 
 const Home = () => {
   const [cityName, setCityName] = useState("");
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [currentShareUrl, setCurrentShareUrl] = useState("");
 
   useEffect(() => {
     if ("geolocation" in navigator) {
@@ -58,6 +61,25 @@ const Home = () => {
     }
   }, []);
 
+  //   const [currentShareUrl, setCurrentShareUrl] = useState("");
+  // const [showShareModal, setShowShareModal] = useState(false);
+
+  const openRecommendedShareModal = (propertyId) => {
+    const baseUrl = window.location.origin;
+    const fullUrl = `${baseUrl}/propertydetails/${propertyId}`;
+    setCurrentShareUrl(fullUrl);
+    setShowShareModal(true);
+  };
+
+  const closeShareModal = () => {
+    setShowShareModal(false);
+  };
+
+  const copyLink = () => {
+    navigator.clipboard.writeText(currentShareUrl);
+    alert("Link copied: " + currentShareUrl);
+  };
+
   return (
     <>
       <Helmet>
@@ -68,22 +90,30 @@ const Home = () => {
       <section className="">
         <Search />
 
-        <div className="w-full max-w-[97%] mx-auto px-2 space-y-6">
+        <div className="w-full mx-auto px-2 space-y-6 md:max-w-[97%]">
           <Cities />
           <OffersForYou />
           <Spotlight />
-          <RecommendedProperties />
+          <RecommendedProperties  openRecommendedShareModal={openRecommendedShareModal} closeShareModal={closeShareModal} copyLink={copyLink} currentShareUrl={currentShareUrl} />
           <Shots />
-          <ManyMore />
+          <ManyMore openRecommendedShareModal={openRecommendedShareModal} closeShareModal={closeShareModal} copyLink={copyLink} currentShareUrl={currentShareUrl}/>
           <Adviser />
           <ExploreServices />
           {/* <BHK_MIND /> */}
           {/* <Post_Property /> */}
         </div>
+          {showShareModal && (
+            <ShareModal
+              currentShareUrl={currentShareUrl}
+              closeShareModal={closeShareModal}
+              copyLink={copyLink}
+            />
+          )}
+    
+        
       </section>
     </>
   );
 };
 
 export default Home;
-

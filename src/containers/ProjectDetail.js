@@ -44,6 +44,7 @@ const ProjectDetail = () => {
   const [longitude, setLongitude] = useState(0);
   const [latitude, setLatitude] = useState(0);
   const [projectDetails, setProjectDetails] = useState({});
+  const [userDetails, setuserDetails] = useState([]);
 
   //for schedule virtula tour
   const [scheduledDateLabel, setScheduledDateLabel] = useState("Virtual Tour");
@@ -51,6 +52,7 @@ const ProjectDetail = () => {
 
   const [images, setImages] = useState([]);
   const [showAllImages, setShowAllImages] = useState(false);
+  const userId = sessionStorage.getItem("accessToken");
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -61,7 +63,7 @@ const ProjectDetail = () => {
       try {
         const response = await axios.post(
           `${process.env.REACT_APP_API_URL}/cust_api/get_project_details`,
-          { project_id: projectId },
+          { project_id: projectId, user_id: userId },
           { headers: { "Content-Type": "application/json" } }
         );
 
@@ -137,14 +139,37 @@ const ProjectDetail = () => {
             "Security System": [["Available", pd.security_system]],
           };
 
-          const amenities = result.data.amenities.map(
-            (amenity) => amenity.name
-          );
+          const amenities = result.data.amenities;
           setAmenitiesList(amenities);
           setDisplayedAmenities(amenities.slice(0, 8));
 
           result.data.overview = overviewData;
           result.data.finishingData = finishingData;
+
+          if (result.data?.tour_schedule?.length > 0) {
+            const dateParts =
+              result.data.tour_schedule[0].schedule_date.split("-");
+            const year = dateParts[0].slice(-2); // "25"
+            const month = parseInt(dateParts[1], 10) - 1; // month index
+            const day = parseInt(dateParts[2], 10); // 24
+
+            const monthName = new Date(0, month).toLocaleString("default", {
+              month: "short",
+            });
+
+            const scheduledLabel = `Scheduled ${day} ${monthName} ${year}`;
+            setScheduledDateLabel(scheduledLabel);
+          } else {
+            setScheduledDateLabel("Virtual Tour");
+          }
+          
+
+          // console.log("userOwner details",result.data.user_details)
+          if (result.data.user_details) {
+            setuserDetails(result.data.user_details[0]); // <-- Add this
+          }
+          console.log('userdetails',userDetails)
+
 
           setProjects([result.data]);
         }
@@ -247,6 +272,7 @@ const ProjectDetail = () => {
     return () => clearInterval(interval); // Cleanup
   }, [isLoginModalOpen, contactNumber]);
 
+  const userType = sessionStorage.getItem("user_type");
   // Handle Enquiry Form submission
   const handleEnquirySubmit = async (e) => {
     e.preventDefault();
@@ -265,6 +291,7 @@ const ProjectDetail = () => {
       name,
       contact_number: contactNumber,
       message,
+      user_type: userType,
     };
 
     try {
@@ -489,10 +516,13 @@ const ProjectDetail = () => {
                 const token = sessionStorage.getItem("accessToken");
 
                 if (scheduledDateLabel !== "Virtual Tour") {
-                  // ✅ Redirect to MyVirtualTour if already scheduled
-                  history.push("/MyVirtualTour");
+                  // Already scheduled → redirect to Dashboard → MyVirtualTour
+                  history.push({
+                    pathname: "/dashboard",
+                    state: { page: "myVirtualtour" },
+                  });
                 } else {
-                  // ✅ Your original logic - untouched
+                  // Not scheduled → show modal if logged in
                   if (token) {
                     setIsModalOpen(true);
                   } else {
@@ -557,11 +587,11 @@ const ProjectDetail = () => {
               Contact Details
             </div>
 
-            {isContactModalOpen && (
+            {isContactModalOpen && userDetails && (
               <ContactDetails
                 onClose={() => setIsContactModalOpen(false)}
-                fullName={userName} // pass user's name
-                mobile={userMobile} // pass user's mobile
+                fullName={userDetails.full_name} // pass user's name
+                mobile={userDetails.mobile_number} // pass user's mobile
               />
             )}
 
@@ -572,14 +602,17 @@ const ProjectDetail = () => {
 
               <div
                 className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
+                // onClick={() => {
+                //   const token = sessionStorage.getItem("accessToken");
+                //   if (token) {
+                //     setIsShareModalOpen(true);
+                //   } else {
+                //     setOpenShareModalAfterLogin(true);
+                //     setIsLoginModalOpen(true);
+                //   }
+                // }}
                 onClick={() => {
-                  const token = sessionStorage.getItem("accessToken");
-                  if (token) {
-                    setIsShareModalOpen(true);
-                  } else {
-                    setOpenShareModalAfterLogin(true);
-                    setIsLoginModalOpen(true);
-                  }
+                  setIsShareModalOpen(true);
                 }}
               >
                 <FiShare2 className="text-gray-600 text-xl sm:text-2xl" />
@@ -855,10 +888,23 @@ const ProjectDetail = () => {
             <h3 className="text-xl font-bold">Amenities</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-lg mt-4">
               {displayedAmenities.map((amenity, index) => (
+                // <p key={index} className="flex items-center text-lg">
+                //   <PiCricketThin className="text-black text-lg mr-2" />{" "}
+                //   {amenity.name}
+                // </p>
                 <p key={index} className="flex items-center text-lg">
-                  <PiCricketThin className="text-black text-lg mr-2" />{" "}
-                  {amenity}
+                  {amenity.icon ? (
+                    <img
+                      src={`http://13.127.244.70:4444/media/${amenity.icon}`}
+                      alt={amenity.name}
+                      className="w-10 h-10 mr-2"
+                    />
+                  ) : (
+                    <PiCricketThin className="text-black text-lg mr-2" />
+                  )}
+                  {amenity.name}
                 </p>
+
               ))}
             </div>
             {amenitiesList.length > 8 && !showAllAmenities && (
@@ -923,11 +969,14 @@ const ProjectDetail = () => {
               <h3 className="text-xl font-semibold mb-5">Contact Details</h3>
               <div className="flex items-center space-x-6 mb-6 border-b-2 border-black pb-3">
                 <img
-                  src="/image/dev1.avif"
+                   src={userDetails.profile_image ? userDetails.profile_image : "/image/app.png"}
                   alt="Agent"
-                  className="w-16 h-16 rounded-full"
+                  className="w-16 h-16 rounded-full object-contain"
                 />
-                <span className="text-lg font-semibold">Augusta Silva</span>
+                <div className="flex flex-col items-center">
+                  <span className="text-lg font-semibold">{userDetails.full_name}</span>
+                  <span className="text-sm font-semibold">{userDetails.user_type}</span>
+                </div>
               </div>
 
               <form onSubmit={handleEnquirySubmit} className="flex flex-col">

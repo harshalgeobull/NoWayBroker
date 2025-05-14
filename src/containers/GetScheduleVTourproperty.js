@@ -53,12 +53,12 @@ const GetScheduleVTourproperty = ({
   const handleSchedule = async () => {
     try {
       // Get required values
-      const user_id = propertyDetails?.user_id || ""; // From ProjectDetails API response
+      const property_owner_id = propertyDetails?.user_id || ""; // From ProjectDetails API response
       const property_id = propertyDetails?._id || ""; // From ProjectDetails API response
-      const property_owner_id = sessionStorage.getItem("accessToken") || ""; // From sessionStorage
+      const user_id = sessionStorage.getItem("accessToken") || ""; // From sessionStorage
 
       // Format date
-      const formattedDate = selectedDate.toISOString().split("T")[0];
+      const formattedDate = selectedDate.toLocaleDateString("en-CA");
       const monthName = selectedDate.toLocaleString("default", {
         month: "short",
       });
