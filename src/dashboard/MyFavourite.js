@@ -168,9 +168,11 @@ const MyFavourite = () => {
                   <span className="bg-black/50 text-white text-xs px-2 py-1 rounded-full">
                     {property?.days_since_created ?? 0} days on Houzza
                   </span>
-                  <span className="bg-black/50 text-white text-xs px-2 py-1 rounded-full flex items-center">
-                    <Camera size={14} className="mr-1" /> Virtual Tour
-                  </span>
+                  {property?.virtual_tour_availability === "Yes" && (
+                    <span className="bg-black/50 text-white text-xs px-2 py-1 rounded-full flex items-center">
+                      <Camera size={14} className="mr-1" /> Virtual Tour
+                    </span>
+                  )}
                 </div>
                 <div className="absolute top-3 right-3 flex space-x-2">
                   <button className="bg-white p-2 rounded-full shadow"

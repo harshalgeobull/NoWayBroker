@@ -654,15 +654,19 @@ const EditProperty = () => {
 
       if (res.data?.status === 1) {
         toast.success("Property edited successfully");
-        history.push("/dashboard");
-
+        history.push({
+          pathname: "/dashboard",
+          state: { page: "myProperties" },
+        });
       } else {
         toast.error("Edit failed");
-        history.push("/dashboard");
-
       }
     } catch (err) {
       toast.error("Something went wrong while editing property.");
+        history.push({
+        pathname: "/dashboard",
+        state: { page: "myProperties" },
+      });
     }
   };
 
@@ -5106,7 +5110,10 @@ const EditProperty = () => {
           )}
 
           {/* Navigation Buttons - Fixed at Bottom */}
-          <div className="fixed bottom-0 left-0 right-0 bg-white p-4 shadow-md flex justify-between mx-32">
+          <div
+            className={`fixed bottom-0 left-0 right-0 bg-white p-4 shadow-md flex mx-32 ${activeStep === 0 ? "justify-end" : "justify-between"
+              }`}
+          >
             {activeStep > 0 && (
               <button
                 onClick={prevStep}
@@ -5115,6 +5122,7 @@ const EditProperty = () => {
                 Back
               </button>
             )}
+
             {activeStep < steps.length - 1 ? (
               <button
                 onClick={nextStep}
@@ -5125,13 +5133,15 @@ const EditProperty = () => {
             ) : (
               <button
                 onClick={handleEdit}
-                className="bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700">
+                className="bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700"
+              >
                 Edit
               </button>
             )}
           </div>
-        </div>
-      </div >
+
+        </div >
+      </div>
     </>
   );
 };

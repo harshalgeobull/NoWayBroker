@@ -83,11 +83,11 @@ const Routes = () => {
   const accessToken = sessionStorage.getItem('accessToken');
   const history = useHistory();
 
-  useEffect(() => {
-    if (!accessToken) {
-      history.push('/');
-    }
-  }, [accessToken, history]);
+  // useEffect(() => {
+  //   if (!accessToken) {
+  //     history.push('/');
+  //   }
+  // }, [accessToken, history]);
 
   return (
     <>
@@ -101,8 +101,8 @@ const Routes = () => {
         <Route exact path="/signup" component={Signup} />
 
         {/* Protected Routes (Require Access Token) */}
-        {accessToken ? (
-          <>
+        {/* {accessToken ? (
+          <> */}
             <Route exact path="/profile" component={Profile} />
             <Route exact path="/dashboard" component={Dashboard} />
             <Route exact path="/add_new_property" component={AddNewProperty} />
@@ -114,8 +114,8 @@ const Routes = () => {
             <Route exact path="/get-shedule-property" component={GetScheduleVTourproperty} />
             <Route path="/post-property" component={PostProperty} />
             <Route path="/ContactDetails" component={ContactDetails} />
-          </>
-        ) : null}
+          {/* </>
+        ) : null} */}
 
 
       <Route path="/mytour" component={MyTour} />

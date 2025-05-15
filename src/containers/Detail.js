@@ -112,7 +112,7 @@ const Detail = ({ propertyData }) => {
   const [isFavorite, setIsFavorite] = useState(false);
   const [favoriteId, setFavoriteId] = useState(null); // Store the favorite_id for removal
 
-  // ✅ Check if the property is a favorite on page load or when propertyDetails changes
+  //  Check if the property is a favorite on page load or when propertyDetails changes
   const checkIfFavorite = async (propertyId) => {
     // const userId = sessionStorage.getItem("accessToken");
     if (!userId || !propertyId) return;
@@ -144,13 +144,8 @@ const Detail = ({ propertyData }) => {
     checkIfFavorite(propertyDetails?._id);
   }, [propertyDetails?._id]);
 
-  // ✅ Add to favorites
+  //  Add to favorites
   const addToFavorites = async () => {
-<<<<<<< HEAD
-=======
-    const userId = sessionStorage.getItem("accessToken");
-
->>>>>>> 4d210a5548d3e43ecfb6993094c46ed2edc0a190
     if (!userId) {
       setIsLoginModalOpen(true);
       return;
@@ -174,7 +169,7 @@ const Detail = ({ propertyData }) => {
     }
   };
 
-  // ✅ Remove from favorites
+  //  Remove from favorites
   const removeFromFavorites = async () => {
     if (!favoriteId) return;
 
@@ -193,7 +188,7 @@ const Detail = ({ propertyData }) => {
     }
   };
 
-  // ✅ Toggle favorite status
+  //  Toggle favorite status
   const handleFavoriteToggle = async () => {
     if (isFavorite) {
       await removeFromFavorites();
@@ -275,7 +270,7 @@ const Detail = ({ propertyData }) => {
       const res = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_property_details`,
         { property_id: id, user_id: userId }
-      );
+      );   
 
       const data = res.data?.data;
 
@@ -291,7 +286,6 @@ const Detail = ({ propertyData }) => {
         setAllAmenities([]);
       }
 
-<<<<<<< HEAD
       if (data?.tour_schedule?.length > 0) {
         const dateParts = data.tour_schedule[0].schedule_date.split("-");
         const year = dateParts[0].slice(-2); // "25"
@@ -308,8 +302,6 @@ const Detail = ({ propertyData }) => {
         setScheduledDateLabel("Virtual Tour");
       }
 
-=======
->>>>>>> 4d210a5548d3e43ecfb6993094c46ed2edc0a190
       if (data?.property_details?.property_description) {
         setAboutPropertyText(data.property_details.property_description);
       } else {
@@ -322,14 +314,12 @@ const Detail = ({ propertyData }) => {
         setPropertyDetails({});
       }
 
-<<<<<<< HEAD
       if (data.user_details) {
         setuserDetails(data.user_details[0]); // <-- Add this
       }
       console.log("userdetails", userDetails);
 
-=======
->>>>>>> 4d210a5548d3e43ecfb6993094c46ed2edc0a190
+
       const pd = data.property_details;
       setLatitude(pd.latitude);
       setLongitude(pd.longitude);
@@ -484,7 +474,7 @@ const Detail = ({ propertyData }) => {
     }
   }, [openContactModalAfterLogin]);
 
-  // ✅ Add this line below all useState declarations or just before return:
+  //  Add this line below all useState declarations or just before return:
   const overviewFields = [
     [
       "Area",
@@ -513,16 +503,16 @@ const Detail = ({ propertyData }) => {
     [
       "Price",
       propertyDetails?.property_price
-        ? `₹${propertyDetails.property_price}` +
+        ? `�${propertyDetails.property_price}` +
           (propertyDetails?.maintenance_cost
-            ? ` | ₹${propertyDetails.maintenance_cost} | Registration Charges ₹${propertyDetails.maintenance_cost} Monthly`
+            ? ` | �${propertyDetails.maintenance_cost} | Registration Charges �${propertyDetails.maintenance_cost} Monthly`
             : "")
         : null,
     ],
     [
       "Booking Amount",
       propertyDetails?.custom_deposit_amount
-        ? `₹${propertyDetails.custom_deposit_amount}`
+        ? `�${propertyDetails.custom_deposit_amount}`
         : null,
     ],
     ["RERA ID", propertyDetails?.property_no || null],
@@ -562,12 +552,9 @@ const Detail = ({ propertyData }) => {
             Flat For Sale
           </h2>
 
-          {propertyDetails?.city_name && (
-            <p className="text-xl text-gray-700 font-bold ml-6">
-              {propertyDetails.city_name}
-            </p>
-          )}
-
+          <p className="text-xl text-gray-700 font-bold ml-6">
+            {propertyDetails?.city_name || "City Name N/A"}
+          </p>
           <div className="flex items-center space-x-8 mt-6 ml-5">
             {propertyDetails?.bhk_type && (
               <div className="flex items-center space-x-2">
@@ -609,13 +596,13 @@ const Detail = ({ propertyData }) => {
                 const token = sessionStorage.getItem("accessToken");
 
                 if (scheduledDateLabel !== "Virtual Tour") {
-                  // Already scheduled → redirect to Dashboard → MyVirtualTour
+                  // Already scheduled � redirect to Dashboard � MyVirtualTour
                   history.push({
                     pathname: "/dashboard",
                     state: { page: "myVirtualtour" },
                   });
                 } else {
-                  // Not scheduled → show modal if logged in
+                  // Not scheduled � show modal if logged in
                   if (token) {
                     setIsModalOpen(true);
                   } else {
@@ -639,7 +626,7 @@ const Detail = ({ propertyData }) => {
                 setIsModalOpen={setIsModalOpen}
               />
             )}
-            {/* 👇 Login Modal
+            {/* =G Login Modal
             <Login1
               isOpen={isLoginModalOpen}
               onClose={() => setIsLoginModalOpen(false)}
@@ -649,7 +636,7 @@ const Detail = ({ propertyData }) => {
               }}
               onLoginSuccess={handleLoginSuccess}
             /> */}
-            {/* 👇 Signup Modal */}
+            {/* =G Signup Modal */}
             {/* <SignUp1
               isOpen={isSignUpModalOpen}
               onClose={() => setIsSignUpModalOpen(false)}
@@ -938,7 +925,7 @@ const Detail = ({ propertyData }) => {
                 className="absolute top-4 right-4 text-white text-3xl"
                 onClick={() => setShowAllImages(false)}
               >
-                ×
+                �
               </button>
               <h2 className="text-2xl font-semibold mb-4">Gallery</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
@@ -1040,7 +1027,7 @@ const Detail = ({ propertyData }) => {
                             Virtual Tour
                           </span>
                           <button className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal bg-opacity-50 rounded-full p-1">
-                            ❤️
+                            d
                           </button>
                         </div>
 

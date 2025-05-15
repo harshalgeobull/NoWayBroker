@@ -507,10 +507,17 @@ const AddNewProject = () => {
 
       // 9. Redirect to dashboard
       toast.success("Project Data Uploaded successfully.")
-      history.push("/dashboard");
+         history.push({
+        pathname: "/dashboard",
+        state: { page: "myProject" },
+      });
     } catch (error) {
       console.error("Error submitting project:", error);
       toast.error("An unexpected error occurred. Please try again.");
+      history.push({
+        pathname: "/dashboard",
+        state: { page: "myProject" },
+      });
     }
   };
 
@@ -1627,8 +1634,8 @@ const AddNewProject = () => {
                       />
                     </div>
 
-                      {/* OR Divider */}
-                      <div className="flex items-center justify-center">
+                    {/* OR Divider */}
+                    <div className="flex items-center justify-center">
                       <div className="border-t border-gray-300 w-full"></div>
                       <span className="px-4 text-gray-700 text-lg font-bold">OR</span>
                       <div className="border-t border-gray-300 w-full"></div>
@@ -1650,7 +1657,7 @@ const AddNewProject = () => {
                             onChange={(e) => setVideoSource(e.target.value)}
                             className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                           >
-                           <option value="">Select Video Source</option>
+                            <option value="">Select Video Source</option>
                             <option value="YouTube">YouTube</option>
                             <option value="Vimeo">Vimeo</option>
                             <option value="Other">Other</option>
@@ -1769,15 +1776,17 @@ const AddNewProject = () => {
           )}
 
           {/* Navigation Buttons - Fixed at Bottom */}
-          <div className="fixed bottom-0 left-0 right-0 bg-white p-4 shadow-md flex justify-between mx-32">
-            {activeStep > 0 && (
-              <button
-                onClick={prevStep}
-                className="bg-gray-300 text-gray-700 px-5 py-2 rounded-lg hover:bg-gray-400"
-              >
-                Back
-              </button>
-            )}
+          <div
+            className={`fixed bottom-0 left-0 right-0 bg-white p-4 shadow-md flex mx-32 ${activeStep === 0 ? "justify-end" : "justify-between"
+              }`}
+          >            {activeStep > 0 && (
+            <button
+              onClick={prevStep}
+              className="bg-gray-300 text-gray-700 px-5 py-2 rounded-lg hover:bg-gray-400"
+            >
+              Back
+            </button>
+          )}
             {activeStep < steps.length - 1 ? (
               <button
                 type="button"
@@ -1790,7 +1799,7 @@ const AddNewProject = () => {
               <button
                 type="submit"
                 onClick={handleSubmit}
-                className="bg-purple-600 text-white px-5 py-2 rounded-lg hover:bg-purple-700">
+                className="bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700">
                 Submit
               </button>
             )}
