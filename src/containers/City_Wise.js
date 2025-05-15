@@ -36,6 +36,10 @@ const City_Wise = () => {
   const cityName = queryParams.get("city_name");
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [cityName]);
+
+  useEffect(() => {
     const fetchBhkProperties = async () => {
       const token = sessionStorage.getItem("AccessToken");
       const user_id = token;
@@ -187,127 +191,127 @@ const City_Wise = () => {
 
   return (
     <div className="p-4">
-    {/* Centered Heading */}
-    <h2 className="text-center text-2xl font-bold mb-4">
-      Properties in {cityName}
-    </h2>
+      {/* Centered Heading */}
+      <h2 className="text-center text-2xl font-bold mb-4">
+        Properties in {cityName}
+      </h2>
 
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 p-4">
-      {bhkProperties.length > 0 ? (
-        bhkProperties.map((property) => (
-          <div
-            key={property._id}
-            className="relative border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 cursor-pointer"
-            onClick={() => handleCardClick(property._id)}
-          >
-            {/* Cover Image */}
-            <div className="relative w-full h-56">
-              <img
-                src={property.cover_image || "/placeholder-image.jpg"} // Fallback for missing images
-                alt={property.property_name}
-                className="w-full h-full object-cover rounded-t-lg"
-              />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 p-4">
+        {bhkProperties.length > 0 ? (
+          bhkProperties.map((property) => (
+            <div
+              key={property._id}
+              className="relative border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 cursor-pointer"
+              onClick={() => handleCardClick(property._id)}
+            >
+              {/* Cover Image */}
+              <div className="relative w-full h-56">
+                <img
+                  src={property.cover_image || "/placeholder-image.jpg"} // Fallback for missing images
+                  alt={property.property_name}
+                  className="w-full h-full object-cover rounded-t-lg"
+                />
 
-              {/* 10 Days Houza Tag */}
-              <span className="absolute top-2 left-2 bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full">
-                10 Days Houza
-              </span>
-
-              {/* Virtual Tour & Bookmark Icon */}
-              <div className="absolute top-2 right-2 flex items-center space-x-2">
-                <span className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full flex items-center gap-1">
-                  <PiCubeFocus className="text-white text-sm" />
-                  Virtual Tour
+                {/* 10 Days Houza Tag */}
+                <span className="absolute top-2 left-2 bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full">
+                  10 Days Houza
                 </span>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation(); // Prevent card click
-                    handleBookmarkClick(property._id);
-                  }}
-                  className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal bg-opacity-50 rounded-full p-1"
-                >
-                  {savedProperties.includes(property._id) ? "❤️" : "🤍"}
-                </button>
+
+                {/* Virtual Tour & Bookmark Icon */}
+                <div className="absolute top-2 right-2 flex items-center space-x-2">
+                  <span className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full flex items-center gap-1">
+                    <PiCubeFocus className="text-white text-sm" />
+                    Virtual Tour
+                  </span>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation(); // Prevent card click
+                      handleBookmarkClick(property._id);
+                    }}
+                    className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal bg-opacity-50 rounded-full p-1"
+                  >
+                    {savedProperties.includes(property._id) ? "❤️" : "🤍"}
+                  </button>
+                </div>
+
+                {/* FOR BUY & FEATURED Tags */}
+                <div className="absolute bottom-0 left-0">
+                  <span className="bg-green-500 text-white text-xs px-3 py-1 rounded-se-lg">
+                    FOR BUY
+                  </span>
+                </div>
+                <div className="absolute bottom-0 right-0">
+                  <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
+                    FEATURED
+                  </span>
+                </div>
               </div>
 
-              {/* FOR BUY & FEATURED Tags */}
-              <div className="absolute bottom-0 left-0">
-                <span className="bg-green-500 text-white text-xs px-3 py-1 rounded-se-lg">
-                  FOR BUY
-                </span>
-              </div>
-              <div className="absolute bottom-0 right-0">
-                <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
-                  FEATURED
-                </span>
-              </div>
-            </div>
+              {/* Property Details */}
+              <div className="p-4">
+                {/* Price, BHK, Area */}
+                <div className="flex flex-wrap gap-2 text-sm text-gray-600">
+                  {property.property_price && (
+                    <p className="flex items-center">
+                      <FaRupeeSign className="mr-1 text-purple-600" />
+                      {formatPrice(property.property_price)}
+                    </p>
+                  )}
+                  {property.bhk_type && (
+                    <p className="flex items-center">
+                      <BsHouseDoorFill className="mr-1 text-purple-600" />
+                      {property.bhk_type}
+                    </p>
+                  )}
+                  {property.area_sq && (
+                    <p className="flex items-center">
+                      <BsArrowsFullscreen className="mr-1 text-purple-600" />
+                      {property.area_sq} sq.ft
+                    </p>
+                  )}
+                </div>
 
-            {/* Property Details */}
-            <div className="p-4">
-              {/* Price, BHK, Area */}
-              <div className="flex flex-wrap gap-2 text-sm text-gray-600">
-                {property.property_price && (
-                  <p className="flex items-center">
-                    <FaRupeeSign className="mr-1 text-purple-600" />
-                    {formatPrice(property.property_price)}
-                  </p>
+                {/* Furnished Type */}
+                {property.furnished_type && (
+                  <div className="flex items-center text-sm text-gray-600 mt-2">
+                    <FontAwesomeIcon
+                      icon={faChair}
+                      className="mr-1 text-purple-600"
+                    />
+                    {property.furnished_type}
+                  </div>
                 )}
-                {property.bhk_type && (
-                  <p className="flex items-center">
-                    <BsHouseDoorFill className="mr-1 text-purple-600" />
-                    {property.bhk_type}
-                  </p>
-                )}
-                {property.area_sq && (
-                  <p className="flex items-center">
-                    <BsArrowsFullscreen className="mr-1 text-purple-600" />
-                    {property.area_sq} sq.ft
-                  </p>
-                )}
-              </div>
 
-              {/* Furnished Type */}
-              {property.furnished_type && (
+                {/* Address */}
                 <div className="flex items-center text-sm text-gray-600 mt-2">
-                  <FontAwesomeIcon
-                    icon={faChair}
-                    className="mr-1 text-purple-600"
-                  />
-                  {property.furnished_type}
+                  <GoLocation className="text-gray-500 text-base flex-shrink-0" />
+                  <p className="truncate ml-2">{property.address}</p>
                 </div>
-              )}
 
-              {/* Address */}
-              <div className="flex items-center text-sm text-gray-600 mt-2">
-                <GoLocation className="text-gray-500 text-base flex-shrink-0" />
-                <p className="truncate ml-2">{property.address}</p>
-              </div>
-
-              {/* Owner Details */}
-              <div className="flex items-center mt-3">
-                <div className="bg-slate-100 rounded-full p-2">
-                  <AiOutlineUser className="text-gray-600 text-xl" />
-                </div>
-                <div className="flex flex-col ml-2">
-                  <span className="text-sm font-semibold">
-                    {property.connect_to_name}
-                  </span>
-                  <span className="text-sm text-gray-600">
-                    {property.property_owner_type}
-                  </span>
+                {/* Owner Details */}
+                <div className="flex items-center mt-3">
+                  <div className="bg-slate-100 rounded-full p-2">
+                    <AiOutlineUser className="text-gray-600 text-xl" />
+                  </div>
+                  <div className="flex flex-col ml-2">
+                    <span className="text-sm font-semibold">
+                      {property.connect_to_name}
+                    </span>
+                    <span className="text-sm text-gray-600">
+                      {property.property_owner_type}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ))
-      ) : (
-        <p className="col-span-full text-center text-gray-700 mt-6">
-          No properties found
-        </p>
-      )}
+          ))
+        ) : (
+          <p className="col-span-full text-center text-gray-700 mt-6">
+            No properties found
+          </p>
+        )}
+      </div>
     </div>
-  </div>
   );
 };
 
