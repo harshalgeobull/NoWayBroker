@@ -454,7 +454,7 @@ const ProjectDetail = () => {
             </h2>
 
             {/* RERA badge  */}
-            {/* <div className="flex items-center gap-1 px-2 py-1 bg-white  shadow-sm">
+            <div className="flex items-center gap-1 px-2 py-1 bg-white  shadow-sm">
               <div className="w-6 h-6 rounded-full bg-green-400 flex items-center justify-center">
                 <svg
                   className="w-4 h-4 text-white"
@@ -471,7 +471,7 @@ const ProjectDetail = () => {
                 </svg>
               </div>
               <span className="text-sm text-gray-700 font-medium">RERA</span>
-            </div> */}
+            </div>
           </div>
 
           {(projects[0]?.project_details?.address ||
