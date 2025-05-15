@@ -7,6 +7,7 @@ import axios from "axios";
 import { Trash } from "lucide-react";
 import { Toast } from "bootstrap";
 import { toast } from "react-toastify";
+import { useHistory } from 'react-router-dom'
 
 const Offer = () => {
   const [projects, setProjects] = useState([])
@@ -25,6 +26,7 @@ const Offer = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedProperties, setSelectedProperties] = useState([]);
   const [selectedProperty, setSelectedProperty] = useState(null);
+  const history = useHistory();
 
   // For Edit a Offer -
   const [offerName, setOfferName] = useState("");
@@ -164,6 +166,7 @@ const Offer = () => {
       const data = await res.json();
       if (res.ok) {
         toast.success("Offer Edite successfully!");
+        fetchOffers();
         // Reset state or close modals
         setShowNextModal(false);
         setSelectedProperties([]);
@@ -304,15 +307,22 @@ const Offer = () => {
               {/* Left Section (Image + Badge) */}
               <div className="relative w-40 h-28 mt-3">
                 {/* Property Image */}
-                <img
-                  src={
-                    OfferProject.property_data?.cover_image
-                      ? `${process.env.REACT_APP_API_URL}${OfferProject.property_data?.cover_image}`
-                      : "/default-image.jpg"
-                  }
-                  alt={OfferProject.property_data?.property_name || "Property Image"}
-                  className="w-full h-full object-cover rounded-md"
-                />
+                <Link
+                  to={{
+                    pathname: `/propertydetails/${OfferProject.property_id}`,
+                  }}
+                  state={{ propertyId: OfferProject.property_id }}
+                >
+                  <img
+                    src={
+                      OfferProject.property_data?.cover_image
+                        ? `${process.env.REACT_APP_API_URL}${OfferProject.property_data?.cover_image}`
+                        : "/default-image.jpg"
+                    }
+                    alt={OfferProject.property_data?.property_name || "Property Image"}
+                    className="w-full h-full object-cover rounded-md"
+                  />
+                </Link>
               </div>
 
               {/* Middle Section (Details) */}
@@ -528,7 +538,10 @@ const Offer = () => {
               <h2 className="text-xl font-semibold">Edit A Offer</h2>
               <button
                 className="absolute top-2 right-2 text-black hover:text-black text-2xl"
-                onClick={() => setShowEditModal(false)}
+                onClick={() => {
+                  fetchOffers();
+                  setShowEditModal(false);
+                }}
               >
                 <IoCloseCircleOutline />
               </button>
@@ -640,7 +653,8 @@ const Offer = () => {
                 className="bg-purple-500 text-white px-4 py-2 rounded-lg"
                 onClick={() => {
                   handleOfferSubmit();
-                  setShowEditModal(false)
+                  setShowEditModal(false);
+                  fetchOffers();
                 }}
               >
                 Edit Offer
@@ -668,7 +682,10 @@ const Offer = () => {
               <h2 className="text-xl font-semibold">Create A Offer</h2>
               <button
                 className="absolute top-2 right-2 text-black hover:text-black text-2xl"
-                onClick={() => setShowNextModal(false)}
+                onClick={() => {
+                  fetchOffers();
+                  setShowNextModal(false)
+                }}
               >
                 <IoCloseCircleOutline />
               </button>
@@ -777,6 +794,7 @@ const Offer = () => {
                 className="bg-purple-500 text-white px-4 py-2 rounded-lg"
                 onClick={() => {
                   handleAddOffer();
+                  fetchOffers();
                   setShowNextModal(false)
                 }}
               >

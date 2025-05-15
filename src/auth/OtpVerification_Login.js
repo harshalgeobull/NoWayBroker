@@ -174,7 +174,7 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
         sessionStorage.setItem('free_post_count', freePostCount);
 
         onClose();
-        history.push("/");
+        history.push("");
         toast.success("Login successful!");
       }
 

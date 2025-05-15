@@ -542,14 +542,10 @@ const AddNewProperty = () => {
       let freePostCount = profileData?.free_post_count || 0;
       let paidPostCount = profileData?.paid_post_count || 0;
 
-      // Step 8: Decrement the appropriate post count
-      let updatedFreePostCount = freePostCount;
-      let updatedPaidPostCount = paidPostCount;
-
-      if (updatedFreePostCount > 0) {
-        updatedFreePostCount = updatedFreePostCount - 1;
-      } else if (updatedPaidPostCount > 0) {
-        updatedPaidPostCount = updatedPaidPostCount - 1;
+      if (freePostCount > 0) {
+        freePostCount = freePostCount - 1;
+      } else if (paidPostCount > 0) {
+        freePostCount = freePostCount - 1;
       }
 
       // Step 9: Call add_count API to update backend counts
@@ -567,11 +563,18 @@ const AddNewProperty = () => {
       sessionStorage.setItem("free_post_count", freePostCount);
       sessionStorage.setItem("paid_post_count", paidPostCount);
       toast.success("Property posted successfully.");
-      history.push("/dashboard", { myProperties: "myProperties" });
+      history.push({
+        pathname: "/dashboard",
+        state: { page: "myProperties" },
+      });
 
     } catch (error) {
       console.error("Error posting property:", error);
       toast.error("Failed to post property.");
+        history.push({
+        pathname: "/dashboard",
+        state: { page: "myProperties" },
+      });
     }
   };
 
@@ -5021,8 +5024,9 @@ const AddNewProperty = () => {
                       onChange={(e) => setVirtualTourLink(e.target.value)}
                       className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                     >
-                      <option value="yes">Yes</option>
-                      <option value="no">No</option>
+                      <option value="">Select Virtual Tour Available?</option>
+                      <option value="Yes">Yes</option>
+                      <option value="No">No</option>
                     </select>
                   </div>
                 </div>
@@ -5031,15 +5035,17 @@ const AddNewProperty = () => {
           )}
 
           {/* Navigation Buttons - Fixed at Bottom */}
-          <div className="fixed bottom-0 left-0 right-0 bg-white p-4 shadow-md flex justify-between mx-32">
-            {activeStep > 0 && (
-              <button
-                onClick={prevStep}
-                className="bg-gray-300 text-gray-700 px-5 py-2 rounded-lg hover:bg-gray-400"
-              >
-                Back
-              </button>
-            )}
+          <div
+            className={`fixed bottom-0 left-0 right-0 bg-white p-4 shadow-md flex mx-32 ${activeStep === 0 ? "justify-end" : "justify-between"
+              }`}
+          >            {activeStep > 0 && (
+            <button
+              onClick={prevStep}
+              className="bg-gray-300 text-gray-700 px-5 py-2 rounded-lg hover:bg-gray-400"
+            >
+              Back
+            </button>
+          )}
             {activeStep < steps.length - 1 ? (
               <button
                 onClick={nextStep}
@@ -5069,9 +5075,12 @@ const AddNewProperty = () => {
               <button
                 onClick={() => {
                   setShowModal(false);
-                 history.push("/dashboard", { mySubscriptions: "mySubscriptions" });
+                  history.push({
+                    pathname: "/dashboard",
+                    state: { page: "mySubscriptions" },
+                  });
                 }}
-                className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+                className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-green-700"
               >
                 Purchase Plan
               </button>

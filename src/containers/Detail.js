@@ -841,7 +841,11 @@ const Detail = ({ propertyData }) => {
 
             {/* More Details Section */}
             {moreDetailsFields.length > 0 && (
+<<<<<<< HEAD
               <div className="bg-white shadow-sm mt-4 rounded-lg p-4 w-full">
+=======
+              <div className="bg-white shadow-sm mt-4 rounded-lg p-4 w-full overflow-auto">
+>>>>>>> 921d553ab29b398ddd1e66b97ab38fc418f0902c
                 <h3 className="text-3xl font-semibold mb-4 ml-2">
                   More Details
                 </h3>
