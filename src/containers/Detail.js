@@ -615,10 +615,13 @@ const Detail = ({ propertyData }) => {
 
           <h2 className="text-3xl font-normal ml-6 mt-2">
             {propertyDetails?.bhk_type ? `${propertyDetails.bhk_type} ` : ""}
-            {propertyDetails?.carpet_area
-              ? `${propertyDetails.carpet_area} Sq-ft `
+            {propertyDetails?.area ? `${propertyDetails.area} Sq-ft ` : ""}
+            {propertyDetails?.property_type
+              ? `${propertyDetails.property_type} `
               : ""}
-            Flat For Sale
+           for {propertyDetails?.property_category_type
+              ?  `${propertyDetails.property_category_type}`
+              : ""}
           </h2>
 
           <p className="text-xl text-gray-700 font-bold ml-6">
@@ -772,52 +775,67 @@ const Detail = ({ propertyData }) => {
           <div className="col-span-2 grid grid-cols-1 md:grid-cols-1 gap-1">
             {/* Image Section */}
             <div className="flex flex-col md:flex-row gap-2 mt-6">
-              {/* Left Side - Main Image (Always shown) */}
+              {/* Left Side - Main Image */}
               <div className="md:basis-[60%]">
                 <img
                   src={propertyDetails.cover_image}
                   alt="Main"
-                  className="rounded-2xl w-full h-48 md:h-[400px] object-cover"
+                  className="rounded-2xl w-full h-64 md:h-[400px] object-cover"
                 />
               </div>
 
-              {/* Right Side - Other Images or Message */}
+              {/* Right Side - Video on Top + One Image Below */}
               <div className="md:basis-[40%] flex flex-col justify-start gap-2 px-2">
-                {propertyImages.filter(
-                  (img) => img.image !== propertyDetails.cover_image
-                ).length > 0 ? (
-                  <>
-                    {propertyImages
-                      .filter(
-                        (img) => img.image !== propertyDetails.cover_image
-                      )
-                      .slice(0, 2)
-                      .map((img, idx) => (
-                        <div
-                          key={idx}
-                          className={idx === 1 ? "relative cursor-pointer" : ""}
-                          onClick={
-                            idx === 1 ? () => setShowAllImages(true) : undefined
-                          }
-                        >
-                          <img
-                            src={img.image}
-                            alt={`Room ${idx + 1}`}
-                            className="rounded-2xl w-full h-48 object-cover"
-                          />
-                          {idx === 1 && propertyImages.length > 3 && (
-                            <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
-                              +{propertyImages.length - 2} View All
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                  </>
+                {/* Video */}
+                {propertyDetails?.property_video ? (
+                  <video
+                    controls
+                    className="rounded-2xl w-full h-48 md:h-[195px] object-cover"
+                  >
+                    <source
+                      src={propertyDetails.property_video}
+                      type="video/mp4"
+                    />
+                    Your browser does not support the video tag.
+                  </video>
                 ) : (
-                  <p className="text-gray-500 text-lg text-center mt-4">
-                    No images available for this property.
+                  <p className="text-gray-500 text-lg text-center mt-2">
+                    No video available for this property.
                   </p>
                 )}
+
+                {/* One Image + View All Overlay */}
+                {(() => {
+                  const filteredImages = propertyImages.filter(
+                    (img) => img.image !== propertyDetails.cover_image
+                  );
+
+                  if (filteredImages.length === 0) {
+                    return (
+                      <p className="text-gray-500 text-lg text-center mt-4">
+                        No images available for this property.
+                      </p>
+                    );
+                  }
+
+                  return (
+                    <div
+                      className="relative cursor-pointer"
+                      onClick={() => setShowAllImages(true)}
+                    >
+                      <img
+                        src={filteredImages[0].image}
+                        alt="Preview"
+                        className="rounded-2xl w-full h-48 md:h-[190px] object-cover"
+                      />
+                      {filteredImages.length > 1 && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
+                          +{filteredImages.length} View All
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             </div>
 
@@ -841,11 +859,7 @@ const Detail = ({ propertyData }) => {
 
             {/* More Details Section */}
             {moreDetailsFields.length > 0 && (
-<<<<<<< HEAD
               <div className="bg-white shadow-sm mt-4 rounded-lg p-4 w-full">
-=======
-              <div className="bg-white shadow-sm mt-4 rounded-lg p-4 w-full overflow-auto">
->>>>>>> 921d553ab29b398ddd1e66b97ab38fc418f0902c
                 <h3 className="text-3xl font-semibold mb-4 ml-2">
                   More Details
                 </h3>
@@ -1018,7 +1032,7 @@ const Detail = ({ propertyData }) => {
                 ))}
 
                 {/* Property images Video at the end */}
-                {propertyDetails?.property_video && (
+                {/* {propertyDetails?.property_video && (
                   <video
                     controls
                     className="w-full h-48 object-cover rounded-lg"
@@ -1029,7 +1043,7 @@ const Detail = ({ propertyData }) => {
                     />
                     Your browser does not support the video tag.
                   </video>
-                )}
+                )} */}
               </div>
             </div>
           </div>
