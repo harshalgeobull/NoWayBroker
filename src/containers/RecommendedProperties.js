@@ -8,7 +8,6 @@ import Slider from "react-slick";
 import { faVideo } from "@fortawesome/free-solid-svg-icons";
 import { CiHeart } from "react-icons/ci";
 
-
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 // import "../styles/RecommendedProperties.css";
@@ -31,31 +30,27 @@ const RecommendedProperties = ({
   openRecommendedShareModal,
   closeShareModal,
   copyLink,
-  currentShareUrl
+  currentShareUrl,
 }) => {
-  const [savedProperties, setSavedProperties] = useState([]); 
-  const [properties, setProperties] = useState([]); 
-  const [isLoggedIn, setIsLoggedIn] = useState(false); 
+  const [savedProperties, setSavedProperties] = useState([]);
+  const [properties, setProperties] = useState([]);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const sliderRef = useRef(null);
   // const [currentShareUrl, setcurrentShareUrl] = useState("");
-   const history = useHistory();
-
-
-
+  const history = useHistory();
 
   useEffect(() => {
     const userId = sessionStorage.getItem("AccessToken");
     if (userId) {
       setIsLoggedIn(true);
-      fetchSavedProperties(userId); 
+      fetchSavedProperties(userId);
     } else {
       setIsLoggedIn(false);
     }
   }, []);
 
-
   const fetchSavedProperties = async () => {
-    const userId = sessionStorage.getItem("AccessToken"); 
+    const userId = sessionStorage.getItem("AccessToken");
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_favorite_properties`,
@@ -65,7 +60,7 @@ const RecommendedProperties = ({
       );
 
       if (response.data.status === 1 && Array.isArray(response.data.data)) {
-        const savedIds = response.data.data.map((prop) => prop._id); 
+        const savedIds = response.data.data.map((prop) => prop._id);
         setSavedProperties(savedIds);
       } else {
         setSavedProperties([]);
@@ -77,23 +72,23 @@ const RecommendedProperties = ({
   };
 
   // Fetch recommended properties
-  useEffect(() => {
-    const fetchRecommendedProperties = async () => {
-      try {
-        const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/get_featured_property`,
-          {}
-        );
-        if (response.data.status === 1 && Array.isArray(response.data.data)) {
-          setProperties(response.data.data);
-        } else {
-          setProperties([]); 
-        }
-      } catch (error) {
-        console.error("Error fetching recommended properties:", error);
+  const fetchRecommendedProperties = async () => {
+    try {
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/get_featured_property`,
+        {}
+      );
+      if (response.data.status === 1 && Array.isArray(response.data.data)) {
+        setProperties(response.data.data);
+      } else {
+        setProperties([]);
       }
-    };
+    } catch (error) {
+      console.error("Error fetching recommended properties:", error);
+    }
+  };
 
+  useEffect(() => {
     fetchRecommendedProperties();
   }, []);
 
@@ -104,11 +99,11 @@ const RecommendedProperties = ({
   // Toggle save/unsave property
   const toggleSaveProperty = async (propertyId) => {
     if (savedProperties.includes(propertyId)) {
-      await removeFromFavorites(propertyId); 
-      setSavedProperties(savedProperties.filter((id) => id !== propertyId)); 
+      await removeFromFavorites(propertyId);
+      setSavedProperties(savedProperties.filter((id) => id !== propertyId));
     } else {
-      await addToFavorites(propertyId); 
-      setSavedProperties([...savedProperties, propertyId]); 
+      await addToFavorites(propertyId);
+      setSavedProperties([...savedProperties, propertyId]);
     }
   };
 
@@ -149,7 +144,7 @@ const RecommendedProperties = ({
         `${process.env.REACT_APP_API_URL}/cust_api/remove_from_favorite`,
         data
       );
-      alert("Property has been removed from your favorites."); 
+      alert("Property has been removed from your favorites.");
     } catch (error) {
       console.error("Error removing property from favorites:", error);
       alert("Failed to remove the property. Please try again.");
@@ -198,13 +193,13 @@ const RecommendedProperties = ({
     if (!price) return "";
 
     if (price >= 10000000) {
-      return (price / 10000000).toFixed(1) + " Cr"; 
+      return (price / 10000000).toFixed(1) + " Cr";
     } else if (price >= 100000) {
-      return (price / 100000).toFixed(1) + " L"; 
+      return (price / 100000).toFixed(1) + " L";
     } else if (price >= 1000) {
-      return (price / 1000).toFixed(1) + " K"; 
+      return (price / 1000).toFixed(1) + " K";
     } else {
-      return price; 
+      return price;
     }
   };
 
@@ -224,25 +219,33 @@ const RecommendedProperties = ({
   // };
 
   // const copyLink = (e) => {
-  //   e.preventDefault(); 
-  //   console.log("Copy link clicked:", currentShareUrl); 
+  //   e.preventDefault();
+  //   console.log("Copy link clicked:", currentShareUrl);
   //   navigator.clipboard.writeText(currentShareUrl);
   //   alert("Link copied: " + currentShareUrl);
   // };
   const [activeIndex, setActiveIndex] = useState(0);
-  const images = [properties.cover_image, 'image2_url', 'image3_url']; 
+  const images = [properties.cover_image, "image2_url", "image3_url"];
 
   // Auto-slide effect
   useEffect(() => {
     const interval = setInterval(() => {
       setActiveIndex((prevIndex) => (prevIndex + 1) % images.length);
-    }, 3000); 
+    }, 3000);
 
-    return () => clearInterval(interval); 
+    return () => clearInterval(interval);
   }, [images.length]);
 
-
-
+  const [activeIndexes, setActiveIndexes] = useState({});
+  const BASE_URL = "http://13.127.244.70:4444";
+  const imageSliderSettings = {
+    dots: true,
+    infinite: true,
+    speed: 500,
+    slidesToShow: 1,
+    slidesToScroll: 1,
+    arrows: true,
+  };
   return (
     <div className="bg-white py-4 px-10 ">
       <div className="bg-slate-50 rounded-2xl">
@@ -256,8 +259,10 @@ const RecommendedProperties = ({
             </div>
 
             <div className="flex items-center space-x-3 sm:space-x-5 mt-4 sm:mt-0">
-              <button className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg"
-               onClick={handleClick}>
+              <button
+                className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg"
+                onClick={handleClick}
+              >
                 View All Properties
               </button>
 
@@ -279,73 +284,134 @@ const RecommendedProperties = ({
 
           {properties.length > 0 ? (
             <Slider {...settings} className="slider-container" ref={sliderRef}>
-              {properties.map((property) => (
-                <div
-                  key={property._id}
-                  className="p-4 box-border"
-                  style={{
-                    width: "calc(100% / 3.05)",
-                    flex: "0 0 calc(100% / 3.05)",
-                  }}
-                >
-                  <div className="rounded-2xl bg-slate-100 overflow-hidden shadow h-full">
-                    {" "}
-                    {/* Fixed height */}
-                    <Link
-                      to={`/propertydetails/${property._id}`}
-                      className="block no-underline hover:no-underline"
-                    >
-                      <div className="w-full rounded-xl overflow-hidden">
-                        <div className="relative">
+              {properties.map((property) => {
+                // Prepare images array for this property
+                const images = [property.cover_image];
+                if (
+                  property.property_images &&
+                  property.property_images.length > 0
+                ) {
+                  const formattedImages = property.property_images.map((img) =>
+                    img.startsWith("http") ? img : BASE_URL + img
+                  );
+                  images.push(...formattedImages);
+                }
 
-                          <img
-                            src={property.cover_image}
-                            alt="Property Image"
-                            className="w-full h-48 object-cover rounded-t-2xl"
-                          />
+                return (
+                  <div
+                    key={property._id}
+                    className="p-4 box-border"
+                    style={{
+                      width: "calc(100% / 3.05)",
+                      flex: "0 0 calc(100% / 3.05)",
+                    }}
+                  >
+                    <div className="rounded-2xl bg-slate-100 overflow-hidden shadow h-full">
+                      <Link
+                        to={`/propertydetails/${property._id}`}
+                        className="block no-underline hover:no-underline"
+                      >
+                        <div className="w-full rounded-xl overflow-hidden">
+                          <div className="relative">
+                            {/* Inner Slider for images */}
+                            <Slider
+                              {...{
+                                dots: true,
+                                infinite: true,
+                                speed: 500,
+                                slidesToShow: 1,
+                                slidesToScroll: 1,
+                                arrows: true,
+                                autoplay: true,
+                                autoplaySpeed: 2000,
+                                beforeChange: (current, next) =>
+                                  setActiveIndexes((prev) => ({
+                                    ...prev,
+                                    [property._id]: next,
+                                  })),
+                                initialSlide: activeIndexes[property._id] || 0,
 
-                          {/* 10 Days Houza Tag (Top Left) */}
-                          <span className="absolute top-2 left-2 bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full">
-                            10 Days Houza
-                          </span>
+                                customPaging: (i) => {
+                                  const activeSlide =
+                                    activeIndexes[property._id] || 0;
+                                  const isActive = i === activeSlide % 3; // Always 3 dots
+                                  return (
+                                    <div
+                                      style={{
+                                        width: "10px",
+                                        height: "10px",
+                                        borderRadius: "50%",
+                                        background: isActive ? "#fff" : "#888",
+                                        margin: "0 5px",
+                                        cursor: "pointer",
+                                      }}
+                                    />
+                                  );
+                                },
 
-                          {/* Virtual Tour & Heart Icon (Top Right) */}
-                          <div className="absolute top-2 right-2 flex items-center space-x-2">
-                            <span className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full flex items-center gap-1">
-                              <PiCubeFocus className="text-white text-sm" />
-                              Virtual Tour
+                                appendDots: (dots) => {
+                                  // Always show only 3 dots
+                                  const visibleDots = [0, 1, 2]
+                                    .map((i) => dots[i])
+                                    .filter(Boolean);
+                                  return (
+                                    <div
+                                      style={{
+                                        position: "absolute",
+                                        bottom: "10px",
+                                        left: "50%",
+                                        transform: "translateX(-50%)",
+                                        display: "flex",
+                                        justifyContent: "center",
+                                        width: "100%",
+                                      }}
+                                    >
+                                      {visibleDots}
+                                    </div>
+                                  );
+                                },
+                              }}
+                              className="rounded-t-2xl"
+                            >
+                              {images.map((img, index) => (
+                                <div key={index}>
+                                  <img
+                                    src={img}
+                                    alt={`Property Image ${index + 1}`}
+                                    className="w-full h-48 object-cover rounded-t-2xl"
+                                  />
+                                </div>
+                              ))}
+                            </Slider>
+
+                            {/* 10 Days Houza Tag (Top Left) */}
+                            <span className="absolute top-2 left-2 bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full">
+                                {property.days_since_created} on Houzza
                             </span>
-                            <button className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal bg-opacity-50 rounded-full p-1">
-                              🤍
-                            </button>
-                          </div>
 
-                          {/* FOR BUY & FEATURED Tags (Bottom of the Image) */}
-                          <div className="absolute bottom-0 left-0">
-                            <span className="bg-green-500 text-white text-xs px-3 py-1 rounded-se-lg">
-                              FOR BUY
-                            </span>
-                          </div>
-                          <div className="absolute bottom-0 right-0">
-                            <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
-                              FEATURED
-                            </span>
-                          </div>
+                            {/* Virtual Tour & Heart Icon (Top Right) */}
+                            <div className="absolute top-2 right-2 flex items-center space-x-2">
+                              <span className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full flex items-center gap-1">
+                                <PiCubeFocus className="text-white text-sm" />
+                                Virtual Tour
+                              </span>
+                              <button className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal bg-opacity-50 rounded-full p-1">
+                                🤍
+                              </button>
+                            </div>
 
-                          {/* Dots Navigation (Bottom Center) */}
-                          <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-1">
-                            {images.map((_, index) => (
-                              <span
-                                key={index}
-                                className={`w-2 h-2 rounded-full ${activeIndex === index ? 'bg-white' : 'bg-gray-400'
-                                  }`}
-                              ></span>
-                            ))}
+                            {/* FOR BUY & FEATURED Tags (Bottom of the Image) */}
+                            <div className="absolute bottom-0 left-0">
+                              <span className="bg-green-500 text-white text-xs px-3 py-1 rounded-se-lg">
+                                FOR BUY
+                              </span>
+                            </div>
+                            <div className="absolute bottom-0 right-0">
+                              <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
+                                FEATURED
+                              </span>
+                            </div>
                           </div>
-                          </div>
-
-
-
 
                           <div className="p-4 bg-white text-black">
                             <div className="flex items-center justify-between">
@@ -357,15 +423,12 @@ const RecommendedProperties = ({
                                 className="text-gray-500 bg-white p-2 rounded shadow cursor-pointer"
                                 onClick={(e) => {
                                   e.preventDefault();
-                                  openRecommendedShareModal(
-                                    property._id
-                                  );
+                                  openRecommendedShareModal(property._id);
                                 }}
                               />
                             </div>
                             <div className="text-sm flex flex-wrap pt-1">
                               <div className="flex flex-wrap items-center space-x-6 w-full">
-                                {/* First row */}
                                 {property.property_price ? (
                                   <p className="flex items-center text-base">
                                     <FaRupeeSign className="mr-1 text-purple-600 text-base" />
@@ -397,7 +460,6 @@ const RecommendedProperties = ({
                                   </p>
                                 )}
                               </div>
-                              {/* Second row */}
                               <div className="flex items-center w-full mt-2">
                                 {property.furnished_type ? (
                                   <p className="flex items-center text-base">
@@ -431,11 +493,11 @@ const RecommendedProperties = ({
                             </div>
                           </div>
                         </div>
-                    </Link>
+                      </Link>
+                    </div>
                   </div>
-
-                </div>
-              ))}
+                );
+              })}
             </Slider>
           ) : (
             <div className="text-center text-purple-600">
