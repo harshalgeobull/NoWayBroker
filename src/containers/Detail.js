@@ -27,7 +27,7 @@ import { BsHouseDoorFill, BsArrowsFullscreen } from "react-icons/bs";
 import { faShareNodes } from "@fortawesome/free-solid-svg-icons";
 import { useHistory } from "react-router-dom"; // import for routing
 import { PiCubeFocus, PiCricketThin } from "react-icons/pi";
-import { useParams } from "react-router-dom";
+import { useParams, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import { FiUser } from "react-icons/fi";
 import Login1 from "../auth/Login1";
@@ -36,6 +36,8 @@ import GetScheduleVTourproperty from "../containers/GetScheduleVTourproperty";
 import { HiOutlineArrowRight } from "react-icons/hi"; // thinner arrow
 import ShareModal from "../containers/ShareModal";
 import ContactDetails from "../containers/ContactDetails";
+import { Heart } from "lucide-react";
+
 
 const defaultImage = "/image/appstore.png";
 
@@ -49,6 +51,9 @@ const Detail = ({ propertyData }) => {
   const [propertyDetails, setPropertyDetails] = useState({});
   const userId = sessionStorage.getItem("accessToken");
   const history = useHistory();
+  const [currentShareUrl, setCurrentShareUrl] = useState("");
+  const [activeShareId, setActiveShareId] = useState(null);
+
 
   useEffect(() => {
     // const userId = sessionStorage.getItem("AccessToken");
@@ -79,40 +84,33 @@ const Detail = ({ propertyData }) => {
     }
   };
 
-  useEffect(() => {
-    const fetchRecommendedProperties = async () => {
-      try {
-        const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/get_featured_property`,
-          {}
-        );
-        if (response.data.status === 1 && Array.isArray(response.data.data)) {
-          setProperties(response.data.data);
-        } else {
-          setProperties([]);
-        }
-      } catch (error) {
-        console.error("Error fetching recommended properties:", error);
+
+  const fetchRecommendedProperties = async () => {
+    try {
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/get_featured_property`,
+        { user_id: userId }
+      );
+      if (response.data.status === 1 && Array.isArray(response.data.data)) {
+        setProperties(response.data.data);
+      } else {
+        setProperties([]);
       }
-    };
+    } catch (error) {
+      console.error("Error fetching recommended properties:", error);
+    }
+  };
+
+  useEffect(() => {
     fetchRecommendedProperties();
   }, []);
 
-  // const toggleSaveProperty = async (propertyId) => {
-  //   if (savedProperties.includes(propertyId)) {
-  //     await removeFromFavorites(propertyId);
-  //     setSavedProperties(savedProperties.filter((id) => id !== propertyId));
-  //   } else {
-  //     await addToFavorites(propertyId);
-  //     setSavedProperties([...savedProperties, propertyId]);
-  //   }
-  // };
 
   //add to favorite started
   const [isFavorite, setIsFavorite] = useState(false);
   const [favoriteId, setFavoriteId] = useState(null); // Store the favorite_id for removal
 
-  // ✅ Check if the property is a favorite on page load or when propertyDetails changes
+  // Check if the property is a favorite on page load or when propertyDetails changes
   const checkIfFavorite = async (propertyId) => {
     // const userId = sessionStorage.getItem("accessToken");
     if (!userId || !propertyId) return;
@@ -144,7 +142,7 @@ const Detail = ({ propertyData }) => {
     checkIfFavorite(propertyDetails?._id);
   }, [propertyDetails?._id]);
 
-  // ✅ Add to favorites
+  //  Add to favorites
   const addToFavorites = async () => {
     if (!userId) {
       setIsLoginModalOpen(true);
@@ -163,13 +161,14 @@ const Detail = ({ propertyData }) => {
       checkIfFavorite(_id); // Save the favorite_id from the response
       toast.success("Property has been saved to your favorites!");
       fetchPropertyDetails(_id);
+      fetchRecommendedProperties();
     } catch (error) {
       console.error("Error adding property to favorites:", error);
       toast.error("Failed to save the property. Please try again.");
     }
   };
 
-  // ✅ Remove from favorites
+  // Remove from favorites
   const removeFromFavorites = async () => {
     if (!favoriteId) return;
 
@@ -182,13 +181,56 @@ const Detail = ({ propertyData }) => {
       toast.success("Property removed from your favorites.");
       checkIfFavorite(_id);
       fetchPropertyDetails(_id);
+      fetchRecommendedProperties();
     } catch (error) {
       console.error("Error removing property from favorites:", error);
       toast.error("Failed to remove the property. Please try again.");
     }
   };
 
-  // ✅ Toggle favorite status
+
+  //  Add to favorites
+  const addToFavoritesRecommendedProperty = async (PropertyId) => {
+    if (!userId) {
+      setIsLoginModalOpen(true);
+      return;
+    }
+
+    try {
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/add_to_favorite`,
+        {
+          user_id: userId,
+          property_id: PropertyId,
+        }
+      );
+      toast.success("Property has been saved to your favorites!");
+      checkIfFavorite(_id);
+      fetchPropertyDetails(_id);
+      fetchRecommendedProperties();
+    } catch (error) {
+      toast.error("Failed to save the property. Please try again.");
+    }
+  };
+
+  // Remove from favorites
+  const removeFromFavoritesRecommendedProperty = async (FavoriteId) => {
+    try {
+      await axios.delete(
+        `${process.env.REACT_APP_API_URL}/cust_api/remove_from_favorite`,
+        { data: { favorite_id: FavoriteId } }
+      );
+
+      toast.success("Property removed from your favorites.");
+      checkIfFavorite(_id);
+      fetchPropertyDetails(_id);
+      fetchRecommendedProperties();
+    } catch (error) {
+      toast.error("Failed to remove the property. Please try again.");
+    }
+  };
+
+  //  Toggle favorite status
   const handleFavoriteToggle = async () => {
     if (isFavorite) {
       await removeFromFavorites();
@@ -197,28 +239,33 @@ const Detail = ({ propertyData }) => {
     }
   };
 
+
+  // Slider settings
+  const [activeIndexes, setActiveIndexes] = useState({});
+  const BASE_URL = "http://13.127.244.70:4444";
+
   const settings = {
     infinite: true,
-    speed: 500,
-    slidesToShow: 3.05,
+    slidesToShow: 3,
     slidesToScroll: 1,
     autoplay: true,
     autoplaySpeed: 3000,
     arrows: false,
+    cssEase: "linear",
     responsive: [
       {
-        breakpoint: 1024,
+        breakpoint: 300,
         settings: {
-          slidesToShow: 2,
-          slidesToScroll: 1,
+          slidesToShow: 3,
+          slidesToScroll: 3,
           infinite: true,
         },
       },
       {
-        breakpoint: 600,
+        breakpoint: 300,
         settings: {
-          slidesToShow: 1,
-          slidesToScroll: 1,
+          slidesToShow: 3,
+          slidesToScroll: 3,
           infinite: true,
         },
       },
@@ -231,6 +278,12 @@ const Detail = ({ propertyData }) => {
     if (modal) {
       modal.style.display = "block";
     }
+  };
+
+  const openShareModal = (url, propertyId) => {
+    setCurrentShareUrl(url);
+    setActiveShareId(propertyId);
+    setIsShareModalOpen(true);
   };
 
   const formatPrice = (price) => {
@@ -249,6 +302,8 @@ const Detail = ({ propertyData }) => {
   // for the image section with 'get_property_detail' api
 
   const { _id } = useParams();
+  const location = useLocation();
+  const property_owner_id = location.state?.property_owner_id;
   const [aboutPropertyText, setAboutPropertyText] = useState("");
 
   const [showAll, setShowAll] = useState(false);
@@ -261,9 +316,34 @@ const Detail = ({ propertyData }) => {
   const [latitude, setLatitude] = useState(0);
   const [userDetails, setuserDetails] = useState([]);
 
+
+  useEffect(() => {
+    const addView = async () => {
+      try {
+        const token = localStorage.getItem("accessToken");
+        const formData = new FormData();
+        formData.append("user_id", JSON.parse(atob(token.split('.')[1])).user_id); // Assuming user_id is in token
+        formData.append("property_id", _id);
+        formData.append("property_owner_id", property_owner_id);
+
+        await axios.post(
+          `${process.env.REACT_APP_API_URL}/cust_api/add_view_property`,
+          formData,
+        );
+      } catch (error) {
+        console.error("Error adding property view:", error);
+      }
+    };
+
+    if (property_owner_id) {
+      addView();
+    }
+  }, [_id, property_owner_id]);
+
+
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [_id]);
+  }, []);
 
   const fetchPropertyDetails = async (id) => {
     try {
@@ -473,7 +553,7 @@ const Detail = ({ propertyData }) => {
     }
   }, [openContactModalAfterLogin]);
 
-  // ✅ Add this line below all useState declarations or just before return:
+  // Add this line below all useState declarations or just before return:
   const overviewFields = [
     [
       "Area",
@@ -503,11 +583,11 @@ const Detail = ({ propertyData }) => {
       "Price",
       propertyDetails?.property_price
         ? `₹${formatPrice(propertyDetails.property_price)}` +
-          (propertyDetails?.maintenance_cost
-            ? ` | ₹${formatPrice(
-                propertyDetails.maintenance_cost
-              )} | Maintenance Cost ₹${propertyDetails.maintenance_cost}`
-            : "")
+        (propertyDetails?.maintenance_cost
+          ? ` | ₹${formatPrice(
+            propertyDetails.maintenance_cost
+          )} | Maintenance Cost ₹${propertyDetails.maintenance_cost}`
+          : "")
         : null,
     ],
     [
@@ -520,9 +600,9 @@ const Detail = ({ propertyData }) => {
     [
       "Address",
       propertyDetails?.address &&
-      propertyDetails?.city_name &&
-      propertyDetails?.state &&
-      propertyDetails?.zip_code
+        propertyDetails?.city_name &&
+        propertyDetails?.state &&
+        propertyDetails?.zip_code
         ? `${propertyDetails.address}, ${propertyDetails.city_name}, ${propertyDetails.state}, ${propertyDetails.zip_code}`
         : null,
     ],
@@ -599,6 +679,16 @@ const Detail = ({ propertyData }) => {
     ["Available Status", propertyDetails?.available_status || null],
   ].filter(([_, value]) => value);
 
+
+  const handleClick = () => {
+    history.push("/featuredDashboard");
+  };
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+
   return (
     <>
       <div className="max-w-full px-4 sm:px-16 mx-auto">
@@ -608,7 +698,16 @@ const Detail = ({ propertyData }) => {
             <div className="absolute top-4 right-4 flex items-center space-x-4">
               <p className="text-3xl font-bold text-purple-600 flex mt-5 items-center">
                 <FaRupeeSign className="mr-2" />
-                {formatPrice(propertyDetails.property_price)}
+                {propertyDetails?.property_category_type === "Rent" ? (
+                  <>
+                    {formatPrice(propertyDetails?.rent)}{" "}
+                    <span className="text-base ml-1 text-gray-700">
+                      ({propertyDetails?.rent_duration})
+                    </span>
+                  </>
+                ) : (
+                  formatPrice(propertyDetails?.property_price)
+                )}
               </p>
             </div>
           )}
@@ -619,8 +718,8 @@ const Detail = ({ propertyData }) => {
             {propertyDetails?.property_type
               ? `${propertyDetails.property_type} `
               : ""}
-           for {propertyDetails?.property_category_type
-              ?  `${propertyDetails.property_category_type}`
+            for {propertyDetails?.property_category_type
+              ? `${propertyDetails.property_category_type}`
               : ""}
           </h2>
 
@@ -659,11 +758,10 @@ const Detail = ({ propertyData }) => {
           <div className="flex justify-end mt-6 space-x-4">
             <button
               className={`px-6 py-2 text-lg flex items-center gap-2 w-full sm:w-auto justify-center 
-    ${
-      scheduledDateLabel === "Virtual Tour"
-        ? "bg-white border text-purple-600 rounded-lg"
-        : "bg-[#FFD700] text-black rounded-full"
-    }`}
+    ${scheduledDateLabel === "Virtual Tour"
+                  ? "bg-white border text-purple-600 rounded-lg"
+                  : "bg-[#FFD700] text-black rounded-full"
+                }`}
               onClick={() => {
                 const token = sessionStorage.getItem("accessToken");
 
@@ -743,9 +841,8 @@ const Detail = ({ propertyData }) => {
               onClick={handleFavoriteToggle}
             >
               <FiHeart
-                className={`text-2xl ${
-                  isFavorite ? "text-red-600 fill-red-600" : "text-gray-600"
-                }`}
+                className={`text-2xl ${isFavorite ? "text-red-600 fill-red-600" : "text-gray-600"
+                  }`}
               />
             </div>
 
@@ -938,15 +1035,23 @@ const Detail = ({ propertyData }) => {
               <div>
                 <h3 className="text-xl font-semibold mb-5">Contact Details</h3>
                 <div className="flex items-center space-x-6 mb-6 border-b-2 border-black pb-3">
-                  <img
-                    src={
-                      userDetails.profile_image
-                        ? userDetails.profile_image
-                        : "/image/app.png"
+                  <Link
+                    to={`/agentdetail/${userDetails?._id}`}
+                    onClick={() =>
+                      window.scrollTo({ top: 0, behavior: "smooth" })
                     }
-                    alt="Agent"
-                    className="w-16 h-16 rounded-full object-contain"
-                  />
+                    className="shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline"
+                  >
+                    <img
+                      src={
+                        userDetails?.profile_image
+                          ? userDetails?.profile_image
+                          : "/image/app.png"
+                      }
+                      alt="Agent"
+                      className="w-16 h-16 rounded-full object-contain"
+                    />
+                  </Link>
                   <div className="flex flex-col items-center">
                     <span className="text-lg font-semibold">
                       {userDetails.full_name}
@@ -997,11 +1102,10 @@ const Detail = ({ propertyData }) => {
 
               {enquiryStatus && (
                 <div
-                  className={`text-center mt-4 text-lg ${
-                    enquiryStatus.type === "success"
-                      ? "text-green-600"
-                      : "text-red-600"
-                  }`}
+                  className={`text-center mt-4 text-lg ${enquiryStatus.type === "success"
+                    ? "text-green-600"
+                    : "text-red-600"
+                    }`}
                 >
                   {enquiryStatus.message}
                 </div>
@@ -1060,7 +1164,10 @@ const Detail = ({ propertyData }) => {
             </div>
 
             <div className="flex items-center space-x-3 sm:space-x-5 mt-4 sm:mt-0">
-              <button className="bg-white text-purple-700 border-2 border-purple-700 py-2 px-4 sm:px-6 text-sm rounded-lg">
+              <button
+                className="bg-white text-purple-700 border-2 border-purple-700 py-2 px-4 sm:px-6 text-sm rounded-lg"
+                onClick={handleClick}
+              >
                 View All Properties
               </button>
 
@@ -1080,68 +1187,152 @@ const Detail = ({ propertyData }) => {
             </div>
           </div>
 
-          {properties.length > 0 ? (
-            <Slider {...settings} className="slider-container" ref={sliderRef}>
-              {properties.map((property) => (
-                <div
-                  key={property._id}
-                  className="p-2 box-border"
-                  style={{
-                    width: "calc(100% / 3.05)",
-                    flex: "0 0 calc(100% / 3.05)",
-                  }}
-                >
+          <Slider {...settings} className="slider-container" ref={sliderRef}>
+            {properties.map((property) => {
+              // Format cover image
+              const coverImage = property.cover_image?.startsWith("http")
+                ? property.cover_image
+                : BASE_URL + property.cover_image;
+
+              // Format additional property images
+              const additionalImages =
+                property.property_images?.map((img) =>
+                  img.startsWith("http") ? img : BASE_URL + img
+                ) || [];
+
+              // Combine all images into one array
+              const allImages = [coverImage, ...additionalImages];
+
+              return (
+                <div key={property._id} className="p-4 box-border">
                   <div className="rounded-2xl bg-slate-100 overflow-hidden shadow h-full">
-                    <Link
-                      key={property._id}
-                      to={`/propertydetails/${property._id}`}
-                      onClick={() =>
-                        window.scrollTo({ top: 0, behavior: "smooth" })
-                      }
-                      className="shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline"
-                    >
+                    <div className="w-full rounded-xl overflow-hidden">
                       {/* Property Image with Featured Tag */}
                       <div className="relative">
-                        <img
-                          src={property.cover_image}
-                          alt="Property Image"
-                          className="w-full h-48 object-cover rounded-t-2xl"
-                        />
+                        <Link
+                          key={property._id}
+                          to={`/propertydetails/${property._id}?property_owner_id=${property.user_id}`}
+                          onClick={() =>
+                            window.scrollTo({ top: 0, behavior: "smooth" })
+                          }
+                          className="shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline"
+                        >
+                          <Slider
+                            key={`${property._id}-${activeIndexes[property._id] || 0}`}
+                            dots
+                            infinite
+                            speed={500}
+                            slidesToShow={1}
+                            slidesToScroll={1}
+                            arrows
+                            autoplay
+                            autoplaySpeed={2000}
+                            beforeChange={(current, next) =>
+                              setActiveIndexes((prev) => ({
+                                ...prev,
+                                [property._id]: next,
+                              }))
+                            }
+                            initialSlide={activeIndexes[property._id] || 0}
+                            customPaging={(i) => {
+                              const activeSlide = activeIndexes[property._id] || 0;
+                              const isActive = i === activeSlide % allImages.length;
+                              return (
+                                <div
+                                  style={{
+                                    width: "10px",
+                                    height: "10px",
+                                    borderRadius: "50%",
+                                    background: isActive ? "#fff" : "#888",
+                                    margin: "0 5px",
+                                    cursor: "pointer",
+                                  }}
+                                />
+                              );
+                            }}
+                            appendDots={(dots) => (
+                              <div
+                                style={{
+                                  position: "absolute",
+                                  bottom: "10px",
+                                  left: "50%",
+                                  transform: "translateX(-50%)",
+                                  display: "flex",
+                                  justifyContent: "center",
+                                  width: "100%",
+                                }}
+                              >
+                                {dots.slice(0, allImages.length)}
+                              </div>
+                            )}
+                            className="rounded-t-2xl"
+                          >
+                            {allImages.map((imgUrl, index) => (
+                              <div key={`image-${index}`}>
+                                <img
+                                  src={imgUrl}
+                                  alt={`Property ${index + 1}`}
+                                  className="w-full h-48 object-cover rounded-t-2xl"
+                                />
+                              </div>
+                            ))}
+                          </Slider>
+                        </Link>
 
                         {/* 10 Days Houza Tag (Top Left) */}
                         <span className="absolute top-2 left-2 bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full">
-                          10 Days Houza
+                          {property.days_since_created} days on Houzza
                         </span>
 
                         {/* Virtual Tour & Heart Icon (Top Right) */}
                         <div className="absolute top-2 right-2 flex items-center space-x-2">
-                          <span className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full flex items-center gap-1">
-                            <PiCubeFocus className="text-white text-sm" />
-                            Virtual Tour
-                          </span>
-                          <button className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal bg-opacity-50 rounded-full p-1">
-                            ❤️
+                          {property.virtual_tour_availability === "Yes" && (
+                            <span className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full flex items-center gap-1">
+                              <PiCubeFocus className="text-white text-sm" />
+                              Virtual Tour
+                            </span>
+                          )}
+                          <button
+                            className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal bg-opacity-50 rounded-full p-2"
+                            onClick={() => {
+                              if (property.is_favorite) {
+                                removeFromFavoritesRecommendedProperty(property.favorite_id);
+                              } else {
+                                addToFavoritesRecommendedProperty(property._id);
+                              }
+                            }}
+                          >
+                            <Heart
+                              size={18}
+                              color={property.is_favorite ? "red" : "white"}
+                              fill={property.is_favorite ? "red" : "white"}
+                            />
                           </button>
                         </div>
 
                         {/* FOR BUY & FEATURED Tags (Bottom of the Image) */}
                         <div className="absolute bottom-0 left-0">
-                          <span className="bg-green-500 text-white text-xs px-3 py-1 rounded-se-lg">
-                            FOR BUY
+                          <span
+                            className={`${property.property_category_type === "Rent"
+                              ? "bg-blue-500"
+                              : property.property_category_type === "Buy"
+                                ? "bg-green-500"
+                                : "bg-gray-500"
+                              } text-white text-xs px-3 py-1 rounded-se-lg`}
+                          >
+                            {property.property_category_type === "Rent"
+                              ? "FOR RENT"
+                              : property.property_category_type === "Buy"
+                                ? "FOR BUY"
+                                : "UNKNOWN"}
                           </span>
                         </div>
                         <div className="absolute bottom-0 right-0">
-                          <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
-                            FEATURED
-                          </span>
-                        </div>
-
-                        {/* Dots Navigation (Bottom Center) */}
-                        <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-1">
-                          <span className="w-2 h-2 bg-white rounded-full"></span>
-                          <span className="w-2 h-2 bg-gray-400 rounded-full"></span>
-                          <span className="w-2 h-2 bg-gray-400 rounded-full"></span>
-                          <span className="w-2 h-2 bg-gray-400 rounded-full"></span>
+                          {property.mark_as_featured === "Yes" && (
+                            <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
+                              FEATURED
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -1155,15 +1346,26 @@ const Detail = ({ propertyData }) => {
                           <PiShareNetworkLight
                             className="text-gray-500 bg-white p-2 rounded shadow cursor-pointer"
                             size={32}
+                            onClick={() =>
+                              openShareModal(
+                                `${window.location.origin}/propertydetails/${property._id}`,
+                                property._id
+                              )
+                            }
                           />
                         </div>
+
 
                         {/* Property Details (Only 3 elements on top) */}
                         <div className="flex flex-wrap items-center text-gray-700 mt-1 gap-4">
                           {/* Price */}
                           <div className="flex items-center gap-1 text-lg font-semibold">
                             <FaRupeeSign className="text-purple-600 text-xl" />
-                            <span>{property.property_price}</span>
+                            <span>
+                              {property.property_category_type === "Rent"
+                                ? `${property.rent} (${property.rent_duration})`
+                                : property.property_price}
+                            </span>
                           </div>
 
                           {/* BHK Type */}
@@ -1228,17 +1430,13 @@ const Detail = ({ propertyData }) => {
                           </div>
                         </div>
                       </div>
-                    </Link>
+                    </div>
                   </div>
                 </div>
-              ))}
-            </Slider>
-          ) : (
-            <div className="text-center text-purple-600">
-              No recommended properties available.
-            </div>
-          )}
-        </div>
+              );
+            })}
+          </Slider>
+        </div >
         {isShareModalOpen && (
           <ShareModal
             currentShareUrl={window.location.href}
@@ -1248,6 +1446,19 @@ const Detail = ({ propertyData }) => {
               alert("Link copied!");
             }}
           />
+        )}
+
+        {isShareModalOpen && (
+          <div className="absolute z-50 right-0">
+            <ShareModal
+              currentShareUrl={currentShareUrl}
+              closeShareModal={handleCloseShareModal}
+              copyLink={() => {
+                navigator.clipboard.writeText(currentShareUrl);
+                alert("Link copied!");
+              }}
+            />
+          </div>
         )}
 
         {/* Modals */}

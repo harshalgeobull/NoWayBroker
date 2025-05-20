@@ -7,6 +7,8 @@ import Slider from "react-slick";
 
 import { faVideo } from "@fortawesome/free-solid-svg-icons";
 import { CiHeart } from "react-icons/ci";
+import { Heart, Camera, Home, Ruler } from "lucide-react";
+import { toast } from "react-toastify";
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -34,10 +36,15 @@ const RecommendedProperties = ({
 }) => {
   const [savedProperties, setSavedProperties] = useState([]);
   const [properties, setProperties] = useState([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [images, setImages] = useState([]);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const sliderRef = useRef(null);
-  // const [currentShareUrl, setcurrentShareUrl] = useState("");
   const history = useHistory();
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [openContactModalAfterLogin, setOpenContactModalAfterLogin] = useState(false);
+  const accessToken = sessionStorage.getItem("accessToken");
 
   useEffect(() => {
     const userId = sessionStorage.getItem("AccessToken");
@@ -76,7 +83,9 @@ const RecommendedProperties = ({
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_featured_property`,
-        {}
+        {
+          user_id: accessToken
+        }
       );
       if (response.data.status === 1 && Array.isArray(response.data.data)) {
         setProperties(response.data.data);
@@ -87,6 +96,7 @@ const RecommendedProperties = ({
       console.error("Error fetching recommended properties:", error);
     }
   };
+
 
   useEffect(() => {
     fetchRecommendedProperties();
@@ -107,47 +117,47 @@ const RecommendedProperties = ({
     }
   };
 
-  // Add property to favorites
-  const addToFavorites = async (propertyId) => {
-    const userId = sessionStorage.getItem("AccessToken");
-    if (!userId) {
-      alert("Please log in to save properties to your favorites.");
+
+  //  Add to favorites
+  const addToFavorites = async (PropertyId) => {
+    if (!accessToken) {
+      setIsLoginModalOpen(true);
       return;
     }
 
-    const data = { user_id: userId, property_id: propertyId };
-
     try {
-      await axios.post(
+      const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/add_to_favorite`,
-        data
+        {
+          user_id: accessToken,
+          property_id: PropertyId,
+        }
       );
-      alert("Property has been saved to your favorites!"); // Alert after successful addition
+      fetchRecommendedProperties(PropertyId);
     } catch (error) {
       console.error("Error adding property to favorites:", error);
-      alert("Failed to save the property. Please try again.");
     }
   };
 
-  // Remove property from favorites
-  const removeFromFavorites = async (propertyId) => {
-    const userId = sessionStorage.getItem("AccessToken");
-    if (!userId) {
-      alert("Please log in to remove properties from your favorites.");
-      return;
-    }
 
-    const data = { user_id: userId, property_id: propertyId };
+  //  Remove to favorites
+  const removeFromFavorites = async (favoriteId) => {
+    const formData = new FormData();
+    formData.append("favorite_id", favoriteId);
 
     try {
-      await axios.post(
+      const response = await axios.delete(
         `${process.env.REACT_APP_API_URL}/cust_api/remove_from_favorite`,
-        data
+        { data: formData }
       );
-      alert("Property has been removed from your favorites.");
+
+      if (response.data.status === 1) {
+        fetchRecommendedProperties();
+      } else {
+        console.error("Failed to remove:", response.data.message);
+      }
     } catch (error) {
-      console.error("Error removing property from favorites:", error);
-      alert("Failed to remove the property. Please try again.");
+      console.error("Error unfavoriting:", error);
     }
   };
 
@@ -161,33 +171,37 @@ const RecommendedProperties = ({
   };
 
   // Slider settings
+  const [activeIndexes, setActiveIndexes] = useState({});
+  const BASE_URL = "http://13.127.244.70:4444";
+
   const settings = {
     infinite: true,
-    speed: 500,
-    slidesToShow: 3.05,
+    slidesToShow: 3,
     slidesToScroll: 1,
-    autoplay: false,
+    autoplay: true,
     autoplaySpeed: 3000,
     arrows: false,
+    cssEase: "linear",
     responsive: [
       {
-        breakpoint: 1024,
+        breakpoint: 300,
         settings: {
-          slidesToShow: 2,
-          slidesToScroll: 1,
+          slidesToShow: 3,
+          slidesToScroll: 3,
           infinite: true,
         },
       },
       {
-        breakpoint: 600,
+        breakpoint: 300,
         settings: {
-          slidesToShow: 1,
-          slidesToScroll: 1,
+          slidesToShow: 3,
+          slidesToScroll: 3,
           infinite: true,
         },
       },
     ],
   };
+
 
   const formatPrice = (price) => {
     if (!price) return "";
@@ -203,49 +217,7 @@ const RecommendedProperties = ({
     }
   };
 
-  // const openShareModal = (url) => {
-  //   setcurrentShareUrl(url);
-  //   const modal = document.getElementById("shareModal");
-  //   if (modal) {
-  //     modal.style.display = "block";
-  //   }
-  // };
 
-  // const closeShareModal = () => {
-  //   const modal = document.getElementById("shareModal");
-  //   if (modal) {
-  //     modal.style.display = "none";
-  //   }
-  // };
-
-  // const copyLink = (e) => {
-  //   e.preventDefault();
-  //   console.log("Copy link clicked:", currentShareUrl);
-  //   navigator.clipboard.writeText(currentShareUrl);
-  //   alert("Link copied: " + currentShareUrl);
-  // };
-  const [activeIndex, setActiveIndex] = useState(0);
-  const images = [properties.cover_image, "image2_url", "image3_url"];
-
-  // Auto-slide effect
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveIndex((prevIndex) => (prevIndex + 1) % images.length);
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [images.length]);
-
-  const [activeIndexes, setActiveIndexes] = useState({});
-  const BASE_URL = "http://13.127.244.70:4444";
-  const imageSliderSettings = {
-    dots: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    arrows: true,
-  };
   return (
     <div className="bg-white py-4 px-10 ">
       <div className="bg-slate-50 rounded-2xl">
@@ -282,233 +254,251 @@ const RecommendedProperties = ({
             </div>
           </div>
 
-          {properties.length > 0 ? (
-            <Slider {...settings} className="slider-container" ref={sliderRef}>
-              {properties.map((property) => {
-                // Prepare images array for this property
-                const images = [property.cover_image];
-                if (
-                  property.property_images &&
-                  property.property_images.length > 0
-                ) {
-                  const formattedImages = property.property_images.map((img) =>
-                    img.startsWith("http") ? img : BASE_URL + img
-                  );
-                  images.push(...formattedImages);
-                }
+          <Slider {...settings} className="slider-container" ref={sliderRef}>
+            {properties.map((property) => {
+              // Format cover image
+              const coverImage = property.cover_image?.startsWith("http")
+                ? property.cover_image
+                : BASE_URL + property.cover_image;
 
-                return (
-                  <div
-                    key={property._id}
-                    className="p-4 box-border"
-                    style={{
-                      width: "calc(100% / 3.05)",
-                      flex: "0 0 calc(100% / 3.05)",
-                    }}
-                  >
-                    <div className="rounded-2xl bg-slate-100 overflow-hidden shadow h-full">
-                      <Link
-                        to={`/propertydetails/${property._id}`}
-                        className="block no-underline hover:no-underline"
-                      >
-                        <div className="w-full rounded-xl overflow-hidden">
-                          <div className="relative">
-                            {/* Inner Slider for images */}
-                            <Slider
-                              {...{
-                                dots: true,
-                                infinite: true,
-                                speed: 500,
-                                slidesToShow: 1,
-                                slidesToScroll: 1,
-                                arrows: true,
-                                autoplay: true,
-                                autoplaySpeed: 2000,
-                                beforeChange: (current, next) =>
-                                  setActiveIndexes((prev) => ({
-                                    ...prev,
-                                    [property._id]: next,
-                                  })),
-                                initialSlide: activeIndexes[property._id] || 0,
+              // Format additional property images
+              const additionalImages =
+                property.property_images?.map((img) =>
+                  img.startsWith("http") ? img : BASE_URL + img
+                ) || [];
 
-                                customPaging: (i) => {
-                                  const activeSlide =
-                                    activeIndexes[property._id] || 0;
-                                  const isActive = i === activeSlide % 3; // Always 3 dots
-                                  return (
-                                    <div
-                                      style={{
-                                        width: "10px",
-                                        height: "10px",
-                                        borderRadius: "50%",
-                                        background: isActive ? "#fff" : "#888",
-                                        margin: "0 5px",
-                                        cursor: "pointer",
-                                      }}
-                                    />
-                                  );
-                                },
+              // Combine all images into one array
+              const allImages = [coverImage, ...additionalImages];
 
-                                appendDots: (dots) => {
-                                  // Always show only 3 dots
-                                  const visibleDots = [0, 1, 2]
-                                    .map((i) => dots[i])
-                                    .filter(Boolean);
-                                  return (
-                                    <div
-                                      style={{
-                                        position: "absolute",
-                                        bottom: "10px",
-                                        left: "50%",
-                                        transform: "translateX(-50%)",
-                                        display: "flex",
-                                        justifyContent: "center",
-                                        width: "100%",
-                                      }}
-                                    >
-                                      {visibleDots}
-                                    </div>
-                                  );
-                                },
-                              }}
-                              className="rounded-t-2xl"
-                            >
-                              {images.map((img, index) => (
-                                <div key={index}>
-                                  <img
-                                    src={img}
-                                    alt={`Property Image ${index + 1}`}
-                                    className="w-full h-48 object-cover rounded-t-2xl"
-                                  />
-                                </div>
-                              ))}
-                            </Slider>
-
-                            {/* 10 Days Houza Tag (Top Left) */}
-                            <span className="absolute top-2 left-2 bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full">
-                                {property.days_since_created} on Houzza
-                            </span>
-
-                            {/* Virtual Tour & Heart Icon (Top Right) */}
-                            <div className="absolute top-2 right-2 flex items-center space-x-2">
-                              <span className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full flex items-center gap-1">
-                                <PiCubeFocus className="text-white text-sm" />
-                                Virtual Tour
-                              </span>
-                              <button className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal bg-opacity-50 rounded-full p-1">
-                                🤍
-                              </button>
-                            </div>
-
-                            {/* FOR BUY & FEATURED Tags (Bottom of the Image) */}
-                            <div className="absolute bottom-0 left-0">
-                              <span className="bg-green-500 text-white text-xs px-3 py-1 rounded-se-lg">
-                                FOR BUY
-                              </span>
-                            </div>
-                            <div className="absolute bottom-0 right-0">
-                              <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
-                                FEATURED
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="p-4 bg-white text-black">
-                            <div className="flex items-center justify-between">
-                              <h3 className="text-lg font-semibold truncate">
-                                {property.property_name}
-                              </h3>
-                              <FontAwesomeIcon
-                                icon={faShareNodes}
-                                className="text-gray-500 bg-white p-2 rounded shadow cursor-pointer"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  openRecommendedShareModal(property._id);
+              return (
+                <div key={property._id} className="p-4 box-border">
+                  <div className="rounded-2xl bg-slate-100 overflow-hidden shadow h-full">
+                    <div className="w-full rounded-xl overflow-hidden">
+                      {/* Property Slider */}
+                      <div className="relative">
+                        <Link
+                          to={`/propertydetails/${property._id}?property_owner_id=${property.user_id}`}
+                          className="block"
+                        >
+                          <Slider
+                            key={`${property._id}-${activeIndexes[property._id] || 0}`}
+                            dots
+                            infinite
+                            speed={500}
+                            slidesToShow={1}
+                            slidesToScroll={1}
+                            arrows
+                            autoplay
+                            autoplaySpeed={2000}
+                            beforeChange={(current, next) =>
+                              setActiveIndexes((prev) => ({
+                                ...prev,
+                                [property._id]: next,
+                              }))
+                            }
+                            initialSlide={activeIndexes[property._id] || 0}
+                            customPaging={(i) => {
+                              const activeSlide = activeIndexes[property._id] || 0;
+                              const isActive = i === activeSlide % allImages.length;
+                              return (
+                                <div
+                                  style={{
+                                    width: "10px",
+                                    height: "10px",
+                                    borderRadius: "50%",
+                                    background: isActive ? "#fff" : "#888",
+                                    margin: "0 5px",
+                                    cursor: "pointer",
+                                  }}
+                                />
+                              );
+                            }}
+                            appendDots={(dots) => (
+                              <div
+                                style={{
+                                  position: "absolute",
+                                  bottom: "10px",
+                                  left: "50%",
+                                  transform: "translateX(-50%)",
+                                  display: "flex",
+                                  justifyContent: "center",
+                                  width: "100%",
                                 }}
-                              />
-                            </div>
-                            <div className="text-sm flex flex-wrap pt-1">
-                              <div className="flex flex-wrap items-center space-x-6 w-full">
-                                {property.property_price ? (
-                                  <p className="flex items-center text-base">
-                                    <FaRupeeSign className="mr-1 text-purple-600 text-base" />
-                                    {formatPrice(property.property_price)}
-                                  </p>
-                                ) : (
-                                  <p className="flex items-center opacity-0">
-                                    &nbsp;
-                                  </p>
-                                )}
-                                {property.bhk_type ? (
-                                  <p className="flex items-center text-base">
-                                    <BsHouseDoorFill className="mr-1 text-purple-600 text-base" />
-                                    {property.bhk_type}
-                                  </p>
-                                ) : (
-                                  <p className="flex items-center opacity-0">
-                                    &nbsp;
-                                  </p>
-                                )}
-                                {property.area_sq ? (
-                                  <p className="flex items-center text-base">
-                                    <BiShapeSquare className="mr-1 text-purple-600 text-base" />
-                                    {property.area_sq} sq.ft
-                                  </p>
-                                ) : (
-                                  <p className="flex items-center opacity-0">
-                                    &nbsp;
-                                  </p>
-                                )}
+                              >
+                                {dots.slice(0, allImages.length)}
                               </div>
-                              <div className="flex items-center w-full mt-2">
-                                {property.furnished_type ? (
-                                  <p className="flex items-center text-base">
-                                    <FontAwesomeIcon
-                                      icon={faChair}
-                                      className="mr-1 text-purple-600"
-                                    />
-                                    {property.furnished_type}
-                                  </p>
-                                ) : (
-                                  <p className="flex items-center opacity-0">
-                                    &nbsp;
-                                  </p>
-                                )}
+                            )}
+                            className="rounded-t-2xl"
+                          >
+                            {allImages.map((imgUrl, index) => (
+                              <div key={`image-${index}`}>
+                                <img
+                                  src={imgUrl}
+                                  alt={`Property ${index + 1}`}
+                                  className="w-full h-48 object-cover rounded-t-2xl"
+                                />
                               </div>
-                            </div>
+                            ))}
+                          </Slider>
+                        </Link>
 
-                            <p className="text-base flex items-center truncate mt-2">
-                              {property.address}
-                            </p>
-                            <div className="text-sm flex items-center truncate mt-1 mb-0">
-                              <div className="bg-slate-100 rounded-full p-2">
-                                <AiOutlineUser className="text-gray-600 text-xl" />
-                              </div>
-                              <div className="flex flex-col ml-2">
-                                <span className="text-sm font-semibold">
-                                  {property.connect_to_name}
-                                </span>
-                                <span>{property.property_owner_type}</span>
-                              </div>
-                            </div>
+                        {/* Days on Houzza */}
+                        <span className="absolute top-2 left-2 bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full">
+                          {property.days_since_created} days on Houzza
+                        </span>
+
+                        {/* Virtual Tour & Favorite Button */}
+                        <div className="absolute top-2 right-2 flex items-center space-x-2">
+                          {property.virtual_tour_availability === "Yes" && (
+                            <span className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full flex items-center gap-1">
+                              <PiCubeFocus className="text-white text-sm" />
+                              Virtual Tour
+                            </span>
+                          )}
+                          <button
+                            className="bg-gray-800/60 backdrop-blur-sm p-2 rounded-full shadow"
+                            onClick={() => {
+                              if (property.is_favorite) {
+                                removeFromFavorites(property.favorite_id);
+                              } else {
+                                addToFavorites(property._id);
+                              }
+                            }}
+                          >
+                            <Heart
+                              size={18}
+                              color={property.is_favorite ? "red" : "white"}
+                              fill={property.is_favorite ? "red" : "white"}
+                            />
+                          </button>
+                        </div>
+
+                        {/* FOR BUY / RENT & FEATURED tags */}
+                        <div className="absolute bottom-0 left-0">
+                          <span
+                            className={`text-white text-xs px-3 py-1 rounded-se-lg ${property.property_category_type === "Buy"
+                              ? "bg-green-500"
+                              : property.property_category_type === "Rent"
+                                ? "bg-blue-500"
+                                : "bg-gray-500"
+                              }`}
+                          >
+                            {property.property_category_type === "Buy"
+                              ? "FOR BUY"
+                              : property.property_category_type === "Rent"
+                                ? "FOR RENT"
+                                : "UNKNOWN"}
+                          </span>
+                        </div>
+                        <div className="absolute bottom-0 right-0">
+                          {property.mark_as_featured === "Yes" && (
+                            <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
+                              FEATURED
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Property Details */}
+                      <div className="p-4 bg-white text-black">
+                        <div className="flex items-center justify-between">
+                          <h3 className="text-lg font-semibold truncate">
+                            {property.property_name}
+                          </h3>
+                          <FontAwesomeIcon
+                            icon={faShareNodes}
+                            className="text-gray-500 bg-white p-2 rounded shadow cursor-pointer"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              openRecommendedShareModal(property._id);
+                            }}
+                          />
+                        </div>
+                        <div className="text-sm flex flex-wrap pt-1">
+                          <div className="flex flex-wrap items-center space-x-6 w-full">
+                            {property.property_category_type === "Rent" ? (
+                              property.rent ? (
+                                <p className="flex items-center text-base">
+                                  <FaRupeeSign className="mr-1 text-blue-600 text-base" />
+                                  {formatPrice(property.rent)}
+                                  {property.rent_duration && (
+                                    <span className="ml-1 text-sm text-gray-500">
+                                      / {property.rent_duration}
+                                    </span>
+                                  )}
+                                </p>
+                              ) : (
+                                <p className="flex items-center opacity-0">&nbsp;</p>
+                              )
+                            ) : property.property_price ? (
+                              <p className="flex items-center text-base">
+                                <FaRupeeSign className="mr-1 text-purple-600 text-base" />
+                                {formatPrice(property.property_price)}
+                              </p>
+                            ) : (
+                              <p className="flex items-center opacity-0">&nbsp;</p>
+                            )}
+
+                            {property.bhk_type ? (
+                              <p className="flex items-center text-base">
+                                <BsHouseDoorFill className="mr-1 text-purple-600 text-base" />
+                                {property.bhk_type}
+                              </p>
+                            ) : (
+                              <p className="flex items-center opacity-0">&nbsp;</p>
+                            )}
+
+                            {property.area_sq ? (
+                              <p className="flex items-center text-base">
+                                <BiShapeSquare className="mr-1 text-purple-600 text-base" />
+                                {property.area_sq} sq.ft
+                              </p>
+                            ) : (
+                              <p className="flex items-center opacity-0">&nbsp;</p>
+                            )}
+                          </div>
+                          <div className="flex items-center w-full mt-2">
+                            {property.furnished_type ? (
+                              <p className="flex items-center text-base">
+                                <FontAwesomeIcon
+                                  icon={faChair}
+                                  className="mr-1 text-purple-600"
+                                />
+                                {property.furnished_type}
+                              </p>
+                            ) : (
+                              <p className="flex items-center opacity-0">&nbsp;</p>
+                            )}
                           </div>
                         </div>
-                      </Link>
+
+                        <p className="text-base flex items-center truncate mt-2">
+                          {property.address}
+                        </p>
+                        <div className="text-sm flex items-center truncate mt-1 mb-0">
+                          <div className="bg-slate-100 rounded-full p-2">
+                            <AiOutlineUser className="text-gray-600 text-xl" />
+                          </div>
+                          <div className="flex flex-col ml-2">
+                            <span className="text-sm font-semibold">
+                              {property.connect_to_name}
+                            </span>
+                            <span>{property.property_owner_type}</span>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                );
-              })}
-            </Slider>
-          ) : (
-            <div className="text-center text-purple-600">
-              No recommended properties available.
-            </div>
-          )}
+                </div>
+              );
+            })}
+          </Slider>
+
         </div>
       </div>
       <div
         id="shareModal"
-        className="fixed bottom-0 right-0 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden"
+        className="fixed bottom-0 right-0 items-center justify-center bg-black bg-opacity-50 z-50 hidden"
       >
         <div className="bg-white rounded-lg shadow-lg p-4 w-full max-w-lg">
           <div className="flex justify-between items-center mb-4">

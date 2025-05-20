@@ -12,10 +12,10 @@ const MyFavourite = () => {
   const propPerPage = 3;
   const [prop, setProp] = useState([]);
   const [totalPages, setTotalPages] = useState(1);
-  const [errorMsg, setErrorMsg] = useState("");
   const [currentShareUrl, setCurrentShareUrl] = useState("");
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [activeShareId, setActiveShareId] = useState(null);
+  const [errorMsg, setErrorMsg] = useState("");
   const [imageIndexes, setImageIndexes] = useState({});
   const [slideInterval, setSlideInterval] = useState(null);
 
@@ -174,7 +174,7 @@ const MyFavourite = () => {
                     </span>
                   )}
                 </div>
-                <div className="absolute top-3 right-3 flex space-x-2">
+                <div className="absolute top-2 right-2 flex space-x-2">
                   <button className="bg-white p-2 rounded-full shadow"
                     onClick={() => handleUnfavorite(property.favorite_id)}>
                     <Heart size={18} color="gary" fill="red" />

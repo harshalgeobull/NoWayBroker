@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { IoMdClose } from "react-icons/io";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { toast } from "react-toastify";
@@ -10,14 +10,13 @@ const ReScheduleModal = ({
   onClose,
   propertyDetails,
   setIsModalOpen,
-  scheduledDateLabel,
 }) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedHour, setSelectedHour] = useState(7);
   const [isAM, setIsAM] = useState(true);
 
   const [isScheduled, setIsScheduled] = useState(false);
-  
+
 
   // Generate dates for the calendar
   const getMonthDays = () => {
@@ -36,34 +35,33 @@ const ReScheduleModal = ({
 
   const { firstDay, daysInMonth } = getMonthDays();
 
+  
   const handleDateClick = (day) => {
     setSelectedDate(
       new Date(selectedDate.getFullYear(), selectedDate.getMonth(), day)
     );
   };
-
+  
   const handleHourClick = (hour) => {
     setSelectedHour(hour);
   };
-
+  
   const handleClose = () => {
-    setIsModalOpen(false); // Close the modal without navigating
+    setIsModalOpen(false);
   };
-
+  
   const handleSchedule = async () => {
     try {
       // Get required values
-      const user_id = propertyDetails?.user_id || ""; // From ProjectDetails API response
-      const property_id = propertyDetails?._id || ""; // From ProjectDetails API response
-      const property_owner_id = sessionStorage.getItem("accessToken") || ""; // From sessionStorage
-
+      const tour_schedule_id = propertyDetails?.id || "";
+      
       // Format date
       const formattedDate = selectedDate.toISOString().split("T")[0];
       const monthName = selectedDate.toLocaleString("default", {
         month: "short",
       });
       const day = selectedDate.getDate();
-      const year = selectedDate.getFullYear().toString().slice(-2); // Last two digits of the year
+      const year = selectedDate.getFullYear().toString().slice(-2);
 
       // Update the label with the new format
       const scheduledLabel = `Scheduled ${day} ${monthName} ${year}`;
@@ -84,18 +82,14 @@ const ReScheduleModal = ({
 
       // Prepare form data
       const formData = new FormData();
-      formData.append("user_id", user_id);
-      formData.append("property_owner_id", property_owner_id);
-      formData.append("property_id", property_id);
+      formData.append("tour_schedule_id", tour_schedule_id);
       formData.append("schedule_date", formattedDate);
       formData.append("timeslot", selectedHour);
       formData.append("time_unit", isAM ? "AM" : "PM");
-      formData.append("channel_name", channel_name);
-      formData.append("tour_type", "Property");
 
       // API Call
       const response = await fetch(
-        `${process.env.REACT_APP_API_URL}/cust_api/add_virtual_tour_schedule`,
+        `${process.env.REACT_APP_API_URL}/cust_api/reschedule_virtual_tour`,
         {
           method: "POST",
           body: formData,
@@ -121,12 +115,26 @@ const ReScheduleModal = ({
     }
   };
 
+  useEffect(() => {
+    if (setIsModalOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [setIsModalOpen]);
+
+  if (!propertyDetails) return null;
+
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 p-4">
+    <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-25 z-50 p-4">
       <div className="bg-white rounded-lg shadow-lg w-full max-w-md md:max-w-2xl">
         {/* Header */}
         <div className="flex justify-between items-center p-4 border-b">
-          <h2 className="text-lg font-semibold">Get Schedule</h2>
+          <h2 className="text-lg font-semibold">Re-Schedule</h2>
           <button
             aria-label="Close"
             onClick={handleClose}
@@ -190,11 +198,10 @@ const ReScheduleModal = ({
                   return (
                     <button
                       key={day}
-                      className={`h-8 w-8 flex items-center justify-center text-sm rounded-full transition-colors ${
-                        isSelected
+                      className={`h-8 w-8 flex items-center justify-center text-sm rounded-full transition-colors ${isSelected
                           ? "bg-purple-600 text-white"
                           : "hover:bg-gray-200"
-                      }`}
+                        }`}
                       onClick={() => handleDateClick(day + 1)}
                     >
                       {day + 1}
@@ -224,21 +231,19 @@ const ReScheduleModal = ({
                 <div className="flex flex-col rounded-md overflow-hidden">
                   <button
                     onClick={() => setIsAM(true)}
-                    className={`px-4 py-1 text-sm transition-colors ${
-                      isAM
+                    className={`px-4 py-1 text-sm transition-colors ${isAM
                         ? "bg-purple-100 text-purple-600"
                         : "text-gray-600 bg-white"
-                    }`}
+                      }`}
                   >
                     AM
                   </button>
                   <button
                     onClick={() => setIsAM(false)}
-                    className={`px-4 py-1 text-sm transition-colors ${
-                      !isAM
+                    className={`px-4 py-1 text-sm transition-colors ${!isAM
                         ? "bg-purple-100 text-purple-600"
                         : "text-gray-600 bg-white"
-                    }`}
+                      }`}
                   >
                     PM
                   </button>
@@ -263,11 +268,10 @@ const ReScheduleModal = ({
                   return (
                     <button
                       key={i + 1}
-                      className={`absolute w-10 h-10 flex items-center justify-center rounded-full text-sm transition-colors ${
-                        selectedHour === i + 1
+                      className={`absolute w-10 h-10 flex items-center justify-center rounded-full text-sm transition-colors ${selectedHour === i + 1
                           ? "bg-purple-600 text-white"
                           : "hover:bg-gray-200"
-                      }`}
+                        }`}
                       style={{ transform: `translate(${x}px, ${y}px)` }}
                       onClick={() => handleHourClick(i + 1)}
                     >
@@ -290,11 +294,11 @@ const ReScheduleModal = ({
 
           {/* Schedule Button */}
           <div className="flex justify-center mt-6">
-          <button
+            <button
               onClick={handleSchedule}
               className="bg-purple-600 text-white py-2 px-6 rounded-md hover:bg-purple-700 transition-colors max-w-xs"
             >
-              Get Schedule
+              Re-Schedule
             </button>
           </div>
         </div>

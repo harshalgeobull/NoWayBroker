@@ -55,12 +55,16 @@ const HorizontalNav = () => {
   useEffect(() => {
     if (isDropdownOpen) {
       const timer = setTimeout(() => {
-        setIsDropdownOpen(false); 
+        setIsDropdownOpen(false);
       }, 3000); // 3000ms = 3 seconds
 
       return () => clearTimeout(timer);
     }
-  }, [isDropdownOpen]); 
+  }, [isDropdownOpen]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
 
   return (
@@ -117,7 +121,7 @@ const HorizontalNav = () => {
             </div>
           </div>
         )}
-        
+
         {/* Show tab links only if NOT on dashboard/search pages */}
         {
           !["/searchdashboard", "/property", "/advisordashboard", "/featuredDashboard"].includes(location.pathname) && (

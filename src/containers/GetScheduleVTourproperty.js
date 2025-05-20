@@ -47,7 +47,7 @@ const GetScheduleVTourproperty = ({
   };
 
   const handleClose = () => {
-    setIsModalOpen(false); // Close the modal without navigating
+    setIsModalOpen(false); 
   };
 
   const handleSchedule = async () => {

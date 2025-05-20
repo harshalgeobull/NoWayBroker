@@ -7,7 +7,7 @@ import { User } from "@phosphor-icons/react";
 import { IoCloseCircleOutline } from "react-icons/io5";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import GetScheduleModal from "../containers/GetScheduleModal";
+import ReScheduleModal from "../containers/ReScheduleModal";
 import { Link } from "react-router-dom";
 
 const MyVirtualTour = () => {
@@ -33,9 +33,9 @@ const MyVirtualTour = () => {
 
       // Conditional formData field based on activeTab
       if (activeTab === "sent") {
-        formData.append("property_owner_id", user_id);
-      } else if (activeTab === "received") {
         formData.append("user_id", user_id);
+      } else if (activeTab === "received") {
+        formData.append("property_owner_id", user_id);
       }
 
       formData.append("page", currentPage);
@@ -49,7 +49,7 @@ const MyVirtualTour = () => {
         const mappedAppointments = response.data.data.map((item) => {
           // Use the correct user info depending on the tab
           const userInfo =
-            activeTab === "sent" ? item.user_details : item.property_owner_details;
+            activeTab === "sent" ? item.property_owner_details : item.user_details;
 
           let status = item.status || "Pending";
           let borderColor = {
@@ -63,6 +63,7 @@ const MyVirtualTour = () => {
             id: item._id,
             user_id: item.user_id,
             property_id: item.property_id,
+            tour_type: item.tour_type,
             property_owner_id: item.property_owner_id,
             name: userInfo?.full_name || "N/A",
             role: userInfo?.user_type || "N/A",
@@ -127,7 +128,7 @@ const MyVirtualTour = () => {
   const handleSend = async () => {
     try {
       const formData = new FormData();
-      formData.append("property_owner_id", user_id);
+      formData.append("user_id", user_id);
 
       const send_res = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
@@ -147,7 +148,7 @@ const MyVirtualTour = () => {
   const handleReceive = async () => {
     try {
       const formData = new FormData();
-      formData.append("user_id", user_id);
+      formData.append("property_owner_id", user_id);
 
       const recive_res = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
@@ -198,6 +199,7 @@ const MyVirtualTour = () => {
     setSelectedAppointment(appointment);
     setShowModal(true);
   };
+
 
   const filteredSentAppointments = appointments.filter((appointment) =>
     activeFilter === "all"
@@ -329,7 +331,10 @@ const MyVirtualTour = () => {
 
                         <Link
                           to={{
-                            pathname: `/propertydetails/${appointment.property_id}`,
+                            pathname:
+                              appointment.tour_type === "Property"
+                                ? `/propertydetails/${appointment.property_id}`
+                                : `/projectdetail/${appointment.property_id}`,
                             state: { propertyId: appointment.property_id },
                           }}
                         >
@@ -487,13 +492,15 @@ const MyVirtualTour = () => {
                       </button>
                     </div>
                   )}
-                  {showModal && (
-                    <GetScheduleModal
-                      appointment={selectedAppointment}
+                  {showModal && selectedAppointment && (
+                    <ReScheduleModal
+                      setScheduledDateLabel={() => { }}
                       onClose={() => setShowModal(false)}
-                      activeTab={activeTab}
+                      propertyDetails={selectedAppointment}
+                      setIsModalOpen={setShowModal}
                     />
                   )}
+
                 </div>
               ))}
             </div>
@@ -581,7 +588,10 @@ const MyVirtualTour = () => {
                       <div className="relative w-32 h-24">
                         <Link
                           to={{
-                            pathname: `/propertydetails/${appointment.property_id}`,
+                            pathname:
+                              appointment.tour_type === "Property"
+                                ? `/propertydetails/${appointment.property_id}`
+                                : `/projectdetail/${appointment.property_id}`,
                             state: { propertyId: appointment.property_id },
                           }}
                         >
@@ -693,13 +703,13 @@ const MyVirtualTour = () => {
                         >
                           Reschedule Appointment
                         </button> */}
-                        {showModal && (
+                        {/* {showModal && (
                           <GetScheduleModal
                             appointment={selectedAppointment}
                             onClose={() => setShowModal(false)}
                             activeTab={activeTab}
                           />
-                        )}
+                        )} */}
                       </>
                     ) : (
                       <>
@@ -723,13 +733,13 @@ const MyVirtualTour = () => {
                             </button> */}
                           </div>
                         )}
-                        {showModal && (
-                          <GetScheduleModal
+                        {/* {showModal && (
+                          <ReScheduleModal
                             appointment={selectedAppointment}
                             onClose={() => setShowModal(false)}
                             activeTab={activeTab}
                           />
-                        )}
+                        )} */}
                       </>
                     )}
                   </div>

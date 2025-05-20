@@ -1,7 +1,56 @@
 import { Link } from "react-router-dom";
-import React from "react";
+import axios from "axios";
+import React, { useEffect, useState } from "react";
+
 
 const Adviser = () => {
+
+  const [propertyCounts, setPropertyCounts] = useState({
+    Owner: 0,
+    Broker: 0,
+    Developer: 0,
+  });
+  const [ownerPropertyCount, setOwnerPropertyCount] = useState(0);
+  const [agentPropertyCount, setAgentPropertyCount] = useState(0);
+  const [builderPropertyCount, setBuilderPropertyCount] = useState(0);
+  const [rawCounts, setRawCounts] = useState({ owner: 0, agent: 0, builder: 0 });
+
+ useEffect(() => {
+  const fetchCounts = async () => {
+    try {
+      const response = await axios.get("http://13.127.244.70:4444/cust_api/get_user_property_count");
+      if (response.data.status) {
+        const { owner_property_count, agent_property_count, builder_property_count } = response.data;
+
+        animateCount(owner_property_count, setOwnerPropertyCount);
+        animateCount(agent_property_count, setAgentPropertyCount);
+        animateCount(builder_property_count, setBuilderPropertyCount);
+      }
+    } catch (error) {
+      console.error("Error fetching property counts:", error);
+    }
+  };
+
+  fetchCounts();
+}, []);
+
+  const animateCount = (target, setFn) => {
+    let count = 0;
+    const maxDisplay = target > 50 ? 50 : target;
+
+    const interval = setInterval(() => {
+      count++;
+      if (count >= maxDisplay) {
+        clearInterval(interval);
+        setFn(target > 50 ? "50+" : target);
+      } else {
+        setFn(count);
+      }
+    }, 50);
+  };
+
+
+
   return (
     <div className="bg-white py-6">
       <div className="max-w-9xl mx-auto px-10">
@@ -45,7 +94,7 @@ const Adviser = () => {
             </div>
             <div className="ml-4 w-1/2">
               <h3 className="text-3xl font-semibold text-purple-800 mb-2">
-                15456
+                {ownerPropertyCount}
               </h3>
               <p className="text-md text-gray-600 font-bold">
                 Owner Properties
@@ -91,7 +140,7 @@ const Adviser = () => {
             </div>
             <div className="ml-4 w-1/2">
               <h3 className="text-3xl font-semibold text-purple-800 mb-2">
-                548
+                {agentPropertyCount}
               </h3>
               <p className="text-md text-gray-600 font-bold">
                 Agent Properties
@@ -137,7 +186,7 @@ const Adviser = () => {
             </div>
             <div className="ml-4 w-1/2">
               <h3 className="text-3xl font-semibold text-purple-800 mb-2">
-                39902
+                {builderPropertyCount}
               </h3>
               <p className="text-md text-gray-600 font-bold">Developers</p>
               <p className="text-lg text-purple-600 flex items-center">

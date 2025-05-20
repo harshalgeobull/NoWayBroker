@@ -20,6 +20,7 @@ import GetScheduleModal from "../containers/GetScheduleModal";
 import { HiOutlineArrowRight } from "react-icons/hi"; // thinner arrow
 import ShareModal from "../containers/ShareModal";
 import ContactDetails from "../containers/ContactDetails";
+import { Link } from "react-router-dom";
 
 const ProjectDetail = () => {
   // const [showAllImages, setShowAllImages] = useState(false);
@@ -57,6 +58,7 @@ const ProjectDetail = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [projectId]);
+  
   // Fetch Project Data
   useEffect(() => {
     const fetchProjectDetails = async () => {
@@ -1023,6 +1025,13 @@ const ProjectDetail = () => {
             <div>
               <h3 className="text-xl font-semibold mb-5">Contact Details</h3>
               <div className="flex items-center space-x-6 mb-6 border-b-2 border-black pb-3">
+                <Link
+                    to={`/projectbuilder/${userDetails?._id}`}
+                    onClick={() =>
+                      window.scrollTo({ top: 0, behavior: "smooth" })
+                    }
+                    className="shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline"
+                  >
                 <img
                   src={
                     userDetails.profile_image
@@ -1032,6 +1041,7 @@ const ProjectDetail = () => {
                   alt="Agent"
                   className="w-16 h-16 rounded-full object-contain"
                 />
+                </Link>
                 <div className="flex flex-col items-center">
                   <span className="text-lg font-semibold">
                     {userDetails.full_name}
@@ -1132,7 +1142,7 @@ const ProjectDetail = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-5 mt-4 md:mt-0">
+          <div className="flex items-center gap-3 mt-4 md:mt-0">
             <button
               className="bg-white text-purple-700 border-2 border-purple-700 py-2 px-4 sm:px-6 text-sm rounded-lg"
               onClick={handleViewAll}
@@ -1148,7 +1158,7 @@ const ProjectDetail = () => {
             </button>
 
             <button
-              className="bg-white text-gray-700 rounded-full text-lg sm:text-2xl font-semibold p-2 shadow-md hover:shadow-lg"
+              className="bg-white text-gray-700 rounded-full text-lg sm:text-2xl font-semibold p-2 shadow-md hover:shadow-lg "
               onClick={() => sliderRef.current.slickNext()}
             >
               <GoArrowRight className="text-black text-3xl" />

@@ -103,96 +103,96 @@ const Routes = () => {
         {/* Protected Routes (Require Access Token) */}
         {/* {accessToken ? (
           <> */}
-            <Route exact path="/profile" component={Profile} />
-            <Route exact path="/dashboard" component={Dashboard} />
-            <Route exact path="/add_new_property" component={AddNewProperty} />
-            <Route path="/edit_property/:_id" component={EditProperty} />
-            <Route exact path="/add_new_project" component={AddNewProject} />
-            <Route path="/Editproject/:_id" component={Editproject} />
-            <Route exact path="/add_new_offer" component={AddNewOffer} />
-            <Route exact path="/get-shedule" component={GetScheduleModal} />
-            <Route exact path="/get-shedule-property" component={GetScheduleVTourproperty} />
-            <Route path="/post-property" component={PostProperty} />
-            <Route path="/ContactDetails" component={ContactDetails} />
-          {/* </>
+        <Route exact path="/profile" component={Profile} />
+        <Route exact path="/dashboard" component={Dashboard} />
+        <Route exact path="/add_new_property" component={AddNewProperty} />
+        <Route path="/edit_property/:_id" component={EditProperty} />
+        <Route exact path="/add_new_project" component={AddNewProject} />
+        <Route path="/Editproject/:_id" component={Editproject} />
+        <Route exact path="/add_new_offer" component={AddNewOffer} />
+        <Route exact path="/get-shedule" component={GetScheduleModal} />
+        <Route exact path="/get-shedule-property" component={GetScheduleVTourproperty} />
+        <Route path="/post-property" component={PostProperty} />
+        <Route path="/ContactDetails" component={ContactDetails} />
+        {/* </>
         ) : null} */}
 
 
-      <Route path="/mytour" component={MyTour} />
-      <Route path="/ShareModal" component={ShareModal} />
-      <Route path="/allschedules" component={AllScheduled} />
-      <Route path="/property" component={PropertyDashboard} />
-      <Route path="/allproperties" component={AllProperty} />
-      <Route path="/recommendedpropertiesDashboard" component={RecommendedPropertiesDashboard} />
-      <Route path="/featuredDashboard" component={FeaturedDashboard} />
-      <Route path="/advisordashboard" component={AdvisorDashboard} />
-      <Route path="/searchdashboard" component={SearchDashboard} />
-      <Route path="/projectdetail/:projectId" component={ProjectDetail} />
+        <Route path="/mytour" component={MyTour} />
+        <Route path="/ShareModal" component={ShareModal} />
+        <Route path="/allschedules" component={AllScheduled} />
+        <Route path="/property" component={PropertyDashboard} />
+        <Route path="/allproperties" component={AllProperty} />
+        <Route path="/recommendedpropertiesDashboard" component={RecommendedPropertiesDashboard} />
+        <Route path="/featuredDashboard" component={FeaturedDashboard} />
+        <Route path="/advisordashboard" component={AdvisorDashboard} />
+        <Route path="/searchdashboard" component={SearchDashboard} />
+        <Route path="/projectdetail/:projectId" component={ProjectDetail} />
 
-      <Route exact path="/login1" component={Login1} />
-      <Route exact path="/signup1" component={SignUp1} />
-      <Route exact path="/otp" component={OtpVerification} />
-      <Route exact path="/all-offers" component={AllOffers} />
-      <Route path="/about-us" component={AboutUs} />
-      <Route path="/privacy-policy" component={Privacy} />
-      <Route path="/terms-conditions" component={Terms} />
-      <Route path="/faq" component={FAQ} />
-      <Route path="/cookies-policy" component={CookiePolicy} />
-      <Route path="/contact-us" component={ContactUS} />
-      <Route path="/offer-not-approved" component={OfferNotApprovedModal} />
-      <Route path="/add-not-approved" component={AdsNotApprovedModal} />
-      <Route path="/app-download" component={AppDownloadPopup} />
-
-
+        <Route exact path="/login1" component={Login1} />
+        <Route exact path="/signup1" component={SignUp1} />
+        <Route exact path="/otp" component={OtpVerification} />
+        <Route exact path="/all-offers" component={AllOffers} />
+        <Route path="/about-us" component={AboutUs} />
+        <Route path="/privacy-policy" component={Privacy} />
+        <Route path="/terms-conditions" component={Terms} />
+        <Route path="/faq" component={FAQ} />
+        <Route path="/cookies-policy" component={CookiePolicy} />
+        <Route path="/contact-us" component={ContactUS} />
+        <Route path="/offer-not-approved" component={OfferNotApprovedModal} />
+        <Route path="/add-not-approved" component={AdsNotApprovedModal} />
+        <Route path="/app-download" component={AppDownloadPopup} />
 
 
 
 
 
 
-      <Route path="/vaibhav" component={Vaibhav} />
-      <Route path="/alldeveloper" component={AllDeveloper} />
-      <Route path="/offer/:id" component={Offer} />
-      {/* <Route path="/details" component={Detail} /> */}
-      <Route path="/propertydetails/:_id" component={Detail} />
-      <Route path="/savedsearch" component={SavedSearch} />
-      <Route path="/postedproperties" component={PostedProperties} />
-      <Route path="/changepassword" component={ChangePassword} />
-      <Route path="/download" component={Download} />
-      <Route path="/citywiseproperties" component={City_Wise} />
 
-      <Route
-        path="/spotlitedetails/:developerId/:userId"
-        component={SpotliteDetail}
-      />
-      <Route path="/pdetails/:_id" component={PDetails} />
-      <Route path="/offerproperties" component={OfferProperties} />
-      <Route path="/addoffer" component={AddOffer} />
-      <Route path="/plan" component={PlanPurchase} />
-      {/* <Route path="/propertysearch" component={PropertySearch} /> */}
 
-      <Route path="/search/:cityName/:category" component={SearchResults} />
-      {/* <Route path="/editproperty/:_id" component={EditProperty} /> */}
-      <Route path="/amenity" component={Amenities} />
-      <Route path="/updatedeveloper" component={UpdateDeveloper} />
-      <Route path="/add-developer" component={AddDeveloper} />
-      <Route path="/upcomingproject" component={UpcomingProject} />
-      <Route path="/add-upcoming-project" component={AddUpcomingProject} />
-      <Route path="/faq" component={Faq} />
-      <Route path="/inquirieslist" component={InquiriesList} />
-      <Route path="/inquiriesdetail/:_id" component={InquiryDetail} />
-      <Route path="/plan-history" component={PlanHistory} />
-      <Route path="/contactedproperties" component={ContactedProperties} />
-      <Route path="/bhkproperties" component={BhkProperties} />
+        <Route path="/vaibhav" component={Vaibhav} />
+        <Route path="/alldeveloper" component={AllDeveloper} />
+        <Route path="/offer/:id" component={Offer} />
+        {/* <Route path="/details" component={Detail} /> */}
+        <Route path="/propertydetails/:_id" component={Detail} />
+        <Route path="/savedsearch" component={SavedSearch} />
+        <Route path="/postedproperties" component={PostedProperties} />
+        <Route path="/changepassword" component={ChangePassword} />
+        <Route path="/download" component={Download} />
+        <Route path="/citywiseproperties" component={City_Wise} />
 
-      <Route path="/agentdetail" component={AgentDetail} />
-      <Route path="/projectbuilder" component={ProjectBuilder} />
+        <Route
+          path="/spotlitedetails/:developerId/:userId"
+          component={SpotliteDetail}
+        />
+        <Route path="/pdetails/:_id" component={PDetails} />
+        <Route path="/offerproperties" component={OfferProperties} />
+        <Route path="/addoffer" component={AddOffer} />
+        <Route path="/plan" component={PlanPurchase} />
+        {/* <Route path="/propertysearch" component={PropertySearch} /> */}
 
-      <Route path="/projectdetail/:id" component={ProjectDetail} />
-      <Route path="/agentdetail" component={AgentDetail} />
-      <Route path="/projectlist" component={ProjectList} />
-      <Route component={NotFound} />
-    </Switch >
+        <Route path="/search/:cityName/:category" component={SearchResults} />
+        {/* <Route path="/editproperty/:_id" component={EditProperty} /> */}
+        <Route path="/amenity" component={Amenities} />
+        <Route path="/updatedeveloper" component={UpdateDeveloper} />
+        <Route path="/add-developer" component={AddDeveloper} />
+        <Route path="/upcomingproject" component={UpcomingProject} />
+        <Route path="/add-upcoming-project" component={AddUpcomingProject} />
+        <Route path="/faq" component={Faq} />
+        <Route path="/inquirieslist" component={InquiriesList} />
+        <Route path="/inquiriesdetail/:_id" component={InquiryDetail} />
+        <Route path="/plan-history" component={PlanHistory} />
+        <Route path="/contactedproperties" component={ContactedProperties} />
+        <Route path="/bhkproperties" component={BhkProperties} />
+
+        <Route path="/agentdetail/:id" component={AgentDetail} />
+        <Route path="/projectbuilder/:id" component={ProjectBuilder} />
+
+        <Route path="/projectdetail/:id" component={ProjectDetail} />
+        {/* <Route path="/agentdetail" component={AgentDetail} /> */}
+        <Route path="/projectlist" component={ProjectList} />
+        <Route component={NotFound} />
+      </Switch >
     </>
   );
 };
