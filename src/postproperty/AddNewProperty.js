@@ -218,9 +218,11 @@ const AddNewProperty = () => {
   useEffect(() => {
     const fetchAmenities = async () => {
       try {
+        
         const response = await axios.post(
-          "http://13.127.244.70:4444/cust_api/get_amenities"
+          `${process.env.REACT_APP_API_URL}/cust_api/get_amenities`
         );
+
         if (response.data.status === 1) {
           setAmenitiesList(response.data.data);
         } else {
@@ -571,7 +573,7 @@ const AddNewProperty = () => {
     } catch (error) {
       console.error("Error posting property:", error);
       toast.error("Failed to post property.");
-        history.push({
+      history.push({
         pathname: "/dashboard",
         state: { page: "myProperties" },
       });

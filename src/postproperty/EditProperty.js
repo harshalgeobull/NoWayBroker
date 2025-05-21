@@ -212,8 +212,9 @@ const EditProperty = () => {
     const fetchAmenities = async () => {
       try {
         const response = await axios.post(
-          "http://13.127.244.70:4444/cust_api/get_amenities"
+          `${process.env.REACT_APP_API_URL}/cust_api/get_amenities`
         );
+
         if (response.data.status === 1) {
           setAmenitiesList(response.data.data);
         } else {
@@ -303,10 +304,13 @@ const EditProperty = () => {
         const formData = new FormData();
         formData.append("property_image_id", imageToDelete._id);
 
-        const response = await fetch("http://13.127.244.70:4444/cust_api/remove_property_image", {
-          method: "delete",
-          body: formData,
-        });
+        const response = await fetch(
+          `${process.env.REACT_APP_API_URL}/cust_api/remove_property_image`,
+          {
+            method: "delete",
+            body: formData,
+          }
+        );
 
         const result = await response.json();
         if (response.ok && result.status === 1) {
@@ -419,7 +423,7 @@ const EditProperty = () => {
 
       try {
         const response = await axios.post(
-          "http://13.127.244.70:4444/cust_api/get_property_details",
+          `${process.env.REACT_APP_API_URL}/cust_api/get_property_details`,
           { property_id: _id }
         );
 
@@ -611,11 +615,9 @@ const EditProperty = () => {
 
       // Send request
       const res = await axios.post(
-        "http://13.127.244.70:4444/cust_api/edit_property",
+        `${process.env.REACT_APP_API_URL}/cust_api/edit_property`,
         form
       );
-
-
 
       // Upload images
       let imagesSuccess = 0;
@@ -663,7 +665,7 @@ const EditProperty = () => {
       }
     } catch (err) {
       toast.error("Something went wrong while editing property.");
-        history.push({
+      history.push({
         pathname: "/dashboard",
         state: { page: "myProperties" },
       });

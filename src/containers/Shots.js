@@ -1,65 +1,114 @@
 import React, { useEffect, useState } from "react";
 import { useRef } from "react";
-import Slider from "react-slick";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-
-
+import { useHistory } from "react-router-dom";
 import { GoArrowLeft } from "react-icons/go";
 import { GoArrowRight } from "react-icons/go";
+
 
 const Shots = () => {
   const sliderRef = useRef(null);
   const [currentShareUrl, setCurrentShareUrl] = useState("");
+  const [videos, setVideos] = useState([]);
+  const accesstoken = sessionStorage.getItem("accessToken")
+  const history = useHistory();
+
+  useEffect(() => {
+    fetch("http://crm.houzza.in/HouzzaShorts/api/trending_videos", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "accessToken",
+      },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.status === 1 && Array.isArray(data?.data)) {
+          setVideos(data.data);
+        }
+      })
+      .catch((error) => console.error("Error fetching videos:", error));
+  }, []);
+
+  // Slider settings
+  const [activeIndexes, setActiveIndexes] = useState({});
+  const BASE_URL = "http://13.127.244.70:4444";
 
   const settings = {
-    infinite: false,
-    speed: 500,
+    infinite: true,
     slidesToShow: 3,
     slidesToScroll: 1,
-    
-    autoplaySpeed: 3000,
+    autoplay: true,
+    autoplaySpeed: 2000,
     arrows: false,
+    cssEase: "linear",
     responsive: [
       {
-        breakpoint: 1024,
+        breakpoint: 300,
         settings: {
-          slidesToShow: 2,
-          slidesToScroll: 1,
-          infinite: false,
+          slidesToShow: 3,
+          slidesToScroll: 3,
+          infinite: true,
         },
       },
       {
-        breakpoint: 600,
+        breakpoint: 300,
         settings: {
-          slidesToShow: 1,
-          slidesToScroll: 1,
-          infinite: false,
+          slidesToShow: 3,
+          slidesToScroll: 3,
+          infinite: true,
         },
       },
     ],
   };
 
+
+  const getTimeAgo = (timestamp) => {
+    const now = new Date();
+    const updated = new Date(timestamp);
+    const diffInSeconds = Math.floor((now - updated) / 1000);
+
+    if (diffInSeconds < 60) return `${diffInSeconds} sec ago`;
+    const diffInMinutes = Math.floor(diffInSeconds / 60);
+    if (diffInMinutes < 60) return `${diffInMinutes} mins ago`;
+    const diffInHours = Math.floor(diffInMinutes / 60);
+    if (diffInHours < 24) return `${diffInHours} hrs ago`;
+    const diffInDays = Math.floor(diffInHours / 24);
+    return `${diffInDays} days ago`;
+  };
+
+  const handleClick = () => {
+    history.push("/download");
+  };
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+
   return (
     <div className="bg-white p-0">
       <div className="max-w-9xl mx-auto  lg:px-8">
-        {/* <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-3 mb-3 px-6">
-          <div className="flex flex-col sm:justify-items-end">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-3 mb-3 px-4">
+          <div className="flex flex-col">
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2 tracking-wide">
               Houzza Shots
             </h2>
             <p className="text-gray-500">Go from browsing to buying</p>
           </div>
 
-          <div className="flex items-end space-x-3 sm:space-x-5 mt-4 sm:mt-0 ml-20">
-           
-            <button className="bg-white text-purple-700 border-2 border-purple-700 py-2 px-4 sm:px-6 text-sm rounded-lg">
+          <div className="flex items-center space-x-3 sm:space-x-5 mt-4 sm:mt-0 ml-20">
+            <button
+              className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg"
+              onClick={handleClick}
+            >
               View All Shots
             </button>
 
-         
             <button
               className="bg-white text-gray-700 rounded-full text-lg sm:text-2xl font-semibold p-2 shadow-md hover:shadow-lg"
               onClick={() => sliderRef.current.slickPrev()}
@@ -68,206 +117,53 @@ const Shots = () => {
             </button>
 
             <button
-              className="bg-white text-gray-700 rounded-full text-lg sm:text-2xl font-semibold p-2 shadow-md hover:shadow-lg"
+              className="bg-white text-gray-700 rounded-full text-lg sm:text-2xl font-semibold p-2  shadow-md hover:shadow-lg "
               onClick={() => sliderRef.current.slickNext()}
             >
               <GoArrowRight className="text-black text-3xl" />
             </button>
           </div>
-        </div> */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-3 mb-3 px-4">
-            <div className="flex flex-col">
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2 tracking-wide">
-              Houzza Shots
-              </h2>
-              <p className="text-gray-500">Go from browsing to buying</p>
+        </div>
+
+        <Slider {...settings} className="slider-container" ref={sliderRef}>
+          {videos.map((item, index) => (
+            <div key={index} className="px-2"> {/* Don't use Link as direct child of Slider */}
+              <Link to="#">
+                <div className="bg-white rounded-3xl shadow-md relative overflow-hidden">
+                  <Link to="/download">
+                    <img
+                      src={`http://crm.houzza.in/HouzzaShorts/images/video_thumbnail/${item.video.thumbnail}`}
+                      alt={item.video.video_caption || "Video Thumbnail"}
+                      className="w-full h-[550px] object-cover"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = "/fallback-image.jpg";
+                      }}
+                    />
+                  </Link>
+                  {/* Bottom shadow overlay */}
+                  <div className="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-gray-950 via-transparent to-transparent rounded-b-3xl"></div>
+
+                  {/* Overlay Content */}
+                  <div className="absolute bottom-4 left-4 flex items-center text-white">
+                    <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white">
+                      <img
+                        src={`http://crm.houzza.in/HouzzaShorts/images/video_thumbnail/${item.video.thumbnail}`}
+                        alt={item.video.video_caption}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="ml-4">
+                      <p className="font-semibold text-xl mb-1">{item.video.city}</p>
+                      <p className="text-sm">{getTimeAgo(item.video.updated_at)}</p>
+                    </div>
+                  </div>
+                </div>
+              </Link>
             </div>
-
-            <div className="flex items-center space-x-3 sm:space-x-5 mt-4 sm:mt-0 ml-20">
-              <button className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg">
-              View All Shots
-              </button>
-
-              <button
-                className="bg-white text-gray-700 rounded-full text-lg sm:text-2xl font-semibold p-2 shadow-md hover:shadow-lg"
-                onClick={() => sliderRef.current.slickPrev()}
-              >
-                <GoArrowLeft className="text-black text-3xl" />
-              </button>
-
-              <button
-                className="bg-white text-gray-700 rounded-full text-lg sm:text-2xl font-semibold p-2  shadow-md hover:shadow-lg "
-                onClick={() => sliderRef.current.slickNext()}
-              >
-                <GoArrowRight className="text-black text-3xl" />
-              </button>
-            </div>
-          </div>
-
-        <Slider
-          {...settings}
-          className="slider-container space-x-2"
-          ref={sliderRef}
-        >
-          {/* Slider items with images from the public folder */}
-          <Link to="#" className="p-1">
-            <div className="bg-white rounded-3xl shadow-md mx-4 relative">
-              <img
-                src="/image/r6.jpg"
-                alt="Property 1"
-                className="w-full h-[550px] object-cover rounded-3xl mb-3"
-              />
-              {/* Lighter bottom shadow overlay */}
-              <div className="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-gray-950 via-transparent to-transparent rounded-b-3xl"></div>
-              {/* Content overlay */}
-              <div className="absolute bottom-4 left-4 flex items-center text-gray-800">
-                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white mb-0">
-                  <img
-                    src="/image/app.png"
-                    alt="Avatar"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="ml-4">
-                  <p className="text-white font-semibold text-xl mb-0">
-                    New York
-                  </p>
-                  <p className="text-white text-sm">30 mins</p>
-                </div>
-              </div>
-            </div>
-          </Link>
-
-          <Link to="#" className="p-1">
-            <div className="bg-white rounded-3xl shadow-md mx-4 relative">
-              <img
-                src="/image/farmhouse.jpg"
-                alt="Property 2"
-                className="w-full h-[550px] object-cover rounded-3xl mb-3"
-              />
-              <div className="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-gray-950 via-transparent to-transparent rounded-b-3xl"></div>
-              <div className="absolute bottom-4 left-4 flex items-center text-gray-800">
-                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white mb-0">
-                  <img
-                    src="/image/app.png"
-                    alt="Avatar"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="ml-4">
-                  <p className="text-white font-semibold text-xl mb-1">
-                    New York
-                  </p>
-                  <p className="text-white text-sm">30 mins</p>
-                </div>
-              </div>
-            </div>
-          </Link>
-
-          <Link to="#" className="p-1">
-            <div className="bg-white rounded-3xl shadow-md mx-4 relative">
-              <img
-                src="/image/upcoming1.jpg"
-                alt="Property 3"
-                className="w-full h-[550px] object-cover rounded-3xl mb-3"
-              />
-              <div className="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-gray-950 via-transparent to-transparent rounded-b-3xl"></div>
-              <div className="absolute bottom-4 left-4 flex items-center text-gray-800">
-                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white mb-0">
-                  <img
-                    src="/image/app.png"
-                    alt="Avatar"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="ml-4">
-                  <p className="text-white font-semibold text-xl mb-1">
-                    New York
-                  </p>
-                  <p className="text-white text-sm">30 mins</p>
-                </div>
-              </div>
-            </div>
-          </Link>
-
-          <Link to="#" className="p-1">
-            <div className="bg-white rounded-3xl shadow-md mx-4 relative">
-              <img
-                src="/image/mumbai.jpg"
-                alt="Property 4"
-                className="w-full h-[550px] object-cover rounded-3xl mb-3"
-              />
-              <div className="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-gray-950 via-transparent to-transparent rounded-b-3xl"></div>
-              <div className="absolute bottom-4 left-4 flex items-center text-gray-800">
-                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white mb-0">
-                  <img
-                    src="/image/app.png"
-                    alt="Avatar"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="ml-4">
-                  <p className="text-white font-semibold text-xl mb-1">
-                    Mumbai
-                  </p>
-                  <p className="text-white text-sm">45 mins</p>
-                </div>
-              </div>
-            </div>
-          </Link>
-
-          <Link to="#" className="p-1">
-            <div className="bg-white rounded-3xl shadow-md mx-4 relative">
-              <img
-                src="/image/residentalland.jpg"
-                alt="Property 1"
-                className="w-full h-[550px] object-cover rounded-3xl mb-3"
-              />
-              <div className="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-gray-950 via-transparent to-transparent rounded-b-3xl"></div>
-              <div className="absolute bottom-4 left-4 flex items-center text-gray-800">
-                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white mb-0">
-                  <img
-                    src="/image/app.png"
-                    alt="Avatar"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="ml-4">
-                  <p className="text-white font-semibold text-xl mb-1">
-                    San Francisco
-                  </p>
-                  <p className="text-white text-sm">25 mins</p>
-                </div>
-              </div>
-            </div>
-          </Link>
-
-          <Link to="#" className="p-1">
-            <div className="bg-white rounded-3xl shadow-md mx-4 relative">
-              <img
-                src="/image/hyderabad.jpg"
-                alt="Property 1"
-                className="w-full h-[550px] object-cover rounded-3xl mb-3"
-              />
-              <div className="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-gray-950 via-transparent to-transparent rounded-b-3xl"></div>
-              <div className="absolute bottom-4 left-4 flex items-center text-gray-800">
-                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white mb-0y">
-                  <img
-                    src="/image/app.png"
-                    alt="Avatar"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="ml-4">
-                  <p className="text-white font-semibold text-xl mb-1">
-                    Hyderabad
-                  </p>
-                  <p className="text-white text-sm">20 mins</p>
-                </div>
-              </div>
-            </div>
-          </Link>
+          ))}
         </Slider>
+
       </div>
     </div>
   );

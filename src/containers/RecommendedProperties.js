@@ -170,6 +170,7 @@ const RecommendedProperties = ({
     }
   };
 
+
   // Slider settings
   const [activeIndexes, setActiveIndexes] = useState({});
   const BASE_URL = "http://13.127.244.70:4444";
@@ -182,26 +183,25 @@ const RecommendedProperties = ({
     autoplaySpeed: 3000,
     arrows: false,
     cssEase: "linear",
+    centerMode: false,
+    centerPadding: "0px",
     responsive: [
       {
-        breakpoint: 300,
+        breakpoint: 1024,
         settings: {
-          slidesToShow: 3,
-          slidesToScroll: 3,
-          infinite: true,
+          slidesToShow:2,
+          slidesToScroll: 1,
         },
       },
       {
-        breakpoint: 300,
+        breakpoint: 768,
         settings: {
-          slidesToShow: 3,
-          slidesToScroll: 3,
-          infinite: true,
+          slidesToShow: 1,
+          slidesToScroll: 1,
         },
       },
     ],
   };
-
 
   const formatPrice = (price) => {
     if (!price) return "";
@@ -255,20 +255,23 @@ const RecommendedProperties = ({
           </div>
 
           <Slider {...settings} className="slider-container" ref={sliderRef}>
-            {properties.map((property) => {
-              // Format cover image
-              const coverImage = property.cover_image?.startsWith("http")
-                ? property.cover_image
-                : BASE_URL + property.cover_image;
+            {properties.slice(0, 3).map((property) => {
+              function getValidImageUrl(img) {
+                if (typeof img !== "string") return null;
+                if (img.trim() === "") return null;
+                return img.startsWith("http") ? img : BASE_URL + img;
+              }
 
-              // Format additional property images
-              const additionalImages =
-                property.property_images?.map((img) =>
-                  img.startsWith("http") ? img : BASE_URL + img
-                ) || [];
+              const coverImage = getValidImageUrl(property.cover_image);
 
-              // Combine all images into one array
-              const allImages = [coverImage, ...additionalImages];
+              const additionalImages = (property.property_images || [])
+                .map((imgObj) => getValidImageUrl(imgObj?.image))
+                .filter(Boolean);
+
+              const allImages = [
+                ...(coverImage ? [coverImage] : []),
+                ...additionalImages,
+              ];
 
               return (
                 <div key={property._id} className="p-4 box-border">
@@ -281,7 +284,6 @@ const RecommendedProperties = ({
                           className="block"
                         >
                           <Slider
-                            key={`${property._id}-${activeIndexes[property._id] || 0}`}
                             dots
                             infinite
                             speed={500}
@@ -291,10 +293,7 @@ const RecommendedProperties = ({
                             autoplay
                             autoplaySpeed={2000}
                             beforeChange={(current, next) =>
-                              setActiveIndexes((prev) => ({
-                                ...prev,
-                                [property._id]: next,
-                              }))
+                              setActiveIndexes((prev) => ({ ...prev, [property._id]: next }))
                             }
                             initialSlide={activeIndexes[property._id] || 0}
                             customPaging={(i) => {
@@ -325,21 +324,22 @@ const RecommendedProperties = ({
                                   width: "100%",
                                 }}
                               >
-                                {dots.slice(0, allImages.length)}
+                                {dots}
                               </div>
                             )}
                             className="rounded-t-2xl"
                           >
-                            {allImages.map((imgUrl, index) => (
-                              <div key={`image-${index}`}>
+                            {allImages.map((imgUrl, idx) => (
+                              <div key={`${property._id}-${idx}`}>
                                 <img
                                   src={imgUrl}
-                                  alt={`Property ${index + 1}`}
+                                  alt="Property"
                                   className="w-full h-48 object-cover rounded-t-2xl"
                                 />
                               </div>
                             ))}
                           </Slider>
+
                         </Link>
 
                         {/* Days on Houzza */}

@@ -130,7 +130,7 @@ const AddNewProject = () => {
     const fetchAmenities = async () => {
       try {
         const response = await axios.post(
-          "http://13.127.244.70:4444/cust_api/get_amenities"
+          `${process.env.REACT_APP_API_URL}/cust_api/get_amenities`
         );
         if (response.data.status === 1) {
           setAmenitiesList(response.data.data);
@@ -507,7 +507,7 @@ const AddNewProject = () => {
 
       // 9. Redirect to dashboard
       toast.success("Project Data Uploaded successfully.")
-         history.push({
+      history.push({
         pathname: "/dashboard",
         state: { page: "myProject" },
       });

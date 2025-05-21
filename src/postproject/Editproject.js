@@ -139,7 +139,7 @@ const Editproject = () => {
     const fetchAmenities = async () => {
       try {
         const response = await axios.post(
-          "http://13.127.244.70:4444/cust_api/get_amenities"
+          `${process.env.REACT_APP_API_URL}/cust_api/get_amenities`
         );
         if (response.data.status === 1) {
           setAmenitiesList(response.data.data);
@@ -195,8 +195,8 @@ const Editproject = () => {
         const form = new FormData();
         form.append("project_image_id", imageToDelete._id);
 
-        const res = await fetch("http://13.127.244.70:4444/cust_api/remove_project_image", {
-          method: "delete",
+        const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/remove_project_image`, {
+          method: "DELETE",
           body: form,
         });
 
@@ -587,7 +587,7 @@ const Editproject = () => {
       });
 
       const res = await axios.post(
-        "http://13.127.244.70:4444/cust_api/edit_project",
+        `${process.env.REACT_APP_API_URL}/cust_api/edit_project`,
         form
       );
 
@@ -609,10 +609,13 @@ const Editproject = () => {
           });
 
           try {
-            const imageRes = await fetch("http://13.127.244.70:4444/cust_api/add_project_images", {
-              method: "POST",
-              body: imageFormData,
-            });
+            const imageRes = await fetch(
+              `${process.env.REACT_APP_API_URL}/cust_api/add_project_images`,
+              {
+                method: "POST",
+                body: imageFormData,
+              }
+            );
 
             const imageData = await imageRes.json();
 

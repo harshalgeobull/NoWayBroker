@@ -183,7 +183,7 @@ const MyLeads = () => {
                   <img
                     src={
                       lead?.image
-                        ? `http://13.127.244.70:4444/media/${lead.image}`
+                        ? `${process.env.REACT_APP_API_URL}/media/${lead.image}`
                         : "https://via.placeholder.com/400x300?text=No+Image"
                     }
                     alt={lead?.title || "Image"}

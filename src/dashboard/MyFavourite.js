@@ -5,7 +5,7 @@ import axios from "axios";
 import ShareModal from "../containers/ShareModal";
 import { Link } from "react-router-dom";
 import { User } from "@phosphor-icons/react";
-
+import Slider from "react-slick";
 
 const MyFavourite = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -107,8 +107,6 @@ const MyFavourite = () => {
     }
   };
 
-
-
   const openShareModal1 = (url, propertyId) => {
     setCurrentShareUrl(url);
     setActiveShareId(propertyId);
@@ -118,6 +116,17 @@ const MyFavourite = () => {
   const handleCloseShareModal = () => {
     setIsShareModalOpen(false);
     setActiveShareId(null);
+  };
+
+  const [activeIndexes, setActiveIndexes] = useState({});
+  const BASE_URL = "http://13.127.244.70:4444";
+  const imageSliderSettings = {
+    dots: true,
+    infinite: true,
+    speed: 500,
+    slidesToShow: 1,
+    slidesToScroll: 1,
+    arrows: true,
   };
 
   return (
@@ -136,34 +145,90 @@ const MyFavourite = () => {
           return (
             <div key={property._id} className="bg-white rounded-2xl shadow-md overflow-hidden border relative">
               <div className="relative">
-                <Link to={`/propertydetails/${property._id}`}>
-                  <img
-                    src={
-                      currentImage?.startsWith("http")
-                        ? currentImage
-                        : `${process.env.REACT_APP_API_URL}${currentImage}`
-                    }
-                    alt={property.property_name}
-                    className="w-full h-64 object-cover"
-                  />
-                </Link>
-                <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-1">
-                  {propertyImages.map((_, index) => (
-                    <span
-                      key={index}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setImageIndexes((prev) => ({
-                          ...prev,
-                          [property._id]: index,
-                        }));
+                <Link to={`/propertydetails/${property._id}`} className="block rounded-lg overflow-hidden border-2 bg-white no-underline hover:no-underline">
+                  {1 + (property?.property_images?.length || 0) > 1 ? (
+                    <Slider
+                      dots
+                      infinite
+                      speed={500}
+                      slidesToShow={1}
+                      slidesToScroll={1}
+                      arrows
+                      autoplay
+                      autoplaySpeed={2000}
+                      beforeChange={(current, next) =>
+                        setActiveIndexes((prev) => ({ ...prev, [property._id]: next }))
+                      }
+                      initialSlide={activeIndexes[property._id] || 0}
+                      customPaging={(i) => {
+                        const activeSlide = activeIndexes[property._id] || 0;
+                        const totalImages = 1 + (property?.property_images?.length || 0);
+                        const isActive = i === activeSlide % totalImages;
+                        return (
+                          <div
+                            style={{
+                              width: "10px",
+                              height: "10px",
+                              borderRadius: "50%",
+                              background: isActive ? "#fff" : "#888",
+                              margin: "0 5px",
+                              cursor: "pointer",
+                            }}
+                          />
+                        );
                       }}
-                      className={`w-2 h-2 rounded-full cursor-pointer ${index === currentIndex ? "bg-white" : "bg-gray-400"
-                        }`}
-                    ></span>
-                  ))}
-                </div>
+                      appendDots={(dots) => {
+                        const totalImages = 1 + (property?.property_images?.length || 0);
+                        const visibleDots = dots.slice(0, totalImages);
+                        return (
+                          <div
+                            style={{
+                              position: "absolute",
+                              bottom: "10px",
+                              left: "50%",
+                              transform: "translateX(-50%)",
+                              display: "flex",
+                              justifyContent: "center",
+                              width: "100%",
+                            }}
+                          >
+                            {visibleDots}
+                          </div>
+                        );
+                      }}
+                      className="rounded-t-2xl"
+                    >
+                      {/* First slide: cover image */}
+                      <div key={`cover-${property._id}`}>
+                        <img
+                          src={property.cover_image}
+                          alt="Cover"
+                          className="w-full h-48 object-cover rounded-t-2xl"
+                        />
+                      </div>
 
+                      {/* Other property images */}
+                      {(property?.property_images || []).map((imgObj) => (
+                        <div key={imgObj._id}>
+                          <img
+                            src={imgObj.image}
+                            alt="Property"
+                            className="w-full h-48 object-cover rounded-t-2xl"
+                          />
+                        </div>
+                      ))}
+                    </Slider>
+                  ) : (
+                    // Just one image — no slider
+                    <div>
+                      <img
+                        src={property.cover_image}
+                        alt="Cover"
+                        className="w-full h-48 object-cover rounded-t-2xl"
+                      />
+                    </div>
+                  )}
+                </Link>
                 <div className="absolute top-3 left-3 space-x-2 flex">
                   <span className="bg-black/50 text-white text-xs px-2 py-1 rounded-full">
                     {property?.days_since_created ?? 0} days on Houzza

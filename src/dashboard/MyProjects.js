@@ -420,7 +420,7 @@ const MyProjects = () => {
               </div>
 
               {/* Status Badge */}
-              <div
+              {/* <div
                 className={`absolute top-2 right-2 px-3 py-2 text-sm rounded-lg cursor-pointer ${project.soldOut
                   ? "bg-gray-300 text-gray-600"
                   : "border border-black"
@@ -428,7 +428,7 @@ const MyProjects = () => {
                 onClick={() => handleStatusClick(project)}
               >
                 {project.status}
-              </div>
+              </div> */}
             </div>
           ))}
         </div>

@@ -3,50 +3,58 @@ import React, { useState } from "react";
 
 const ExploreServices = () => {
   const [type, setType] = useState("");
-  const services = [
-    {
-      image: "/image/commercial.jpg",
-      title: "Buying property",
-      description: "Shops, offices, land, factories, warehouses, and more",
-      link: "/property",
-      propertyType: "Sell",
-    },
-    {
-      image: "/image/leasing.jpg",
-      title: "Leasing property",
-      description: "Shops, offices, land, factories, warehouses, and more",
-      link: "/property",
-      propertyType: "Commercial",
-    },
-    {
-      image: "/image/plots.jpg",
-      title: "Buy Plots/Land",
-      description: "Residential Plots, Agricultural Farm lands, and more",
-      link: "/property",
-      propertyType: "Residential",
-    },
-    {
-      image: "/image/renting.jpg",
-      title: "Renting a home",
-      description: "Apartments, builder floors, villas, and more",
-      link: "/property",
-      propertyType: "Rent",
-    },
-    {
-      image: "/image/pgpg.jpg",
-      title: "PG and co-living",
-      description: "Organized, owner and broker-listed PGs",
-      link: "/property",
-      propertyType: "PG",
-    },
-    {
-      image: "/image/studio.jpg",
-      title: "Studio",
-      description: "Organized, owner and broker-listed PGs",
-      link: "/property",
-      propertyType: "PG",
-    },
-  ];
+
+ const services = [
+  {
+    image: "/image/commercial.jpg",
+    title: "Buying property",
+    description: "Shops, offices, land, factories, warehouses, and more",
+    link: "/property",
+    propertyType: "Buy",
+    payloadKey: "property_category_type",
+  },
+  {
+    image: "/image/leasing.jpg",
+    title: "Leasing property",
+    description: "Shops, offices, land, factories, warehouses, and more",
+    link: "/property",
+    propertyType: "Commercial",
+    payloadKey: "building_type",
+  },
+  {
+    image: "/image/plots.jpg",
+    title: "Buy Plots/Land",
+    description: "Residential Plots, Agricultural Farm lands, and more",
+    link: "/property",
+    propertyType: "Residential",
+    payloadKey: "building_type",
+  },
+  {
+    image: "/image/renting.jpg",
+    title: "Renting a home",
+    description: "Apartments, builder floors, villas, and more",
+    link: "/property",
+    propertyType: "Rent",
+    payloadKey: "property_category_type",
+  },
+  {
+    image: "/image/pgpg.jpg",
+    title: "PG and co-living",
+    description: "Organized, owner and broker-listed PGs",
+    link: "/property",
+    propertyType: "PG",
+    payloadKey: "property_type",
+  },
+  {
+    image: "/image/studio.jpg",
+    title: "Studio",
+    description: "Organized, owner and broker-listed PGs",
+    link: "/property",
+    propertyType: "Studio",
+    payloadKey: "property_type",
+  },
+];
+
 
   return (
     <div className="bg-white py-8">

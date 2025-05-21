@@ -27,7 +27,7 @@ const MyProperties = () => {
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [selectedPropertyId, setSelectedPropertyId] = useState(null);
 
-  
+
   // Define state variables using useState
   // State Setup
   const [showNextModal, setShowNextModal] = useState(false);
@@ -351,7 +351,7 @@ const MyProperties = () => {
     console.log("Avialable_status", selectedProperty.status === "Sold Property" ? "Sold" : "Available");
     try {
       const response = await axios.post(
-        "http://13.127.244.70:4444/cust_api/change_property_status",
+        `${process.env.REACT_APP_API_URL}/cust_api/change_property_status`,
         formData
       );
 
@@ -640,15 +640,14 @@ const MyProperties = () => {
 
                 {/* Buttons - Now positioned below Views & Leads */}
                 <div className="flex gap-4">
-                  <button
-                    onClick={() => handlePropertyClick(property)}
-                    className="bg-purple-500 text-white px-4 py-1 rounded-lg"
-                  >
-                    Create Offer
-                  </button>
-
                   {property.status === "Sold Property" && (
                     <>
+                      <button
+                        onClick={() => handlePropertyClick(property)}
+                        className="bg-purple-500 text-white px-4 py-1 rounded-lg"
+                      >
+                        Create Offer
+                      </button>
                       <button
                         className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg"
                         onClick={(e) => {
