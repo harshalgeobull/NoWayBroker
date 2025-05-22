@@ -20,7 +20,7 @@ const Subscription = () => {
   const [isPlanModalOpen, setIsPlanModalOpen] = useState(false);
   const [isAllPlanModalOpen, setIsAllPlanModalOpen] = useState(false);
 
-   useEffect(() => {
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPageAll]);
 
@@ -87,6 +87,41 @@ const Subscription = () => {
       const response = await axios.post(`${process.env.REACT_APP_API_URL}/cust_api/purchase_plan`, formData);
 
       if (response.data.status === 1) {
+
+        /* ---------- 3 Fetch User Profile ---------- */
+        try {
+          const profileForm = new FormData();
+          profileForm.append("user_id", user_id);
+
+          const profileData = await axios.post(
+            `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
+            profileForm,
+            {
+              headers: {
+                "Content-Type": "multipart/form-data",
+              },
+            }
+          );
+
+          if (profileData?.data?.status === 1 && profileData?.data?.count_data) {
+            const countData = profileData.data.count_data;
+
+            // Store counts from profile response
+            sessionStorage.setItem("free_view_count", countData?.free_view_count?.toString() ?? "0");
+            sessionStorage.setItem("free_post_count", countData?.free_post_count?.toString() ?? "0");
+            sessionStorage.setItem("paid_view_count", countData?.paid_view_count?.toString() ?? "0");
+            sessionStorage.setItem("paid_post_count", countData?.paid_post_count?.toString() ?? "0");
+            sessionStorage.setItem("feature_count", countData?.feature_count?.toString() ?? "0");
+            sessionStorage.setItem("offer_count", countData?.offer_count?.toString() ?? "0");
+            sessionStorage.setItem("upcoming_project_count", countData?.upcoming_project_count?.toString() ?? "0");
+
+          } else {
+            toast.warning("Failed to fetch user profile.");
+          }
+        } catch (profileErr) {
+          toast.warning("Could not retrieve user profile.");
+        }
+
         toast.success("Plan purchased successfully!");
       } else {
         toast.error(" Failed: " + (response.data.message || "Try again."));

@@ -689,6 +689,33 @@ const Detail = ({ propertyData }) => {
   }, []);
 
 
+  // Prevent background scrolling when modal is open
+  useEffect(() => {
+    if (showAllImages) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [showAllImages]);
+
+  useEffect(() => {
+    if (isShareModalOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    // Cleanup when component unmounts
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [isShareModalOpen]);
+
+
   return (
     <>
       <div className="max-w-full px-4 sm:px-16 mx-auto">
@@ -1116,7 +1143,7 @@ const Detail = ({ propertyData }) => {
 
         {/* Modal for Viewing All Images */}
         {showAllImages && (
-          <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center">
+          <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
             <div className="bg-white p-6 rounded-lg w-[80%] h-[80%] overflow-auto">
               <button
                 className="absolute top-4 right-4 text-white text-3xl"

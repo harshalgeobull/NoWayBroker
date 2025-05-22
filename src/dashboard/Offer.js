@@ -43,6 +43,41 @@ const Offer = () => {
 
   const totalPages = Math.ceil(totalCount / itemsPerPage);
 
+   const [showOfferCountModal, setShowOfferCountModal] = useState(false);
+  const [offerCount, setOfferCount] = useState(0);
+
+  useEffect(() => {
+    const checkPostLimits = async () => {
+      try {
+        const profileForm = new FormData();
+        profileForm.append("user_id", userId);
+
+        const profileResponse = await axios.post(
+          `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
+          profileForm,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+
+        const countData = profileResponse?.data?.count_data;
+
+        if (countData) {
+          setOfferCount(countData.offer_count || 0);
+        }
+      } catch (error) {
+        console.error("Error checking post limits:", error);
+      }
+    };
+
+    if (userId) {
+      checkPostLimits();
+    }
+  }, [userId]);
+
+
   const fetchProjects = async () => {
     try {
       const formData2 = new FormData();
@@ -244,6 +279,19 @@ const Offer = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
+  useEffect(() => {
+    if (showModal) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [showModal]);
+
+
   return (
     <>
       <div className="p-6 max-w-6xl mx-auto">
@@ -268,9 +316,13 @@ const Offer = () => {
           <button
             className="bg-purple-500 text-white px-4 py-2 rounded-lg flex items-center"
             onClick={() => {
-              setShowModal(true);
-              fetchProjects();
-            }}
+              if (offerCount <= 0) {
+                setShowOfferCountModal(true);
+              } else {
+                setShowModal(true)
+                fetchProjects();
+              }}
+            }
           >
             Create New Offer
           </button>
@@ -799,6 +851,43 @@ const Offer = () => {
                 }}
               >
                 Create Offer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showOfferCountModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+          <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md">
+            <h2 className="text-xl font-semibold mb-4 text-red-600">
+              Offer Posting Limit Reached
+            </h2>
+            <p className="mb-6 text-gray-700">
+              You have reached your maximum limit for posting offers. Please purchase a plan to continue creating new offers.
+            </p>
+            {/* Align buttons side by side on the right */}
+            <div className="flex justify-end space-x-4">
+              <button
+                className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-green-700"
+                onClick={() => {
+                  setShowModal(false); // FIXED
+                  history.push({
+                    pathname: "/dashboard",
+                    state: { page: "mySubscriptions" },
+                  });
+                }}
+              >
+                Purchase Plan
+              </button>
+              <button
+                className="bg-gray-300 text-black px-4 py-2 rounded hover:bg-gray-400"
+                onClick={() => {
+                  setShowModal(false); // FIXED
+                  history.push("/");
+                }}
+              >
+                Cancel
               </button>
             </div>
           </div>

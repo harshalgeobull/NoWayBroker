@@ -4782,7 +4782,7 @@ const EditProperty = () => {
                             })
                           }
                         >
-                          <option value="">Select Option</option>
+                          <option value="">Select Virtual Tour Available?</option>
                           <option value="Yes">Yes</option>
                           <option value="No">No</option>
                         </select>

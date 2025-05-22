@@ -6,25 +6,20 @@ import { GoArrowLeft, GoArrowRight } from "react-icons/go";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 
-const Spotlights = () => {
+const Spotlights = ({ data }) => {
   const sliderRef = useRef(null);
   const history = useHistory();
   const [projectList, setProjectList] = useState([]);
 
   useEffect(() => {
-    axios
-      .post(`${process.env.REACT_APP_API_URL}/cust_api/get_project_list`)
-      .then((response) => {
-        if (response.data && response.data.data) {
-          setProjectList(response.data.data);
-        } else {
-          console.log("No data found");
-        }
-      })
-      .catch((error) => {
-        console.error("API Error:", error);
-      });
-  }, []);
+    if (data && data.status === 1 && Array.isArray(data.data)) {
+      setProjectList(data.data);
+    } else {
+      setProjectList([]);
+      console.log("No projects found");
+    }
+  }, [data]);
+
 
   const handleClick = () => {
     history.push("/ProjectList");

@@ -130,7 +130,7 @@ const HorizontalNav = () => {
                 <Link
                   to={{
                     pathname: "/property",
-                    state: { propertyType: "Sell" },
+                    state: { propertyType: "Buy" },
                   }}
                   className="no-underline text-gray-600 hover:text-purple-600 transition font-medium hover:no-underline tracking-wider text-lg"
                 >

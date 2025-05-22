@@ -6,36 +6,19 @@ import { GoArrowLeft, GoArrowRight } from "react-icons/go";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 
-const OffersForYou = () => {
+const OffersForYou = ( { data }) => {
   const sliderRef = useRef(null);
   const history = useHistory();
   const [offers, setOffers] = useState([]);
 
-  // Fetch offers from API
   useEffect(() => {
-    const fetchOffers = async () => {
-      try {
-        const userId = sessionStorage.getItem("user_id") || "";
-        const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/get_offer`,
-          {
-            user_id: userId,
-          }
-        );
-
-        if (response.data.status === 1 && Array.isArray(response.data.data)) {
-          setOffers(response.data.data);
-        } else {
-          setOffers([]);
-        }
-      } catch (error) {
-        console.error("Error fetching offered properties:", error);
-      }
-    };
-
-    fetchOffers();
-  }, []);
-
+    if (data && data.status === 1 && Array.isArray(data.data)) {
+      setOffers(data.data);
+    } else {
+      setOffers([]);
+    }
+  }, [data]);
+  
   // Slider settings
   const settings = {
     infinite: true,

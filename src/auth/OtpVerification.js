@@ -161,45 +161,6 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
         toast.warning("Could not set user count.");
       }
 
-
-      /* ---------- 3 Fetch User Profile ---------- */
-      try {
-        const profileForm = new FormData();
-        profileForm.append("user_id", userId);
-
-        const { data: profileData } = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
-          profileForm,
-          {
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
-          }
-        );
-
-        if (profileData?.status === 1 && profileData?.data) {
-          const profile = profileData.data;
-
-          // Store counts from profile response
-          sessionStorage.setItem("free_view_count", profile?.free_view_count ?? "0");
-          sessionStorage.setItem("free_post_count", profile?.free_post_count ?? "0");
-          sessionStorage.setItem("paid_view_count", profile?.paid_view_count ?? "0");
-          sessionStorage.setItem("paid_post_count", profile?.paid_post_count ?? "0");
-          sessionStorage.setItem("feature_count", profile?.feature_count ?? "0");
-          sessionStorage.setItem("offer_count", profile?.offer_count ?? "0");
-          sessionStorage.setItem("upcoming_project_count", profile?.upcoming_project_count ?? "0");
-        } else {
-          toast.warning("Failed to fetch user profile.");
-        }
-      } catch (profileErr) {
-        console.error("Failed to fetch profile:", profileErr);
-        toast.warning("Could not retrieve user profile.");
-      }
-
-      // Store final counts in session
-      sessionStorage.setItem('free_view_count', freeViewCount);
-      sessionStorage.setItem('free_post_count', freePostCount);
-
       /* ----------  Done ---------- */
       onClose();
       toast.success('Registration successful!');

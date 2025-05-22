@@ -33,6 +33,7 @@ const RecommendedProperties = ({
   closeShareModal,
   copyLink,
   currentShareUrl,
+  data
 }) => {
   const [savedProperties, setSavedProperties] = useState([]);
   const [properties, setProperties] = useState([]);
@@ -81,16 +82,11 @@ const RecommendedProperties = ({
   // Fetch recommended properties
   const fetchRecommendedProperties = async () => {
     try {
-      const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/get_featured_property`,
-        {
-          user_id: accessToken
-        }
-      );
-      if (response.data.status === 1 && Array.isArray(response.data.data)) {
-        setProperties(response.data.data);
+      if (data && data.status === 1 && Array.isArray(data.data)) {
+        setProperties(data.data);
       } else {
         setProperties([]);
+        console.log("No projects found");
       }
     } catch (error) {
       console.error("Error fetching recommended properties:", error);
@@ -100,7 +96,7 @@ const RecommendedProperties = ({
 
   useEffect(() => {
     fetchRecommendedProperties();
-  }, []);
+  }, [data]);
 
   const handleClick = () => {
     history.push("/featuredDashboard");
@@ -189,7 +185,7 @@ const RecommendedProperties = ({
       {
         breakpoint: 1024,
         settings: {
-          slidesToShow:2,
+          slidesToShow: 2,
           slidesToScroll: 1,
         },
       },
@@ -255,7 +251,7 @@ const RecommendedProperties = ({
           </div>
 
           <Slider {...settings} className="slider-container" ref={sliderRef}>
-            {properties.slice(0, 3).map((property) => {
+            {properties.map((property) => {
               function getValidImageUrl(img) {
                 if (typeof img !== "string") return null;
                 if (img.trim() === "") return null;

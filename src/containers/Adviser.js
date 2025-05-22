@@ -3,7 +3,7 @@ import axios from "axios";
 import React, { useEffect, useState } from "react";
 
 
-const Adviser = () => {
+const Adviser = ({ data }) => {
 
   const [propertyCounts, setPropertyCounts] = useState({
     Owner: 0,
@@ -15,12 +15,11 @@ const Adviser = () => {
   const [builderPropertyCount, setBuilderPropertyCount] = useState(0);
   const [rawCounts, setRawCounts] = useState({ owner: 0, agent: 0, builder: 0 });
 
- useEffect(() => {
+
   const fetchCounts = async () => {
     try {
-      const response = await axios.get("http://13.127.244.70:4444/cust_api/get_user_property_count");
-      if (response.data.status) {
-        const { owner_property_count, agent_property_count, builder_property_count } = response.data;
+      if (data && data.status === 1 && Array.isArray(data.data)) {
+        const { owner_property_count, agent_property_count, builder_property_count } = data;
 
         animateCount(owner_property_count, setOwnerPropertyCount);
         animateCount(agent_property_count, setAgentPropertyCount);
@@ -31,8 +30,9 @@ const Adviser = () => {
     }
   };
 
-  fetchCounts();
-}, []);
+  useEffect(() => {
+    fetchCounts();
+  }, [data]);
 
   const animateCount = (target, setFn) => {
     let count = 0;

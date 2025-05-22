@@ -31,7 +31,9 @@ import { toast } from "react-toastify";
 const ManyMore = ({ openRecommendedShareModal,
   closeShareModal,
   copyLink,
-  currentShareUrl }) => {
+  currentShareUrl,
+  data
+}) => {
   const [savedProperties, setSavedProperties] = useState([]);
   const [properties, setProperties] = useState([]);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -77,14 +79,11 @@ const ManyMore = ({ openRecommendedShareModal,
 
   const fetchRecommendedProperties = async () => {
     try {
-      const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/get_recommended_properties`,
-        { user_id: userId }
-      );
-      if (response.data.status === 1 && Array.isArray(response.data.data)) {
-        setProperties(response.data.data); // Set recommended properties
+      if (data && data.status === 1 && Array.isArray(data.data)) {
+        setProperties(data.data);
       } else {
-        setProperties([]); // Clear properties if none found
+        setProperties([]);
+        console.log("No projects found");
       }
     } catch (error) {
       console.error("Error fetching recommended properties:", error);
@@ -93,7 +92,7 @@ const ManyMore = ({ openRecommendedShareModal,
 
   useEffect(() => {
     fetchRecommendedProperties();
-  }, []);
+  }, [data]);
 
   const handleClick = () => {
     history.push("/recommendedpropertiesDashboard");
@@ -243,7 +242,7 @@ const ManyMore = ({ openRecommendedShareModal,
           </div>
 
           <Slider {...settings} className="slider-container" ref={sliderRef}>
-            {properties.slice(0,3).map((property) => {
+            {properties.map((property) => {
               function getValidImageUrl(img) {
                 if (typeof img !== "string") return null;
                 if (img.trim() === "") return null;

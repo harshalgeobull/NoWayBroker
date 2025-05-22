@@ -96,17 +96,51 @@ const AddNewProperty = () => {
   const [amenitiesList, setAmenitiesList] = useState([]);
   const [selectedAmenities, setSelectedAmenities] = useState([]);
   const history = useHistory();
-
+  const [showFeaturePopup, setShowFeaturePopup] = useState(false);
   const [showModal, setShowModal] = useState(false);
 
-  useEffect(() => {
-    const freePost = sessionStorage.getItem("free_post_count");
-    const paidPost = sessionStorage.getItem("paid_post_count");
+  const [freePostCount, setFreePostCount] = useState(0);
+  const [paidPostCount, setPaidPostCount] = useState(0);
+  const [featureCount, setFeatureCount] = useState(0);
 
-    if (freePost === "0" && paidPost === "0") {
+  useEffect(() => {
+    const checkPostLimits = async () => {
+      try {
+        const profileForm = new FormData();
+        profileForm.append("user_id", userId);
+
+        const profileResponse = await axios.post(
+          `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
+          profileForm,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+
+        const countData = profileResponse?.data?.count_data;
+
+        if (countData) {
+          setFreePostCount(countData.free_post_count || 0);
+          setPaidPostCount(countData.paid_post_count || 0);
+          setFeatureCount(countData.feature_count || 0);
+        }
+      } catch (error) {
+        console.error("Error checking post limits:", error);
+      }
+    };
+
+    if (userId) {
+      checkPostLimits();
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    if (freePostCount <= 0 && paidPostCount <= 0) {
       setShowModal(true);
     }
-  }, []);
+  }, [freePostCount, paidPostCount]);
 
   useEffect(() => {
     if (showModal) {
@@ -218,7 +252,7 @@ const AddNewProperty = () => {
   useEffect(() => {
     const fetchAmenities = async () => {
       try {
-        
+
         const response = await axios.post(
           `${process.env.REACT_APP_API_URL}/cust_api/get_amenities`
         );
@@ -365,8 +399,6 @@ const AddNewProperty = () => {
   };
 
 
-
-
   const [formData, setFormData] = useState({
     user_id: userId,
     connect_to_name: user_name,
@@ -440,14 +472,12 @@ const AddNewProperty = () => {
     min_lockin_period: minLockinPeriod,
     video_url: videoURL,
     video_url_type: videoSource,
-    virtual_tour_availability: virtualTourLink ? "Yes" : "No",
+    virtual_tour_availability: virtualTourLink,
   });
 
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-
 
     const form = new FormData();
     for (const key in formData) {
@@ -526,44 +556,6 @@ const AddNewProperty = () => {
       if (imagesFailure > 0) toast.error(`${imagesFailure} image(s) failed to upload.`);
 
 
-      // Step 7: Fetch user profile
-      const profileForm = new FormData();
-      profileForm.append("user_id", userId);
-
-      const profileResponse = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
-        profileForm,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-
-      const profileData = profileResponse?.data?.data;
-      let freePostCount = profileData?.free_post_count || 0;
-      let paidPostCount = profileData?.paid_post_count || 0;
-
-      if (freePostCount > 0) {
-        freePostCount = freePostCount - 1;
-      } else if (paidPostCount > 0) {
-        freePostCount = freePostCount - 1;
-      }
-
-      // Step 9: Call add_count API to update backend counts
-      const countForm = new FormData();
-      countForm.append("user_id", userId);
-      countForm.append("free_post_count", freePostCount);
-      countForm.append("paid_post_count", paidPostCount);
-
-      await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/add_count`,
-        countForm
-      );
-
-      // Step 10: Store updated counts in sessionStorage
-      sessionStorage.setItem("free_post_count", freePostCount);
-      sessionStorage.setItem("paid_post_count", paidPostCount);
       toast.success("Property posted successfully.");
       history.push({
         pathname: "/dashboard",
@@ -596,6 +588,18 @@ const AddNewProperty = () => {
     setFormData({ ...formData, building_type: type });
   };
 
+
+  useEffect(() => {
+    if (showModal || showFeaturePopup) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [showModal, showFeaturePopup]);
 
 
   return (
@@ -655,12 +659,18 @@ const AddNewProperty = () => {
                   name="mark_as_featured"
                   className="mr-2 mb-2"
                   checked={formData.mark_as_featured === "Yes"}
-                  onChange={(e) =>
+                  onChange={(e) => {
+
+                    if (e.target.checked && featureCount === 0) {
+                      setShowFeaturePopup(true); // trigger popup
+                      return; // don't allow checking the box
+                    }
+
                     setFormData({
                       ...formData,
                       mark_as_featured: e.target.checked ? "Yes" : "No",
-                    })
-                  }
+                    });
+                  }}
                 />
                 <label
                   htmlFor="featured"
@@ -5069,35 +5079,73 @@ const AddNewProperty = () => {
       {showModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md">
-            <h2 className="text-xl font-semibold mb-4 text-red-600">Free Property Posting Limit Reached</h2>
+            <h2 className="text-xl font-semibold mb-4 text-red-600">
+              Free Property Posting Limit Reached
+            </h2>
             <p className="mb-6 text-gray-700">
               Your free property posting limit has ended. Please purchase a plan to continue posting properties.
             </p>
+            {/* Align buttons side by side on the right */}
             <div className="flex justify-end space-x-4">
               <button
+                className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-green-700"
                 onClick={() => {
-                  setShowModal(false);
+                  setShowModal(false); // FIXED
                   history.push({
                     pathname: "/dashboard",
                     state: { page: "mySubscriptions" },
                   });
                 }}
-                className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-green-700"
               >
                 Purchase Plan
               </button>
               <button
+                className="bg-gray-300 text-black px-4 py-2 rounded hover:bg-gray-400"
                 onClick={() => {
-                  setShowModal(false);
+                  setShowModal(false); // FIXED
                   history.push("/");
                 }}
-                className="bg-gray-300 text-black px-4 py-2 rounded hover:bg-gray-400"
               >
                 Cancel
               </button>
             </div>
           </div>
-        </div >
+        </div>
+      )}
+
+      {showFeaturePopup && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+          <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md">
+            <h2 className="text-xl font-semibold mb-4 text-red-600">Your featured count has expired</h2>
+            <p className="mb-6 text-gray-700">
+              Please purchase a plan to feature more properties.
+            </p>
+            <div className="flex justify-end space-x-4">
+              <button
+                className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-green-700"
+                onClick={() => {
+                  setShowFeaturePopup(false);
+                  history.push({
+                    pathname: "/dashboard",
+                    state: { page: "mySubscriptions" },
+                  });
+                }}
+              >
+                Purchase Plan
+              </button>
+              <button
+                className="bg-gray-300 text-black px-4 py-2 rounded hover:bg-gray-400"
+                onClick={() => {
+                  setShowFeaturePopup(false);
+                  history.push("/");
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+
+          </div>
+        </div>
       )}
 
     </>
