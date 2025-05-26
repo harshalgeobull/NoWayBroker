@@ -274,7 +274,7 @@ const Editproject = () => {
       return;
     }
 
-    const objectURL = URL.createObjectURL(file); // ✅ safe to create now
+    const objectURL = URL.createObjectURL(file); 
     setVideo(null);
     setVideoFromAPI(objectURL);
     setIsModified(true);
@@ -2145,7 +2145,7 @@ const Editproject = () => {
                 onClick={handleEditProject}
                 className="bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700"
               >
-                Update Project
+                Submit
               </button>
               // )
             )}

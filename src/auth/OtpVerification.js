@@ -165,6 +165,7 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
       onClose();
       toast.success('Registration successful!');
       history.push("/");
+      // fetchHomeData();
     } catch (err) {
       console.error(err);
       onClose();

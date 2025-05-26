@@ -102,6 +102,7 @@ const AddNewProperty = () => {
   const [freePostCount, setFreePostCount] = useState(0);
   const [paidPostCount, setPaidPostCount] = useState(0);
   const [featureCount, setFeatureCount] = useState(0);
+  const [isPostCountLoaded, setIsPostCountLoaded] = useState(false);
 
   useEffect(() => {
     const checkPostLimits = async () => {
@@ -126,8 +127,11 @@ const AddNewProperty = () => {
           setPaidPostCount(countData.paid_post_count || 0);
           setFeatureCount(countData.feature_count || 0);
         }
+
+        setIsPostCountLoaded(true); 
       } catch (error) {
         console.error("Error checking post limits:", error);
+        setIsPostCountLoaded(true); 
       }
     };
 
@@ -137,10 +141,16 @@ const AddNewProperty = () => {
   }, [userId]);
 
   useEffect(() => {
-    if (freePostCount <= 0 && paidPostCount <= 0) {
-      setShowModal(true);
+    if (isPostCountLoaded) {
+      // Check both conditions only after data is loaded
+      if (freePostCount <= 0 && paidPostCount <= 0) {
+        setShowModal(true);
+      } else {
+        setShowModal(false);
+      }
     }
-  }, [freePostCount, paidPostCount]);
+  }, [freePostCount, paidPostCount, isPostCountLoaded]);
+
 
   useEffect(() => {
     if (showModal) {
@@ -661,9 +671,9 @@ const AddNewProperty = () => {
                   checked={formData.mark_as_featured === "Yes"}
                   onChange={(e) => {
 
-                    if (e.target.checked && featureCount === 0) {
-                      setShowFeaturePopup(true); // trigger popup
-                      return; // don't allow checking the box
+                    if (e.target.checked && featureCount <= 0) {
+                      setShowFeaturePopup(true);
+                      return; 
                     }
 
                     setFormData({
@@ -5086,7 +5096,7 @@ const AddNewProperty = () => {
               Your free property posting limit has ended. Please purchase a plan to continue posting properties.
             </p>
             {/* Align buttons side by side on the right */}
-            <div className="flex justify-end space-x-4">
+            <div className="flex justify-between items-center px-1">
               <button
                 className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-green-700"
                 onClick={() => {
@@ -5120,7 +5130,7 @@ const AddNewProperty = () => {
             <p className="mb-6 text-gray-700">
               Please purchase a plan to feature more properties.
             </p>
-            <div className="flex justify-end space-x-4">
+            <div className="flex justify-between items-center px-1">
               <button
                 className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-green-700"
                 onClick={() => {

@@ -55,6 +55,68 @@ const Detail = ({ propertyData }) => {
   const [activeShareId, setActiveShareId] = useState(null);
 
 
+  const [freeViewCount, setFreeViewCount] = useState(0);
+  const [paidViewCount, setPaidViewCount] = useState(0);
+
+  const checkPostLimits = async () => {
+    try {
+      const profileForm = new FormData();
+      profileForm.append("user_id", userId);
+
+      const profileResponse = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
+        profileForm,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      const countData = profileResponse?.data?.count_data;
+
+      if (countData) {
+        setFreeViewCount(countData.free_view_count || 0);
+        setPaidViewCount(countData.paid_view_count || 0);
+      }
+    } catch (error) {
+      console.error("Error checking post limits:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (userId) {
+      checkPostLimits();
+    }
+  }, [userId]);
+
+  const handleAddCount = async (updatedCount) => {
+    try {
+      const addCountFormData = new FormData();
+      if (freeViewCount > 0) {
+        addCountFormData.append("free_view_count", updatedCount);
+      } else {
+        addCountFormData.append("paid_view_count", updatedCount);
+      }
+      addCountFormData.append("user_id", userId);
+
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_count`, {
+        method: "POST",
+        body: addCountFormData,
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        checkPostLimits();
+      } else {
+        console.error("Failed to update count:", data.message);
+      }
+    } catch (error) {
+      console.error("API error:", error);
+    }
+  };
+
   useEffect(() => {
     // const userId = sessionStorage.getItem("AccessToken");
     if (userId) {
@@ -691,19 +753,7 @@ const Detail = ({ propertyData }) => {
 
   // Prevent background scrolling when modal is open
   useEffect(() => {
-    if (showAllImages) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
-
-    return () => {
-      document.body.style.overflow = "auto";
-    };
-  }, [showAllImages]);
-
-  useEffect(() => {
-    if (isShareModalOpen) {
+    if (isShareModalOpen || isContactModalOpen || showAllImages) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "auto";
@@ -713,7 +763,7 @@ const Detail = ({ propertyData }) => {
     return () => {
       document.body.style.overflow = "auto";
     };
-  }, [isShareModalOpen]);
+  }, [isShareModalOpen, isContactModalOpen, showAllImages]);
 
 
   return (
@@ -823,30 +873,22 @@ const Detail = ({ propertyData }) => {
                 setIsModalOpen={setIsModalOpen}
               />
             )}
-            {/* 👇 Login Modal
-            <Login1
-              isOpen={isLoginModalOpen}
-              onClose={() => setIsLoginModalOpen(false)}
-              onSwitchToSignUp={() => {
-                setIsLoginModalOpen(false);
-                setIsSignUpModalOpen(true);
-              }}
-              onLoginSuccess={handleLoginSuccess}
-            /> */}
-            {/* 👇 Signup Modal */}
-            {/* <SignUp1
-              isOpen={isSignUpModalOpen}
-              onClose={() => setIsSignUpModalOpen(false)}
-              onSwitchToLogin={() => {
-                setIsSignUpModalOpen(false);
-                setIsLoginModalOpen(true);
-              }}
-            /> */}
             <div
               className="bg-purple-600 text-white px-3 py-1 sm:px-4 sm:py-2 rounded-lg text-sm sm:text-lg w-full sm:w-auto cursor-pointer"
               onClick={() => {
                 const token = sessionStorage.getItem("accessToken");
+
                 if (token) {
+                  if (freeViewCount > 0) {
+                    const updatedCount = -1;
+                    setFreeViewCount(updatedCount);
+                    handleAddCount(updatedCount);
+                  }
+                  else if (paidViewCount > 0) {
+                    const updatedCount = -1;
+                    setPaidViewCount(updatedCount);
+                    handleAddCount(updatedCount);
+                  }
                   setIsContactModalOpen(true);
                 } else {
                   setOpenContactModalAfterLogin(true);
@@ -859,10 +901,27 @@ const Detail = ({ propertyData }) => {
             {isContactModalOpen && (
               <ContactDetails
                 onClose={() => setIsContactModalOpen(false)}
-                fullName={userDetails.full_name} // pass user's name
-                mobile={userDetails.mobile_number} // pass user's mobile
+                fullName={
+                  freeViewCount <= 0 && paidViewCount <= 0
+                    ? `****${userDetails.full_name.slice(-1)}`
+                    : userDetails.full_name
+                }
+                mobile={
+                  freeViewCount <= 0 && paidViewCount <= 0
+                    ? `********${userDetails.mobile_number.slice(-3)}`
+                    : userDetails.mobile_number
+                }
+                userEmail={
+                  freeViewCount <= 0 && paidViewCount <= 0
+                    ? userDetails?.email
+                      ? `*******${userDetails.email.slice(-3)}`
+                      : ""
+                    : userDetails?.email || ""
+                }
+                showUpgradePrompt={freeViewCount <= 0 && paidViewCount <= 0}
               />
             )}
+            {/* 
             <div
               className="w-10 h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
               onClick={handleFavoriteToggle}
@@ -871,24 +930,31 @@ const Detail = ({ propertyData }) => {
                 className={`text-2xl ${isFavorite ? "text-red-600 fill-red-600" : "text-gray-600"
                   }`}
               />
+            </div> */}
+            <div
+              className="w-10 h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
+              onClick={() => {
+                if (propertyDetails.is_favorite) {
+                  removeFromFavoritesRecommendedProperty(propertyDetails.favorite_id);
+                } else {
+                  addToFavoritesRecommendedProperty(propertyDetails._id);
+                }
+              }}
+            >
+              <FiHeart
+                className={`text-2xl ${propertyDetails.is_favorite ? "text-red-600 fill-red-600" : "text-gray-600"
+                  }`}
+              />
             </div>
 
             <div
               className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
-              // onClick={() => {
-              //   const token = sessionStorage.getItem("accessToken");
-              //   if (token) {
-              //     setIsShareModalOpen(true);
-              //   } else {
-              //     setOpenShareModalAfterLogin(true);
-              //     setIsLoginModalOpen(true);
-              //   }
-              // }}
               onClick={() => {
                 setIsShareModalOpen(true);
               }}
             >
               <FiShare2 className="text-gray-600 text-xl sm:text-2xl" />
+
             </div>
           </div>
         </div>
@@ -1010,7 +1076,7 @@ const Detail = ({ propertyData }) => {
                   <p key={index} className="flex items-center text-lg">
                     {amenity.icon ? (
                       <img
-                        src={`http://13.127.244.70:4444/media/${amenity.icon}`}
+                        src={`${process.env.REACT_APP_API_URL}/media/${amenity.icon}`}
                         alt={amenity.name}
                         className="w-10 h-10 mr-2"
                       />
@@ -1223,87 +1289,86 @@ const Detail = ({ propertyData }) => {
               }
 
               const coverImage = getValidImageUrl(property.cover_image);
-
               const additionalImages = (property.property_images || [])
                 .map((imgObj) => getValidImageUrl(imgObj?.image))
                 .filter(Boolean);
-
-              const allImages = [
-                ...(coverImage ? [coverImage] : []),
-                ...additionalImages,
-              ];
+              const allImages = [...(coverImage ? [coverImage] : []), ...additionalImages];
 
               return (
                 <div key={property._id} className="p-4 box-border">
                   <div className="rounded-2xl bg-slate-100 overflow-hidden shadow h-full">
                     <div className="w-full rounded-xl overflow-hidden">
-                      {/* Property Image with Featured Tag */}
                       <div className="relative">
                         <Link
-                          key={property._id}
                           to={`/propertydetails/${property._id}?property_owner_id=${property.user_id}`}
-                          onClick={() =>
-                            window.scrollTo({ top: 0, behavior: "smooth" })
-                          }
-                          className="shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline"
+                          onClick={() => window.scrollTo(0, 0)}
+                          className="block"
                         >
-                          <Slider
-                            dots
-                            infinite
-                            speed={500}
-                            slidesToShow={1}
-                            slidesToScroll={1}
-                            arrows
-                            autoplay
-                            autoplaySpeed={2000}
-                            beforeChange={(current, next) =>
-                              setActiveIndexes((prev) => ({ ...prev, [property._id]: next }))
-                            }
-                            initialSlide={activeIndexes[property._id] || 0}
-                            customPaging={(i) => {
-                              const activeSlide = activeIndexes[property._id] || 0;
-                              const isActive = i === activeSlide % allImages.length;
-                              return (
+                          {allImages.length > 1 ? (
+                            <Slider
+                              key={`${property._id}-${activeIndexes[property._id] || 0}`}
+                              dots
+                              infinite
+                              speed={500}
+                              slidesToShow={1}
+                              slidesToScroll={1}
+                              arrows
+                              autoplay
+                              autoplaySpeed={2000}
+                              beforeChange={(current, next) =>
+                                setActiveIndexes((prev) => ({ ...prev, [property._id]: next }))
+                              }
+                              initialSlide={activeIndexes[property._id] || 0}
+                              customPaging={(i) => {
+                                const activeSlide = activeIndexes[property._id] || 0;
+                                const isActive = i === activeSlide % allImages.length;
+                                return (
+                                  <div
+                                    style={{
+                                      width: "10px",
+                                      height: "10px",
+                                      borderRadius: "50%",
+                                      background: isActive ? "#fff" : "#888",
+                                      margin: "0 5px",
+                                      cursor: "pointer",
+                                    }}
+                                  />
+                                );
+                              }}
+                              appendDots={(dots) => (
                                 <div
                                   style={{
-                                    width: "10px",
-                                    height: "10px",
-                                    borderRadius: "50%",
-                                    background: isActive ? "#fff" : "#888",
-                                    margin: "0 5px",
-                                    cursor: "pointer",
+                                    position: "absolute",
+                                    bottom: "10px",
+                                    left: "50%",
+                                    transform: "translateX(-50%)",
+                                    display: "flex",
+                                    justifyContent: "center",
+                                    width: "100%",
                                   }}
-                                />
-                              );
-                            }}
-                            appendDots={(dots) => (
-                              <div
-                                style={{
-                                  position: "absolute",
-                                  bottom: "10px",
-                                  left: "50%",
-                                  transform: "translateX(-50%)",
-                                  display: "flex",
-                                  justifyContent: "center",
-                                  width: "100%",
-                                }}
-                              >
-                                {dots}
-                              </div>
-                            )}
-                            className="rounded-t-2xl"
-                          >
-                            {allImages.map((imgUrl, idx) => (
-                              <div key={`${property._id}-${idx}`}>
-                                <img
-                                  src={imgUrl}
-                                  alt="Property"
-                                  className="w-full h-48 object-cover rounded-t-2xl"
-                                />
-                              </div>
-                            ))}
-                          </Slider>
-
+                                >
+                                  {dots}
+                                </div>
+                              )}
+                              className="rounded-t-2xl"
+                            >
+                              {allImages.map((imgUrl, idx) => (
+                                <div key={`${property._id}-${idx}`}>
+                                  <img
+                                    src={imgUrl}
+                                    alt="Property"
+                                    className="w-full h-48 object-cover rounded-t-2xl"
+                                  />
+                                </div>
+                              ))}
+                            </Slider>
+                          ) : (
+                            <img
+                              src={allImages[0]}
+                              alt="Property"
+                              className="w-full h-48 object-cover rounded-t-2xl"
+                            />
+                          )}
                         </Link>
 
                         {/* 10 Days Houza Tag (Top Left) */}
@@ -1511,6 +1576,17 @@ const Detail = ({ propertyData }) => {
               }}
             />
           </>
+        )}
+        {/* Share Modal */}
+        {isShareModalOpen && (
+          <ShareModal
+            currentShareUrl={window.location.href}
+            closeShareModal={handleCloseShareModal}
+            copyLink={() => {
+              navigator.clipboard.writeText(window.location.href);
+              alert("Link copied!");
+            }}
+          />
         )}
       </div>
     </>

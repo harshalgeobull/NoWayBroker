@@ -24,9 +24,11 @@ import { PiCubeFocus } from "react-icons/pi";
 import { Heart } from "lucide-react";
 import { toast } from "react-toastify";
 import ShareModal from "../containers/ShareModal";
-
+import Login1 from "../auth/Login1";
+import SignUp1 from "../auth/SignUp1";
 
 const FeaturedDashboard = () => {
+  const [hoveredPropertyId, setHoveredPropertyId] = useState(null);
   const [squareFtDropdownOpen, setSquareFtDropdownOpen] = useState(false);
   const location = useLocation();
   const propertytype = location.state?.propertyType;
@@ -51,6 +53,11 @@ const FeaturedDashboard = () => {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
   const [activePropertyId, setActivePropertyId] = useState(null);
+
+  const accessToken = sessionStorage.getItem("accessToken");
+  // Modal open states
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
 
   const toggleSquareFtDropdown = () => {
     setSquareFtDropdownOpen((prev) => !prev);
@@ -676,7 +683,13 @@ const FeaturedDashboard = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
                 {properties.length > 0 ? (
                   properties.map((property) => (
-                    <div key={property._id}>
+                    <div
+                      key={property._id}
+                      className={`shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline ${hoveredPropertyId === property._id ? 'bg-green-200' : ''
+                        }`}
+                      onMouseEnter={() => setHoveredPropertyId(property._id)}
+                      onMouseLeave={() => setHoveredPropertyId(null)}
+                    >
                       <div className="relative" key={property._id}>
                         <Link to={`/propertydetails/${property._id}`} className="block rounded-lg overflow-hidden border-2 bg-white no-underline hover:no-underline">
                           {1 + (property?.property_images?.length || 0) > 1 ? (
@@ -778,6 +791,10 @@ const FeaturedDashboard = () => {
                           <button
                             className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal bg-opacity-50 rounded-full p-2"
                             onClick={() => {
+                              if (!accessToken) {
+                                setIsLoginModalOpen(true);
+                                return;
+                              }
                               if (property.is_favorite) {
                                 removeFromFavorites(property.favorite_id);
                               } else {
@@ -973,15 +990,10 @@ const FeaturedDashboard = () => {
                     <Marker
                       key={property._id}
                       position={[property.latitude, property.longitude]}
-                      icon={createCustomIcon(
-                        property.property_price,
-                        property._id === activePropertyId
-                      )}
+                      icon={createCustomIcon(property.property_price, property._id === activePropertyId || property._id === hoveredPropertyId)}
                       eventHandlers={{
-                        click: (e) => {
-                          e.target.openPopup(); // Open the popup when the marker is clicked
-                          fetchPropertyImages(property._id); // Fetch property images for the clicked marker
-                        },
+                        mouseover: () => setHoveredPropertyId(property._id),
+                        mouseout: () => setHoveredPropertyId(null),
                       }}
                     >
                       <Popup>
@@ -989,16 +1001,23 @@ const FeaturedDashboard = () => {
                           {/* Heart Button */}
                           <button
                             className="absolute top-2 right-2 z-10"
-                            onClick={(e) => {
-                              e.stopPropagation(); // Prevent popup from closing
-                              toggleFavorite(property._id); // Call the toggle function
+                            onClick={() => {
+                              if (!accessToken) {
+                                setIsLoginModalOpen(true);
+                                return;
+                              }
+                              if (property.is_favorite) {
+                                removeFromFavorites(property.favorite_id);
+                              } else {
+                                addToFavorites(property._id);
+                              }
                             }}
                           >
-                            {isFavorited ? (
-                              <FaHeart className="text-red-500" />
-                            ) : (
-                              <FaRegHeart />
-                            )}
+                            <Heart
+                              size={18}
+                              color={property.is_favorite ? "red" : "white"}
+                              fill={property.is_favorite ? "red" : "white"}
+                            />
                           </button>
 
                           {/* Slider Implementation */}
@@ -1080,6 +1099,25 @@ const FeaturedDashboard = () => {
             </div>
           )}
         </div>
+
+
+        <Login1
+          isOpen={isLoginModalOpen}
+          onClose={() => setIsLoginModalOpen(false)}
+          onSwitchToSignUp={() => {
+            setIsLoginModalOpen(false);
+            setIsSignUpModalOpen(true);
+          }}
+        />
+        <SignUp1
+          isOpen={isSignUpModalOpen}
+          onClose={() => setIsSignUpModalOpen(false)}
+          onSwitchToLogin={() => {
+            setIsSignUpModalOpen(false);
+            setIsLoginModalOpen(true);
+          }}
+        />
+
       </div>
     </>
   );

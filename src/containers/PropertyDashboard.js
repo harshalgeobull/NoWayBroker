@@ -27,6 +27,9 @@ import ShareModal from "../containers/ShareModal";
 import Slider from "react-slick";
 import { Heart } from "lucide-react";
 import { toast } from 'react-toastify';
+import Login1 from "../auth/Login1";
+import SignUp1 from "../auth/SignUp1";
+
 
 const PropertyDashboard = () => {
   const [hoveredPropertyId, setHoveredPropertyId] = useState(null);
@@ -55,8 +58,12 @@ const PropertyDashboard = () => {
   // const handlePropertyHover = (propertyId) => setActivePropertyId(propertyId);
   const accessToken = sessionStorage.getItem("accessToken")
 
+  // Modal open states
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
+
   const [activeIndexes, setActiveIndexes] = useState({});
-  const BASE_URL = "http://13.127.244.70:4444";
+  const BASE_URL = `${process.env.REACT_APP_API_URL}`;
   const imageSliderSettings = {
     dots: true,
     infinite: true,
@@ -67,7 +74,7 @@ const PropertyDashboard = () => {
   };
 
   //  Add to favorites
-  const addToFavorites = async (PropertyId, propertytype) => {
+  const addToFavorites = async (PropertyId) => {
     if (!accessToken) {
       toast.error("You must be logged in to perform this action");
       return;
@@ -82,14 +89,13 @@ const PropertyDashboard = () => {
         }
       );
       fetchProperties(propertytype);
-      handleButtonClick();
     } catch (error) {
       console.error("Error adding property to favorites:", error);
     }
   };
 
   //  Remove to favorites
-  const removeFromFavorites = async (favoriteId, propertytype) => {
+  const removeFromFavorites = async (favoriteId) => {
     const formData = new FormData();
     formData.append("favorite_id", favoriteId);
 
@@ -101,7 +107,6 @@ const PropertyDashboard = () => {
 
       if (response.data.status === 1) {
         fetchProperties(propertytype);
-        handleButtonClick();
       } else {
         console.error("Failed to remove:", response.data.message);
       }
@@ -153,6 +158,49 @@ const PropertyDashboard = () => {
     setCurrentIndex((prev) =>
       prev === propertyImages.length - 1 ? 0 : prev + 1
     );
+  };
+
+  const fetchProperties = async (propertytype) => {
+    try {
+      const payloadKey =
+        propertytype === "Commercial" || propertytype === "Residential"
+          ? "building_type"
+          : "property_category_type";
+
+      const formData = new FormData();
+      formData.append("user_id", accessToken);
+      formData.append(payloadKey, propertytype);
+
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/search_location`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      if (response.status === 200 && response.data.status === 1) {
+        setProperties(response.data.data);
+      } else {
+        setError("No properties available");
+      }
+    } catch (error) {
+      setError("Failed to load properties.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatPrice = (price) => {
+    if (price >= 10000000) {
+      return `&#8377; ${(price / 10000000).toFixed(2)} Cr`;
+    } else if (price >= 100000) {
+      return `&#8377; ${(price / 100000).toFixed(2)} L`;
+    } else if (price >= 1000) {
+      return `&#8377; ${(price / 1000).toFixed(2)} K`;
+    } else {
+      return `&#8377; ${price}`;
+    }
   };
 
   useEffect(() => {
@@ -292,50 +340,6 @@ const PropertyDashboard = () => {
     fetchProperties(propertytype);
   }, [propertytype]);
 
-
-  const fetchProperties = async (propertytype) => {
-    try {
-      const payloadKey =
-        propertytype === "Commercial" || propertytype === "Residential"
-          ? "building_type"
-          : "property_category_type";
-
-      const formData = new FormData();
-      formData.append("user_id", accessToken);
-      formData.append(payloadKey, propertytype);
-
-      const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/search_location`,
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-        }
-      );
-
-      if (response.status === 200 && response.data.status === 1) {
-        setProperties(response.data.data);
-      } else {
-        setError("No properties available");
-      }
-    } catch (error) {
-      setError("Failed to load properties.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const formatPrice = (price) => {
-    if (price >= 10000000) {
-      return `&#8377; ${(price / 10000000).toFixed(2)} Cr`;
-    } else if (price >= 100000) {
-      return `&#8377; ${(price / 100000).toFixed(2)} L`;
-    } else if (price >= 1000) {
-      return `&#8377; ${(price / 1000).toFixed(2)} K`;
-    } else {
-      return `&#8377; ${price}`;
-    }
-  };
-
   const createCustomIcon = (price, isActive = false) =>
     L.divIcon({
       className: `custom-marker ${isActive ? "active" : ""}`,
@@ -403,9 +407,6 @@ const PropertyDashboard = () => {
         );
         if (response.status === 200 && response.data.status === 1) {
           setProperties(response.data.data);
-        } else {
-
-          setProperties([]);
         }
       } catch (error) {
         setError("Failed to apply filters.");
@@ -437,45 +438,6 @@ const PropertyDashboard = () => {
   const handleCloseShareModal = () => {
     setIsShareModalOpen(false);
     setActiveShareId(null);
-  };
-
-  const copyLink = (e) => {
-    e.preventDefault(); // Prevent the default action of the button
-    console.log("Copy link clicked:", currentShareUrl); // Debugging line
-    navigator.clipboard.writeText(currentShareUrl);
-    alert("Link copied: " + currentShareUrl);
-  };
-
-
-
-  const toggleFavorite = async (propertyId) => {
-    const userId = sessionStorage.getItem("AccessToken");
-    if (!userId) {
-      alert("Please log in to save properties to your favorites.");
-      return;
-    }
-
-    const data = { user_id: userId, property_id: propertyId };
-
-    try {
-      if (!isFavorited) {
-        await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/add_to_favorite`,
-          data
-        );
-        setIsFavorited(true);
-        alert("Property has been saved to your favorites!");
-      } else {
-        await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/remove_from_favorite`,
-          data
-        );
-        setIsFavorited(false);
-        alert("Property has been removed from your favorites!");
-      }
-    } catch (error) {
-      alert("Failed to update the property. Please try again.");
-    }
   };
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -637,19 +599,6 @@ const PropertyDashboard = () => {
 
             <div className="flex-1 p-4 z-10 border-white no-scrollbar"
               style={{ scrollbarWidth: "none" }}>
-              {/* --- Advertisement Banner --- */}
-              {/* <div className="w-full sm:w-100 mb-3">
-                      <div className="relative w-full h-48 rounded-2xl overflow-hidden shadow-md">
-                        <img
-                          src="/image/r1.jpg" // Replace with your actual image
-                          alt="Advertisement"
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg bg-opacity-30 flex items-center justify-center">
-                          <h2 className="text-white text-3xl font-bold">Advertisement</h2>
-                        </div>
-                      </div>
-                    </div> */}
 
               {/* Right: Properties */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
@@ -657,7 +606,10 @@ const PropertyDashboard = () => {
                   visibleProperties.map((property) => (
                     <div
                       key={property._id}
-                      className={`shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline ${hoveredPropertyId === property._id ? 'bg-gray-200' : ''}`}
+                      className={`shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline ${hoveredPropertyId === property._id ? 'bg-green-200' : ''
+                        }`}
+                      onMouseEnter={() => setHoveredPropertyId(property._id)}
+                      onMouseLeave={() => setHoveredPropertyId(null)}
                     >
                       <div className="relative" key={property._id}>
                         <Link to={`/propertydetails/${property._id}`} className="block rounded-lg overflow-hidden border-2 bg-white no-underline hover:no-underline">
@@ -761,6 +713,10 @@ const PropertyDashboard = () => {
                           <button
                             className="bg-gray-800/60 backdrop-blur-sm p-2 rounded-full shadow"
                             onClick={(e) => {
+                              if (!accessToken) {
+                                setIsLoginModalOpen(true);
+                                return;
+                              }
                               e.preventDefault(); // prevent Link click
                               if (property.is_favorite) {
                                 removeFromFavorites(property.favorite_id);
@@ -934,8 +890,8 @@ const PropertyDashboard = () => {
                 <MapContainer
                   center={
                     properties.length > 0
-                      ? [properties[0].latitude, properties[0].longitude] // Center the map on the first property
-                      : [18.5204, 73.8567] // Default map center (Pune)
+                      ? [properties[0].latitude, properties[0].longitude]
+                      : [18.5204, 73.8567]
                   }
                   zoom={12}
                   scrollWheelZoom={false}
@@ -946,7 +902,7 @@ const PropertyDashboard = () => {
                     <Marker
                       key={property._id}
                       position={[property.latitude, property.longitude]}
-                      icon={createCustomIcon(property.property_price, property._id === activePropertyId || property._id === hoveredPropertyId)} // Check for hovered property as well
+                      icon={createCustomIcon(property.property_price, property._id === activePropertyId || property._id === hoveredPropertyId)}
                       eventHandlers={{
                         mouseover: () => setHoveredPropertyId(property._id),
                         mouseout: () => setHoveredPropertyId(null),
@@ -958,11 +914,19 @@ const PropertyDashboard = () => {
                           <button
                             className="absolute top-2 right-2 z-10"
                             onClick={(e) => {
-                              e.stopPropagation();
-                              toggleFavorite(property._id);
+                              e.preventDefault(); // prevent Link click
+                              if (property.is_favorite) {
+                                removeFromFavorites(property.favorite_id);
+                              } else {
+                                addToFavorites(property._id);
+                              }
                             }}
                           >
-                            {isFavorited ? <FaHeart className="text-red-500" /> : <FaRegHeart />}
+                            <Heart
+                              size={18}
+                              color={property.is_favorite ? "red" : "white"}
+                              fill={property.is_favorite ? "red" : "white"}
+                            />
                           </button>
 
                           {/* Slider Implementation */}
@@ -1043,6 +1007,25 @@ const PropertyDashboard = () => {
 
           </div>
         </div>
+
+
+        <Login1
+          isOpen={isLoginModalOpen}
+          onClose={() => setIsLoginModalOpen(false)}
+          onSwitchToSignUp={() => {
+            setIsLoginModalOpen(false);
+            setIsSignUpModalOpen(true);
+          }}
+        />
+        <SignUp1
+          isOpen={isSignUpModalOpen}
+          onClose={() => setIsSignUpModalOpen(false)}
+          onSwitchToLogin={() => {
+            setIsSignUpModalOpen(false);
+            setIsLoginModalOpen(true);
+          }}
+        />
+
       </div>
     </>
   );

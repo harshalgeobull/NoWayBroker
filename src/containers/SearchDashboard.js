@@ -28,6 +28,9 @@ import ShareModal from "../containers/ShareModal";
 import Slider from "react-slick";
 import { Heart } from "lucide-react";
 import { toast } from 'react-toastify';
+import Login1 from "../auth/Login1";
+import SignUp1 from "../auth/SignUp1";
+
 
 export default function SearchDashboard() {
   const [hoveredPropertyId, setHoveredPropertyId] = useState(null);
@@ -55,7 +58,9 @@ export default function SearchDashboard() {
   const [activeShareId, setActiveShareId] = useState(null);
   const propertyRefs = useRef({});
   const accessToken = sessionStorage.getItem("accessToken");
-
+  // Modal open states
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
 
   const [activeIndexes, setActiveIndexes] = useState({});
   const BASE_URL = "http://13.127.244.70:4444";
@@ -117,6 +122,32 @@ export default function SearchDashboard() {
     );
   };
 
+  const fetchProperties = async (cityname, type, searchQuery) => {
+    try {
+
+      const fetchPropertiesFormData = new FormData();
+      fetchPropertiesFormData.append("user_id", accessToken);
+      fetchPropertiesFormData.append("city_name", cityname);
+      fetchPropertiesFormData.append("search_query", searchQuery);
+      fetchPropertiesFormData.append("building_type", type);
+
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/search_properties`,
+        fetchPropertiesFormData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      if (response.status === 200 && response.data.status === 1) {
+        setProperties(response.data.data);
+      }
+    } catch (error) {
+      // console.error("Error fetching properties:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     setError(null);
@@ -253,38 +284,8 @@ export default function SearchDashboard() {
     document.head.appendChild(style);
 
 
-    fetchProperties(cityname, propertytype, searchQuery);
-  }, [cityname, propertytype, searchQuery]);
-
-  const fetchProperties = async (cityname, propertytype, searchQuery) => {
-    try {
-
-      const formData = new FormData();
-      formData.append("user_id", accessToken);
-      formData.append("city_name", cityname);
-      formData.append("search_query", searchQuery);
-      formData.append("building_type", type);
-
-      const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/search_properties`,
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-        }
-      );
-
-      if (response.status === 200 && response.data.status === 1) {
-        setProperties(response.data.data);
-      } else {
-        setProperties([])
-      }
-    } catch (error) {
-      // console.error("Error fetching properties:", error);
-      setProperties([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+    fetchProperties(cityname, type, searchQuery);
+  }, [cityname, type, searchQuery]);
 
 
   const formatPrice = (price) => {
@@ -300,28 +301,22 @@ export default function SearchDashboard() {
   };
 
 
-  const createCustomIcon = (price, propertyId, hoveredPropertyId) => {
-    // Check if the marker should blink based on some condition
-    const isBlinking = propertyId === hoveredPropertyId; // This condition triggers the blink
-
-    return L.divIcon({
-      className: `custom-marker ${isBlinking ? "marker-blink" : ""}`, // Conditionally add the 'marker-blink' class
+  const createCustomIcon = (price, isActive = false) =>
+    L.divIcon({
+      className: `custom-marker ${isActive ? "active" : ""}`,
       html: `
-        <div class="marker-wrapper">
-          <div class="price-tooltip">
-            ${formatPrice(price)} <!-- Formatted Price -->
-            <div class="pointer"></div>
+          <div class="marker-wrapper">
+            <div class="price-tooltip">
+              ${formatPrice(price)} <!-- Formatted Price -->
+              <div class="pointer"></div>
+            </div>
           </div>
-        </div>
-      `,
+        `,
       iconSize: [50, 60],
-      iconAnchor: [25, 60], // Anchor tooltip above the marker
+      iconAnchor: [25, 60],
     });
-  };
-
 
   // Handle button click
-
   const handleButtonClick = async () => {
 
     setError(null);
@@ -355,7 +350,7 @@ export default function SearchDashboard() {
         max_price: maxPrice,
         min_area: minSquareFt,
         max_area: maxSquareFt,
-        
+
       };
 
       try {
@@ -375,9 +370,6 @@ export default function SearchDashboard() {
         );
         if (response.status === 200 && response.data.status === 1) {
           setProperties(response.data.data);
-        } else {
-
-          setProperties([]);
         }
       } catch (error) {
         setError("Failed to apply filters.");
@@ -385,38 +377,6 @@ export default function SearchDashboard() {
     }
 
     setFiltersApplied(!filtersApplied);
-  };
-
-
-  const toggleFavorite = async (propertyId) => {
-    const userId = sessionStorage.getItem("AccessToken");
-    if (!userId) {
-      alert("Please log in to save properties to your favorites.");
-      return;
-    }
-
-    const data = { user_id: userId, property_id: propertyId };
-
-    try {
-      if (!isFavorited) {
-        await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/add_to_favorite`,
-          data
-        );
-        setIsFavorited(true); // Set heart to filled state
-        alert("Property has been saved to your favorites!");
-      } else {
-        await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/remove_from_favorite`,
-          data
-        );
-        setIsFavorited(false); // Set heart to unfilled state
-        alert("Property has been removed from your favorites!");
-      }
-    } catch (error) {
-      // console.error("Error toggling favorite status:", error);
-      alert("Failed to update the property. Please try again.");
-    }
   };
 
 
@@ -429,13 +389,6 @@ export default function SearchDashboard() {
   const handleCloseShareModal = () => {
     setIsShareModalOpen(false);
     setActiveShareId(null);
-  };
-
-  const copyLink = (e) => {
-    e.preventDefault();
-    console.log("Copy link clicked:", currentShareUrl);
-    navigator.clipboard.writeText(currentShareUrl);
-    alert("Link copied: " + currentShareUrl);
   };
 
   const [activeIndex, setActiveIndex] = useState(0);
@@ -451,8 +404,9 @@ export default function SearchDashboard() {
   }, [images.length]);
 
 
+
   //  Add to favorites
-  const addToFavorites = async (PropertyId, propertytype) => {
+  const addToFavorites = async (PropertyId) => {
     if (!accessToken) {
       toast.error("You must be logged in to perform this action");
       return;
@@ -466,16 +420,20 @@ export default function SearchDashboard() {
           property_id: PropertyId,
         }
       );
-      fetchProperties(cityname, propertytype, searchQuery);
-      handleButtonClick();
+
+      // Update property in local state
+      if (response.data.status === 1) {
+        fetchProperties(cityname, type, searchQuery);
+      } else {
+        console.error("Failed to remove:", response.data.message);
+      }
     } catch (error) {
       console.error("Error adding property to favorites:", error);
     }
   };
 
-
   //  Remove to favorites
-  const removeFromFavorites = async (favoriteId, propertytype) => {
+  const removeFromFavorites = async (favoriteId) => {
     const formData = new FormData();
     formData.append("favorite_id", favoriteId);
 
@@ -486,8 +444,7 @@ export default function SearchDashboard() {
       );
 
       if (response.data.status === 1) {
-        fetchProperties(cityname, propertytype, searchQuery);
-        handleButtonClick();
+        fetchProperties(cityname, type, searchQuery);
       } else {
         console.error("Failed to remove:", response.data.message);
       }
@@ -495,7 +452,6 @@ export default function SearchDashboard() {
       console.error("Error unfavoriting:", error);
     }
   };
-
 
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
@@ -657,27 +613,16 @@ export default function SearchDashboard() {
 
             <div className="flex-1 p-4 z-10 border-white no-scrollbar"
               style={{ scrollbarWidth: "none" }}>
-              {/* --- Advertisement Banner --- */}
-              {/* <div className="w-full sm:w-100 mb-3">
-                <div className="relative w-full h-48 rounded-2xl overflow-hidden shadow-md">
-                  <img
-                    src="/image/r1.jpg" // Replace with your actual image
-                    alt="Advertisement"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg bg-opacity-30 flex items-center justify-center">
-                    <h2 className="text-white text-3xl font-bold">Advertisement</h2>
-                  </div>
-                </div>
-              </div> */}
-
               {/* Right: Properties */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
                 {visibleProperties.length > 0 ? (
                   visibleProperties.map((property) => (
                     <div
                       key={property._id}
-                      className={`shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline ${hoveredPropertyId === property._id ? 'bg-gray-200' : ''}`}
+                      className={`shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline ${hoveredPropertyId === property._id ? 'bg-green-200' : ''
+                        }`}
+                      onMouseEnter={() => setHoveredPropertyId(property._id)}
+                      onMouseLeave={() => setHoveredPropertyId(null)}
                     >
                       <div className="relative" key={property._id}>
                         <Link to={`/propertydetails/${property._id}`} className="block rounded-lg overflow-hidden border-2 bg-white no-underline hover:no-underline">
@@ -781,6 +726,10 @@ export default function SearchDashboard() {
                             className="bg-gray-800/60 backdrop-blur-sm p-2 rounded-full shadow"
                             onClick={(e) => {
                               e.preventDefault();
+                              if (!accessToken) {
+                                setIsLoginModalOpen(true);
+                                return;
+                              }
                               if (property.is_favorite) {
                                 removeFromFavorites(property.favorite_id);
                               } else {
@@ -953,8 +902,8 @@ export default function SearchDashboard() {
                 <MapContainer
                   center={
                     properties.length > 0
-                      ? [properties[0].latitude, properties[0].longitude] // Center the map on the first property
-                      : [18.5204, 73.8567] // Default map center (Pune)
+                      ? [properties[0].latitude, properties[0].longitude]
+                      : [18.5204, 73.8567]
                   }
                   zoom={12}
                   scrollWheelZoom={false}
@@ -965,7 +914,7 @@ export default function SearchDashboard() {
                     <Marker
                       key={property._id}
                       position={[property.latitude, property.longitude]}
-                      icon={createCustomIcon(property.property_price, property._id === activePropertyId || property._id === hoveredPropertyId)} // Check for hovered property as well
+                      icon={createCustomIcon(property.property_price, property._id === activePropertyId || property._id === hoveredPropertyId)}
                       eventHandlers={{
                         mouseover: () => setHoveredPropertyId(property._id),
                         mouseout: () => setHoveredPropertyId(null),
@@ -977,11 +926,19 @@ export default function SearchDashboard() {
                           <button
                             className="absolute top-2 right-2 z-10"
                             onClick={(e) => {
-                              e.stopPropagation();
-                              toggleFavorite(property._id);
+                              e.preventDefault();
+                              if (property.is_favorite) {
+                                removeFromFavorites(property.favorite_id);
+                              } else {
+                                addToFavorites(property._id);
+                              }
                             }}
                           >
-                            {isFavorited ? <FaHeart className="text-red-500" /> : <FaRegHeart />}
+                            <Heart
+                              size={18}
+                              color={property.is_favorite ? "red" : "white"}
+                              fill={property.is_favorite ? "red" : "white"}
+                            />
                           </button>
 
                           {/* Slider Implementation */}
@@ -1062,6 +1019,24 @@ export default function SearchDashboard() {
 
           </div>
         </div>
+
+        <Login1
+          isOpen={isLoginModalOpen}
+          onClose={() => setIsLoginModalOpen(false)}
+          onSwitchToSignUp={() => {
+            setIsLoginModalOpen(false);
+            setIsSignUpModalOpen(true);
+          }}
+        />
+        <SignUp1
+          isOpen={isSignUpModalOpen}
+          onClose={() => setIsSignUpModalOpen(false)}
+          onSwitchToLogin={() => {
+            setIsSignUpModalOpen(false);
+            setIsLoginModalOpen(true);
+          }}
+        />
+
       </div>
     </>
   );

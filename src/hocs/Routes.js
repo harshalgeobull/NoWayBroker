@@ -159,7 +159,7 @@ const Routes = () => {
         <Route path="/postedproperties" component={PostedProperties} />
         <Route path="/changepassword" component={ChangePassword} />
         <Route path="/download" component={Download} />
-        <Route path="/citywiseproperties" component={City_Wise} />
+        <Route path="/citywiseproperties/:city_name" component={City_Wise} />
 
         <Route
           path="/spotlitedetails/:developerId/:userId"

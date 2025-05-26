@@ -7,6 +7,8 @@ import SignUp1 from "../auth/SignUp1";
 import { useHistory } from 'react-router-dom';
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import axios from "axios";
+
 
 const HorizontalNav = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -61,6 +63,42 @@ const HorizontalNav = () => {
       return () => clearTimeout(timer);
     }
   }, [isDropdownOpen]);
+
+
+  const [freePostCount, setFreePostCount] = useState(0);
+  const userId = sessionStorage.getItem("accessToken");
+
+  useEffect(() => {
+    const checkPostLimits = async () => {
+      try {
+        const profileForm = new FormData();
+        profileForm.append("user_id", userId);
+
+        const profileResponse = await axios.post(
+          `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
+          profileForm,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+
+        const countData = profileResponse?.data?.count_data;
+
+        if (countData) {
+          setFreePostCount(countData.free_post_count || 0);
+        }
+      } catch (error) {
+        console.error("Error checking post limits:", error);
+      }
+    };
+
+    if (userId) {
+      checkPostLimits();
+    }
+  }, [userId]);
+
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -185,16 +223,29 @@ const HorizontalNav = () => {
           >
             Download Mobile App
           </Link>
-
-          <Link
-            to="/add_new_property"
-            className="text-white font-normal bg-purple-600 border border-gray-300 px-4 py-2 rounded hover:bg-purple-700 transition hover:no-underline no-underline text-base text-center"
-          >
-            Post Property{" "}
-            <span className="bg-green-500 px-2 py-0 rounded-full text-black text-sm">
-              FREE
-            </span>
-          </Link>
+          {isLoggedIn ? (
+            <Link
+              to="/add_new_property"
+              className="text-white font-normal bg-purple-600 border border-gray-300 px-4 py-2 rounded hover:bg-purple-700 transition hover:no-underline no-underline text-base text-center"
+            >
+              Post Property{" "}
+              {freePostCount > 0 && (
+                <span className="bg-green-500 px-2 py-0 rounded-full text-black text-sm">
+                  FREE
+                </span>
+              )}
+            </Link>
+          ) : (
+            <button
+              onClick={() => setIsLoginModalOpen(true)}
+              className="text-white font-normal bg-purple-600 border border-gray-300 px-4 py-2 rounded hover:bg-purple-700 transition hover:no-underline no-underline text-base text-center"
+            >
+              Post Property{" "}
+              <span className="bg-green-500 px-2 py-0 rounded-full text-black text-sm">
+                FREE
+              </span>
+            </button>
+          )}
         </div>
 
         <div className="relative ">

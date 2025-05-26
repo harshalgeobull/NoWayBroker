@@ -29,6 +29,10 @@ const ProjectList = () => {
   const startIndex = (currentPage - 1) * itemsPerPage;
   const visibleProjects = projects.slice(startIndex, startIndex + itemsPerPage);
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentPage]);
+
   return (
     <>
       <div className="min-h-screen">

@@ -26,13 +26,15 @@ import { PiCubeFocus } from "react-icons/pi";
 import { BiShapeSquare } from "react-icons/bi";
 import { Heart } from "lucide-react";
 import { toast } from "react-toastify";
-
+import Login1 from "../auth/Login1";
+import SignUp1 from "../auth/SignUp1";
 
 const ManyMore = ({ openRecommendedShareModal,
   closeShareModal,
   copyLink,
   currentShareUrl,
-  data
+  data,
+  fetchHomeData,
 }) => {
   const [savedProperties, setSavedProperties] = useState([]);
   const [properties, setProperties] = useState([]);
@@ -43,6 +45,9 @@ const ManyMore = ({ openRecommendedShareModal,
   const history = useHistory();
   const defaultImage = "/image/appstore.png";
   const userId = sessionStorage.getItem("accessToken");
+
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
 
 
   // useEffect(() => {
@@ -114,10 +119,10 @@ const ManyMore = ({ openRecommendedShareModal,
         data
       );
       toast.success("Property has been saved to your favorites!");
-      fetchRecommendedProperties();
+      fetchHomeData();
     } catch (error) {
       toast.error("Failed to save the property. Please try again.");
-      fetchRecommendedProperties();
+      fetchHomeData();
     }
   };
 
@@ -134,10 +139,10 @@ const ManyMore = ({ openRecommendedShareModal,
         { data: { favorite_id: FavoriteId } }
       );
       toast.success("Property has been removed from your favorites.");
-      fetchRecommendedProperties();
+      fetchHomeData();
     } catch (error) {
       toast.error("Failed to remove the property. Please try again.");
-
+      fetchHomeData();
     }
   };
 
@@ -250,83 +255,86 @@ const ManyMore = ({ openRecommendedShareModal,
               }
 
               const coverImage = getValidImageUrl(property.cover_image);
-
               const additionalImages = (property.property_images || [])
                 .map((imgObj) => getValidImageUrl(imgObj?.image))
                 .filter(Boolean);
-
-              const allImages = [
-                ...(coverImage ? [coverImage] : []),
-                ...additionalImages,
-              ];
+              const allImages = [...(coverImage ? [coverImage] : []), ...additionalImages];
 
               return (
                 <div key={property._id} className="p-4 box-border">
                   <div className="rounded-2xl bg-slate-100 overflow-hidden shadow h-full">
                     <div className="w-full rounded-xl overflow-hidden">
-                      {/* Property Slider */}
                       <div className="relative">
                         <Link
-                          to={`/propertydetails/${property._id}?property_owner_id=${property.user_id}`}
+                          to={`/propertydetails/${property._id}`}
                           className="block"
+                          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                         >
-                          <Slider
-                            dots
-                            infinite={allImages.length > 1}
-                            speed={500}
-                            slidesToShow={1}
-                            slidesToScroll={1}
-                            arrows
-                            autoplay={allImages.length > 1}
-                            autoplaySpeed={2000}
-                            beforeChange={(current, next) =>
-                              setActiveIndexes((prev) => ({ ...prev, [property._id]: next }))
-                            }
-                            initialSlide={activeIndexes[property._id] || 0}
-                            customPaging={(i) => {
-                              const activeSlide = activeIndexes[property._id];
-                              const isActive = i === activeSlide % allImages.length;
-                              return (
+                          {allImages.length > 1 ? (
+                            <Slider
+                              key={`${property._id}-${allImages.length}-${Date.now()}`}
+                              dots
+                              infinite
+                              speed={500}
+                              slidesToShow={1}
+                              slidesToScroll={1}
+                              arrows
+                              autoplay
+                              autoplaySpeed={2000}
+                              beforeChange={(current, next) =>
+                                setActiveIndexes((prev) => ({ ...prev, [property._id]: next }))
+                              }
+                              initialSlide={activeIndexes[property._id] || 0}
+                              customPaging={(i) => {
+                                const activeSlide = activeIndexes[property._id] || 0;
+                                const isActive = i === activeSlide % allImages.length;
+                                return (
+                                  <div
+                                    style={{
+                                      width: "10px",
+                                      height: "10px",
+                                      borderRadius: "50%",
+                                      background: isActive ? "#fff" : "#888",
+                                      margin: "0 5px",
+                                      cursor: "pointer",
+                                    }}
+                                  />
+                                );
+                              }}
+                              appendDots={(dots) => (
                                 <div
                                   style={{
-                                    width: "10px",
-                                    height: "10px",
-                                    borderRadius: "50%",
-                                    background: isActive ? "#fff" : "#888",
-                                    margin: "0 5px",
-                                    cursor: "pointer",
+                                    position: "absolute",
+                                    bottom: "10px",
+                                    left: "50%",
+                                    transform: "translateX(-50%)",
+                                    display: "flex",
+                                    justifyContent: "center",
+                                    width: "100%",
                                   }}
-                                />
-                              );
-                            }}
-                            appendDots={(dots) => (
-                              <div
-                                style={{
-                                  position: "absolute",
-                                  bottom: "10px",
-                                  left: "50%",
-                                  transform: "translateX(-50%)",
-                                  display: "flex",
-                                  justifyContent: "center",
-                                  width: "100%",
-                                }}
-                              >
-                                {dots}
-                              </div>
-                            )}
-                            className="rounded-t-2xl"
-                          >
-                            {allImages.map((imgUrl, idx) => (
-                              <div key={`${property._id}-${idx}`}>
-                                <img
-                                  src={imgUrl}
-                                  alt="Property"
-                                  className="w-full h-48 object-cover rounded-t-2xl"
-                                />
-                              </div>
-                            ))}
-                          </Slider>
-
+                                >
+                                  {dots}
+                                </div>
+                              )}
+                              className="rounded-t-2xl"
+                            >
+                              {allImages.map((imgUrl, idx) => (
+                                <div key={`${property._id}-${idx}`}>
+                                  <img
+                                    src={imgUrl}
+                                    alt="Property"
+                                    className="w-full h-48 object-cover rounded-t-2xl"
+                                  />
+                                </div>
+                              ))}
+                            </Slider>
+                          ) : (
+                            <img
+                              src={allImages[0]}
+                              alt="Property"
+                              className="w-full h-48 object-cover rounded-t-2xl"
+                            />
+                          )}
                         </Link>
 
                         {/* Days on Houzza */}
@@ -345,6 +353,10 @@ const ManyMore = ({ openRecommendedShareModal,
                           <button
                             className="bg-gray-800/60 backdrop-blur-sm p-2 rounded-full shadow"
                             onClick={() => {
+                              if (!userId) {
+                                setIsLoginModalOpen(true);
+                                return;
+                              }
                               if (property.is_favorite) {
                                 removeFromFavorites(property.favorite_id);
                               } else {
@@ -545,6 +557,24 @@ const ManyMore = ({ openRecommendedShareModal,
           </div>
         </div>
       </div>
+      
+      <Login1
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+        onSwitchToSignUp={() => {
+          setIsLoginModalOpen(false);
+          setIsSignUpModalOpen(true);
+        }}
+      />
+      <SignUp1
+        isOpen={isSignUpModalOpen}
+        onClose={() => setIsSignUpModalOpen(false)}
+        onSwitchToLogin={() => {
+          setIsSignUpModalOpen(false);
+          setIsLoginModalOpen(true);
+        }}
+      />
+
     </div>
   );
 };

@@ -43,7 +43,7 @@ const Offer = () => {
 
   const totalPages = Math.ceil(totalCount / itemsPerPage);
 
-   const [showOfferCountModal, setShowOfferCountModal] = useState(false);
+  const [showOfferCountModal, setShowOfferCountModal] = useState(false);
   const [offerCount, setOfferCount] = useState(0);
 
   useEffect(() => {
@@ -321,7 +321,8 @@ const Offer = () => {
               } else {
                 setShowModal(true)
                 fetchProjects();
-              }}
+              }
+            }
             }
           >
             Create New Offer
@@ -867,7 +868,7 @@ const Offer = () => {
               You have reached your maximum limit for posting offers. Please purchase a plan to continue creating new offers.
             </p>
             {/* Align buttons side by side on the right */}
-            <div className="flex justify-end space-x-4">
+            <div className="flex justify-between items-center px-1">
               <button
                 className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-green-700"
                 onClick={() => {

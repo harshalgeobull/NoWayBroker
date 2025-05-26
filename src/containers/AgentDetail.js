@@ -21,7 +21,8 @@ import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import ShareModal from "../containers/ShareModal";
-
+import Login1 from "../auth/Login1";
+import SignUp1 from "../auth/SignUp1";
 
 const AgentDetail = () => {
   const [properties, setProperties] = useState([]);
@@ -36,7 +37,6 @@ const AgentDetail = () => {
   const [rentCount, setRentCount] = useState();
   const [buyCount, setBuyCount] = useState();
   const [commercialCount, setCommercialCount] = useState();
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [openContactModalAfterLogin, setOpenContactModalAfterLogin] = useState(false);
@@ -50,6 +50,11 @@ const AgentDetail = () => {
   const [errorMsg, setErrorMsg] = useState("");
   const [imageIndexes, setImageIndexes] = useState({});
   const { id } = useParams();
+
+  // Modal open states
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
+
 
 
   useEffect(() => {
@@ -402,6 +407,10 @@ const AgentDetail = () => {
                           <button
                             className="bg-gray-800/60 backdrop-blur-sm p-2 rounded-full shadow"
                             onClick={() => {
+                              if (!accessToken) {
+                                setIsLoginModalOpen(true);
+                                return;
+                              }
                               if (property.is_favorite) {
                                 removeFromFavorites(property.favorite_id);
                               } else {
@@ -588,6 +597,24 @@ const AgentDetail = () => {
             )}
           </div>
         </div>
+
+        <Login1
+          isOpen={isLoginModalOpen}
+          onClose={() => setIsLoginModalOpen(false)}
+          onSwitchToSignUp={() => {
+            setIsLoginModalOpen(false);
+            setIsSignUpModalOpen(true);
+          }}
+        />
+        <SignUp1
+          isOpen={isSignUpModalOpen}
+          onClose={() => setIsSignUpModalOpen(false)}
+          onSwitchToLogin={() => {
+            setIsSignUpModalOpen(false);
+            setIsLoginModalOpen(true);
+          }}
+        />
+
       </div>
     </>
   );

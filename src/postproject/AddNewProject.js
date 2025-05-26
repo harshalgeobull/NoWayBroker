@@ -10,7 +10,6 @@ import 'react-toastify/dist/ReactToastify.css';
 import { GoogleMap, LoadScript, Marker, Autocomplete } from "@react-google-maps/api";
 
 
-
 const AddNewProject = () => {
   // Define state for the form fields
   const [projectName, setProjectName] = useState('');
@@ -68,8 +67,60 @@ const AddNewProject = () => {
   const history = useHistory();
   const [mapCenter, setMapCenter] = useState({ lat: 18.5204, lng: 73.8567 });
   const [amenitiesList, setAmenitiesList] = useState([]);
-  const calendarRef = useRef(null); // Reference to the input field
-  const possessionStartRef = useRef(null); // Reference for the Possession Starts input field
+  const calendarRef = useRef(null);
+  const possessionStartRef = useRef(null);
+
+  const [showUpcomingProjectCount, setShowUpcomingProjectCount] = useState(false);
+  const [showFeaturePopup, setShowFeaturePopup] = useState(false);
+  const [isCountLoaded, setIsCountLoaded] = useState(false);
+  const [upcomingProjectCount, setUpcomingProjectCount] = useState(0);
+  const [featureCount, setFeatureCount] = useState(0);
+
+  const checkPostLimits = async () => {
+    try {
+      const profileForm = new FormData();
+      profileForm.append("user_id", userId);
+
+      const profileResponse = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
+        profileForm,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      const countData = profileResponse?.data?.count_data;
+
+      if (countData) {
+        const upcomingCount = countData.upcoming_project_count || 0;
+        const featureCount = countData.feature_count || 0;
+
+        setUpcomingProjectCount(upcomingCount);
+        setFeatureCount(featureCount);
+
+        // Check conditions *after* setting count
+        if (upcomingCount <= 0) {
+          setShowUpcomingProjectCount(true);
+        } else {
+          setShowUpcomingProjectCount(false);
+        }
+      }
+
+      setIsCountLoaded(true);
+    } catch (error) {
+      console.error("Error checking post limits:", error);
+      setIsCountLoaded(true); // prevent infinite loading state
+    }
+  };
+
+  useEffect(() => {
+    if (userId) {
+      checkPostLimits();
+    }
+  }, [userId]);
+
 
   const handlePossessionStartChange = (e) => {
     setPossessionStart(e.target.value);
@@ -375,8 +426,6 @@ const AddNewProject = () => {
       video_url_type: videoSource,
     };
 
-    console.log("Form data before appending:", projectData);
-
     Object.entries(projectData).forEach(([key, value]) => {
       if (value) {
         formData.append(key, value);
@@ -509,15 +558,11 @@ const AddNewProject = () => {
       toast.success("Project Data Uploaded successfully.")
       history.push({
         pathname: "/dashboard",
-        state: { page: "myProject" },
+        state: { page: "myProjects" },
       });
     } catch (error) {
       console.error("Error submitting project:", error);
       toast.error("An unexpected error occurred. Please try again.");
-      history.push({
-        pathname: "/dashboard",
-        state: { page: "myProject" },
-      });
     }
   };
 
@@ -544,6 +589,17 @@ const AddNewProject = () => {
     }
   };
 
+  useEffect(() => {
+    if (showUpcomingProjectCount) {
+      document.body.classList.add("overflow-hidden");
+    } else {
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    return () => {
+      document.body.classList.remove("overflow-hidden");
+    };
+  }, [showUpcomingProjectCount]);
 
   return (
     <>
@@ -604,7 +660,13 @@ const AddNewProject = () => {
                     id="featured"
                     className="mr-2 mb-2"
                     checked={isFeatured}
-                    onChange={(e) => setIsFeatured(e.target.checked)}
+                    onChange={(e) => {
+                      if (e.target.checked && featureCount === 0) {
+                        setShowFeaturePopup(true);
+                      } else {
+                        setIsFeatured(e.target.checked);
+                      }
+                    }}
                   />
                   <label
                     htmlFor="featured"
@@ -1806,6 +1868,80 @@ const AddNewProject = () => {
           </div>
         </div>
       </div>
+
+      {showUpcomingProjectCount && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+          <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md">
+            <h2 className="text-xl font-semibold mb-4 text-red-600">
+              Project Posting Limit Reached
+            </h2>
+            <p className="mb-6 text-gray-700">
+              You have reached your maximum limit for posting projects. Please purchase a plan to continue creating new projects.
+            </p>
+            {/* Align buttons at opposite ends with padding */}
+            <div className="flex justify-between items-center px-1">
+              <button
+                className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-green-700"
+                onClick={() => {
+                  setShowUpcomingProjectCount(false);
+                  history.push({
+                    pathname: "/dashboard",
+                    state: { page: "mySubscriptions" },
+                  });
+                }}
+              >
+                Purchase Plan
+              </button>
+              <button
+                className="bg-gray-300 text-black px-4 py-2 rounded hover:bg-gray-400"
+                onClick={() => {
+                  setShowUpcomingProjectCount(false);
+                  history.push("/");
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+      {showFeaturePopup && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+          <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md">
+            <h2 className="text-xl font-semibold mb-4 text-red-600">Your featured count has expired</h2>
+            <p className="mb-6 text-gray-700">
+              Please purchase a plan to feature more properties.
+            </p>
+            <div className="flex justify-between items-center px-1">
+              <button
+                className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-green-700"
+                onClick={() => {
+                  setShowFeaturePopup(false);
+                  history.push({
+                    pathname: "/dashboard",
+                    state: { page: "mySubscriptions" },
+                  });
+                }}
+              >
+                Purchase Plan
+              </button>
+              <button
+                className="bg-gray-300 text-black px-4 py-2 rounded hover:bg-gray-400"
+                onClick={() => {
+                  setShowFeaturePopup(false);
+                  history.push("/");
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
     </>
   );
 };

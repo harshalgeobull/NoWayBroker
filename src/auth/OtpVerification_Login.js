@@ -113,6 +113,7 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
         onClose();
         history.push("");
         toast.success("Login successful!");
+        // fetchHomeData();
       }
 
     } catch (error) {

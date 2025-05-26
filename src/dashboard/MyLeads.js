@@ -115,7 +115,6 @@ const MyLeads = () => {
             Leads on Project
           </button>
         </div>
-
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-6">
           <h2 className="text-2xl font-semibold">View Leads</h2>

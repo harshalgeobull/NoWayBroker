@@ -5137,7 +5137,7 @@ const EditProperty = () => {
                 onClick={handleEdit}
                 className="bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700"
               >
-                Edit
+                Submit
               </button>
             )}
           </div>

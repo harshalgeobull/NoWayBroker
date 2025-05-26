@@ -40,7 +40,7 @@ const ShareModal = ({ currentShareUrl, closeShareModal, copyLink }) => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <img src="/icons/WhatsApp.svg.png" alt="WhatsApp" className="w-11 h-11" />
+            <img src={`${process.env.PUBLIC_URL}/icons/WhatsApp.svg.png`} alt="WhatsApp" className="w-11 h-11" />
           </a>
 
           <a
@@ -51,7 +51,7 @@ const ShareModal = ({ currentShareUrl, closeShareModal, copyLink }) => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <img src="/icons/Facebook.svg.png" alt="Facebook" className="w-9 h-9" />
+            <img src={`${process.env.PUBLIC_URL}/icons/Facebook.svg.png`} alt="Facebook" className="w-9 h-9" />
           </a>
 
           <a
@@ -61,7 +61,7 @@ const ShareModal = ({ currentShareUrl, closeShareModal, copyLink }) => {
             rel="noopener noreferrer"
           >
             <img
-              src="/icons/Instagram.svg.png"
+              src={`${process.env.PUBLIC_URL}/icons/Instagram.svg.png`}
               alt="Instagram"
               className="w-8 h-8"
             />
@@ -75,7 +75,7 @@ const ShareModal = ({ currentShareUrl, closeShareModal, copyLink }) => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <img src="/icons/Twitter.svg.png" alt="Twitter" className="w-8 h-8" />
+            <img src={`${process.env.PUBLIC_URL}/icons/Twitter.svg.png`} alt="Twitter" className="w-8 h-8" />
           </a>
 
           <a
@@ -86,7 +86,7 @@ const ShareModal = ({ currentShareUrl, closeShareModal, copyLink }) => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <img src="/icons/email-svgrepo-com (1).svg" alt="Email" className="w-10 h-10" />
+            <img src={`${process.env.PUBLIC_URL}/icons/email-svgrepo-com (1).svg`} alt="Email" className="w-10 h-10" />
           </a>
         </div>
       </div>

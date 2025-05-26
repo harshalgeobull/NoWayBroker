@@ -10,7 +10,7 @@ import "react-toastify/dist/ReactToastify.css";
 
 
 
-const Login1 = ({ onClose, isOpen, onSwitchToSignUp }) => {
+const Login1 = ({ onClose, isOpen, onSwitchToSignUp, onLoginSuccess }) => {
   const [mobile, setMobile] = useState("");
   const [countryCode, setCountryCode] = useState("+91");
   const history = useHistory();
