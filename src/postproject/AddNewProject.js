@@ -4,6 +4,7 @@ import { Plus } from "lucide-react"; // Using Lucide Icons for delete button
 import { MdOutlineDriveFolderUpload } from "react-icons/md";
 import axios from "axios";
 import { Trash } from "@phosphor-icons/react";
+import { FaFilePdf } from "react-icons/fa";
 import { useHistory } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -69,12 +70,31 @@ const AddNewProject = () => {
   const [amenitiesList, setAmenitiesList] = useState([]);
   const calendarRef = useRef(null);
   const possessionStartRef = useRef(null);
-
   const [showUpcomingProjectCount, setShowUpcomingProjectCount] = useState(false);
   const [showFeaturePopup, setShowFeaturePopup] = useState(false);
   const [isCountLoaded, setIsCountLoaded] = useState(false);
   const [upcomingProjectCount, setUpcomingProjectCount] = useState(0);
   const [featureCount, setFeatureCount] = useState(0);
+
+  const [brochureDoc, setBrochureDoc] = useState(null);
+  const brochureInputRef = useRef(null);
+
+  const handleBrochureUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const fileSizeMB = file.size / (1024 * 1024);
+    if (fileSizeMB > 50) {
+      alert("File size exceeds 50MB limit");
+      return;
+    }
+
+    setBrochureDoc(file);
+  };
+
+  const handleBrochureDelete = () => {
+    setBrochureDoc(null);
+  };
 
   const checkPostLimits = async () => {
     try {
@@ -433,7 +453,6 @@ const AddNewProject = () => {
     });
 
 
-
     // 3. Append cover image
     if (coverImage instanceof File) {
       formData.append("cover_image", coverImage);
@@ -448,6 +467,11 @@ const AddNewProject = () => {
     if (virtualTourLink) {
       console.log("Appending virtual tour link:", virtualTourLink);
       formData.append("virtual_tour_availability", virtualTourLink);
+    }
+
+    // 6. Append brochure document if available
+    if (brochureDoc instanceof File) {
+      formData.append("brochure_doc", brochureDoc);
     }
 
     try {
@@ -565,6 +589,7 @@ const AddNewProject = () => {
       toast.error("An unexpected error occurred. Please try again.");
     }
   };
+
 
   const handlePlaceChanged = () => {
     const place = autoCompleteRef.current.getPlace();
@@ -1592,8 +1617,8 @@ const AddNewProject = () => {
                 {/* Grid Layout */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
                   {/* Upload Property Cover Photo */}
-                  <div className="bg-white  rounded-xl p-6 border-1 border-gray-200">
-                    <h2 className="text-xl  text-gray-900">
+                  <div className="bg-white rounded-xl p-6 border-1 border-gray-200">
+                    <h2 className="text-xl text-gray-900">
                       Upload property cover photo
                     </h2>
                     <p className="text-gray-500 mt-1">
@@ -1622,18 +1647,13 @@ const AddNewProject = () => {
                           <div className="text-gray-400 text-8xl">
                             <MdOutlineDriveFolderUpload />
                           </div>
-
-                          <p className="text-gray-500 mt-2">
-                            Drag and Drop Imag or Upload
-                          </p>
-
+                          <p className="text-gray-500 mt-2">Drag and Drop Imag or Upload</p>
                           <button
                             onClick={() => imageInputRef.current.click()}
                             className="mt-2 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
                           >
                             + Add Photos
                           </button>
-
                           <p className="text-xs text-gray-400 mt-2 text-center">
                             Property listing with more than 5 images get 3x more views.
                             <br />
@@ -1641,7 +1661,6 @@ const AddNewProject = () => {
                           </p>
                         </>
                       )}
-
                       {/* Hidden Input (always present) */}
                       <input
                         type="file"
@@ -1652,15 +1671,13 @@ const AddNewProject = () => {
                         className="hidden"
                       />
                     </div>
-
                   </div>
 
                   {/* Upload Video Section */}
                   <div className="flex flex-col gap-6 ">
                     {/* Upload Video */}
                     <div className="bg-white rounded-xl p-6 border-1 border-gray-200">
-
-                      <h2 className="text-xl  text-gray-900">Upload Video</h2>
+                      <h2 className="text-xl text-gray-900">Upload Video</h2>
                       <p className="text-gray-500 mt-1">
                         This step allows users to upload videos.
                       </p>
@@ -1686,7 +1703,6 @@ const AddNewProject = () => {
                           Upload Video
                         </button>
                       )}
-
                       <input
                         ref={videoInputRef}
                         type="file"
@@ -1703,11 +1719,9 @@ const AddNewProject = () => {
                       <div className="border-t border-gray-300 w-full"></div>
                     </div>
 
-
                     {/* Video Option */}
-                    <div className="bg-white  rounded-xl p-6 border-1 border-gray-200">
-
-                      <h2 className="text-xl  text-gray-900">Video Option</h2>
+                    <div className="bg-white rounded-xl p-6 border-1 border-gray-200">
+                      <h2 className="text-xl text-gray-900">Video Option</h2>
                       <p className="text-gray-500 mt-1">
                         This step allows users to upload video UR.
                       </p>
@@ -1730,25 +1744,21 @@ const AddNewProject = () => {
                           <label className="block mb-2 text-gray-700">Enter Video URL</label>
                           <input
                             type="text"
-                            // placeholder="Enter Video URL"
                             value={videoURL}
                             onChange={(e) => setVideoURL(e.target.value)}
                             className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                           />
                         </div>
                       </div>
-
                     </div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Upload Property Cover Photo */}
-                  <div className="bg-white  rounded-xl p-6 border-1 border-gray-200">
+                  <div className="bg-white rounded-xl p-6 border-1 border-gray-200">
                     {/* Header */}
-                    <h2 className="text-xl  text-gray-900">
-                      Upload photos of your property
-                    </h2>
+                    <h2 className="text-xl text-gray-900">Upload photos of your property</h2>
                     <p className="text-gray-500 mt-1">
                       This step allows users to uploading additional images.
                     </p>
@@ -1758,9 +1768,7 @@ const AddNewProject = () => {
                       <div className="text-gray-400 text-8xl">
                         <MdOutlineDriveFolderUpload />
                       </div>
-                      <p className="text-gray-700 mt-2">
-                        Drag and Drop Image Or Uploaded.
-                      </p>
+                      <p className="text-gray-700 mt-2">Drag and Drop Image Or Uploaded.</p>
                       <button
                         onClick={() => imageInputRef2.current.click()}
                         className="mt-3 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
@@ -1776,11 +1784,9 @@ const AddNewProject = () => {
                         className="hidden"
                       />
                       <p className="text-xs text-gray-400 mt-2 text-center">
-                        Property listing with more than 5 images gets 3x more
-                        views.
+                        Property listing with more than 5 images gets 3x more views.
                         <br />
-                        Accepted formats: .jpg, .gif, .bmp, .png | Max size:
-                        50MB
+                        Accepted formats: .jpg, .gif, .bmp, .png | Max size: 50MB
                       </p>
                     </div>
 
@@ -1808,9 +1814,7 @@ const AddNewProject = () => {
                   <div className="flex flex-col gap-6">
                     <div className="bg-white rounded-xl p-6 border-1 border-gray-200">
                       {/* Heading */}
-                      <h2 className="text-xl font-semibold text-gray-900">
-                        Virtual Tour
-                      </h2>
+                      <h2 className="text-xl font-semibold text-gray-900">Virtual Tour</h2>
                       <p className="text-gray-500 mt-1">
                         This step allows users to indicate if a virtual tour is available for the property.
                       </p>
@@ -1826,12 +1830,61 @@ const AddNewProject = () => {
                         onChange={(e) => setVirtualTourLink(e.target.value)}
                         className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                       >
-                        <option value="yes">Yes</option>
-                        <option value="no">No</option>
+                        <option value="">Select Virtual Tour Available?</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
                       </select>
                     </div>
-                  </div>
 
+                    {/* --- Inserted Brochure Upload Section Here --- */}
+                    <div className="border-dashed border-2 border-gray-300 rounded-lg p-8 flex flex-col items-center mt-4">
+                      <div className="text-gray-400 text-8xl">
+                        <MdOutlineDriveFolderUpload />
+                      </div>
+                      <p className="text-gray-700 mt-2">Upload Brochure (PDF/Image)</p>
+
+                      {/* Preview shown BEFORE the button */}
+                      {brochureDoc && (
+                        <div className="mt-4 relative w-full flex flex-col items-center">
+                          {brochureDoc.type === "application/pdf" ? (
+                            <div className="flex items-center gap-2">
+                              <FaFilePdf className="text-red-600 text-lg" />
+                              <span className="text-sm text-gray-600 font-medium flex items-center gap-2">
+                                {brochureDoc.name || "Dummy_Brochure.pdf"}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="relative">
+                              <img
+                                src={URL.createObjectURL(brochureDoc)}
+                                alt="Brochure Preview"
+                                className="w-48 h-auto rounded shadow"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      <button
+                        onClick={() => brochureInputRef.current.click()}
+                        className="mt-3 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
+                      >
+                        + Upload Brochure
+                      </button>
+
+                      <input
+                        type="file"
+                        accept="image/*,.pdf"
+                        ref={brochureInputRef}
+                        onChange={handleBrochureUpload}
+                        className="hidden"
+                      />
+                      <p className="text-xs text-gray-400 mt-2 text-center">
+                        Accepted formats: .jpg, .png, .jpeg, .pdf | Max size: 50MB
+                      </p>
+                    </div>
+
+                  </div>
                 </div>
               </div>
             </>

@@ -1,50 +1,71 @@
-import React, { useState } from "react";
-import { FaTimes } from "react-icons/fa";
+import React, { useState, useEffect } from "react";
 import { IoCloseCircleOutline } from "react-icons/io5";
 import OtpVerification from "./OtpVerification";
 import axios from "axios";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useHistory } from "react-router-dom";
+import Login1 from "../auth/Login1";
 
-const SignUp1 = ({ onClose, isOpen }) => {
-  const [userType, setUserType] = useState("buyer");
+const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
+  const [userType, setUserType] = useState("Owner");
   const [name, setName] = useState("");
-  const [mobile, setMobile] = useState("");
+  const [mobile, setMobile] = useState(defaultMobile || "");
   const [countryCode, setCountryCode] = useState("+91");
   const [agreed, setAgreed] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const history = useHistory();
+
+  // Prevent background scrolling when modal is open
+  useEffect(() => {
+    if (showOtpModal || showLoginModal) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    // Cleanup when component unmounts
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [showOtpModal, showLoginModal]);
+
 
   if (!isOpen) return null;
 
   const handleSignUp = async () => {
-
     if (userType === "") {
       toast.error("User Type required");
       return;
     }
 
-    // Validate name
-    if (!name || name.trim() === "") {
+    if (!name.trim()) {
       toast.error("User Name required");
       return;
     }
 
-    // Validate mobile number
-    if (!mobile || mobile.trim() === "") {
-      toast.error("Mobile Numbers required");
+    if (!mobile.trim()) {
+      toast.error("Mobile Number required");
+      return;
+    }
+
+    if (!agreed) {
+      toast.error("You must agree to terms & conditions");
       return;
     }
 
     try {
-      const response = await axios.post(`${process.env.REACT_APP_API_URL}/cust_api/generate-otp`, {
-        mobile_number: mobile,
-        country_code: countryCode,
-      });
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/generate-otp`,
+        {
+          mobile_number: mobile,
+          country_code: countryCode,
+        }
+      );
 
       if (response.status === 200) {
-        toast.success("Generate Otp Successful...");
+        toast.success("OTP sent successfully!");
         setShowOtpModal(true);
       }
     } catch (error) {
@@ -67,22 +88,28 @@ const SignUp1 = ({ onClose, isOpen }) => {
           fullName={name}
           userType={userType}
           onClose={onClose}
+          onSwitchToSignUp={() => setShowOtpModal(false)}
+        />
+      ) : showLoginModal ? (
+        <Login1
+          onClose={onClose}
+          isOpen={true}
+          defaultMobile={mobile}
         />
       ) : (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 px-4 z-50">
           <div className="bg-white rounded-2xl shadow-lg p-4 md:p-8 w-full max-w-sm">
-            {/* Close Button */}
             <div className="flex justify-end">
               <button onClick={onClose} className="text-black hover:text-black">
                 <IoCloseCircleOutline size={20} />
               </button>
             </div>
 
-            {/* Sign Up Title */}
             <h2 className="text-center text-2xl font-semibold text-gray-900 mb-4">Sign Up</h2>
 
-            {/* User Type Selection */}
-            <p className="text-gray-700 mb-2">I am</p>
+            <label className="text-gray-700 mb-2 block text-sm font-medium">
+              I am <span className="text-red-500 text-xl font-bold">*</span>
+            </label>
             <div className="flex space-x-4 mb-4">
               {["Buyer/Owner", "Agent", "Builder"].map((type, index) => (
                 <label key={index} className="flex items-center space-x-2 cursor-pointer">
@@ -99,7 +126,9 @@ const SignUp1 = ({ onClose, isOpen }) => {
               ))}
             </div>
 
-            {/* Name Input */}
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Name <span className="text-red-500 text-xl font-bold">*</span>
+            </label>
             <input
               type="text"
               placeholder="Name"
@@ -108,21 +137,24 @@ const SignUp1 = ({ onClose, isOpen }) => {
               className="w-full p-3 mb-4 border border-gray-300 rounded-lg text-gray-700 bg-white focus:outline-none"
             />
 
-            {/* Phone Input - Dropdown & Input */}
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Mobile Number <span className="text-red-500 text-xl font-bold">*</span>
+            </label>
             <div className="flex gap-2 mb-4">
-              <select className="w-1/3 p-3 border border-gray-300 rounded-lg text-gray-700 bg-white focus:outline-none"
+              <select
+                className="w-1/3 p-3 border border-gray-300 rounded-lg text-gray-700 bg-white focus:outline-none"
                 value={countryCode}
-                onChange={(e) => setCountryCode(e.target.value)}>
+                onChange={(e) => setCountryCode(e.target.value)}
+              >
                 <option value="+91">IN +91</option>
                 <option value="+1">US +1</option>
                 <option value="+44">UK +44</option>
-                <option value="+61">AU +61</option>       
-                <option value="+81">JP +81</option>       
-                <option value="+49">DE +49</option>       
-                <option value="+971">AE +971</option>  
-                <option value="+7">RU +7</option>         
-                <option value="+27">ZA +27</option>     
-
+                <option value="+61">AU +61</option>
+                <option value="+81">JP +81</option>
+                <option value="+49">DE +49</option>
+                <option value="+971">AE +971</option>
+                <option value="+7">RU +7</option>
+                <option value="+27">ZA +27</option>
               </select>
               <input
                 type="text"
@@ -133,7 +165,6 @@ const SignUp1 = ({ onClose, isOpen }) => {
               />
             </div>
 
-            {/* Terms & Conditions Checkbox */}
             <label className="flex items-center space-x-2 text-gray-600 text-sm mb-4 cursor-pointer">
               <input
                 type="checkbox"
@@ -142,16 +173,17 @@ const SignUp1 = ({ onClose, isOpen }) => {
                 className="accent-purple-600"
               />
               <span>
+                <span className="text-red-500 text-xl font-bold mr-1">*</span>
                 I agree to{" "}
                 <span
                   onClick={goToPrivacyPolicy}
-                  className="text-purple-600 font-medium cursor-pointer hover:underline">
+                  className="text-purple-600 font-medium cursor-pointer hover:underline"
+                >
                   Houzza T&C Privacy Policy
                 </span>
               </span>
             </label>
 
-            {/* Sign-Up Button */}
             <button
               className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg font-medium hover:bg-purple-700 transition"
               disabled={!agreed}
@@ -159,6 +191,16 @@ const SignUp1 = ({ onClose, isOpen }) => {
             >
               Sign Up
             </button>
+
+            <p className="text-center text-gray-500 text-sm mt-4">
+              Already have an account?{" "}
+              <button
+                onClick={() => setShowLoginModal(true)}
+                className="text-purple-600 font-semibold hover:underline"
+              >
+                Login
+              </button>
+            </p>
           </div>
         </div>
       )}

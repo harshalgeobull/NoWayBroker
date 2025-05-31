@@ -36,7 +36,6 @@ const Shots = () => {
 
   // Slider settings
   const [activeIndexes, setActiveIndexes] = useState({});
-  const BASE_URL = "http://13.127.244.70:4444";
 
  const settings = {
     infinite: true,
@@ -81,7 +80,7 @@ const Shots = () => {
   };
 
   const handleClick = () => {
-    history.push("/download");
+    history.push("/downloadhouzzashots");
   };
 
   useEffect(() => {
@@ -129,7 +128,7 @@ const Shots = () => {
             <div key={index} className="px-2"> {/* Don't use Link as direct child of Slider */}
               <Link to="#">
                 <div className="bg-white rounded-3xl shadow-md relative overflow-hidden">
-                  <Link to="/download">
+                  <Link to="/downloadhouzzashots">
                     <img
                       src={`http://crm.houzza.in/HouzzaShorts/images/video_thumbnail/${item.video.thumbnail}`}
                       alt={item.video.video_caption || "Video Thumbnail"}

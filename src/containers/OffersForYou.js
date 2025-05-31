@@ -6,7 +6,7 @@ import { GoArrowLeft, GoArrowRight } from "react-icons/go";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 
-const OffersForYou = ( { data }) => {
+const OffersForYou = ({ data }) => {
   const sliderRef = useRef(null);
   const history = useHistory();
   const [offers, setOffers] = useState([]);
@@ -18,35 +18,36 @@ const OffersForYou = ( { data }) => {
       setOffers([]);
     }
   }, [data]);
-  
+
   // Slider settings
   const settings = {
     infinite: true,
-    speed: 500,
     slidesToShow: 1,
     slidesToScroll: 1,
     autoplay: true,
     autoplaySpeed: 3000,
     arrows: false,
+    cssEase: "linear",
+    centerMode: false,
+    centerPadding: "0px",
     responsive: [
       {
         breakpoint: 1024,
         settings: {
           slidesToShow: 1,
           slidesToScroll: 1,
-          infinite: false,
         },
       },
       {
-        breakpoint: 600,
+        breakpoint: 768,
         settings: {
           slidesToShow: 1,
           slidesToScroll: 1,
-          infinite: false,
         },
       },
     ],
   };
+
 
   return (
     <div className="bg-white py-4 ml-4 mr-4 sm:ml-10 sm:mr-10 rounded-2xl">
@@ -98,7 +99,7 @@ const OffersForYou = ( { data }) => {
           {offers.map((offer) => (
             <Link
               to={{
-                pathname: `/offer/${offer?._id || "#"}`,
+                pathname: `/propertydetails/${offer?.property_id || "#"}`,
                 state: { offer }, // Pass offer as state
               }}
               key={offer?._id}

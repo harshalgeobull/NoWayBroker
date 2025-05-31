@@ -4,13 +4,16 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useHistory } from "react-router-dom";
+import SignUp1 from "../auth/SignUp1";
 
-const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClose }) => {
+
+const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClose, onSwitchToSignUp }) => {
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [timer, setTimer] = useState(30);
   const [isError, setIsError] = useState(false);
   const inputRefs = useRef([]);
-   const history = useHistory();
+  const history = useHistory();
+   const [showSignUpModal, setShowSignUpModal] = useState(false);
 
   useEffect(() => {
     if (timer > 0) {
@@ -137,29 +140,21 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
       }
 
       /* ---------- 4 Add Count ---------- */
-      try {
-        const formData = new FormData();
-        formData.append("user_id", userId);
-        formData.append("free_view_count", freeViewCount);
-        formData.append("free_post_count", freePostCount);
 
-        const { data: addCountData } = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/add_count`,
-          formData,
-          {
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
-          }
-        );
+      const formData = new FormData();
+      formData.append("user_id", userId);
+      formData.append("free_view_count", freeViewCount);
+      formData.append("free_post_count", freePostCount);
 
-        if (addCountData?.status !== 1) {
-          toast.warning("Failed to update user count.");
+      const { data: addCountData } = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/add_count`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
         }
-      } catch (countErr) {
-        console.error("Failed to add user count:", countErr);
-        toast.warning("Could not set user count.");
-      }
+      );
 
       /* ----------  Done ---------- */
       onClose();
@@ -177,66 +172,77 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
 
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 px-4 z-50">
-      <div className="bg-white rounded-2xl shadow-lg p-4 md:p-8 w-full max-w-md">
-        <div className="flex justify-end">
-          <button onClick={onClose} className="text-black hover:text-black">
-            <IoCloseCircleOutline size={20} />
-          </button>
-        </div>
+    <>
+      {showSignUpModal &&
+        <SignUp1
+          isOpen={showSignUpModal}
+          onClose={() => setShowSignUpModal(false)}
+        />
+      }
+      <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 px-4 z-50">
+        <div className="bg-white rounded-2xl shadow-lg p-4 md:p-8 w-full max-w-md">
+          <div className="flex justify-end">
+            <button onClick={onClose} className="text-black hover:text-black">
+              <IoCloseCircleOutline size={20} />
+            </button>
+          </div>
 
-        <h2 className="text-center text-2xl font-semibold text-gray-900 mb-2">
-          Verify your mobile number
-        </h2>
+          <h2 className="text-center text-2xl font-semibold text-gray-900 mb-2">
+            Verify your mobile number
+          </h2>
 
-        <p className="text-center text-gray-700 mb-4 text-xs whitespace-nowrap">
-          We have sent OTP to your mobile number <span className="font-semibold">{mobileNumber}</span>{" "}
-          <span className="text-purple-600 font-normal cursor-pointer hover:underline">
-            Edit Mobile No.
-          </span>
-        </p>
-
-        <div className="flex justify-center space-x-3 mb-2">
-          {otp.map((digit, index) => (
-            <input
-              key={index}
-              ref={(el) => (inputRefs.current[index] = el)}
-              type="text"
-              value={digit}
-              maxLength={1}
-              onChange={(e) => handleChange(index, e.target.value)}
-              className={`w-12 h-12 text-center text-lg font-semibold border ${isError ? "border-red-500" : "border-gray-300"
-                } rounded-lg focus:outline-none focus:border-purple-600`}
-            />
-          ))}
-        </div>
-
-        {isError && (
-          <p className="text-center text-red-500 text-sm mb-4">
-            Oops! Seems Like You've Entered a Wrong OTP.
+          <p className="text-center text-gray-700 mb-4 text-xs whitespace-nowrap">
+            We have sent OTP to your mobile number <span className="font-semibold">{mobileNumber}</span>{" "}
+            <span
+              className="text-purple-600 font-normal cursor-pointer hover:underline"
+              onClick={onSwitchToSignUp}
+            >
+              Edit Mobile No.
+            </span>
           </p>
-        )}
 
-        <div className="flex justify-between text-sm text-gray-600 mb-4">
+          <div className="flex justify-center space-x-3 mb-2">
+            {otp.map((digit, index) => (
+              <input
+                key={index}
+                ref={(el) => (inputRefs.current[index] = el)}
+                type="text"
+                value={digit}
+                maxLength={1}
+                onChange={(e) => handleChange(index, e.target.value)}
+                className={`w-12 h-12 text-center text-lg font-semibold border ${isError ? "border-red-500" : "border-gray-300"
+                  } rounded-lg focus:outline-none focus:border-purple-600`}
+              />
+            ))}
+          </div>
+
+          {isError && (
+            <p className="text-center text-red-500 text-sm mb-4">
+              Oops! Seems Like You've Entered a Wrong OTP.
+            </p>
+          )}
+
+          <div className="flex justify-between text-sm text-gray-600 mb-4">
+            <button
+              onClick={handleResendOtp}
+              className={`${timer > 0 ? "text-gray-400 cursor-not-allowed" : "text-purple-600 hover:underline"
+                }`}
+              disabled={timer > 0}
+            >
+              Resend OTP
+            </button>
+            <span>{timer} Sec</span>
+          </div>
+
           <button
-            onClick={handleResendOtp}
-            className={`${timer > 0 ? "text-gray-400 cursor-not-allowed" : "text-purple-600 hover:underline"
-              }`}
-            disabled={timer > 0}
+            onClick={handleVerify}
+            className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg font-medium hover:bg-purple-700 transition"
           >
-            Resend OTP
+            Verify
           </button>
-          <span>{timer} Sec</span>
         </div>
-
-        <button
-          onClick={handleVerify}
-          className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg font-medium hover:bg-purple-700 transition"
-        >
-          Verify
-        </button>
       </div>
-    </div>
+    </>
   );
 };
 

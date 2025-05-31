@@ -511,6 +511,45 @@ const FeaturedDashboard = () => {
     setIsShareModalOpen(false);
   };
 
+  const handleSaveSearch = async () => {
+    const propertyIds = [];
+    const propertyNames = [];
+    const propertyCategories = [];
+    const buildingType = [];
+
+    // Loop through properties to extract data
+    properties.forEach((prop) => {
+      propertyIds.push(prop._id);
+      propertyNames.push(prop.property_name);
+      propertyCategories.push(prop.property_category_type);
+      buildingType.push(prop.building_type);
+    });
+
+    const formData = new FormData();
+    formData.append('user_id', accessToken);
+    formData.append('property_id', propertyIds.join('|'));
+    formData.append('property_name', propertyNames.join('|'));
+    formData.append('property_category_type', propertyCategories.join('|'));
+    formData.append('building_type', buildingType.join('|'));
+
+    try {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_save_search_property`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        toast.success('Search saved successfully!');
+      } else {
+        toast.error('Failed to save search.');
+      }
+    } catch (error) {
+      toast.error('Something went wrong.');
+    }
+  };
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -647,7 +686,10 @@ const FeaturedDashboard = () => {
               >
                 {filtersApplied ? "Reset Filters" : "Apply Filter"}
               </button>
-              <button className="p-3 w-40 border-2 border-purple-500 rounded-md hover:bg-gray-300 focus:outline-none">
+              <button
+                className="p-3 w-40 border-2 border-purple-500 rounded-md hover:bg-gray-300 focus:outline-none"
+                onClick={handleSaveSearch}
+              >
                 Save Search
               </button>
             </div>

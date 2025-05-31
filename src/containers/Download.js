@@ -2,10 +2,10 @@ import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 const Download = () => {
-  
+
   useEffect(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, []);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -32,10 +32,12 @@ const Download = () => {
             Download our top-rated app, made just for you! <br />
             It’s free, easy, and smart.
           </p>
-
           <div className="flex flex-col sm:flex-row items-center mt-6 gap-4">
-            <div className="w-full sm:w-64">
-              <label htmlFor="mobileNumber" className="block text-gray-700 mb-2">Enter Mobile Number</label>
+            {/* Label + Input stacked together */}
+            <div className="w-full sm:w-64 flex flex-col">
+              <label htmlFor="mobileNumber" className="block text-gray-700 mb-2">
+                Enter Mobile Number
+              </label>
               <input
                 id="mobileNumber"
                 type="text"
@@ -43,11 +45,14 @@ const Download = () => {
                 className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-600 focus:outline-none"
               />
             </div>
-            <button className="bg-purple-700 text-white px-6 py-3 rounded-md hover:bg-purple-800 transition">
-              Send Link
-            </button>
-          </div>
 
+            {/* Button aligned to the bottom of the label */}
+            <div className="flex items-end h-full pt-6 sm:pt-8">
+              <button className="bg-purple-700 text-white px-6 py-3 rounded-md hover:bg-purple-800 transition">
+                Send Link
+              </button>
+            </div>
+          </div>
           <div className="mt-8 flex gap-4">
             <img
               src="https://cdn.grobiz.app/grobiz/cms/media/23/app-store.svg"

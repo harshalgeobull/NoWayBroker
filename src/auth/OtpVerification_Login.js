@@ -129,6 +129,18 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
     }
   };
 
+  // Prevent background scrolling when modal is open
+  useEffect(() => {
+    if (showLoginModal || onSwitchToLogIn) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+    // Cleanup when component unmounts
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [showLoginModal, onSwitchToLogIn]);
 
   return (
     <>
@@ -141,7 +153,8 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
       <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 px-4 z-50">
         <div className="bg-white rounded-2xl shadow-lg p-4 md:p-8 w-full max-w-md">
           <div className="flex justify-end">
-            <button onClick={onClose} className="text-black hover:text-black">
+            <button
+              onClick={onClose} className="text-black hover:text-black">
               <IoCloseCircleOutline size={20} />
             </button>
           </div>

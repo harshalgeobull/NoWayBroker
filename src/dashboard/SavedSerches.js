@@ -9,6 +9,7 @@ import { Heart, Share2, Camera, Home, Ruler } from "lucide-react";
 import { FaTrash, FaShareAlt } from "react-icons/fa";
 import axios from "axios";
 import { toast } from "react-toastify";
+import { Link } from "react-router-dom";
 
 import {
   FaHome,
@@ -29,7 +30,7 @@ const SavedSerches = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
-  const itemsPerPage = 5;
+  const itemsPerPage = 10;
   const user_id = sessionStorage.getItem('accessToken')
   const [currentShareUrl, setCurrentShareUrl] = useState("");
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
@@ -38,13 +39,22 @@ const SavedSerches = () => {
   const tabs = ["Buy", "Rent", "PG", "Commercial"];
 
   const fetchSavedSearches = async () => {
+
+    const payloadKey =
+      activeTa === "Commercial"
+        ? "building_type"
+        : activeTa === "PG"
+          ? "property_type"
+          : "property_category_type";
+
     try {
       setLoading(true);
       const formData = new FormData();
       formData.append("user_id", user_id);
       formData.append("page", currentPage);
       formData.append("page_size", itemsPerPage);
-      formData.append("category_price_type", activeTa);
+      formData.append(payloadKey, activeTa);
+
 
       const response = await axios.post(`${process.env.REACT_APP_API_URL}/cust_api/get_save_search`, formData);
 
@@ -107,7 +117,7 @@ const SavedSerches = () => {
     setActiveShareId(null);
   };
 
-   useEffect(() => {
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
@@ -141,20 +151,27 @@ const SavedSerches = () => {
               key={search._id}
               className="flex justify-between items-center p-4 bg-white shadow-md rounded-lg"
             >
-              <div>
-                <p className="text-lg font-medium text-gray-800">
-                  {search.property_name}
-                </p>
-                <p className="text-sm text-gray-500">
-                  Saved on: {new Date(search.saved_on).toLocaleDateString("en-GB", {
-                    day: "2-digit",
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </p>
-              </div>
-              <div className="flex space-x-3">
-                <button className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200">
+              <Link
+                to={`/propertydetails/${search.property_id}`}
+                className="no-underline flex-1 hover:no-underline"
+              >
+                <div>
+                  <p className="text-lg font-medium text-gray-800">
+                    {search.property_name}
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    Saved on:{" "}
+                    {new Date(search.saved_on).toLocaleDateString("en-GB", {
+                      day: "2-digit",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </p>
+                </div>
+              </Link>
+
+              <div className="flex space-x-3 ml-4">
+                <button className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 relative">
                   <FaShareAlt
                     className="text-gray-600"
                     onClick={() =>
@@ -187,6 +204,7 @@ const SavedSerches = () => {
             </div>
           ))}
         </div>
+
         {/* Pagination */}
         <div className="flex justify-center items-center space-x-3 mt-6">
           <button
@@ -226,7 +244,7 @@ const SavedSerches = () => {
             &gt;
           </button>
         </div>
-      </div>
+      </div >
     </>
   );
 };

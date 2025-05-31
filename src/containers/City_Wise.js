@@ -68,7 +68,9 @@ const City_Wise = () => {
   const [activeShareId, setActiveShareId] = useState(null);
   const propertyRefs = useRef({});
   const accessToken = sessionStorage.getItem("accessToken");
+
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState();
   const itemsPerPage = 10;
 
   // Modal open states
@@ -98,30 +100,7 @@ const City_Wise = () => {
   };
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [propertyImages, setPropertyImages] = useState([]); // Dynamic images
-
-  const fetchPropertyImages = async (propertyId) => {
-    try {
-      const formData = new FormData();
-      formData.append("property_id", propertyId); // Add propertyId to formData
-
-      const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/get_property_images`,
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
-
-      if (response.data.status === 1) {
-        setPropertyImages(response.data.data);
-        // console.log("Fetched images:", response.data.data); // Check if the images are fetched
-        setCurrentIndex(0); // Start from the first image
-      } else {
-        // console.error("No images found for the property.");
-      }
-    } catch (error) {
-      // console.error("Error fetching property images:", error);
-    }
-  };
+  const [propertyImages, setPropertyImages] = useState([]);
 
   const handlePrev = () => {
     setCurrentIndex((prev) =>
@@ -270,9 +249,8 @@ const City_Wise = () => {
     `;
     document.head.appendChild(style);
 
-
     fetchProperties(city_name);
-  }, [city_name, currentPage]);
+  }, [city_name, currentPage, accessToken]);
 
   const fetchProperties = async (city_name) => {
     try {
@@ -293,6 +271,7 @@ const City_Wise = () => {
 
       if (response.status === 200 && response.data.status === 1) {
         setProperties(response.data.data);
+        setTotalPages(response.data.total_pages || 1);
       }
     } catch (error) {
       // console.error("Error fetching properties:", error);
@@ -315,26 +294,20 @@ const City_Wise = () => {
     }
   };
 
-
-  const createCustomIcon = (price, propertyId, hoveredPropertyId) => {
-    // Check if the marker should blink based on some condition
-    const isBlinking = propertyId === hoveredPropertyId; // This condition triggers the blink
-
-    return L.divIcon({
-      className: `custom-marker ${isBlinking ? "marker-blink" : ""}`, // Conditionally add the 'marker-blink' class
+  const createCustomIcon = (price, isActive = false) =>
+    L.divIcon({
+      className: `custom-marker ${isActive ? "active" : ""}`,
       html: `
-        <div class="marker-wrapper">
-          <div class="price-tooltip">
-            ${formatPrice(price)} <!-- Formatted Price -->
-            <div class="pointer"></div>
-          </div>
-        </div>
-      `,
+            <div class="marker-wrapper">
+              <div class="price-tooltip">
+                ${formatPrice(price)} <!-- Formatted Price -->
+                <div class="pointer"></div>
+              </div>
+            </div>
+          `,
       iconSize: [50, 60],
-      iconAnchor: [25, 60], // Anchor tooltip above the marker
+      iconAnchor: [25, 60],
     });
-  };
-
 
   // Handle button click
 
@@ -476,12 +449,6 @@ const City_Wise = () => {
       console.error("Error unfavoriting:", error);
     }
   };
-
-  // Calculate pagination values
-  const totalPages = Math.ceil(properties.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const visibleProperties = properties.slice(startIndex, startIndex + itemsPerPage);
-
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -635,19 +602,6 @@ const City_Wise = () => {
 
             <div className="flex-1 p-4 z-10 border-white no-scrollbar"
               style={{ scrollbarWidth: "none" }}>
-              {/* --- Advertisement Banner --- */}
-              {/* <div className="w-full sm:w-100 mb-3">
-                <div className="relative w-full h-48 rounded-2xl overflow-hidden shadow-md">
-                  <img
-                    src="/image/r1.jpg" // Replace with your actual image
-                    alt="Advertisement"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg bg-opacity-30 flex items-center justify-center">
-                    <h2 className="text-white text-3xl font-bold">Advertisement</h2>
-                  </div>
-                </div>
-              </div> */}
 
               {/* Right: Properties */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
@@ -655,7 +609,10 @@ const City_Wise = () => {
                   properties.map((property) => (
                     <div
                       key={property._id}
-                      className={`shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline ${hoveredPropertyId === property._id ? 'bg-gray-200' : ''}`}
+                      className={`shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline ${hoveredPropertyId === property._id ? 'bg-green-200' : ''
+                        }`}
+                      onMouseEnter={() => setHoveredPropertyId(property._id)}
+                      onMouseLeave={() => setHoveredPropertyId(null)}
                     >
                       <div className="relative" key={property._id}>
                         <Link to={`/propertydetails/${property._id}`} className="block rounded-lg overflow-hidden border-2 bg-white no-underline hover:no-underline">
@@ -885,7 +842,7 @@ const City_Wise = () => {
                     <p>No properties available at the moment.</p>
                   </div>
                 )}
-              </div>
+              </div>\
 
               {/* Pagination */}
               {totalPages > 1 && (
@@ -894,7 +851,7 @@ const City_Wise = () => {
                     onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                     disabled={currentPage === 1}
                     className={`w-8 h-8 flex items-center justify-center rounded-full border-2 border-gray-300 
-                              ${currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""}`}
+                               ${currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""}`}
                   >
                     <MdOutlineNavigateBefore className="text-xl text-gray-700" />
                   </button>
@@ -904,8 +861,8 @@ const City_Wise = () => {
                       key={i}
                       onClick={() => setCurrentPage(i + 1)}
                       className={`px-3 py-1 text-sm transition-colors 
-                                ${currentPage === i + 1 ? "rounded-full border-2 border-purple-600 w-8 h-8 flex items-center justify-center font-normal" : "text-gray-700"}
-                              `}
+                                 ${currentPage === i + 1 ? "rounded-full border-2 border-purple-600 w-8 h-8 flex items-center justify-center font-normal" : "text-gray-700"}
+                               `}
                     >
                       {i + 1}
                     </button>
@@ -915,13 +872,13 @@ const City_Wise = () => {
                     onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
                     disabled={currentPage === totalPages}
                     className={`w-8 h-8 flex items-center justify-center rounded-full border-2 border-gray-300 
-                              ${currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""}`}
+                               ${currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""}`}
                   >
                     <MdOutlineNavigateNext className="text-xl text-gray-700" />
                   </button>
                 </div>
-
               )}
+
             </div>
 
             {/* Left: Map */}

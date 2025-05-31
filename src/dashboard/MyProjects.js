@@ -264,12 +264,9 @@ const MyProjects = () => {
               className="border rounded-lg px-10 py-2 w-72 outline-none focus:ring-2 focus:ring-purple-400"
             />
           </div>
-          <Link to="/add_new_project" className="no-underline">
-            <button className="bg-black text-white px-4 py-2 rounded-lg  flex items-center">
+          <Link to="/add_new_project" className="no-underline hover:no-underline">
+            <button className="bg-black text-white px-4 py-2 rounded-lg  flex items-center no-underline">
               Add New Project{" "}
-              <span className="bg-green-500 text-xs text-black px-2 py-0.5 ml-2 rounded-full">
-                FREE
-              </span>
             </button>
           </Link>
         </div>

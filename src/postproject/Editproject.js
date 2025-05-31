@@ -15,6 +15,7 @@ import {
 } from "@react-google-maps/api";
 import { useParams } from "react-router-dom";
 import Swal from "sweetalert2";
+import { FaFilePdf } from "react-icons/fa";
 
 const Editproject = () => {
   // Define state for the form fields
@@ -56,8 +57,7 @@ const Editproject = () => {
   const [ceilingsServantRoom, setCeilingsServantRoom] = useState("");
   const [countersKitchenToilet, setCountersKitchenToilet] = useState("");
   const [fittingsKitchenToilet, setFittingsKitchenToilet] = useState("");
-  const [fittingsServantRoomToilet, setFittingsServantRoomToilet] =
-    useState("");
+  const [fittingsServantRoomToilet, setFittingsServantRoomToilet] = useState("");
   const [internalDoor, setInternalDoor] = useState("");
   const [externalGlazing, setExternalGlazing] = useState("");
   const [electrical, setElectrical] = useState("");
@@ -75,8 +75,33 @@ const Editproject = () => {
   const history = useHistory();
   const [mapCenter, setMapCenter] = useState({ lat: 18.5204, lng: 73.8567 });
   const [amenitiesList, setAmenitiesList] = useState([]);
-  const calendarRef = useRef(null); // Reference to the input field
-  const possessionStartRef = useRef(null); // Reference for the Possession Starts input field
+  const calendarRef = useRef(null);
+  const possessionStartRef = useRef(null);
+
+  const [brochureDoc, setBrochureDoc] = useState(null);
+  const [brochureDocFromAPI, setBrochureDocFromAPI] = useState(null);
+  const brochureInputRef = useRef();
+
+  const handleBrochureUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const maxSizeMB = 50;
+    const maxSizeBytes = maxSizeMB * 1024 * 1024;
+
+    if (file.size > maxSizeBytes) {
+      alert("File size exceeds 50MB limit. Please choose a smaller file.");
+      return;
+    }
+
+    setBrochureDoc(file);
+    setBrochureDocFromAPI(null);
+  };
+
+  const handleBrochureDelete = () => {
+    setBrochureDoc(null);
+    setBrochureDocFromAPI(null);
+  };
 
   const handlePossessionStartChange = (e) => {
     setPossessionStart(e.target.value);
@@ -256,11 +281,11 @@ const Editproject = () => {
     }
 
     // Clear previous images and set new ones
-    setImages([]); // Reset new images array
-    setImagesFromAPI([]); // Clear old images (if needed)
-    setImages([...newImages]); // Set the new images for preview
-    setFileData([...newFiles]); // Set the actual files for backend
-    setIsModified(true); // Mark as modified
+    setImages([]);
+    setImagesFromAPI([])
+    setImages([...newImages]);
+    setFileData([...newFiles]);
+    setIsModified(true);
     e.target.value = "";
   };
 
@@ -274,7 +299,7 @@ const Editproject = () => {
       return;
     }
 
-    const objectURL = URL.createObjectURL(file); 
+    const objectURL = URL.createObjectURL(file);
     setVideo(null);
     setVideoFromAPI(objectURL);
     setIsModified(true);
@@ -475,7 +500,11 @@ const Editproject = () => {
         setCoverImageFromAPI(data.cover_image); // store as blob URL if needed
         setVideoFromAPI(data.property_video);
         setImagesFromAPI(res.data.data.project_images); // array of image URLs
-        setVirtualTourLink(data.virtual_tour === true ? "yes" : "no");
+        setVirtualTourLink(data.virtual_tour === true ? "Yes" : "No");
+
+        //Set brochure_doc
+        setBrochureDocFromAPI(data.brochure_doc);
+
       } catch (error) {
         console.error("Error fetching project details", error);
       }
@@ -530,6 +559,10 @@ const Editproject = () => {
       deletedImageIds.forEach((id) => {
         form.append("deleted_images[]", id);
       });
+
+      if (brochureDoc) {
+        form.append("brochure_doc", brochureDoc);
+      }
 
       const fields = [
         "project_name",
@@ -2109,10 +2142,63 @@ const Editproject = () => {
                         onChange={(e) => setVirtualTourLink(e.target.value)}
                         className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                       >
-                        <option value="yes">Yes</option>
-                        <option value="no">No</option>
+                        <option value="">Select Virtual Tour Available?</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
                       </select>
                     </div>
+
+                    {/* --- Inserted Brochure Upload Section Here --- */}
+                    <div className="bg-white rounded-xl p-6 border border-gray-200">
+                      <h2 className="text-xl text-gray-900">Upload brochure (PDF/Image)</h2>
+                      <p className="text-gray-500 mt-1">This step allows users to upload brochures.</p>
+
+                      <div className="border-dashed border-2 border-gray-300 rounded-lg p-6 flex flex-col items-center mt-4 relative w-full">
+                        {/* Uploaded Preview (PDF or Image) */}
+                        {(brochureDoc || brochureDocFromAPI) && (
+                          <div className="relative w-full flex flex-col items-center mb-4">
+                            {(brochureDoc?.type === "application/pdf" || brochureDocFromAPI?.endsWith(".pdf")) ? (
+                              <div className="flex items-center justify-between w-full px-2 py-2 bg-gray-50 rounded-md">
+                                <FaFilePdf className="text-red-600 text-lg" />
+                                <span className="text-sm text-gray-600 font-medium flex items-center gap-1 break-words truncate w-[85%]">
+                                  {brochureDoc?.name || brochureDocFromAPI?.split("/").pop() || "Brochure.pdf"}
+                                </span>
+                              </div>
+                            ) : (
+                              <div className="relative w-full">
+                                <img
+                                  src={brochureDoc ? URL.createObjectURL(brochureDoc) : brochureDocFromAPI}
+                                  alt="Brochure Preview"
+                                  className="w-full h-64 object-cover rounded-md"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Always-visible Upload Button */}
+                        <button
+                          onClick={() => brochureInputRef.current.click()}
+                          className="bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
+                        >
+                          + Upload Brochure
+                        </button>
+
+                        <p className="text-xs text-gray-400 mt-2 text-center">
+                          Accepted formats: .jpg, .png, .jpeg, .pdf | Max size: 50MB
+                        </p>
+
+                        {/* Hidden Input */}
+                        <input
+                          type="file"
+                          accept="image/*,.pdf"
+                          ref={brochureInputRef}
+                          onChange={handleBrochureUpload}
+                          className="hidden"
+                        />
+                      </div>
+                    </div>
+
                   </div>
                 </div>
               </div>

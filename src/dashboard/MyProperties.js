@@ -38,6 +38,40 @@ const MyProperties = () => {
   const [offerPhotoPreview, setOfferPhotoPreview] = useState(null);
 
 
+  const [freePostCount, setFreePostCount] = useState(0);
+
+  useEffect(() => {
+    const checkPostLimits = async () => {
+      try {
+        const profileForm = new FormData();
+        profileForm.append("user_id", userId);
+
+        const profileResponse = await axios.post(
+          `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
+          profileForm,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+
+        const countData = profileResponse?.data?.count_data;
+
+        if (countData) {
+          setFreePostCount(countData.free_post_count || 0);
+        }
+      } catch (error) {
+        console.error("Error checking post limits:", error);
+      }
+    };
+
+    if (userId) {
+      checkPostLimits();
+    }
+  }, [userId]);
+
+
   const fetchProperties = async () => {
     const formData = new FormData();
     formData.append("page", currentPage);
@@ -458,12 +492,14 @@ const MyProperties = () => {
               className="border rounded-lg px-10 py-2 w-72 outline-none focus:ring-2 focus:ring-purple-400"
             />
           </div>
-          <Link to="/add_new_property" className="no-underline">
+          <Link to="/add_new_property" className="no-underline hover:no-underline">
             <button className="bg-purple-600 text-white px-4 py-2 rounded-lg flex items-center">
               Add New Property{" "}
-              <span className="bg-green-500 text-xs text-black px-2 py-0.5 ml-2 rounded-full">
-                FREE
-              </span>
+              {freePostCount > 0 && (
+                <span className="bg-green-500 text-xs text-black px-2 py-0.5 ml-2 rounded-full">
+                  FREE
+                </span>
+              )}
             </button>
           </Link>
         </div>

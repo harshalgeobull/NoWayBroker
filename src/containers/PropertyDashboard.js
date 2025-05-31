@@ -29,6 +29,8 @@ import { Heart } from "lucide-react";
 import { toast } from 'react-toastify';
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
+import { usePropertyCity } from "./SearchPropertyContext";
+import { useCity } from "./SearchContext";
 
 
 const PropertyDashboard = () => {
@@ -41,6 +43,7 @@ const PropertyDashboard = () => {
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
   const [propertyType, setPropertyType] = useState("");
+   const { propertyCity } = useCity();
   const [bhkType, setBhkType] = useState("");
   const [furnishedStatus, setFurnishedStatus] = useState("");
   const [minPrice, setMinPrice] = useState("");
@@ -58,20 +61,45 @@ const PropertyDashboard = () => {
   // const handlePropertyHover = (propertyId) => setActivePropertyId(propertyId);
   const accessToken = sessionStorage.getItem("accessToken")
 
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [propertyImages, setPropertyImages] = useState([]);
+
   // Modal open states
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
 
-  const [activeIndexes, setActiveIndexes] = useState({});
-  const BASE_URL = `${process.env.REACT_APP_API_URL}`;
-  const imageSliderSettings = {
-    dots: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    arrows: true,
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState();
+  const itemsPerPage = 10;
+
+  // Pagination UI logic
+  const getPaginationRange = () => {
+    const range = [];
+    const groupSize = 3;
+
+    const groupStart = Math.floor((currentPage - 1) / groupSize) * groupSize + 1;
+    const groupEnd = Math.min(groupStart + groupSize - 1, totalPages);
+
+    for (let i = groupStart; i <= groupEnd; i++) {
+      range.push(i);
+    }
+
+    if (groupEnd < totalPages) {
+      range.push("...");
+      range.push(totalPages);
+    }
+
+    return range;
   };
+
+  // Handle page change
+  const handlePageChange = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  const [activeIndexes, setActiveIndexes] = useState({});
 
   //  Add to favorites
   const addToFavorites = async (PropertyId) => {
@@ -125,29 +153,6 @@ const PropertyDashboard = () => {
     setPriceDropdownOpen((prev) => !prev);
   };
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [propertyImages, setPropertyImages] = useState([]);
-
-  const fetchPropertyImages = async (propertyId) => {
-    try {
-      const formData = new FormData();
-      formData.append("property_id", propertyId);
-
-      const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/get_property_images`,
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
-
-      if (response.data.status === 1) {
-        setPropertyImages(response.data.data);
-        setCurrentIndex(0);
-      } else {
-      }
-    } catch (error) {
-    }
-  };
-
   const handlePrev = () => {
     setCurrentIndex((prev) =>
       prev === 0 ? propertyImages.length - 1 : prev - 1
@@ -163,13 +168,17 @@ const PropertyDashboard = () => {
   const fetchProperties = async (propertytype) => {
     try {
       const payloadKey =
-        propertytype === "Commercial" || propertytype === "Residential"
+        propertytype === "Commercial"
           ? "building_type"
-          : "property_category_type";
+          : propertytype === "PG"
+            ? "property_type"
+            : "property_category_type";
 
       const formData = new FormData();
       formData.append("user_id", accessToken);
       formData.append(payloadKey, propertytype);
+      formData.append("page", currentPage);
+      formData.append("page_size", itemsPerPage);
 
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/search_location`,
@@ -181,6 +190,7 @@ const PropertyDashboard = () => {
 
       if (response.status === 200 && response.data.status === 1) {
         setProperties(response.data.data);
+        setTotalPages(response.data.total_pages || 1);
       } else {
         setError("No properties available");
       }
@@ -206,7 +216,6 @@ const PropertyDashboard = () => {
   useEffect(() => {
 
     setError(null);
-    setProperties([]);
     const style = document.createElement("style");
     style.innerHTML = `
       .leaflet-popup-content-wrapper {
@@ -338,7 +347,7 @@ const PropertyDashboard = () => {
     document.head.appendChild(style);
 
     fetchProperties(propertytype);
-  }, [propertytype]);
+  }, [propertytype, currentPage, accessToken, propertyCity]);
 
   const createCustomIcon = (price, isActive = false) =>
     L.divIcon({
@@ -397,6 +406,7 @@ const PropertyDashboard = () => {
         });
 
         formData.append('user_id', accessToken);
+        formData.append('city_name', propertyCity);
 
         const response = await axios.post(
           `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
@@ -440,12 +450,45 @@ const PropertyDashboard = () => {
     setActiveShareId(null);
   };
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+ const handleSaveSearch = async () => {
+  const propertyIds = [];
+  const propertyNames = [];
+  const propertyCategories = [];
+  const buildingType = [];
 
-  const totalPages = Math.ceil(properties.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const visibleProperties = properties.slice(startIndex, startIndex + itemsPerPage);
+  // Loop through properties to extract data
+  properties.forEach((prop) => {
+    propertyIds.push(prop._id);
+    propertyNames.push(prop.property_name);
+    propertyCategories.push(prop.property_category_type);
+    buildingType.push(prop.building_type);
+  });
+
+  const formData = new FormData();
+  formData.append('user_id', accessToken);
+  formData.append('property_id', propertyIds.join('|'));
+  formData.append('property_name', propertyNames.join('|'));
+  formData.append('property_category_type', propertyCategories.join('|'));
+  formData.append('building_type', buildingType.join('|'));
+
+  try {
+    const response = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_save_search_property`, {
+      method: 'POST',
+      body: formData,
+    });
+
+    const result = await response.json();
+
+    if (response.ok) {
+      toast.success('Search saved successfully!');
+    } else {
+      toast.error('Failed to save search.');
+    }
+  } catch (error) {
+    toast.error('Something went wrong.');
+  }
+};
+
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -583,6 +626,7 @@ const PropertyDashboard = () => {
               </button>
               <button
                 className="p-3 w-40 border-2 border-purple-500 rounded-md hover:bg-gray-300 focus:outline-none"
+                onClick={handleSaveSearch}
               >
                 Save Search
               </button>
@@ -602,8 +646,8 @@ const PropertyDashboard = () => {
 
               {/* Right: Properties */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
-                {visibleProperties.length > 0 ? (
-                  visibleProperties.map((property) => (
+                {properties.length > 0 ? (
+                  properties.map((property) => (
                     <div
                       key={property._id}
                       className={`shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline ${hoveredPropertyId === property._id ? 'bg-green-200' : ''
@@ -612,7 +656,7 @@ const PropertyDashboard = () => {
                       onMouseLeave={() => setHoveredPropertyId(null)}
                     >
                       <div className="relative" key={property._id}>
-                        <Link to={`/propertydetails/${property._id}`} className="block rounded-lg overflow-hidden border-2 bg-white no-underline hover:no-underline">
+                        <Link to={`/propertydetails/${property._id}`} className="block rounded-lg overflow-hidden bg-white no-underline hover:no-underline">
                           {1 + (property?.property_images?.length || 0) > 1 ? (
                             <Slider
                               dots
@@ -841,50 +885,53 @@ const PropertyDashboard = () => {
                   </div>
                 )}
               </div>
-
               {/* Pagination */}
               {totalPages > 1 && (
                 <div className="flex justify-center items-center mt-4 gap-2">
                   <button
-                    onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                    onClick={() => handlePageChange(currentPage - 1)}
                     disabled={currentPage === 1}
-                    className={`w-8 h-8 flex items-center justify-center rounded-full border-2 border-gray-300 
-                       ${currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""}`}
+                    className={`w-8 h-8 flex items-center justify-center rounded-full border-2 border-gray-300 ${currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""
+                      }`}
                   >
                     <MdOutlineNavigateBefore className="text-xl text-gray-700" />
                   </button>
 
-                  {Array.from({ length: totalPages }, (_, i) => (
+                  {/* Render dynamic pagination numbers */}
+                  {getPaginationRange().map((page, index) => (
                     <button
-                      key={i}
-                      onClick={() => setCurrentPage(i + 1)}
-                      className={`px-3 py-1 text-sm transition-colors 
-                         ${currentPage === i + 1 ? "rounded-full border-2 border-purple-600 w-8 h-8 flex items-center justify-center font-normal" : "text-gray-700"}
-                       `}
+                      key={index}
+                      onClick={() =>
+                        page !== "..." ? handlePageChange(page) : null
+                      }
+                      className={`px-3 py-1 text-sm transition-colors ${currentPage === page
+                        ? "rounded-full border-2 border-purple-600 w-8 h-8 flex items-center justify-center font-normal"
+                        : "text-gray-700"
+                        }`}
                     >
-                      {i + 1}
+                      {page}
                     </button>
                   ))}
 
                   <button
-                    onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                    onClick={() => handlePageChange(currentPage + 1)}
                     disabled={currentPage === totalPages}
-                    className={`w-8 h-8 flex items-center justify-center rounded-full border-2 border-gray-300 
-                       ${currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""}`}
+                    className={`w-8 h-8 flex items-center justify-center rounded-full border-2 border-gray-300 ${currentPage === totalPages
+                      ? "opacity-50 cursor-not-allowed"
+                      : ""
+                      }`}
                   >
                     <MdOutlineNavigateNext className="text-xl text-gray-700" />
                   </button>
                 </div>
-
               )}
-
             </div>
 
             {/* Left: Map */}
             <div className="flex sticky top-0 w-full sm:w-3/4 md:w-1/2 lg:w-[560px]] h-screen overflow-hidden bg-white rounded-lg">
               {loading ? (
                 <p>Loading properties...</p>
-              ) : visibleProperties.length === 0 ? (
+              ) : properties.length === 0 ? (
                 <div>No properties available.</div>
               ) : (
                 <MapContainer

@@ -18,156 +18,150 @@ const MyVirtualTour = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [senttotalCount, setSendTotalCount] = useState(0);
-  const [recivetotalCount, setReciveTotalCount] = useState(0);
-  const [totalCount, setTotalCount] = useState(0);
+  const [receivedTotalCount, setReceivedTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const itemsPerPage = 10;
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
   const [showModal, setShowModal] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [showPhone, setShowPhone] = useState(false);
 
 
-  useEffect(() => {
-    const fetchAppointments = async () => {
-      const formData = new FormData();
+  const fetchAppointments = async () => {
+    const formData = new FormData();
 
-      // Conditional formData field based on activeTab
-      if (activeTab === "sent") {
-        formData.append("user_id", user_id);
-      } else if (activeTab === "received") {
-        formData.append("property_owner_id", user_id);
-      }
+    // Conditional formData field based on activeTab
+    if (activeTab === "sent") {
+      formData.append("user_id", user_id);
+    } else if (activeTab === "received") {
+      formData.append("property_owner_id", user_id);
+    }
 
-      formData.append("page", currentPage);
-      formData.append("page_size", itemsPerPage);
+    formData.append("page", currentPage);
+    formData.append("page_size", itemsPerPage);
 
-      try {
-        const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
-          formData
-        );
-        const mappedAppointments = response.data.data.map((item) => {
-          // Use the correct user info depending on the tab
-          const userInfo =
-            activeTab === "sent" ? item.property_owner_details : item.user_details;
+    try {
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
+        formData
+      );
+      const mappedAppointments = response.data.data.map((item) => {
+        // Use the correct user info depending on the tab
+        const userInfo =
+          activeTab === "sent" ? item.property_owner_details : item.user_details;
 
-          let status = item.status || "Pending";
-          let borderColor = {
-            Booked: "border-yellow-400",
-            Accepted: "border-green-400",
-            Rejected: "border-red-400",
-          }[status] || "border-yellow-400";
+        let status = item.status || "Pending";
+        let borderColor = {
+          Booked: "border-yellow-400",
+          Accepted: "border-green-400",
+          Rejected: "border-red-400",
+        }[status] || "border-yellow-400";
 
-          // Common keys to be used in UI
-          let appointmentData = {
-            id: item._id,
-            user_id: item.user_id,
-            property_id: item.property_id,
-            tour_type: item.tour_type,
-            property_owner_id: item.property_owner_id,
-            name: userInfo?.full_name || "N/A",
-            role: userInfo?.user_type || "N/A",
-            phone: userInfo?.mobile_number || "N/A",
-            email: userInfo?.email || "N/A",
-            status: item.status,
-            date: new Date(item.schedule_date).toLocaleDateString("en-IN", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            }),
-            time: item.timeslot,
-            time_unit: item.time_unit,
-            borderColor
+        // Common keys to be used in UI
+        let appointmentData = {
+          id: item._id,
+          user_id: item.user_id,
+          property_id: item.property_id,
+          tour_type: item.tour_type,
+          property_owner_id: item.property_owner_id,
+          name: userInfo?.full_name || "N/A",
+          role: userInfo?.user_type || "N/A",
+          phone: userInfo?.mobile_number || "N/A",
+          email: userInfo?.email || "N/A",
+          status: item.status,
+          date: new Date(item.schedule_date).toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          }),
+          time: item.timeslot,
+          time_unit: item.time_unit,
+          borderColor
+
+        };
+
+        // If the tour type is Property, set the property details
+        if (item.tour_type === "Property") {
+          appointmentData = {
+            ...appointmentData,
+            property_name: item.property_details.property_name,
+            price: `₹${item.property_details.property_price}`,
+            location: item.property_details.address,
+            type: item.property_details.property_category_type,
+            image: item.property_details.cover_image,
+            rent: item.property_details.rent,
+            rent_duration: item.property_details.rent_duration
+          };
+        }
+        // If the tour type is Project, set the project details
+        else if (item.tour_type === "Project") {
+          appointmentData = {
+            ...appointmentData,
+            property_name: item.project_details.project_name,
+            price: `₹${item.project_details.average_project_price}`,
+            location: item.project_details.address,
+            image: item.project_details.cover_image
 
           };
+        }
 
-          // If the tour type is Property, set the property details
-          if (item.tour_type === "Property") {
-            appointmentData = {
-              ...appointmentData,
-              property_name: item.property_details.property_name,
-              price: `₹${item.property_details.property_price}`,
-              location: item.property_details.address,
-              type: item.property_details.property_category_type,
-              image: item.property_details.cover_image,
-              rent: item.property_details.rent,
-              rent_duration: item.property_details.rent_duration
-            };
-          }
-          // If the tour type is Project, set the project details
-          else if (item.tour_type === "Project") {
-            appointmentData = {
-              ...appointmentData,
-              property_name: item.project_details.project_name,
-              price: `₹${item.project_details.average_project_price}`,
-              location: item.project_details.address,
-              image: item.project_details.cover_image
-
-            };
-          }
-
-          return appointmentData;
-        });
+        return appointmentData;
+      });
 
 
-        setAppointments(mappedAppointments);
-        setTotalCount(response.data.total_count);
-        const totalPages = Math.ceil(totalCount / itemsPerPage);
+      setAppointments(mappedAppointments);
+      setTotalPages(response.data.total_pages || 1);
 
-      } catch (error) {
-        console.error("Error fetching appointments:", error);
-      }
-    };
+    } catch (error) {
+      console.error("Error fetching appointments:", error);
+    }
+  };
 
+  useEffect(() => {
     fetchAppointments();
-  }, [currentPage, user_id, activeTab, totalCount, itemsPerPage]);
+  }, [currentPage, user_id, activeFilter]);
 
 
 
   // // Sent Invitation API
-  const handleSend = async () => {
+  const handleCount = async () => {
     try {
-      const formData = new FormData();
-      formData.append("user_id", user_id);
+      // Create both FormData objects
+      const sentFormData = new FormData();
+      sentFormData.append("user_id", user_id);
 
-      const send_res = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
-        formData
-      );
+      const receivedFormData = new FormData();
+      receivedFormData.append("property_owner_id", user_id);
 
-      if (send_res.data && send_res.data.total_count !== undefined) {
-        setSendTotalCount(send_res.data.total_count);
+      // Call both in parallel using Promise.all
+      const [sentResponse, receivedResponse] = await Promise.all([
+        axios.post(
+          `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
+          sentFormData
+        ),
+        axios.post(
+          `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
+          receivedFormData
+        )
+      ]);
+
+      // Handle sent response
+      if (sentResponse.data?.total_count !== undefined) {
+        setSendTotalCount(sentResponse.data.total_count);
+      }
+
+      // Handle received response
+      if (receivedResponse.data?.total_count !== undefined) {
+        setReceivedTotalCount(receivedResponse.data.total_count);
       }
     } catch (err) {
-      console.error("Error fetching sent invitations:", err);
-    }
-  };
-
-
-  // Received Invitation API
-  const handleReceive = async () => {
-    try {
-      const formData = new FormData();
-      formData.append("property_owner_id", user_id);
-
-      const recive_res = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
-        formData
-      );
-
-      if (recive_res.data && recive_res.data.total_count !== undefined) {
-        setReciveTotalCount(recive_res.data.total_count);
-      }
-    } catch (err) {
-      console.error("Error fetching received invitations:", err);
+      console.error("Error fetching counts:", err);
     }
   };
 
   // On load
   useEffect(() => {
-    handleSend();
-    handleReceive();
-  });
+    handleCount();
+  }, [user_id]);
 
   const handleStatusUpdate = async (tour_schedule_id, status) => {
     try {
@@ -220,8 +214,24 @@ const MyVirtualTour = () => {
   });
 
   useEffect(() => {
+    if (showModal) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    // Cleanup when component unmounts
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [showModal]);
+
+
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
+
+
 
   return (
     <>
@@ -247,7 +257,7 @@ const MyVirtualTour = () => {
             onClick={() => setActiveTab("received")}
           >
             Received Invitations{" "}
-            <span className="text-black p-1 bg-green-400 rounded-full">{recivetotalCount.toString().padStart(2, "0")}</span>
+            <span className="text-black p-1 bg-green-400 rounded-full">{receivedTotalCount.toString().padStart(2, "0")}</span>
           </button>
         </div>
 
@@ -313,12 +323,6 @@ const MyVirtualTour = () => {
                         )}
 
                       </div>
-
-                      {/* Email */}
-                      {/* <div className="flex items-center gap-2 text-purple-600">
-                        <FaRegEnvelope  className="text-lg text-purple-600" />
-                        <span className="text-black">{appointment.email}</span>
-                      </div> */}
                     </div>
                   </div>
 
@@ -494,7 +498,7 @@ const MyVirtualTour = () => {
                   )}
                   {showModal && selectedAppointment && (
                     <ReScheduleModal
-                      setScheduledDateLabel={() => { }}
+                      setScheduledDateLabel={fetchAppointments}
                       onClose={() => setShowModal(false)}
                       propertyDetails={selectedAppointment}
                       setIsModalOpen={setShowModal}
@@ -697,19 +701,6 @@ const MyVirtualTour = () => {
                         >
                           Reject
                         </button>
-                        {/* <button
-                          className="border border-purple-600 text-purple-600 px-4 py-2 rounded-md"
-                          onClick={() => handleRescheduleClick(appointment)}
-                        >
-                          Reschedule Appointment
-                        </button> */}
-                        {/* {showModal && (
-                          <GetScheduleModal
-                            appointment={selectedAppointment}
-                            onClose={() => setShowModal(false)}
-                            activeTab={activeTab}
-                          />
-                        )} */}
                       </>
                     ) : (
                       <>
@@ -725,21 +716,8 @@ const MyVirtualTour = () => {
                         )}
                         {appointment.status === "Rejected" && (
                           <div className="flex justify-end">
-                            {/* <button
-                              onClick={() => handleRescheduleClick(appointment)}
-                              className="bg-purple-500 text-white px-4 py-2 rounded-lg"
-                            >
-                              Resheduled Appointment
-                            </button> */}
                           </div>
                         )}
-                        {/* {showModal && (
-                          <ReScheduleModal
-                            appointment={selectedAppointment}
-                            onClose={() => setShowModal(false)}
-                            activeTab={activeTab}
-                          />
-                        )} */}
                       </>
                     )}
                   </div>

@@ -16,6 +16,7 @@ import { FaRulerCombined } from "react-icons/fa";
 import { faChair } from "@fortawesome/free-solid-svg-icons";
 import { MdOutlineBedroomParent } from "react-icons/md";
 import { AiOutlineUser } from "react-icons/ai";
+import { BiShapeSquare } from "react-icons/bi";
 import { PiShareNetworkLight } from "react-icons/pi";
 import axios from "axios";
 import { Link } from "react-router-dom";
@@ -753,7 +754,7 @@ const Detail = ({ propertyData }) => {
 
   // Prevent background scrolling when modal is open
   useEffect(() => {
-    if (isShareModalOpen || isContactModalOpen || showAllImages) {
+    if (isShareModalOpen || isContactModalOpen || showAllImages || isModalOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "auto";
@@ -763,7 +764,7 @@ const Detail = ({ propertyData }) => {
     return () => {
       document.body.style.overflow = "auto";
     };
-  }, [isShareModalOpen, isContactModalOpen, showAllImages]);
+  }, [isShareModalOpen, isContactModalOpen, showAllImages, isModalOpen]);
 
 
   return (
@@ -1447,78 +1448,76 @@ const Detail = ({ propertyData }) => {
                           />
                         </div>
 
+                        <div className="text-sm flex flex-wrap pt-1">
+                          <div className="flex flex-wrap items-center space-x-6 w-full">
+                            {property.property_category_type === "Rent" ? (
+                              property.rent ? (
+                                <p className="flex items-center text-base">
+                                  <FaRupeeSign className="mr-1 text-blue-600 text-base" />
+                                  {formatPrice(property.rent)}
+                                  {property.rent_duration && (
+                                    <span className="ml-1 text-sm text-gray-500">
+                                      / {property.rent_duration}
+                                    </span>
+                                  )}
+                                </p>
+                              ) : (
+                                <p className="flex items-center opacity-0">&nbsp;</p>
+                              )
+                            ) : property.property_price ? (
+                              <p className="flex items-center text-base">
+                                <FaRupeeSign className="mr-1 text-purple-600 text-base" />
+                                {formatPrice(property.property_price)}
+                              </p>
+                            ) : (
+                              <p className="flex items-center opacity-0">&nbsp;</p>
+                            )}
 
-                        {/* Property Details (Only 3 elements on top) */}
-                        <div className="flex flex-wrap items-center text-gray-700 mt-1 gap-4">
-                          {/* Price */}
-                          <div className="flex items-center gap-1 text-lg font-semibold">
-                            <FaRupeeSign className="text-purple-600 text-xl" />
-                            <span>
-                              {property.property_category_type === "Rent"
-                                ? `${property.rent} (${property.rent_duration})`
-                                : property.property_price}
-                            </span>
-                          </div>
-
-                          {/* BHK Type */}
-                          {property.bhk_type && (
-                            <div className="flex items-center gap-1">
-                              <MdOutlineBedroomParent className="text-purple-600 text-xl" />
-                              <p className="m-0 font-semibold">
+                            {property.bhk_type ? (
+                              <p className="flex items-center text-base">
+                                <BsHouseDoorFill className="mr-1 text-purple-600 text-base" />
                                 {property.bhk_type}
                               </p>
-                            </div>
-                          )}
+                            ) : (
+                              <p className="flex items-center opacity-0">&nbsp;</p>
+                            )}
 
-                          {/* Area in Sq Ft */}
-                          {property.area_sq && (
-                            <div className="flex items-center gap-1">
-                              <BiArea className="text-purple-600 text-xl" />
-                              <p className="m-0 font-semibold">
-                                {property.area_sq} sq ft
+                            {property.area_sq ? (
+                              <p className="flex items-center text-base">
+                                <BiShapeSquare className="mr-1 text-purple-600 text-base" />
+                                {property.area_sq} sq.ft
                               </p>
-                            </div>
-                          )}
+                            ) : (
+                              <p className="flex items-center opacity-0">&nbsp;</p>
+                            )}
+                          </div>
+                          <div className="flex items-center w-full mt-2">
+                            {property.furnished_type ? (
+                              <p className="flex items-center text-base">
+                                <FontAwesomeIcon
+                                  icon={faChair}
+                                  className="mr-1 text-purple-600"
+                                />
+                                {property.furnished_type}
+                              </p>
+                            ) : (
+                              <p className="flex items-center opacity-0">&nbsp;</p>
+                            )}
+                          </div>
                         </div>
 
-                        {/* Furnished/Semi-Furnished - Moved Below */}
-                        {property.furnished_type && (
-                          <div className="flex items-center mt-2">
-                            <FontAwesomeIcon
-                              icon={faChair}
-                              className="mr-1 text-purple-600"
-                            />
-                            <p className="m-0 font-semibold text-black">
-                              {property.furnished_type}
-                            </p>
-                          </div>
-                        )}
-
-                        {/* Address */}
-                        <p className="text-gray-400 text-sm truncate mt-2">
-                          <b>{property.address}</b>
+                        <p className="text-base flex items-center truncate mt-2">
+                          {property.address}
                         </p>
-
-                        {/* Description */}
-                        <p className="text-gray-600 text-sm truncate mt-2">
-                          {property.property_description}
-                        </p>
-
-                        {/* Owner Section */}
-                        <div className="flex items-center text-gray-700">
-                          {/* User Icon */}
-                          <div className="bg-blue-100 rounded-full p-1 ml-2">
+                        <div className="text-sm flex items-center truncate mt-1 mb-0">
+                          <div className="bg-slate-100 rounded-full p-2">
                             <AiOutlineUser className="text-gray-600 text-xl" />
                           </div>
-
-                          {/* Owner Info */}
-                          <div className="flex flex-col ml-3">
+                          <div className="flex flex-col ml-2">
                             <span className="text-sm font-semibold">
                               {property.connect_to_name}
                             </span>
-                            <span className="text-sm text-gray-600">
-                              {property.property_owner_type}
-                            </span>
+                            <span>{property.property_owner_type}</span>
                           </div>
                         </div>
                       </div>

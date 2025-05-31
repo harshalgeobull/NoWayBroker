@@ -69,6 +69,32 @@ const Cities = React.memo(({ data }) => {
         </h1>
         <p className="text-gray-500 pb-3">Go from browsing to buying</p>
 
+        {/* Desktop Grid */}
+        <div className="hidden lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {updatedCities.map((city) => (
+            <div
+              key={city.name}
+              className="flex items-center bg-white rounded-2xl p-3 cursor-pointer hover:shadow-lg transition-shadow"
+              onClick={() => handleCityClick(city.name)}
+            >
+              <div className="w-36 h-28 flex-shrink-0">
+                <img
+                  src={city.imageUrl}
+                  alt={city.name}
+                  className="w-full h-full object-cover rounded-xl"
+                  loading="lazy"
+                />
+              </div>
+              <div className="ml-4">
+                <h3 className="text-xl text-gray-800 mb-0">{city.name}</h3>
+                <p className="text-gray-600 text-sm">
+                  {city.properties} properties
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
         {/* Mobile Slider */}
         <div className="block lg:hidden">
           <Slider {...sliderSettings}>
@@ -97,32 +123,6 @@ const Cities = React.memo(({ data }) => {
               </div>
             ))}
           </Slider>
-        </div>
-
-        {/* Desktop Grid */}
-        <div className="hidden lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {updatedCities.map((city) => (
-            <div
-              key={city.name}
-              className="flex items-center bg-white rounded-2xl p-3 cursor-pointer hover:shadow-lg transition-shadow"
-              onClick={() => handleCityClick(city.name)}
-            >
-              <div className="w-36 h-28 flex-shrink-0">
-                <img
-                  src={city.imageUrl}
-                  alt={city.name}
-                  className="w-full h-full object-cover rounded-xl"
-                  loading="lazy"
-                />
-              </div>
-              <div className="ml-4">
-                <h3 className="text-xl text-gray-800 mb-0">{city.name}</h3>
-                <p className="text-gray-600 text-sm">
-                  {city.properties} properties
-                </p>
-              </div>
-            </div>
-          ))}
         </div>
       </div>
     </section>

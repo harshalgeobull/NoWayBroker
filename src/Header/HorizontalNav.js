@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext, useRef } from "react";
 import { FiUser, FiMenu } from "react-icons/fi";
 import { Link, useLocation } from "react-router-dom";
 import { SearchContext } from "../containers/SearchContext";
+import { SearchPropertyContext } from "../containers/SearchPropertyContext";
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
 import { useHistory } from 'react-router-dom';
@@ -17,7 +18,9 @@ const HorizontalNav = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const dropdownRef = useRef(null); // Reference to the dropdown menu
-  const { city, setCity } = useContext(SearchContext);
+  const { propertyCity, setPropertyCity } = useContext(SearchContext);
+  const { searchCity, setSearchCity } = useContext(SearchContext);
+  const [inputValue, setInputValue] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [type, setType] = useState("");
   const location = useLocation();
@@ -104,6 +107,18 @@ const HorizontalNav = () => {
     window.scrollTo(0, 0);
   }, []);
 
+  // Prevent background scrolling when modal is open
+    useEffect(() => {
+      if (isLoginModalOpen || isSignUpModalOpen) {
+        document.body.style.overflow = "hidden";
+      } else {
+        document.body.style.overflow = "auto";
+      }
+      // Cleanup when component unmounts
+      return () => {
+        document.body.style.overflow = "auto";
+      };
+    }, [isLoginModalOpen, isSignUpModalOpen]);
 
   return (
     <nav className="bg-white flex flex-wrap justify-between items-center rounded-lg text-sm font-light px-4 md:px-20 py-3">
@@ -133,28 +148,81 @@ const HorizontalNav = () => {
           } md:flex md:items-center md:space-x-7 w-full md:w-auto mt-4 md:mt-0`}
       >
         {/* Show Search Bar on specific pages */}
-        {["/searchdashboard", "/property", "/advisordashboard", "/featuredDashboard"].includes(location.pathname) && (
+        {location.pathname === "/searchdashboard" ? (
           <div className="w-full md:w-auto flex flex-col md:flex-row items-center justify-between gap-4 mt-2 md:mt-0">
-
-            {/* Search Bar */}
-            <div className="flex items-center h-12 border-2 border-purple-600 rounded-md px-3 w-full md:w-[500px] bg-white">
-              {city && (
-                <span className="bg-gray-200 text-black px-3 py-1 rounded-full text-sm flex items-center mr-2">
-                  {city}
+            {/* Search Bar for /searchdashboard */}
+            <div className="flex items-center flex-wrap gap-2 border-2 border-purple-600 rounded-md px-3 py-2 w-full md:w-[500px] bg-white min-h-12">
+              {/* Tags */}
+              {searchCity && (
+                <span className="bg-gray-200 text-black px-3 py-1 rounded-full text-sm flex items-center">
+                  {searchCity}
                   <button
                     className="ml-2 text-black hover:text-gray-600 focus:outline-none"
-                    onClick={() => setCity("")}
+                    onClick={() => setSearchCity("")}
                   >
                     ✕
                   </button>
                 </span>
               )}
+
+              {searchQuery && (
+                <span className="bg-gray-200 text-black px-3 py-1 rounded-full text-sm flex items-center">
+                  {searchQuery}
+                  <button
+                    className="ml-2 text-black hover:text-gray-600 focus:outline-none"
+                    onClick={() => setSearchQuery("")}
+                  >
+                    ✕
+                  </button>
+                </span>
+              )}
+              {/* Input - always visible */}
               <input
                 type="text"
-                placeholder="Search..."
+                className="border-none outline-none bg-transparent"
+                placeholder="Search Location..."
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && inputValue.trim() !== "") {
+                    setSearchCity(inputValue.trim());
+                    setInputValue(""); 
+                  }
+                }}
+              />
+            </div>
+          </div>
+        ) : ["/property", "/advisordashboard", "/featuredDashboard"].includes(location.pathname) && (
+          <div className="w-full md:w-auto flex flex-col md:flex-row items-center justify-between gap-4 mt-2 md:mt-0">
+            <div className="flex items-center h-12 border-2 border-purple-600 rounded-md px-3 w-full md:w-[500px] bg-white">
+              {searchCity && (
+                <span className="bg-gray-200 text-black px-3 py-1 rounded-full text-sm flex items-center mr-2">
+                  {searchCity}
+                  <button
+                    className="ml-2 text-black hover:text-gray-600 focus:outline-none"
+                    onClick={() => setSearchCity("")}
+                  >
+                    ✕
+                  </button>
+                </span>
+              )}
+
+              <input
+                type="text"
+                placeholder="Search Location..."
                 className="bg-transparent outline-none text-sm w-full h-full"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    const trimmedValue = inputValue.trim();
+                    if (trimmedValue !== "") {
+                      setSearchCity(trimmedValue);
+                      setInputValue("");
+                    }
+                  }
+                }}
               />
             </div>
           </div>

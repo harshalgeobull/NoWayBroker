@@ -17,18 +17,18 @@ import { SearchContext } from "./SearchContext";
 const Search = () => {
   const history = useHistory();
 
-  const { city, setCity } = useContext(SearchContext);
+  const { searchCity , setSearchCity } = useContext(SearchContext);
   const [searchQuery, setSearchQuery] = useState("");
   const [type, setType] = useState("");
   const [error, setError] = useState("");
 
   const handleCityChange = (e) => {
     const selectedCity = e.target.value;
-    setCity(selectedCity); // Update global state
+    setSearchCity(selectedCity); // Update global state
   };
 
   const handleSearch = () => {
-    if (!searchQuery && !city && !type) {
+    if (!searchQuery && !searchCity && !type) {
       setError("Please enter what you're looking for.");
       return;
     }
@@ -37,7 +37,7 @@ const Search = () => {
     history.push({
       pathname: "/searchdashboard",
       state: {
-        city,
+        searchCity,
         searchQuery,
         type,
       },
@@ -87,7 +87,7 @@ const Search = () => {
             <select
               id="city"
               className="w-full bg-transparent outline-none text-gray-600 text-base ml-2"
-              value={city}
+              value={searchCity}
               onChange={handleCityChange}
             >
               <option value="" disabled>

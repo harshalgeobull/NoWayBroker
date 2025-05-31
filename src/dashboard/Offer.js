@@ -291,6 +291,10 @@ const Offer = () => {
     };
   }, [showModal]);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage]);
+
 
   return (
     <>

@@ -19,6 +19,7 @@ import SavedSearch from "../containers/SavedSearch";
 import PostedProperties from "../containers/PostedProperties";
 import ChangePassword from "../containers/ChangePassword";
 import Download from "../containers/Download";
+import DownloadHouzzaShots from "../containers/DownloadHouzzaShots";
 import City_Wise from "../containers/City_Wise";
 import SpotliteDetail from "../containers/SpotliteDetail";
 import PDetails from "../containers/PDetails";
@@ -159,6 +160,7 @@ const Routes = () => {
         <Route path="/postedproperties" component={PostedProperties} />
         <Route path="/changepassword" component={ChangePassword} />
         <Route path="/download" component={Download} />
+        <Route path="/downloadhouzzashots" component={DownloadHouzzaShots} />
         <Route path="/citywiseproperties/:city_name" component={City_Wise} />
 
         <Route

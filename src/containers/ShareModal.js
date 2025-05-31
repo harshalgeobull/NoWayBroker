@@ -6,6 +6,8 @@ import {
   FaTwitter,
   FaEnvelope,
 } from "react-icons/fa";
+// import EmailIcon from '/icons/email-svgrepo-com (1).svg'; // Adjust the path as necessary
+// import WhatsAppIcon from '../icons/WhatsApp.svg.png'; // Adjust the path as necessary     
 
 const ShareModal = ({ currentShareUrl, closeShareModal, copyLink }) => {
   return (
@@ -86,7 +88,7 @@ const ShareModal = ({ currentShareUrl, closeShareModal, copyLink }) => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <img src={`${process.env.PUBLIC_URL}/icons/email-svgrepo-com (1).svg`} alt="Email" className="w-10 h-10" />
+            <img src="/icons/email-svgrepo-com (1).svg" alt="Email" className="w-10 h-10" />
           </a>
         </div>
       </div>

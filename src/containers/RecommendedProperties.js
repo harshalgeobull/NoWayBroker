@@ -5,20 +5,16 @@ import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Slider from "react-slick";
 
-import { faVideo } from "@fortawesome/free-solid-svg-icons";
-import { CiHeart } from "react-icons/ci";
 import { Heart, Camera, Home, Ruler } from "lucide-react";
 import { toast } from "react-toastify";
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-// import "../styles/RecommendedProperties.css";
 
-import { FaRupeeSign } from "react-icons/fa"; // Icon for price
-import { BsHouseDoorFill, BsArrowsFullscreen } from "react-icons/bs"; // Icon for property type
+import { FaRupeeSign } from "react-icons/fa";
+import { BsHouseDoorFill } from "react-icons/bs";
 import { BiShapeSquare } from "react-icons/bi";
 import { faChair } from "@fortawesome/free-solid-svg-icons";
-import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 
 import { faShareNodes } from "@fortawesome/free-solid-svg-icons";
 import { AiOutlineUser } from "react-icons/ai";
@@ -28,9 +24,6 @@ import { PiCubeFocus } from "react-icons/pi";
 import { useHistory } from "react-router-dom";
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
-
-
-const defaultImage = "/image/appstore.png";
 
 const RecommendedProperties = ({
   openRecommendedShareModal,
@@ -42,13 +35,11 @@ const RecommendedProperties = ({
 }) => {
   const [savedProperties, setSavedProperties] = useState([]);
   const [properties, setProperties] = useState([]);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [images, setImages] = useState([]);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const sliderRef = useRef(null);
   const history = useHistory();
-  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
-  const [openContactModalAfterLogin, setOpenContactModalAfterLogin] = useState(false);
+  const [isContactModalOpen] = useState(false);
+  const [openContactModalAfterLogin] = useState(false);
   const accessToken = sessionStorage.getItem("accessToken");
 
     // Modal open states
@@ -590,7 +581,7 @@ const RecommendedProperties = ({
         onClose={() => setIsLoginModalOpen(false)}
         onSwitchToSignUp={() => {
           setIsLoginModalOpen(false);
-          setIsSignUpModalOpen(true); 
+          setIsSignUpModalOpen(true);
         }}
       />
       <SignUp1
@@ -599,6 +590,7 @@ const RecommendedProperties = ({
         onSwitchToLogin={() => {
           setIsSignUpModalOpen(false);
           setIsLoginModalOpen(true); 
+          fetchHomeData();
         }}
       />
     </div>

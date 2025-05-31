@@ -52,20 +52,14 @@ const AdvisorDashboard = () => {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [activeShareId, setActiveShareId] = useState(null);
   const accessToken = sessionStorage.getItem("accessToken")
+  const [activeIndexes, setActiveIndexes] = useState({});
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState();
+  const itemsPerPage = 10;
 
   const toggleSquareFtDropdown = () => {
     setSquareFtDropdownOpen((prev) => !prev);
-  };
-
-  const [activeIndexes, setActiveIndexes] = useState({});
-  const BASE_URL = "http://13.127.244.70:4444";
-  const imageSliderSettings = {
-    dots: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    arrows: true,
   };
 
   //  Add to favorites
@@ -83,12 +77,11 @@ const AdvisorDashboard = () => {
           property_id: PropertyId,
         }
       );
-      fetchProperties();
+      fetchProperties(label);
     } catch (error) {
       console.error("Error adding property to favorites:", error);
     }
   };
-
 
   //  Remove to favorites
   const removeFromFavorites = async (favoriteId) => {
@@ -102,7 +95,7 @@ const AdvisorDashboard = () => {
       );
 
       if (response.data.status === 1) {
-        fetchProperties();
+        fetchProperties(label);
       } else {
         console.error("Failed to remove:", response.data.message);
       }
@@ -120,34 +113,7 @@ const AdvisorDashboard = () => {
   };
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [propertyImages, setPropertyImages] = useState([]); // Dynamic images
-  // const [loadingImages, setLoadingImages] = useState(false); 
-
-  const fetchPropertyImages = async (propertyId) => {
-    try {
-      const formData = new FormData();
-      formData.append("property_id", propertyId); // Add propertyId to formData
-
-      const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/get_property_images`,
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
-
-      if (response.data.status === 1) {
-        setPropertyImages(response.data.data);
-        // console.log("Fetched images:", response.data.data);
-        setCurrentIndex(0); // Start from the first image 
-      } else {
-        // console.error("No images found for the property.");
-      }
-    } catch (error) {
-      // console.error("Error fetching property images:", error);
-    }
-  };
-
-
-
+  const [propertyImages, setPropertyImages] = useState([]);
   const handlePrev = () => {
     setCurrentIndex((prev) =>
       prev === 0 ? propertyImages.length - 1 : prev - 1
@@ -164,8 +130,6 @@ const AdvisorDashboard = () => {
   useEffect(() => {
 
     setError(null);
-    setProperties([]);
-
     const style = document.createElement("style");
     style.innerHTML = `
       .leaflet-popup-content-wrapper {
@@ -177,7 +141,7 @@ const AdvisorDashboard = () => {
         margin: 0 !important;
         padding: 0 !important;
       }
-          
+
       .leaflet-container a.leaflet-popup-close-button {
         z-index: 1000;
         top: 5px !important;
@@ -188,14 +152,10 @@ const AdvisorDashboard = () => {
         cursor: pointer;
         border-radius: 50%;
       }
-          
+
       .leaflet-container a.leaflet-popup-close-button:hover {
         background-color: rgba(0, 0, 0, 0.9);
         color: white;
-      }
-      
-      .custom-marker.active .marker-wrapper .price-tooltip{
-         background-color: green;
       }
 
       .leaflet-container .leaflet-popup-heart-button {
@@ -215,12 +175,16 @@ const AdvisorDashboard = () => {
         justify-content: center;
         padding: 1px;
       }
-      
+
       .leaflet-container .leaflet-popup-heart-button:hover {
         background-color: rgba(0, 0, 0, 0.9);
         color: white;
       }
-          
+
+      .custom-marker.active .marker-wrapper .price-tooltip{
+         background-color: green;
+      }
+      
       /* Wrapper for marker */
       .marker-wrapper {
         position: relative;
@@ -228,9 +192,9 @@ const AdvisorDashboard = () => {
         justify-content: center;
         align-items: center;
       }
-            
+
       /* Tooltip-like price box */
-       .price-tooltip {
+.price-tooltip {
   background: white;
   color: black; /* Ensure the text color is black */
   padding: 8px 12px;
@@ -243,8 +207,10 @@ const AdvisorDashboard = () => {
   white-space: nowrap;
   z-index: 10;
 }
+
+
       .price-tooltip:hover {
-        background-color: white; /* Change to gray on hover */
+        background-color: gray; /* Change to gray on hover */
         color: white; /* Optional: Change text color for better contrast */
       }
 
@@ -261,7 +227,8 @@ const AdvisorDashboard = () => {
         border-top: 8px solid white;
         background-color: lightgray;
       }
-        
+      
+
       /* Adjust the marker size */
       .custom-marker {
         display: flex;
@@ -273,11 +240,11 @@ const AdvisorDashboard = () => {
         -webkit-appearance: none;
         margin: 0;
       }
-      
+
       input[type="number"] {
         -moz-appearance: textfield;
       }
-              
+
       .custom-button {
         font-family: "Arial", sans-serif;
         font-size: 1.5rem;
@@ -286,7 +253,7 @@ const AdvisorDashboard = () => {
         text-align: center;
         cursor: pointer;
       }
-                
+
       .custom-button:hover {
         background-color: #f0f0f0;
         color: #333;
@@ -294,18 +261,20 @@ const AdvisorDashboard = () => {
     `;
     document.head.appendChild(style);
 
-
     fetchProperties(label);
-  }, [label]);
+  }, [label, currentPage]);
 
   const fetchProperties = async (label) => {
     try {
+      const formData = new FormData();
+      formData.append("property_listed_by", label);
+      formData.append("user_id", accessToken);
+      formData.append("page", currentPage);
+      formData.append("page_size", itemsPerPage);
+
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
-        {
-          property_listed_by: label,
-          user_id: accessToken,
-        },
+        formData,
         {
           headers: {
             "Content-Type": "application/json",
@@ -314,10 +283,8 @@ const AdvisorDashboard = () => {
       );
 
       if (response.status === 200 && response.data.status === 1) {
-        setProperties(response.data.data); // Storing the fetched properties
-      } else {
-        // console.log("No properties available");
-        setProperties([]);
+        setProperties(response.data.data);
+        setTotalPages(response.data.total_pages || 1)
       }
     } catch (error) {
       setError("Failed to load properties.");
@@ -341,19 +308,18 @@ const AdvisorDashboard = () => {
 
   const createCustomIcon = (price, isActive = false) =>
     L.divIcon({
-      className: `custom-marker ${isActive ? "active" : ""}`, // Add 'active' class dynamically
+      className: `custom-marker ${isActive ? "active" : ""}`,
       html: `
-          <div class="marker-wrapper">
-            <div class="price-tooltip">
-              ${formatPrice(price)} <!-- Formatted Price -->
-              <div class="pointer"></div>
+            <div class="marker-wrapper">
+              <div class="price-tooltip">
+                ${formatPrice(price)} <!-- Formatted Price -->
+                <div class="pointer"></div>
+              </div>
             </div>
-          </div>
-        `,
+          `,
       iconSize: [50, 60],
-      iconAnchor: [25, 60], // Anchor tooltip above the marker
+      iconAnchor: [25, 60],
     });
-
 
   // Handle button click
   const handleButtonClick = async () => {
@@ -447,13 +413,6 @@ const AdvisorDashboard = () => {
   };
 
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
-
-  // Calculate pagination values
-  const totalPages = Math.ceil(properties.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const visibleProperties = properties.slice(startIndex, startIndex + itemsPerPage);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
@@ -467,6 +426,45 @@ const AdvisorDashboard = () => {
   const handleCloseShareModal = () => {
     setIsShareModalOpen(false);
     setActiveShareId(null);
+  };
+
+  const handleSaveSearch = async () => {
+    const propertyIds = [];
+    const propertyNames = [];
+    const propertyCategories = [];
+    const buildingType = [];
+
+    // Loop through properties to extract data
+    properties.forEach((prop) => {
+      propertyIds.push(prop._id);
+      propertyNames.push(prop.property_name);
+      propertyCategories.push(prop.property_category_type);
+      buildingType.push(prop.building_type);
+    });
+
+    const formData = new FormData();
+    formData.append('user_id', accessToken);
+    formData.append('property_id', propertyIds.join('|'));
+    formData.append('property_name', propertyNames.join('|'));
+    formData.append('property_category_type', propertyCategories.join('|'));
+    formData.append('building_type', buildingType.join('|'));
+
+    try {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_save_search_property`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        toast.success('Search saved successfully!');
+      } else {
+        toast.error('Failed to save search.');
+      }
+    } catch (error) {
+      toast.error('Something went wrong.');
+    }
   };
 
   return (
@@ -600,6 +598,7 @@ const AdvisorDashboard = () => {
               </button>
               <button
                 className="p-3 w-40 border-2 border-purple-500 rounded-md hover:bg-gray-300 focus:outline-none"
+                onClick={handleSaveSearch}
               >
                 Save Search
               </button>
@@ -632,11 +631,14 @@ const AdvisorDashboard = () => {
 
               {/* Right: Properties */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
-                {visibleProperties.length > 0 ? (
-                  visibleProperties.map((property) => (
+                {properties.length > 0 ? (
+                  properties.map((property) => (
                     <div
                       key={property._id}
-                      className={`shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline ${hoveredPropertyId === property._id ? 'bg-gray-200' : ''}`}
+                      className={`shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline ${hoveredPropertyId === property._id ? 'bg-green-200' : ''
+                        }`}
+                      onMouseEnter={() => setHoveredPropertyId(property._id)}
+                      onMouseLeave={() => setHoveredPropertyId(null)}
                     >
                       <div className="relative" key={property._id}>
                         <Link to={`/propertydetails/${property._id}`} className="block rounded-lg overflow-hidden border-2 bg-white no-underline hover:no-underline">
@@ -907,7 +909,7 @@ const AdvisorDashboard = () => {
             <div className="flex sticky top-0 w-full sm:w-3/4 md:w-1/2 lg:w-[560px]] h-screen overflow-hidden bg-white rounded-lg">
               {loading ? (
                 <p>Loading properties...</p>
-              ) : visibleProperties.length === 0 ? (
+              ) : properties.length === 0 ? (
                 <div>No properties available.</div>
               ) : (
                 <MapContainer
@@ -925,7 +927,7 @@ const AdvisorDashboard = () => {
                     <Marker
                       key={property._id}
                       position={[property.latitude, property.longitude]}
-                      icon={createCustomIcon(property.property_price, property._id === activePropertyId || property._id === hoveredPropertyId)} // Check for hovered property as well
+                      icon={createCustomIcon(property.property_price, property._id === activePropertyId || property._id === hoveredPropertyId)}
                       eventHandlers={{
                         mouseover: () => setHoveredPropertyId(property._id),
                         mouseout: () => setHoveredPropertyId(null),

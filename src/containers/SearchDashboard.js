@@ -30,7 +30,7 @@ import { Heart } from "lucide-react";
 import { toast } from 'react-toastify';
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
-
+import { useCity } from "./SearchContext";
 
 export default function SearchDashboard() {
   const [hoveredPropertyId, setHoveredPropertyId] = useState(null);
@@ -40,9 +40,9 @@ export default function SearchDashboard() {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const { city, searchQuery, type } = location.state || {};
+  const { searchQuery, type } = location.state || {};
   const [search, setSearch] = useState("");
-  const cityname = city;
+  const { searchCity } = useCity();
   const [propertyType, setPropertyType] = useState("");
   const [bhkType, setBhkType] = useState("");
   const [furnishedStatus, setFurnishedStatus] = useState("");
@@ -62,6 +62,12 @@ export default function SearchDashboard() {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
 
+  // Paginatio - 
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState();
+  const itemsPerPage = 10;
+
+
   const [activeIndexes, setActiveIndexes] = useState({});
   const BASE_URL = "http://13.127.244.70:4444";
   const imageSliderSettings = {
@@ -73,7 +79,7 @@ export default function SearchDashboard() {
     arrows: true,
   };
 
-
+  console.log("ABC: ", searchCity)
   const toggleSquareFtDropdown = () => {
     setSquareFtDropdownOpen((prev) => !prev);
   };
@@ -127,9 +133,11 @@ export default function SearchDashboard() {
 
       const fetchPropertiesFormData = new FormData();
       fetchPropertiesFormData.append("user_id", accessToken);
-      fetchPropertiesFormData.append("city_name", cityname);
+      fetchPropertiesFormData.append("city_name", searchCity);
       fetchPropertiesFormData.append("search_query", searchQuery);
       fetchPropertiesFormData.append("building_type", type);
+      fetchPropertiesFormData.append("page", currentPage);
+      fetchPropertiesFormData.append("page_size", itemsPerPage);
 
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/search_properties`,
@@ -141,6 +149,7 @@ export default function SearchDashboard() {
 
       if (response.status === 200 && response.data.status === 1) {
         setProperties(response.data.data);
+        setTotalPages(response.data.total_pages || 1);
       }
     } catch (error) {
       // console.error("Error fetching properties:", error);
@@ -283,9 +292,8 @@ export default function SearchDashboard() {
     `;
     document.head.appendChild(style);
 
-
-    fetchProperties(cityname, type, searchQuery);
-  }, [cityname, type, searchQuery]);
+    fetchProperties(searchCity, type, searchQuery);
+  }, [searchCity, type, searchQuery, currentPage, accessToken]);
 
 
   const formatPrice = (price) => {
@@ -331,7 +339,7 @@ export default function SearchDashboard() {
       setMinSquareFt("");
       setMaxSquareFt("");
 
-      fetchProperties(cityname, propertytype, searchQuery);
+      fetchProperties(searchCity, propertytype, searchQuery);
 
     } else {
 
@@ -360,6 +368,7 @@ export default function SearchDashboard() {
         });
 
         formData.append('user_id', accessToken);
+        formData.append('city_name', searchCity);
 
         const response = await axios.post(
           `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
@@ -423,7 +432,7 @@ export default function SearchDashboard() {
 
       // Update property in local state
       if (response.data.status === 1) {
-        fetchProperties(cityname, type, searchQuery);
+        fetchProperties(searchCity, type, searchQuery);
       } else {
         console.error("Failed to remove:", response.data.message);
       }
@@ -444,7 +453,7 @@ export default function SearchDashboard() {
       );
 
       if (response.data.status === 1) {
-        fetchProperties(cityname, type, searchQuery);
+        fetchProperties(searchCity, type, searchQuery);
       } else {
         console.error("Failed to remove:", response.data.message);
       }
@@ -453,13 +462,44 @@ export default function SearchDashboard() {
     }
   };
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const handleSaveSearch = async () => {
+    const propertyIds = [];
+    const propertyNames = [];
+    const propertyCategories = [];
+    const buildingType = [];
 
-  // Calculate pagination values
-  const totalPages = Math.ceil(properties.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const visibleProperties = properties.slice(startIndex, startIndex + itemsPerPage);
+    // Loop through properties to extract data
+    properties.forEach((prop) => {
+      propertyIds.push(prop._id);
+      propertyNames.push(prop.property_name);
+      propertyCategories.push(prop.property_category_type);
+      buildingType.push(prop.building_type);
+    });
+
+    const formData = new FormData();
+    formData.append('user_id', accessToken);
+    formData.append('property_id', propertyIds.join('|'));
+    formData.append('property_name', propertyNames.join('|'));
+    formData.append('property_category_type', propertyCategories.join('|'));
+    formData.append('building_type', buildingType.join('|'));
+
+    try {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_save_search_property`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        toast.success('Search saved successfully!');
+      } else {
+        toast.error('Failed to save search.');
+      }
+    } catch (error) {
+      toast.error('Something went wrong.');
+    }
+  };
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -597,6 +637,7 @@ export default function SearchDashboard() {
               </button>
               <button
                 className="p-3 w-40 border-2 border-purple-500 rounded-md hover:bg-gray-300 focus:outline-none"
+                onClick={handleSaveSearch}
               >
                 Save Search
               </button>
@@ -615,8 +656,8 @@ export default function SearchDashboard() {
               style={{ scrollbarWidth: "none" }}>
               {/* Right: Properties */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
-                {visibleProperties.length > 0 ? (
-                  visibleProperties.map((property) => (
+                {properties.length > 0 ? (
+                  properties.map((property) => (
                     <div
                       key={property._id}
                       className={`shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline ${hoveredPropertyId === property._id ? 'bg-green-200' : ''
@@ -889,119 +930,112 @@ export default function SearchDashboard() {
                 </div>
 
               )}
-
             </div>
 
             {/* Left: Map */}
             <div className="flex sticky top-0 w-full sm:w-3/4 md:w-1/2 lg:w-[560px]] h-screen overflow-hidden bg-white rounded-lg">
-              {loading ? (
-                <p>Loading properties...</p>
-              ) : visibleProperties.length === 0 ? (
-                <div>No properties available.</div>
-              ) : (
-                <MapContainer
-                  center={
-                    properties.length > 0
-                      ? [properties[0].latitude, properties[0].longitude]
-                      : [18.5204, 73.8567]
-                  }
-                  zoom={12}
-                  scrollWheelZoom={false}
-                  style={{ width: "100%", height: "100%" }}
-                >
-                  <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}" />
-                  {properties.map((property, index) => (
-                    <Marker
-                      key={property._id}
-                      position={[property.latitude, property.longitude]}
-                      icon={createCustomIcon(property.property_price, property._id === activePropertyId || property._id === hoveredPropertyId)}
-                      eventHandlers={{
-                        mouseover: () => setHoveredPropertyId(property._id),
-                        mouseout: () => setHoveredPropertyId(null),
-                      }}
-                    >
-                      <Popup>
-                        <div className="w-full sm:w-[300px] relative">
-                          {/* Heart Button */}
+              <MapContainer
+                center={
+                  properties.length > 0
+                    ? [properties[0].latitude, properties[0].longitude]
+                    : [18.5204, 73.8567]
+                }
+                zoom={12}
+                scrollWheelZoom={false}
+                style={{ width: "100%", height: "100%" }}
+              >
+                <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}" />
+                {properties.map((property, index) => (
+                  <Marker
+                    key={property._id}
+                    position={[property.latitude, property.longitude]}
+                    icon={createCustomIcon(property.property_price, property._id === activePropertyId || property._id === hoveredPropertyId)}
+                    eventHandlers={{
+                      mouseover: () => setHoveredPropertyId(property._id),
+                      mouseout: () => setHoveredPropertyId(null),
+                    }}
+                  >
+                    <Popup>
+                      <div className="w-full sm:w-[300px] relative">
+                        {/* Heart Button */}
+                        <button
+                          className="absolute top-2 right-2 z-10"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            if (property.is_favorite) {
+                              removeFromFavorites(property.favorite_id);
+                            } else {
+                              addToFavorites(property._id);
+                            }
+                          }}
+                        >
+                          <Heart
+                            size={18}
+                            color={property.is_favorite ? "red" : "white"}
+                            fill={property.is_favorite ? "red" : "white"}
+                          />
+                        </button>
+
+                        {/* Slider Implementation */}
+                        <div className="relative">
+                          <img
+                            src={
+                              propertyImages[currentIndex]?.image
+                                ? `${process.env.REACT_APP_API_URL}${propertyImages[currentIndex]?.image}`
+                                : `${property.cover_image}`
+                            }
+                            alt={`Property Image ${currentIndex + 1}`}
+                            className="w-full h-[200px] object-cover"
+
+                          />
                           <button
-                            className="absolute top-2 right-2 z-10"
                             onClick={(e) => {
-                              e.preventDefault();
-                              if (property.is_favorite) {
-                                removeFromFavorites(property.favorite_id);
-                              } else {
-                                addToFavorites(property._id);
-                              }
+                              e.stopPropagation();
+                              handlePrev();
                             }}
+                            className="absolute top-1/2 left-1 transform -translate-y-1/2 bg-white p-1 pe-2 rounded"
                           >
-                            <Heart
-                              size={18}
-                              color={property.is_favorite ? "red" : "white"}
-                              fill={property.is_favorite ? "red" : "white"}
-                            />
+                            <b>&#x3008;</b>
                           </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleNext();
+                            }}
+                            className="absolute top-1/2 right-1 transform -translate-y-1/2 bg-white p-1 ps-2 rounded"                              >
+                            <b>&#x232A;</b>
+                          </button>
+                        </div>
 
-                          {/* Slider Implementation */}
-                          <div className="relative">
-                            <img
-                              src={
-                                propertyImages[currentIndex]?.image
-                                  ? `${process.env.REACT_APP_API_URL}${propertyImages[currentIndex]?.image}`
-                                  : `${property.cover_image}`
-                              }
-                              alt={`Property Image ${currentIndex + 1}`}
-                              className="w-full h-[200px] object-cover"
-
-                            />
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handlePrev();
-                              }}
-                              className="absolute top-1/2 left-1 transform -translate-y-1/2 bg-white p-1 pe-2 rounded"
+                        {/* Property Info */}
+                        <div className="px-2">
+                          <div className="flex items-center justify-between text-lg font-semibold text-black">
+                            <div className="flex items-center">
+                              <BiRupee className="text-black mr-1 bg-white" />
+                              <span>{property.property_price}</span>
+                            </div>
+                            <Link
+                              key={property._id}
+                              to={`/propertydetails/${property._id}`}
+                              className="border-2 rounded-lg bg-white block no-underline hover:no-underline"
                             >
-                              <b>&#x3008;</b>
-                            </button>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleNext();
-                              }}
-                              className="absolute top-1/2 right-1 transform -translate-y-1/2 bg-white p-1 ps-2 rounded"                              >
-                              <b>&#x232A;</b>
-                            </button>
+                              <button className="flex items-center text-white rounded-full btn btn-secondary">
+                                <b><AiOutlineInfo /></b>
+                              </button>
+                            </Link>
                           </div>
-
-                          {/* Property Info */}
-                          <div className="px-2">
-                            <div className="flex items-center justify-between text-lg font-semibold text-black">
-                              <div className="flex items-center">
-                                <BiRupee className="text-black mr-1 bg-white" />
-                                <span>{property.property_price}</span>
-                              </div>
-                              <Link
-                                key={property._id}
-                                to={`/propertydetails/${property._id}`}
-                                className="border-2 rounded-lg bg-white block no-underline hover:no-underline"
-                              >
-                                <button className="flex items-center text-white rounded-full btn btn-secondary">
-                                  <b><AiOutlineInfo /></b>
-                                </button>
-                              </Link>
-                            </div>
-                            <div className="text-gray-600 text-sm">
-                              <p className="m-0">
-                                <strong>{property.bhk_type}</strong> | {property.city_name} | {property.area_sq} sq ft
-                              </p>
-                              <p className="m-0">{property.address}</p>
-                            </div>
+                          <div className="text-gray-600 text-sm">
+                            <p className="m-0">
+                              <strong>{property.bhk_type}</strong> | {property.city_name} | {property.area_sq} sq ft
+                            </p>
+                            <p className="m-0">{property.address}</p>
                           </div>
                         </div>
-                      </Popup>
-                    </Marker>
-                  ))}
-                </MapContainer>
-              )}
+                      </div>
+                    </Popup>
+                  </Marker>
+                ))}
+              </MapContainer>
             </div>
 
             {isShareModalOpen && (

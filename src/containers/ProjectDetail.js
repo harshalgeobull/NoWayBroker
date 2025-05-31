@@ -495,6 +495,20 @@ const ProjectDetail = () => {
     }
   };
 
+  useEffect(() => {
+      if (isModalOpen) {
+        document.body.style.overflow = "hidden";
+      } else {
+        document.body.style.overflow = "auto";
+      }
+  
+      // Cleanup when component unmounts
+      return () => {
+        document.body.style.overflow = "auto";
+      };
+    }, [isModalOpen]);
+  
+
 
   return (
     <div className="max-w-full px-4 md:px-16 mx-auto">
@@ -714,12 +728,24 @@ const ProjectDetail = () => {
               className="bg-white text-black px-3 py-1 sm:px-4 sm:py-2 border rounded-lg text-sm sm:text-lg w-full sm:w-auto"
               onClick={() => {
                 const filePath = projects[0]?.project_details?.brochure_doc;
+
                 if (filePath) {
-                  const fileUrl = `${process.env.REACT_APP_API_URL}/media/${filePath}`;
+                  // If brochure_doc already includes full URL, use it directly
+                  const isFullUrl = filePath.startsWith("http");
+                  const fileUrl = isFullUrl
+                    ? filePath
+                    : `${process.env.REACT_APP_API_URL}/media/${filePath}`;
+
                   const link = document.createElement("a");
                   link.href = fileUrl;
-                  link.download = "";
+                  link.target = "_blank";
+                  link.rel = "noopener noreferrer";
+                  link.download = filePath.split("/").pop();
+                  document.body.appendChild(link);
                   link.click();
+                  document.body.removeChild(link);
+                } else {
+                  alert("No brochure found.");
                 }
               }}
             >
