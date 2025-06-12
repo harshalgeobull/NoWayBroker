@@ -604,34 +604,36 @@ const MyFavourite = () => {
       </div>
 
       {/* Pagination */}
-      <div className="flex justify-center items-center mt-8 space-x-2">
-        <button
-          onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-          disabled={currentPage === 1}
-          className="w-10 h-10 flex items-center justify-center rounded-full border border-gray-400 text-gray-600 disabled:opacity-50"
-        >
-          {"<"}
-        </button>
-        {Array.from({ length: totalPages }, (_, index) => (
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center mt-8 space-x-2">
           <button
-            key={index + 1}
-            onClick={() => setCurrentPage(index + 1)}
-            className={`w-10 h-10 flex items-center justify-center rounded-full border transition-all duration-200 ${currentPage === index + 1
-              ? "border-purple-600 text-purple-600 font-semibold"
-              : "border-gray-400 text-gray-600"
-              }`}
+            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+            disabled={currentPage === 1}
+            className="w-10 h-10 flex items-center justify-center rounded-full border border-gray-400 text-gray-600 disabled:opacity-50"
           >
-            {index + 1}
+            {"<"}
           </button>
-        ))}
-        <button
-          onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-          disabled={currentPage === totalPages}
-          className="w-10 h-10 flex items-center justify-center rounded-full border border-gray-400 text-gray-600 disabled:opacity-50"
-        >
-          {">"}
-        </button>
-      </div>
+          {Array.from({ length: totalPages }, (_, index) => (
+            <button
+              key={index + 1}
+              onClick={() => setCurrentPage(index + 1)}
+              className={`w-10 h-10 flex items-center justify-center rounded-full border transition-all duration-200 ${currentPage === index + 1
+                ? "border-purple-600 text-purple-600 font-semibold"
+                : "border-gray-400 text-gray-600"
+                }`}
+            >
+              {index + 1}
+            </button>
+          ))}
+          <button
+            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+            disabled={currentPage === totalPages}
+            className="w-10 h-10 flex items-center justify-center rounded-full border border-gray-400 text-gray-600 disabled:opacity-50"
+          >
+            {">"}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

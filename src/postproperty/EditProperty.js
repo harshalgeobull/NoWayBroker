@@ -681,7 +681,7 @@ const EditProperty = () => {
       <div className="min-h-screen bg-white flex flex-col items-center">
         {/* Navbar */}
         <nav className="w-full bg-gray-200 text-black p-4 flex justify-center items-center">
-          <h1 className="text-xl">Add New Property</h1>
+          <h1 className="text-xl">Edit Property</h1>
         </nav>
 
         {/* Stepper Navigation */}

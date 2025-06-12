@@ -7,7 +7,7 @@ const AllOffers = () => {
   const [offers, setOffers] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState();
-  const itemsPerPage = 1;
+  const itemsPerPage = 3;
   const userId = sessionStorage.getItem("accessToken");
 
   // Fetch offers from API

@@ -13,6 +13,8 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [showSignUpModal, setShowSignUpModal] = useState(false);
   const history = useHistory();
+  // Inside your component
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Prevent background scrolling when modal is open
   useEffect(() => {
@@ -43,6 +45,7 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
       return;
     }
 
+    setIsSubmitting(true);
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/generate-login-otp`,
@@ -63,6 +66,8 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
     } catch (error) {
       toast.error("Something went wrong. Please try again.");
       console.error("Login OTP Error:", error);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -148,7 +153,12 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
                 type="text"
                 placeholder="Mobile Number"
                 value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (/^\d{0,10}$/.test(value)) {
+                    setMobile(value);
+                  }
+                }}
                 className="w-2/3 p-3 border border-gray-300 rounded-lg text-gray-700 bg-white focus:outline-none"
               />
             </div>
@@ -156,9 +166,13 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
             {/* Login Button */}
             <button
               onClick={handleLogin}
-              className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg font-medium hover:bg-purple-700 transition"
+              className={`w-full py-3 rounded-lg text-lg font-medium transition ${isSubmitting
+                  ? "bg-gray-400 text-white cursor-not-allowed"
+                  : "bg-purple-600 text-white hover:bg-purple-700"
+                }`}
+              disabled={isSubmitting}
             >
-              Login
+              {isSubmitting ? "Sending OTP..." : "Login"}
             </button>
 
             {/* Signup Link */}

@@ -108,17 +108,17 @@ const HorizontalNav = () => {
   }, []);
 
   // Prevent background scrolling when modal is open
-    useEffect(() => {
-      if (isLoginModalOpen || isSignUpModalOpen) {
-        document.body.style.overflow = "hidden";
-      } else {
-        document.body.style.overflow = "auto";
-      }
-      // Cleanup when component unmounts
-      return () => {
-        document.body.style.overflow = "auto";
-      };
-    }, [isLoginModalOpen, isSignUpModalOpen]);
+  useEffect(() => {
+    if (isLoginModalOpen || isSignUpModalOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+    // Cleanup when component unmounts
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [isLoginModalOpen, isSignUpModalOpen]);
 
   return (
     <nav className="bg-white flex flex-wrap justify-between items-center rounded-lg text-sm font-light px-4 md:px-20 py-3">
@@ -186,13 +186,13 @@ const HorizontalNav = () => {
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && inputValue.trim() !== "") {
                     setSearchCity(inputValue.trim());
-                    setInputValue(""); 
+                    setInputValue("");
                   }
                 }}
               />
             </div>
           </div>
-        ) : ["/property", "/advisordashboard", "/featuredDashboard"].includes(location.pathname) && (
+        ) : ["/property", "/advisordashboard", "/featuredDashboard", "/citywiseproperties/"].includes(location.pathname) && (
           <div className="w-full md:w-auto flex flex-col md:flex-row items-center justify-between gap-4 mt-2 md:mt-0">
             <div className="flex items-center h-12 border-2 border-purple-600 rounded-md px-3 w-full md:w-[500px] bg-white">
               {searchCity && (
@@ -230,7 +230,7 @@ const HorizontalNav = () => {
 
         {/* Show tab links only if NOT on dashboard/search pages */}
         {
-          !["/searchdashboard", "/property", "/advisordashboard", "/featuredDashboard"].includes(location.pathname) && (
+          !["/searchdashboard", "/property", "/advisordashboard", "/featuredDashboard", "/citywiseproperties/"].includes(location.pathname) && (
             <ul className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-10 w-full md:w-auto">
               <li>
                 <Link

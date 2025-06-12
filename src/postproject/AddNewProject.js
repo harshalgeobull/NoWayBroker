@@ -20,8 +20,8 @@ const AddNewProject = () => {
   const user_name = sessionStorage.getItem("user_name");
   const Mobile_Number = sessionStorage.getItem("Mobile_Number");
   const user_email = sessionStorage.getItem("user_email");
-  const [buildingType, setBuildingType] = useState('');
-  const [propertyType, setPropertyType] = useState('');
+  const [buildingType, setBuildingType] = useState('Residential');
+  const [propertyType, setPropertyType] = useState('Apartment');
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
@@ -33,7 +33,7 @@ const AddNewProject = () => {
   const GOOGLE_MAPS_API_KEY = "AIzaSyCY4i1-nQFNVTSYetMw7aofzBRwGvCH_Ms";
   const [totalProjectSize, setTotalProjectSize] = useState('');
   const [averagePrice, setAveragePrice] = useState('');
-  const [configurations, setConfigurations] = useState('');
+  const [configurations, setConfigurations] = useState([]);
   const [launchDate, setLaunchDate] = useState('');
   const [possessionStart, setPossessionStart] = useState('');
   const [constructionStatus, setConstructionStatus] = useState('');
@@ -78,6 +78,11 @@ const AddNewProject = () => {
 
   const [brochureDoc, setBrochureDoc] = useState(null);
   const brochureInputRef = useRef(null);
+  const [errors, setErrors] = useState({});
+  const [completedSteps, setCompletedSteps] = useState([]);
+
+  const [companyLogo, setCompanyLogo] = useState(null);
+  const companyLogoInputRef = useRef(null);
 
   const handleBrochureUpload = (e) => {
     const file = e.target.files[0];
@@ -94,6 +99,22 @@ const AddNewProject = () => {
 
   const handleBrochureDelete = () => {
     setBrochureDoc(null);
+  };
+
+  // Builder Logo 
+  const handleImageChange = (file) => {
+    const validTypes = ["image/jpeg", "image/png", "image/jpg", "image/gif", "image/webp", "image/bmp"];
+    if (!validTypes.includes(file.type)) {
+      alert("Invalid image type. Please upload a JPG, PNG, GIF, or BMP image.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image is too large. Max size is 5MB.");
+      return;
+    }
+
+    setCompanyLogo(file);
   };
 
   const checkPostLimits = async () => {
@@ -226,12 +247,13 @@ const AddNewProject = () => {
   });
 
   const handleNext = () => {
-    // Example: Saving currentStepData into corresponding step
     const updatedData = { ...formData };
     updatedData[`step${activeStep + 1}`] = currentStepData;
     setFormData(updatedData);
 
-    // Move to next step
+    // Add current step to completedSteps
+    setCompletedSteps((prev) => [...new Set([...prev, activeStep])]);
+
     nextStep();
   };
 
@@ -335,6 +357,15 @@ const AddNewProject = () => {
     const updatedProjects = [...projects];
     updatedProjects[index][key] = value;
     setProjects(updatedProjects);
+
+    // If BHK is updated, refresh configurations string
+    if (key === "bhk") {
+      const bhkList = updatedProjects
+        .map((item) => item.bhk.trim())
+        .filter((val) => val !== "")
+        .join(",");
+      setConfigurations(bhkList);
+    }
   };
 
 
@@ -351,24 +382,56 @@ const AddNewProject = () => {
 
   // 2. Handle Add New Empty Property  
   const handleAdd = () => {
-    console.log("Projects:", projects);
+    const currentErrors = [];
 
-    // Check if all fields are filled for each project
-    const isValid = projects.every(project =>
-      project.price &&
-      project.bhk &&
-      project.area &&
-      project.areaIn &&
-      project.areaType &&
-      project.image
-    );
+    const isValid = projects.every((project, index) => {
+      const error = {};
+
+      if (!project.price?.trim()) {
+        error.price = "Price is required.";
+      } else if (!/^\d+$/.test(project.price)) {
+        error.price = "Price must be numeric.";
+      }
+
+      if (!project.bhk) {
+        error.bhk = "BHK selection is required.";
+      }
+
+      if (!project.area?.trim()) {
+        error.area = "Area is required.";
+      } else if (!/^\d+$/.test(project.area)) {
+        error.area = "Area must be numeric.";
+      }
+
+      if (!project.areaIn) {
+        error.areaIn = "Area In is required.";
+      }
+
+      if (!project.areaType) {
+        error.areaType = "Area Type is required.";
+      }
+
+      if (!project.image) {
+        error.image = "Plan image is required.";
+      }
+
+      currentErrors[index] = error;
+
+      return Object.keys(error).length === 0;
+    });
+
+    // Set all project-level validation errors
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      projects: currentErrors,
+    }));
 
     if (!isValid) {
-      toast.error("Please fill all fields before adding a new unit!");
+      toast.error("Please fix the errors before adding a new unit!");
       return;
     }
 
-    // If all projects are valid, add a new empty project
+    // Add a new empty project if valid
     setProjects((prev) => [
       ...prev,
       {
@@ -377,11 +440,10 @@ const AddNewProject = () => {
         area: "",
         areaIn: "",
         areaType: "",
-        image: "",
+        image: null,
       },
     ]);
   };
-
 
 
   const handleRemove = (index) => {
@@ -389,15 +451,18 @@ const AddNewProject = () => {
   };
 
 
+  // Inside your component
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleSubmit = async () => {
     if (!userId) {
       toast.error("You must be logged in to submit a project.");
       return;
     }
 
+    setIsSubmitting(true);
     const formData = new FormData();
 
-    // 1. Collect basic project data
     const projectData = {
       user_id: userId,
       user_type: user_type,
@@ -447,35 +512,26 @@ const AddNewProject = () => {
     };
 
     Object.entries(projectData).forEach(([key, value]) => {
-      if (value) {
-        formData.append(key, value);
-      }
+      if (value) formData.append(key, value);
     });
 
-
-    // 3. Append cover image
     if (coverImage instanceof File) {
       formData.append("cover_image", coverImage);
     }
-
-    // 4. Append video file (if available)
     if (videoFile) {
       formData.append("property_video", videoFile);
     }
-
-    // 5. Append virtual tour link (if available)
     if (virtualTourLink) {
-      console.log("Appending virtual tour link:", virtualTourLink);
       formData.append("virtual_tour_availability", virtualTourLink);
     }
-
-    // 6. Append brochure document if available
     if (brochureDoc instanceof File) {
       formData.append("brochure_doc", brochureDoc);
     }
+    if (companyLogo instanceof File) {
+      formData.append("logo", companyLogo);
+    }
 
     try {
-      // 6. Submit main project
       const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/post_project`, {
         method: "POST",
         body: formData,
@@ -484,112 +540,67 @@ const AddNewProject = () => {
       const projectData = await res.json();
       const project_id = projectData?.data?._id;
 
-      // 7. Submit project units
-      const filledProjects = projects.filter(
-        (p) => p.price && p.bhk && p.area && p.areaIn && p.areaType && p.image
-      );
-
-      let unitsSuccess = 0;
-      let unitsFailure = 0;
-
-      if (filledProjects.length > 0) {
-        for (let idx = 0; idx < filledProjects.length; idx++) {
-          const unit = filledProjects[idx];
+      const unitUploadPromises = projects
+        .filter((p) => p.price && p.bhk && p.area && p.areaIn && p.areaType && p.image)
+        .map((unit) => {
           const unitsFormData = new FormData();
-
           unitsFormData.append("project_id", project_id);
           unitsFormData.append("price", unit.price);
           unitsFormData.append("bhk", unit.bhk);
           unitsFormData.append("area", unit.area);
           unitsFormData.append("area_in", unit.areaIn);
           unitsFormData.append("area_type", unit.areaType);
-
           if (unit.image instanceof File) {
             unitsFormData.append("image", unit.image);
           }
-
-          try {
-            const unitsRes = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_project_property`, {
-              method: "POST",
-              body: unitsFormData,
-            });
-
-            const unitsData = await unitsRes.json();
-
-            if (unitsRes.ok) {
-              unitsSuccess++;
-            } else {
-              unitsFailure++;
-              console.error(`Units upload error for unit ${idx + 1}:`, unitsData);
-            }
-          } catch (error) {
-            unitsFailure++;
-            console.error(`Error uploading unit ${idx + 1}:`, error);
-          }
-        }
-
-        // After all units are processed
-        if (unitsSuccess > 0) {
-          toast.success(`${unitsSuccess} unit(s) added successfully.`);
-        }
-        if (unitsFailure > 0) {
-          toast.error(`${unitsFailure} unit(s) failed to add.`);
-        }
-      } else {
-        toast.error("No valid projects found to submit.");
-      }
-
-      // 8. Submit project property images
-      let imagesSuccess = 0;
-      let imagesFailure = 0;
-
-      for (let i = 0; i < fileData.length; i++) {
-        const propertyImagesFormData = new FormData();
-        propertyImagesFormData.append("project_id", project_id);
-        propertyImagesFormData.append("project_image", fileData[i]);
-
-        try {
-          const propertyImagesRes = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_project_images`, {
+          return fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_project_property`, {
             method: "POST",
-            body: propertyImagesFormData,
-          });
+            body: unitsFormData,
+          }).then(res => res.json())
+            .then(data => ({ success: true, data }))
+            .catch(error => ({ success: false, error }));
+        });
 
-          const propertyImagesData = await propertyImagesRes.json();
+      const unitsResults = await Promise.all(unitUploadPromises);
+      const unitsSuccess = unitsResults.filter(r => r.success).length;
+      const unitsFailure = unitsResults.length - unitsSuccess;
 
-          if (propertyImagesRes.ok) {
-            imagesSuccess++;
-          } else {
-            imagesFailure++;
-            console.error(`Failed to upload image ${i + 1}:`, propertyImagesData);
-          }
-        } catch (error) {
-          imagesFailure++;
-          console.error(`Error uploading image ${i + 1}:`, error);
-        }
-      }
+      const imageUploadPromises = fileData.map((file) => {
+        const formData = new FormData();
+        formData.append("project_id", project_id);
+        formData.append("project_image", file);
+        return fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_project_images`, {
+          method: "POST",
+          body: formData,
+        }).then(res => res.json())
+          .then(data => ({ success: true, data }))
+          .catch(error => ({ success: false, error }));
+      });
 
-      // After all images are processed
-      if (imagesSuccess > 0) {
-        toast.success(`${imagesSuccess} image(s) uploaded successfully.`);
-      }
-      if (imagesFailure > 0) {
-        toast.error(`${imagesFailure} image(s) failed to upload.`);
-      }
+      const imageResults = await Promise.all(imageUploadPromises);
+      const imagesSuccess = imageResults.filter(r => r.success).length;
+      const imagesFailure = imageResults.length - imagesSuccess;
 
-
-
-      // 9. Redirect to dashboard
-      toast.success("Project Data Uploaded successfully.")
+      toast.success("Project Data Uploaded successfully.");
       history.push({
         pathname: "/dashboard",
         state: { page: "myProjects" },
       });
     } catch (error) {
-      console.error("Error submitting project:", error);
       toast.error("An unexpected error occurred. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
+  useEffect(() => {
+    const bhkList = projects
+      .map((p) => p.bhk)
+      .filter((bhk) => bhk && bhk.trim() !== "")
+      .join(",");
+
+    setConfigurations(bhkList);
+  }, [projects]);
 
   const handlePlaceChanged = () => {
     const place = autoCompleteRef.current.getPlace();
@@ -626,6 +637,83 @@ const AddNewProject = () => {
     };
   }, [showUpcomingProjectCount]);
 
+  // Inline Error - 
+  const validateStepFields = () => {
+    const newErrors = {};
+
+    if (activeStep === 0) {
+      if (!projectName.trim()) {
+        newErrors.projectName = "Project name is required.";
+      }
+    }
+
+    if (activeStep === 1) {
+      if (!address?.trim()) {
+        newErrors.address = "Address is required";
+      }
+    }
+
+    if (activeStep === 2) {
+      if (constructionStatus === "Ongoing") {
+        if (!launchDate?.trim()) {
+          newErrors.launchDate = "Launch Date is required";
+        }
+
+        if (!possessionStart?.trim()) {
+          newErrors.possessionStart = "Possession Date is required";
+        }
+        // Check if possessionStart is before launchDate
+        if (launchDate && possessionStart && new Date(possessionStart) < new Date(launchDate)) {
+          newErrors.possessionStart = "Possession Date must be on or after Launch Date";
+        }
+      }
+
+      if (!constructionStatus?.trim()) {
+        newErrors.constructionStatus = "Construction Status is required";
+      }
+
+      // Validate each project in the projects array
+      const projectErrors = projects.map((project) => {
+        const error = {};
+
+        if (!project.price?.trim()) {
+          error.price = "Price is required.";
+        }
+
+        if (!project.bhk) {
+          error.bhk = "BHK selection is required.";
+        }
+
+        if (!project.area?.trim()) {
+          error.area = "Area is required.";
+        } else if (!/^\d+$/.test(project.area)) {
+          error.area = "Area must be numeric.";
+        }
+
+        if (!project.areaIn) {
+          error.areaIn = "Area In is required.";
+        }
+
+        if (!project.image) {
+          error.image = "Property image is required.";
+        }
+
+        return error;
+      });
+
+      newErrors.projects = projectErrors;
+    }
+
+    setErrors(newErrors);
+
+    // Check both general and project-specific errors
+    const isProjectValid =
+      !newErrors.projects || newErrors.projects.every((err) => Object.keys(err).length === 0);
+
+    return Object.keys(newErrors).filter(key => key !== "projects").length === 0 && isProjectValid;
+  };
+
+
   return (
     <>
       <div className="min-h-screen bg-white flex flex-col items-center">
@@ -635,15 +723,22 @@ const AddNewProject = () => {
         </nav>
 
         {/* Stepper Navigation */}
-        <div className="flex justify-center space-x-4 p-3 bg-white">
+        <div className="flex flex-wrap justify-center gap-2 p-3 bg-white w-full">
           {steps.map((step, index) => (
             <button
               key={index}
-              className={`px-4 py-3 rounded-full text-sm font-medium transition ${activeStep === index
+              className={`px-4 py-2 rounded-full text-sm font-medium transition ${activeStep === index
                 ? "bg-gray-200 text-purple-600"
-                : "text-gray-600 "
+                : completedSteps.includes(index)
+                  ? "text-green-600"
+                  : "text-gray-600"
                 }`}
-              onClick={() => setActiveStep(index)}
+              onClick={() => {
+                // Only allow clicking back to completed steps or current
+                if (completedSteps.includes(index) || index === activeStep) {
+                  setActiveStep(index);
+                }
+              }}
             >
               {index + 1}. {step}
             </button>
@@ -651,15 +746,12 @@ const AddNewProject = () => {
         </div>
 
         {/* Form Card */}
-        <div className="bg-white  p-6 w-full max-w-full">
-          {/* <h2 className="text-lg font-semibold text-gray-900 mb-4">
-            {steps[activeStep]}
-          </h2> */}
+        <div className="bg-white p-6 w-full max-w-7xl">
 
           {/* Render Step Content */}
           {activeStep === 0 && (
             <>
-              <div className="max-w-3xl mx-auto  rounded-xl">
+              <div className="max-w-3xl mx-auto rounded-xl  border border-gray-300 p-3 mb-20">
                 <h2 className="text-xl font-semibold text-gray-800 mb-4">
                   Basic Details
                 </h2>
@@ -667,15 +759,23 @@ const AddNewProject = () => {
                 {/* Property Name */}
                 <div className="mb-4">
                   <label className="block text-gray-700 font-medium mb-1">
-                    Project Name
+                    Project Name <span className="text-red-500 text-xl font-bold">*</span>
                   </label>
                   <input
                     type="text"
-                    placeholder="Enter Name"
+                    placeholder="Enter Project Name"
                     value={projectName}
-                    onChange={(e) => setProjectName(e.target.value)}
-                    className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      const alphaNumericOnly = value.replace(/[^a-zA-Z0-9 ]/g, '');
+                      setProjectName(alphaNumericOnly);
+                    }}
+                    className={`w-full p-3 rounded-lg outline-none focus:ring-2 focus:ring-purple-500 ${errors.projectName ? "border border-red-600" : "border border-gray-300"
+                      }`}
                   />
+                  {errors.projectName && (
+                    <p className="text-red-500 text-sm mt-1">{errors.projectName}</p>
+                  )}
                 </div>
 
                 {/* Featured Checkbox */}
@@ -703,7 +803,7 @@ const AddNewProject = () => {
                 </div>
 
                 {/* Building Type */}
-                <div className="mb-4">
+                {/* <div className="mb-4">
                   <label className="block text-gray-700 font-medium mb-1">
                     Building Type
                   </label>
@@ -721,12 +821,12 @@ const AddNewProject = () => {
                       </button>
                     ))}
                   </div>
-                </div>
+                </div> */}
 
                 {/* Property Type */}
                 <div className="mb-4">
                   <label className="block text-gray-700 font-medium mb-1">
-                    Project Type
+                    Project Type <span className="text-red-500 text-xl font-bold">*</span>
                   </label>
                   <div className="flex flex-wrap gap-1">
                     {propertyTypes.map((type) => (
@@ -771,7 +871,7 @@ const AddNewProject = () => {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="col-span-2">
                       <label className="text-gray-700 font-medium">
-                        Address
+                        Address <span className="text-red-500 text-xl font-bold">*</span>
                       </label>
                       <LoadScript googleMapsApiKey={GOOGLE_MAPS_API_KEY} libraries={["places"]}>
                         <Autocomplete
@@ -780,12 +880,22 @@ const AddNewProject = () => {
                         >
                           <input
                             type="text"
-                            placeholder="Enter Address"
                             value={address}
-                            onChange={(e) => setAddress(e.target.value)}
-                            className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              const isValid = /^[a-zA-Z0-9\s]*$/.test(value);
+                              if (isValid) {
+                                setAddress(value);
+                              }
+                            }}
+                            className={`w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none ${errors.address ? "border-red-600" : "border-gray-300"
+                              }`}
                           />
                         </Autocomplete>
+
+                        {errors.address && (
+                          <p className="text-red-600 text-sm mt-1">{errors.address}</p>
+                        )}
                       </LoadScript>
                     </div>
 
@@ -799,13 +909,19 @@ const AddNewProject = () => {
                         className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
                         <option value="">Select Country</option>
                         <option value="India">India</option>
-                        <option value="USA">USA</option>
+                        <option value="Nepal">Nepal</option>
+                        <option value="Bhutan">Bhutan</option>
+                        <option value="China">China</option>
+                        <option value="Myanmar">Myanmar</option>
+                        <option value="Sri Lanka">Sri Lanka</option>
+                        <option value="Afghanistan">Afghanistan</option>
                       </select>
                     </div>
 
                     <div>
                       <label className="text-gray-700 font-medium">State</label>
                       <select
+                        name="state"
                         value={state}
                         onChange={(e) => setState(e.target.value)}
                         className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
@@ -827,7 +943,7 @@ const AddNewProject = () => {
                         <option value="Manipur">Manipur</option>
                         <option value="Meghalaya">Meghalaya</option>
                         <option value="Mizoram">Mizoram</option>
-                        <option value="Nagaland">Nagaland</option>
+                        <option value="NagaLand">NagaLand</option>
                         <option value="Odisha">Odisha</option>
                         <option value="Punjab">Punjab</option>
                         <option value="Rajasthan">Rajasthan</option>
@@ -849,7 +965,13 @@ const AddNewProject = () => {
                       <input
                         type="text"
                         value={city}
-                        onChange={(e) => setCity(e.target.value)}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          const isValid = /^[a-zA-Z\s]*$/.test(value);
+                          if (isValid) {
+                            setCity(value);
+                          }
+                        }}
                         placeholder="Enter City"
                         className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                       />
@@ -857,12 +979,19 @@ const AddNewProject = () => {
 
                     {/* Zip Code */}
                     <div>
-                      <label className="text-gray-700 font-medium">Zip</label>
+                      <label className="text-gray-700 font-medium">
+                        Zip <span className="text-red-500 text-xl">*</span>
+                      </label>
                       <input
                         type="text"
                         placeholder="Zip Code"
                         value={zipCode}
-                        onChange={(e) => setZipCode(e.target.value)}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          if (/^\d{0,10}$/.test(value)) {
+                            setZipCode(value);
+                          }
+                        }}
                         className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                       />
                     </div>
@@ -892,15 +1021,23 @@ const AddNewProject = () => {
                     {/* Property Price */}
                     <div className="w-full">
                       <label className="block text-sm font-medium text-gray-700 mb-0">
-                        Property Price
+                        Price  <span className="text-red-500 text-xl font-bold">*</span>
                       </label>
                       <input
                         type="text"
                         value={projects[index].price}
-                        onChange={(e) => handleProjectChange(index, "price", e.target.value)}
-                        placeholder="Rs."
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          if (/^\d{0,20}$/.test(value)) {
+                            handleProjectChange(index, "price", value);
+                          }
+                        }}
+                        placeholder="₹"
                         className="border p-2 mt-1 rounded-md w-full text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                       />
+                      {errors.projects?.[index]?.price && (
+                        <p className="text-sm text-red-500 mt-1">{errors.projects[index].price}</p>
+                      )}
                       <div className="flex items-center p-1 mt-4 space-x-1 bg-pink-100 rounded-lg">
                         <span className="text-purple-500">✨</span>
                         <div>
@@ -917,7 +1054,7 @@ const AddNewProject = () => {
                     {/* BHK */}
                     <div className="w-full">
                       <label className="block text-sm font-medium text-gray-700 mb-1">
-                        BHK
+                        BHK  <span className="text-red-500 text-xl font-bold">*</span>
                       </label>
                       <select
                         value={project.bhk}
@@ -941,30 +1078,41 @@ const AddNewProject = () => {
                           6+
                         </option>
                       </select>
+                      {errors.projects?.[index]?.bhk && (
+                        <p className="text-sm text-red-500 mt-1">{errors.projects[index].bhk}</p>
+                      )}
+
                     </div>
 
                     {/* Area */}
                     <div className="w-full">
                       <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Area
+                        Area  <span className="text-red-500 text-xl font-bold">*</span>
                       </label>
                       <input
                         type="text"
                         placeholder="Enter Area"
                         value={project.area}
                         onChange={(e) => {
-                          const updatedProjects = [...projects];
-                          updatedProjects[index].area = e.target.value;
-                          setProjects(updatedProjects);
+                          const value = e.target.value;
+                          if (/^\d{0,10}$/.test(value)) {
+                            const updatedProjects = [...projects];
+                            updatedProjects[index].area = value;
+                            setProjects(updatedProjects);
+                          }
                         }}
                         className="border p-2 mt-1 rounded-md w-full text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                       />
+                      {errors.projects?.[index]?.area && (
+                        <p className="text-sm text-red-500 mt-1">{errors.projects[index].area}</p>
+                      )}
+
                     </div>
 
                     {/* Area In */}
                     <div className="w-full">
                       <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Area In
+                        Area In  <span className="text-red-500 text-xl font-bold">*</span>
                       </label>
                       <select
                         value={project.areaIn}
@@ -986,6 +1134,10 @@ const AddNewProject = () => {
                         <option value="Acre">Acre</option>
                         <option value="Sq M">Sq M</option>
                       </select>
+                      {errors.projects?.[index]?.areaIn && (
+                        <p className="text-sm text-red-500 mt-1">{errors.projects[index].areaIn}</p>
+                      )}
+
                     </div>
 
                     {/* Area Type */}
@@ -1012,7 +1164,17 @@ const AddNewProject = () => {
                     {/* Image and Delete Button Container */}
                     <div className="flex items-center gap-4">
                       {/* Upload Image */}
-                      <div className="relative w-28 h-16">
+                      <div
+                        className="relative w-28 h-16"
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          const file = e.dataTransfer.files[0];
+                          if (file && file.type.startsWith("image/")) {
+                            handlePlanImageUpload({ target: { files: [file] } }, index);
+                          }
+                        }}
+                      >
                         {project.image ? (
                           <div className="relative w-full h-full">
                             <img
@@ -1052,6 +1214,13 @@ const AddNewProject = () => {
                             />
                           </>
                         )}
+
+                        {/* Inline Error for Image */}
+                        {errors?.projects?.[index]?.image && (
+                          <p className="text-red-500 text-xs mt-1">
+                            {errors.projects[index].image}
+                          </p>
+                        )}
                       </div>
 
                       {/* Delete Button (placed at the end) */}
@@ -1064,6 +1233,7 @@ const AddNewProject = () => {
                         </button>
                       )}
                     </div>
+
                   </div>
                 ))}
 
@@ -1071,7 +1241,9 @@ const AddNewProject = () => {
                 <div className="mt-4 flex justify-end">
                   <button
                     className="flex items-center gap-2 border px-4 py-2 rounded-lg text-purple-600"
-                    onClick={handleAdd}
+                    onClick={() => {
+                      handleAdd();
+                    }}
                   >
                     <Plus size={16} /> Add
                   </button>
@@ -1104,86 +1276,78 @@ const AddNewProject = () => {
                     />
                   </div>
 
-                  {/* Avg. Project Price */}
-                  <div>
-                    <label className="block text-gray-700 font-medium mb-2">
-                      Avg. Project Price
-                    </label>
-                    <input
-                      type="text"
-                      value={averagePrice}
-                      onChange={(e) => setAveragePrice(e.target.value)}
-                      className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
-                    />
-                  </div>
-
-                  {/* Configurations */}
-                  <div>
-                    <label className="block text-gray-700 font-medium mb-2">
-                      Configurations
-                    </label>
-                    <input
-                      type="text"
-                      value={configurations}
-                      onChange={(e) => setConfigurations(e.target.value)}
-                      className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
-                    />
-                  </div>
-
-
-                  {/* Launch Date */}
-                  <div className="relative">
-                    <label className="block text-gray-700 font-medium mb-2">Launch Date</label>
-                    <input
-                      ref={calendarRef}
-                      type="date"
-                      value={launchDate}
-                      onChange={handleDateChange}
-                      className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
-                    />
-                    <span
-                      className="absolute top-11 right-4 text-purple-600 cursor-pointer"
-                      onClick={openCalendar}
-                    >
-                      📅
-                    </span>
-                  </div>
-
-                  {/* Possession Starts */}
-                  <div className="relative">
-                    <label className="block text-gray-700 font-medium mb-2">
-                      Possession Starts
-                    </label>
-                    <input
-                      ref={possessionStartRef}
-                      type="date"
-                      value={possessionStart}
-                      onChange={handlePossessionStartChange}
-                      className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
-                    />
-                    <span
-                      className="absolute top-11 right-4 text-purple-600 cursor-pointer"
-                      onClick={openPossessionStartCalendar}
-                    >
-                      📅
-                    </span>
-                  </div>
-
                   {/* Construction Status */}
                   <div>
                     <label className="block text-gray-700 font-medium mb-2">
-                      Construction Status
+                      Construction Status <span className="text-red-500 text-xl font-bold">*</span>
                     </label>
                     <select
                       value={constructionStatus}
                       onChange={(e) => setConstructionStatus(e.target.value)}
-                      className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                      className={`w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none ${errors.constructionStatus ? "border-red-600" : "border-gray-300"
+                        }`}
                     >
                       <option value="">Select Status</option>
-                      <option value="Completed">Completed</option>
-                      <option value="Ongoing">Ongoing</option>
+                      <option value="Completed">Ready To Move</option>
+                      <option value="Ongoing">Under Construction</option>
                     </select>
+                    {errors.constructionStatus && (
+                      <p className="text-red-600 text-sm mt-1">{errors.constructionStatus}</p>
+                    )}
                   </div>
+
+                  {/* Launch Date */}
+                  {constructionStatus === "Ongoing" && (
+                    <div className="relative">
+                      <label className="block text-gray-700 font-medium mb-2">
+                        Launch Date <span className="text-red-500 text-xl font-bold">*</span>
+                      </label>
+                      <input
+                        ref={calendarRef}
+                        type="date"
+                        value={launchDate}
+                        onChange={handleDateChange}
+                        className={`w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none ${errors.launchDate ? "border-red-600" : "border-gray-300"
+                          }`}
+                      />
+                      {errors.launchDate && (
+                        <p className="text-red-600 text-sm mt-1">{errors.launchDate}</p>
+                      )}
+                      <span
+                        className="absolute top-11 right-4 text-purple-600 cursor-pointer"
+                        onClick={openCalendar}
+                      >
+                        📅
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Possession Starts */}
+                  {constructionStatus === "Ongoing" && (
+                    <div className="relative">
+                      <label className="block text-gray-700 font-medium mb-2">
+                        Possession Starts <span className="text-red-500 text-xl font-bold">*</span>
+                      </label>
+                      <input
+                        ref={possessionStartRef}
+                        type="date"
+                        is
+                        value={possessionStart}
+                        onChange={handlePossessionStartChange}
+                        className={`w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none ${errors.possessionStart ? "border-red-600" : "border-gray-300"
+                          }`}
+                      />
+                      {errors.possessionStart && (
+                        <p className="text-red-600 text-sm mt-1">{errors.possessionStart}</p>
+                      )}
+                      <span
+                        className="absolute top-11 right-4 text-purple-600 cursor-pointer"
+                        onClick={openPossessionStartCalendar}
+                      >
+                        📅
+                      </span>
+                    </div>
+                  )}
 
                   {/* RERA ID */}
                   <div className="col-span-1 md:col-span-2 lg:col-span-3">
@@ -1221,7 +1385,12 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={floorLivingDining}
-                      onChange={(e) => setFloorLivingDining(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setFloorLivingDining(value);
+                        }
+                      }}
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1234,7 +1403,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={floorKitchenToilet}
-                      onChange={(e) => setFloorKitchenToilet(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setFloorKitchenToilet(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1247,7 +1422,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={floorBedroom}
-                      onChange={(e) => setFloorBedroom(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setFloorBedroom(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1260,7 +1441,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={floorBalcony}
-                      onChange={(e) => setFloorBalcony(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setFloorBalcony(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1288,7 +1475,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={wallsLivingDining}
-                      onChange={(e) => setWallsLivingDining(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setWallsLivingDining(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1301,7 +1494,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={wallsKitchenToilet}
-                      onChange={(e) => setWallsKitchenToilet(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setWallsKitchenToilet(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1314,7 +1513,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={wallServantRoom}
-                      onChange={(e) => setWallCeilingsServantRoom(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setWallCeilingsServantRoom(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1342,7 +1547,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={ceiling}
-                      onChange={(e) => setCeiling(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setCeiling(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1355,7 +1566,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={ceilingsServantRoom}
-                      onChange={(e) => setCeilingsServantRoom(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setCeilingsServantRoom(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1383,7 +1600,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={countersKitchenToilet}
-                      onChange={(e) => setCountersKitchenToilet(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setCountersKitchenToilet(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1411,7 +1634,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={fittingsKitchenToilet}
-                      onChange={(e) => setFittingsKitchenToilet(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setFittingsKitchenToilet(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1424,7 +1653,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={fittingsServantRoomToilet}
-                      onChange={(e) => setFittingsServantRoomToilet(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setFittingsServantRoomToilet(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1453,7 +1688,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={internalDoor}
-                      onChange={(e) => setInternalDoor(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setInternalDoor(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1466,7 +1707,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={externalGlazing}
-                      onChange={(e) => setExternalGlazing(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setExternalGlazing(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1494,7 +1741,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={electrical}
-                      onChange={(e) => setElectrical(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setElectrical(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1507,7 +1760,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={backup}
-                      onChange={(e) => setBackup(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setBackup(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1535,7 +1794,13 @@ const AddNewProject = () => {
                     <input
                       type="text"
                       value={securitySystem}
-                      onChange={(e) => setSecuritySystem(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                          setSecuritySystem(value)
+                        }
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1560,10 +1825,14 @@ const AddNewProject = () => {
                     <label className="block text-gray-700 font-medium mb-2">
                       About Project
                     </label>
-                    <input
+                    <textarea
                       type="text"
                       value={description}
-                      onChange={(e) => setDescription(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setDescription(value)
+                      }
+                      }
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     />
                   </div>
@@ -1574,21 +1843,21 @@ const AddNewProject = () => {
 
           {activeStep === 3 && (
             <>
-              <div className="max-w-5xl mx-auto bg-white rounded-xl">
+              <div className="max-w-4xl mx-auto rounded-xl border border-gray-300 p-6 mb-24 bg-white shadow-sm">
                 {/* Title & Subtitle */}
-                <div>
-                  <h2 className="text-2xl text-gray-900">Amenities</h2>
-                  <p className="text-gray-500 mt-1">
-                    This section allows users to select available amenities for the project, with dynamically updated checkboxes to represent selected features.
+                <div className="mb-6">
+                  <h2 className="text-2xl font-semibold text-gray-900">Amenities</h2>
+                  <p className="text-gray-500 mt-2 text-sm">
+                    Select the amenities available in your project. The checkboxes below are dynamically generated from your settings.
                   </p>
                 </div>
 
                 {/* Amenities List */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-y-6 gap-x-4">
                   {amenitiesList.map((amenity, index) => (
                     <label
                       key={index}
-                      className="flex items-center space-x-2 cursor-pointer"
+                      className="flex items-center space-x-3 cursor-pointer p-2 rounded-lg hover:bg-gray-50 transition"
                     >
                       <input
                         type="checkbox"
@@ -1596,12 +1865,7 @@ const AddNewProject = () => {
                         onChange={() => toggleAmenity(amenity._id)}
                         className="form-checkbox h-5 w-5 text-purple-600 border-gray-300 focus:ring-purple-500"
                       />
-                      <span
-                        className={`text-gray-700 ${selectedAmenities.includes(amenity)
-                          ? "text-purple-600 font-medium"
-                          : ""
-                          }`}
-                      >
+                      <span className={`text-gray-700 ${selectedAmenities.includes(amenity._id) ? "text-purple-600 font-semibold" : ""}`}>
                         {amenity.amenity_name}
                       </span>
                     </label>
@@ -1612,282 +1876,304 @@ const AddNewProject = () => {
           )}
 
           {activeStep === 4 && (
-            <>
-              <div className="max-w-5xl mx-auto p-6">
-                {/* Grid Layout */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
-                  {/* Upload Property Cover Photo */}
-                  <div className="bg-white rounded-xl p-6 border-1 border-gray-200">
-                    <h2 className="text-xl text-gray-900">
-                      Upload property cover photo
-                    </h2>
-                    <p className="text-gray-500 mt-1">
-                      This step allows users to upload cover photo.
-                    </p>
-                    <div className="border-dashed border-2 border-gray-300 rounded-lg p-6 flex flex-col items-center mt-4 relative">
-                      {coverImage ? (
-                        <div className="relative w-full">
-                          {/* Uploaded Image */}
-                          <img
-                            src={URL.createObjectURL(coverImage)}
-                            alt="Uploaded Preview"
-                            className="w-full h-64 object-cover rounded-md"
-                          />
-                          {/* Delete Button */}
-                          <button
-                            onClick={handelCoverImageDelete}
-                            className="absolute top-2 right-2 bg-black bg-opacity-50 p-1 rounded-full"
-                          >
-                            <Trash className="text-white w-4 h-4" />
-                          </button>
-                        </div>
-                      ) : (
-                        <>
-                          {/* Upload Section (only visible when no image) */}
-                          <div className="text-gray-400 text-8xl">
-                            <MdOutlineDriveFolderUpload />
-                          </div>
-                          <p className="text-gray-500 mt-2">Drag and Drop Imag or Upload</p>
-                          <button
-                            onClick={() => imageInputRef.current.click()}
-                            className="mt-2 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
-                          >
-                            + Add Photos
-                          </button>
-                          <p className="text-xs text-gray-400 mt-2 text-center">
-                            Property listing with more than 5 images get 3x more views.
-                            <br />
-                            Accepted formats: .jpg, .gif, .bmp, .png | Max size: 50MB
-                          </p>
-                        </>
-                      )}
-                      {/* Hidden Input (always present) */}
-                      <input
-                        type="file"
-                        name="cover_image"
-                        accept="image/*"
-                        ref={imageInputRef}
-                        onChange={(e) => setCoverImage(e.target.files[0])}
-                        className="hidden"
+            <div className="max-w-5xl mx-auto p-6 pt-0">
+              {/* Company Logo Upload */}
+              <div className="bg-white rounded-xl p-6 border border-gray-200">
+                <h2 className="text-xl text-gray-900">Upload Company Logo</h2>
+                <p className="text-gray-500 mt-1">Upload your project's or company's logo here.</p>
+                <div
+                  className="border-dashed border-2 border-gray-300 rounded-lg p-6 flex flex-col items-center mt-4 relative"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const file = e.dataTransfer.files[0];
+                    if (file && file.type.startsWith("image/")) setCompanyLogo(file);
+                  }}
+                >
+                  {companyLogo ? (
+                    <div className="relative w-32 h-32">
+                      <img
+                        src={URL.createObjectURL(companyLogo)}
+                        alt="Company Logo"
+                        className="w-full h-full object-contain rounded border"
                       />
+                      <button
+                        onClick={() => setCompanyLogo(null)}
+                        className="absolute top-1 right-1 bg-black bg-opacity-50 text-white rounded-full w-6 h-6 flex items-center justify-center"
+                      >
+                        <Trash className="w-4 h-4" />
+                      </button>
                     </div>
-                  </div>
-
-                  {/* Upload Video Section */}
-                  <div className="flex flex-col gap-6 ">
-                    {/* Upload Video */}
-                    <div className="bg-white rounded-xl p-6 border-1 border-gray-200">
-                      <h2 className="text-xl text-gray-900">Upload Video</h2>
-                      <p className="text-gray-500 mt-1">
-                        This step allows users to upload videos.
+                  ) : (
+                    <>
+                      <MdOutlineDriveFolderUpload className="text-gray-400 text-6xl" />
+                      <p className="text-gray-700 mt-2">Drag & Drop or Click to Upload Logo</p>
+                      <button
+                        onClick={() => companyLogoInputRef.current.click()}
+                        className="mt-3 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
+                      >
+                        + Upload Logo
+                      </button>
+                      <p className="text-xs text-gray-400 mt-2 text-center">
+                        Accepted formats: .jpg, .png, .jpeg | Max size: 5MB
                       </p>
-                      {video ? (
-                        <div className="relative">
-                          <video
-                            controls
-                            src={video}
-                            className="w-full h-72 object-cover rounded-lg"
-                          />
-                          <button
-                            onClick={handleVideoDelete}
-                            className="mt-4 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
-                          >
-                            <Trash className="text-white w-4 h-4" />
-                          </button>
-                        </div>
-                      ) : (
+                    </>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    ref={companyLogoInputRef}
+                    onChange={(e) => e.target.files[0] && setCompanyLogo(e.target.files[0])}
+                    className="hidden"
+                  />
+                </div>
+              </div>
+
+              {/* Cover Photo and Video */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
+                {/* Cover Image Upload */}
+                <div
+                  className="bg-white rounded-xl p-6 border border-gray-200"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const file = e.dataTransfer.files[0];
+                    if (file && file.type.startsWith("image/")) setCoverImage(file);
+                  }}
+                >
+                  <h2 className="text-xl text-gray-900">Upload Project Cover Photo</h2>
+                  <p className="text-gray-500 mt-1">This step allows users to upload cover photo.</p>
+                  <div className="border-dashed border-2 border-gray-300 rounded-lg p-6 flex flex-col items-center mt-4 relative">
+                    {coverImage ? (
+                      <div className="relative w-full">
+                        <img src={URL.createObjectURL(coverImage)} alt="Cover" className="w-full h-64 object-cover rounded-md" />
                         <button
-                          onClick={() => videoInputRef.current.click()}
-                          className="mt-4 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
+                          onClick={handelCoverImageDelete}
+                          className="absolute top-2 right-2 bg-black bg-opacity-50 p-1 rounded-full"
                         >
-                          Upload Video
+                          <Trash className="text-white w-4 h-4" />
                         </button>
-                      )}
-                      <input
-                        ref={videoInputRef}
-                        type="file"
-                        accept="video/*"
-                        onChange={handleVideoUpload}
-                        className="hidden"
-                      />
-                    </div>
-
-                    {/* OR Divider */}
-                    <div className="flex items-center justify-center">
-                      <div className="border-t border-gray-300 w-full"></div>
-                      <span className="px-4 text-gray-700 text-lg font-bold">OR</span>
-                      <div className="border-t border-gray-300 w-full"></div>
-                    </div>
-
-                    {/* Video Option */}
-                    <div className="bg-white rounded-xl p-6 border-1 border-gray-200">
-                      <h2 className="text-xl text-gray-900">Video Option</h2>
-                      <p className="text-gray-500 mt-1">
-                        This step allows users to upload video UR.
-                      </p>
-                      <div className="mt-4 flex gap-4">
-                        <div className="w-1/2">
-                          <label className="block mb-2 text-gray-700">Select Video Source</label>
-                          <select
-                            value={videoSource}
-                            onChange={(e) => setVideoSource(e.target.value)}
-                            className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-                          >
-                            <option value="">Select Video Source</option>
-                            <option value="YouTube">YouTube</option>
-                            <option value="Vimeo">Vimeo</option>
-                            <option value="Other">Other</option>
-                          </select>
-                        </div>
-
-                        <div className="w-1/2">
-                          <label className="block mb-2 text-gray-700">Enter Video URL</label>
-                          <input
-                            type="text"
-                            value={videoURL}
-                            onChange={(e) => setVideoURL(e.target.value)}
-                            className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-                          />
-                        </div>
                       </div>
-                    </div>
+                    ) : (
+                      <>
+                        <MdOutlineDriveFolderUpload className="text-gray-400 text-8xl" />
+                        <p className="text-gray-500 mt-2">Drag and Drop Image or Upload</p>
+                        <button
+                          onClick={() => imageInputRef.current.click()}
+                          className="mt-2 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
+                        >
+                          + Add Photo
+                        </button>
+                        <p className="text-xs text-gray-400 mt-2 text-center">
+                          Accepted formats: .jpg, .gif, .bmp, .png | Max size: 50MB
+                        </p>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      ref={imageInputRef}
+                      onChange={(e) => setCoverImage(e.target.files[0])}
+                      className="hidden"
+                    />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Upload Property Cover Photo */}
-                  <div className="bg-white rounded-xl p-6 border-1 border-gray-200">
-                    {/* Header */}
-                    <h2 className="text-xl text-gray-900">Upload photos of your property</h2>
-                    <p className="text-gray-500 mt-1">
-                      This step allows users to uploading additional images.
-                    </p>
-
-                    {/* Drag & Drop Area */}
-                    <div className="border-dashed border-2 border-gray-300 rounded-lg p-8 flex flex-col items-center mt-4">
-                      <div className="text-gray-400 text-8xl">
-                        <MdOutlineDriveFolderUpload />
+                {/* Video Upload */}
+                <div className="flex flex-col gap-6">
+                  <div
+                    className="bg-white rounded-xl p-6 border border-gray-200"
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const file = e.dataTransfer.files[0];
+                      if (file && file.type.startsWith("video/")) handleVideoUpload({ target: { files: [file] } });
+                    }}
+                  >
+                    <h2 className="text-xl text-gray-900">Upload Project Video</h2>
+                    <p className="text-gray-500 mt-1">Upload a video showcasing the project.</p>
+                    {video ? (
+                      <div className="relative">
+                        <video controls src={video} className="w-full h-72 object-cover rounded-lg" />
+                        <button
+                          onClick={handleVideoDelete}
+                          className="mt-4 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
+                        >
+                          <Trash className="text-white w-4 h-4" />
+                        </button>
                       </div>
-                      <p className="text-gray-700 mt-2">Drag and Drop Image Or Uploaded.</p>
+                    ) : (
                       <button
-                        onClick={() => imageInputRef2.current.click()}
-                        className="mt-3 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
+                        onClick={() => videoInputRef.current.click()}
+                        className="mt-4 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
                       >
-                        + Add Photos
+                        Upload Video
                       </button>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        ref={imageInputRef2}
-                        onChange={handleImageUpload2}
-                        className="hidden"
-                      />
-                      <p className="text-xs text-gray-400 mt-2 text-center">
-                        Property listing with more than 5 images gets 3x more views.
-                        <br />
-                        Accepted formats: .jpg, .gif, .bmp, .png | Max size: 50MB
-                      </p>
-                    </div>
-
-                    {/* Uploaded Images Grid */}
-                    <div className="grid grid-cols-4 gap-3 mt-6">
-                      {images.map((image, index) => (
-                        <div key={index} className="relative ">
-                          <img
-                            src={image}
-                            alt="Uploaded Property"
-                            className="w-full h-24 object-cover rounded-lg"
-                          />
-                          <button
-                            onClick={() => handleDelete(index)}
-                            className="absolute top-1 right-1 bg-black bg-opacity-50 p-1 rounded-md "
-                          >
-                            <Trash className="text-white w-4 h-4" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
+                    )}
+                    <input
+                      ref={videoInputRef}
+                      type="file"
+                      accept="video/*"
+                      onChange={handleVideoUpload}
+                      className="hidden"
+                    />
                   </div>
 
-                  {/* Virtual Tour Section */}
-                  <div className="flex flex-col gap-6">
-                    <div className="bg-white rounded-xl p-6 border-1 border-gray-200">
-                      {/* Heading */}
-                      <h2 className="text-xl font-semibold text-gray-900">Virtual Tour</h2>
-                      <p className="text-gray-500 mt-1">
-                        This step allows users to indicate if a virtual tour is available for the property.
-                      </p>
-
-                      {/* Label */}
-                      <label className="block text-gray-700 font-medium mt-4">
-                        Is Virtual Tour Available?
-                      </label>
-
-                      {/* Dropdown for Yes/No */}
-                      <select
-                        value={virtualTourLink}
-                        onChange={(e) => setVirtualTourLink(e.target.value)}
-                        className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-                      >
-                        <option value="">Select Virtual Tour Available?</option>
-                        <option value="Yes">Yes</option>
-                        <option value="No">No</option>
-                      </select>
-                    </div>
-
-                    {/* --- Inserted Brochure Upload Section Here --- */}
-                    <div className="border-dashed border-2 border-gray-300 rounded-lg p-8 flex flex-col items-center mt-4">
-                      <div className="text-gray-400 text-8xl">
-                        <MdOutlineDriveFolderUpload />
+                  {/* Video URL Option */}
+                  <div className="bg-white rounded-xl p-6 border border-gray-200">
+                    <h2 className="text-xl text-gray-900">Video Option</h2>
+                    <div className="mt-4 flex gap-4">
+                      <div className="w-1/2">
+                        <label className="block mb-2 text-gray-700">Select Video Source</label>
+                        <select
+                          value={videoSource}
+                          onChange={(e) => setVideoSource(e.target.value)}
+                          className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                        >
+                          <option value="">Select</option>
+                          <option value="YouTube">YouTube</option>
+                          <option value="Vimeo">Vimeo</option>
+                          <option value="Other">Other</option>
+                        </select>
                       </div>
-                      <p className="text-gray-700 mt-2">Upload Brochure (PDF/Image)</p>
-
-                      {/* Preview shown BEFORE the button */}
-                      {brochureDoc && (
-                        <div className="mt-4 relative w-full flex flex-col items-center">
-                          {brochureDoc.type === "application/pdf" ? (
-                            <div className="flex items-center gap-2">
-                              <FaFilePdf className="text-red-600 text-lg" />
-                              <span className="text-sm text-gray-600 font-medium flex items-center gap-2">
-                                {brochureDoc.name || "Dummy_Brochure.pdf"}
-                              </span>
-                            </div>
-                          ) : (
-                            <div className="relative">
-                              <img
-                                src={URL.createObjectURL(brochureDoc)}
-                                alt="Brochure Preview"
-                                className="w-48 h-auto rounded shadow"
-                              />
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      <button
-                        onClick={() => brochureInputRef.current.click()}
-                        className="mt-3 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
-                      >
-                        + Upload Brochure
-                      </button>
-
-                      <input
-                        type="file"
-                        accept="image/*,.pdf"
-                        ref={brochureInputRef}
-                        onChange={handleBrochureUpload}
-                        className="hidden"
-                      />
-                      <p className="text-xs text-gray-400 mt-2 text-center">
-                        Accepted formats: .jpg, .png, .jpeg, .pdf | Max size: 50MB
-                      </p>
+                      <div className="w-1/2">
+                        <label className="block mb-2 text-gray-700">Enter Video URL</label>
+                        <input
+                          type="text"
+                          value={videoURL}
+                          onChange={(e) => setVideoURL(e.target.value)}
+                          className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                        />
+                      </div>
                     </div>
-
                   </div>
                 </div>
               </div>
-            </>
+
+              {/* Images and Virtual Tour */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Property Images */}
+                <div className="bg-white rounded-xl p-6 border border-gray-200">
+                  <h2 className="text-xl text-gray-900">Upload Property Images</h2>
+                  <p className="text-gray-500 mt-1">Add multiple images to showcase the property.</p>
+                  <div
+                    className="border-dashed border-2 border-gray-300 rounded-lg p-8 flex flex-col items-center mt-4"
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const dropped = Array.from(e.dataTransfer.files).filter((file) =>
+                        file.type.startsWith("image/")
+                      );
+                      if (dropped.length > 0) handleImageUpload2({ target: { files: dropped } });
+                    }}
+                  >
+                    <MdOutlineDriveFolderUpload className="text-gray-400 text-8xl" />
+                    <p className="text-gray-700 mt-2">Drag and Drop or Upload</p>
+                    <button
+                      onClick={() => imageInputRef2.current.click()}
+                      className="mt-3 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
+                    >
+                      + Add Photos
+                    </button>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*"
+                      ref={imageInputRef2}
+                      onChange={handleImageUpload2}
+                      className="hidden"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 gap-3 mt-6">
+                    {images.map((img, index) => (
+                      <div key={index} className="relative">
+                        <img src={img} alt={`img-${index}`} className="w-full h-24 object-cover rounded-lg" />
+                        <button
+                          onClick={() => handleDelete(index)}
+                          className="absolute top-1 right-1 bg-black bg-opacity-50 p-1 rounded-md"
+                        >
+                          <Trash className="text-white w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Virtual Tour + Brochure */}
+                <div className="flex flex-col gap-6">
+                  <div className="bg-white rounded-xl p-6 border border-gray-200">
+                    <h2 className="text-xl font-semibold text-gray-900">Virtual Tour</h2>
+                    <p className="text-gray-500 mt-1">Is a virtual tour available?</p>
+                    <select
+                      value={virtualTourLink}
+                      onChange={(e) => setVirtualTourLink(e.target.value)}
+                      className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    >
+                      <option value="">Select</option>
+                      <option value="Yes">Yes</option>
+                      <option value="No">No</option>
+                    </select>
+                  </div>
+
+                  {/* Brochure Upload */}
+                  <div
+                    className="border-dashed border-2 border-gray-300 rounded-lg p-8 flex flex-col items-center"
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const file = e.dataTransfer.files[0];
+                      if (file && (file.type === "application/pdf" || file.type.startsWith("image/"))) {
+                        handleBrochureUpload({ target: { files: [file] } });
+                      }
+                    }}
+                  >
+                    <MdOutlineDriveFolderUpload className="text-gray-400 text-8xl" />
+                    <p className="text-gray-700 mt-2">Upload Brochure (PDF/Image)</p>
+                    {brochureDoc && (
+                      <div className="mt-4 relative w-full flex flex-col items-center">
+                        <button
+                          onClick={handleBrochureDelete}
+                          className="absolute top-0 right-0 bg-black bg-opacity-50 text-white rounded-full w-6 h-6 flex items-center justify-center z-10"
+                          title="Delete Brochure"
+                        >
+                          <Trash className="text-white w-4 h-4" />
+                        </button>
+                        {brochureDoc.type === "application/pdf" ? (
+                          <div className="flex items-center gap-2">
+                            <FaFilePdf className="text-red-600 text-lg" />
+                            <span className="text-sm text-gray-600">{brochureDoc.name}</span>
+                          </div>
+                        ) : (
+                          <img
+                            src={URL.createObjectURL(brochureDoc)}
+                            alt="Brochure Preview"
+                            className="w-48 h-auto rounded shadow"
+                          />
+                        )}
+                      </div>
+                    )}
+                    <button
+                      onClick={() => brochureInputRef.current.click()}
+                      disabled={!!brochureDoc}
+                      className={`mt-3 px-4 py-2 rounded-md text-white ${brochureDoc ? "bg-gray-400 cursor-not-allowed" : "bg-purple-600 hover:bg-purple-700"
+                        }`}
+                    >
+                      + Upload Brochure
+                    </button>
+                    <input
+                      type="file"
+                      accept="image/*,.pdf"
+                      ref={brochureInputRef}
+                      onChange={handleBrochureUpload}
+                      className="hidden"
+                    />
+                    <p className="text-xs text-gray-400 mt-2 text-center">
+                      Accepted formats: .jpg, .png, .jpeg, .pdf | Max size: 50MB
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           )}
 
           {/* Navigation Buttons - Fixed at Bottom */}
@@ -1905,22 +2191,28 @@ const AddNewProject = () => {
             {activeStep < steps.length - 1 ? (
               <button
                 type="button"
-                onClick={handleNext}
+                onClick={() => {
+                  const isValid = validateStepFields();
+                  if (isValid) {
+                    handleNext();
+                  }
+                }}
                 className="bg-purple-600 text-white px-5 py-2 rounded-lg hover:bg-purple-700"
               >
                 Continue
               </button>
             ) : (
               <button
-                type="submit"
                 onClick={handleSubmit}
-                className="bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700">
-                Submit
+                disabled={isSubmitting}
+                className={`mt-4 px-4 py-2 rounded ${isSubmitting ? "bg-gray-400" : "bg-green-600 hover:bg-purple-700"} text-white`}
+              >
+                {isSubmitting ? "Submitting..." : "Submit"}
               </button>
             )}
           </div>
         </div>
-      </div>
+      </div >
 
       {showUpcomingProjectCount && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
@@ -1959,13 +2251,12 @@ const AddNewProject = () => {
         </div>
       )}
 
-
       {showFeaturePopup && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md">
-            <h2 className="text-xl font-semibold mb-4 text-red-600">Your featured count has expired</h2>
+            <h2 className="text-xl font-semibold mb-4 text-red-600">Purchase feature Subscription Plan</h2>
             <p className="mb-6 text-gray-700">
-              Please purchase a plan to feature more properties.
+              Please purchase a plan to feature more properties and showcase your project in the top projects.
             </p>
             <div className="flex justify-between items-center px-1">
               <button
@@ -1984,7 +2275,6 @@ const AddNewProject = () => {
                 className="bg-gray-300 text-black px-4 py-2 rounded hover:bg-gray-400"
                 onClick={() => {
                   setShowFeaturePopup(false);
-                  history.push("/");
                 }}
               >
                 Cancel

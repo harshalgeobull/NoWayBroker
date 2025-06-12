@@ -18,31 +18,25 @@ const Offer = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(false);
   const userId = sessionStorage.getItem("accessToken");
   const [searchTerm, setSearchTerm] = useState("");
+  const [searchOfferTerm, setSearchOfferTerm] = useState("");
   const [selectedProperties, setSelectedProperties] = useState([]);
   const [selectedProperty, setSelectedProperty] = useState(null);
   const history = useHistory();
 
   // For Edit a Offer -
   const [offerName, setOfferName] = useState("");
-  const [offerTime, setOfferTime] = useState("");
   const [offerDescription, setOfferDescription] = useState("");
   const [offerPhoto, setOfferPhoto] = useState(null);
 
   // For cretae a new Offer - 
   const [createOfferName, setCreateOfferName] = useState("");
-  const [createOfferTime, setCreateOfferTime] = useState("");
   const [createOfferDescription, setCreateOfferDescription] = useState("");
   const [createOfferPhoto, setCreateOfferPhoto] = useState(null);
   const [offerPhotoPreview, setOfferPhotoPreview] = useState(null);
-
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
-
   const [showOfferCountModal, setShowOfferCountModal] = useState(false);
   const [offerCount, setOfferCount] = useState(0);
 
@@ -113,10 +107,10 @@ const Offer = () => {
 
       if (response.data && response.data.data) {
         setOfferProjects(response.data.data);
-        setTotalCount(response.data.total_count || 0);
+        setTotalPages(response.data.total_pages || 0);
       } else {
         setOfferProjects([]);
-        setTotalCount(0);
+        setTotalPages(0);
       }
     } catch (error) {
       console.error("Failed to fetch offers:", error);
@@ -142,6 +136,7 @@ const Offer = () => {
     }
   };
 
+  //  Here is for offfer cards - 
   const filteredProjects = (projects || []).filter((project) => {
     if (!project || typeof project !== "object") return false;
 
@@ -152,21 +147,20 @@ const Offer = () => {
     return title.includes(search) || location.includes(search);
   });
 
+  // Here for Offer Modal - 
   const filteredProjectsOffer = (offerProjects || []).filter((OfferProject) => {
-    if (!OfferProject || typeof OfferProject !== "object") return false;
+    if (!offerProjects || typeof offerProjects !== "object") return false;
 
-    const search = String(searchTerm).toLowerCase().trim();
-    const title = String(OfferProject.property_nama).toLowerCase().trim();
-    const location = String(OfferProject.address).toLowerCase().trim();
+    const searchOffer = String(searchOfferTerm || "").toLowerCase().trim();
+    const titleOffer = String(OfferProject.property_data?.property_name || "").toLowerCase().trim();
+    const locationOffer = String(OfferProject.property_data?.address || "").toLowerCase().trim();
 
-    return title.includes(search) || location.includes(search);
+    return titleOffer.includes(searchOffer) || locationOffer.includes(searchOffer);
   });
-
 
   const handlePropertyClick = (project) => {
     setSelectedProperty(project);
     setOfferName(project.offer_name || "");
-    setOfferTime(project.offer_time || "");
     setOfferDescription(project.offer_description || "");
     setOfferPhoto(null);
     setShowEditModal(true);
@@ -179,7 +173,7 @@ const Offer = () => {
       return;
     }
 
-    if (!offerName || !offerTime || !offerDescription || !offerPhoto || !selectedProperty?._id) {
+    if (!offerName || !offerDescription || !selectedProperty?._id) {
       toast.error("Please fill all fields and upload an image.");
       return;
     }
@@ -188,7 +182,6 @@ const Offer = () => {
     formData3.append("user_id", selectedProperty.user_id);
     formData3.append("offer_auto_id", selectedProperty._id);
     formData3.append("offer_name", offerName);
-    formData3.append("offer_time", offerTime);
     formData3.append("offer_description", offerDescription);
     formData3.append("offer_img", offerPhoto);
 
@@ -207,12 +200,11 @@ const Offer = () => {
         setSelectedProperties([]);
         setSelectedProperty({});
         setOfferName("");
-        setOfferTime("");
         setOfferDescription("");
         setOfferPhoto("");
-        setTotalCount(res.data.total_count || 0);
+        setTotalPages(res.data.total_pages || 0);
       } else {
-        setTotalCount(0);
+        setTotalPages(0);
         toast.error(data?.message || "Something went wrong");
       }
     } catch (error) {
@@ -223,11 +215,11 @@ const Offer = () => {
   useEffect(() => {
     if (showEditModal && selectedProperty) {
       setOfferName(selectedProperty.offer_name);
-      setOfferTime(selectedProperty.offer_time);
       setOfferDescription(selectedProperty.offer_description);
       setOfferPhoto(null);
     }
   }, [showEditModal, selectedProperty]);
+
 
   const handleAddOffer = async () => {
 
@@ -236,7 +228,7 @@ const Offer = () => {
       return;
     }
 
-    if (!createOfferName || !createOfferTime || !createOfferDescription || !createOfferPhoto || !selectedProperty?._id) {
+    if (!createOfferName || !createOfferDescription || !selectedProperty?._id) {
       toast.error("Please fill all fields and upload an image.");
       return;
     }
@@ -245,11 +237,8 @@ const Offer = () => {
     formData4.append("user_id", selectedProperty.user_id);
     formData4.append("property_id", selectedProperty._id);
     formData4.append("offer_name", createOfferName);
-    formData4.append("offer_time", createOfferTime);
     formData4.append("offer_description", createOfferDescription);
     formData4.append("offer_img", createOfferPhoto);
-
-
 
     const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_offer`, {
       method: "POST",
@@ -262,18 +251,19 @@ const Offer = () => {
       // Reset state or close modals
       setShowNextModal(false);
       fetchOffers();
+      resetOfferFormFields();
       setSelectedProperties([]);
       setSelectedProperty({});
       setCreateOfferName("");
-      setCreateOfferTime("");
       setCreateOfferDescription("");
       setCreateOfferPhoto(null);
 
     } else {
-      setTotalCount(0);
+      setTotalPages(0);
       toast.error(data?.message || "Something went wrong");
     }
   };
+
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -295,6 +285,15 @@ const Offer = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
+  const resetOfferFormFields = () => {
+    setSearchTerm("");
+    setCreateOfferName("");
+    setCreateOfferDescription("");
+    setCreateOfferPhoto(null);
+    setSelectedProperty({});
+    setSelectedProperties([]);
+  };
+
 
   return (
     <>
@@ -305,15 +304,15 @@ const Offer = () => {
 
           {/* Search Box in the middle */}
           <div className="relative">
-            <IoIosSearch
-              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"
-            />
+            <IoIosSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
             <input
               type="text"
-              placeholder="Search"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="border rounded-lg px-10 py-2 w-72 outline-none focus:ring-2 focus:ring-purple-400"
+              placeholder="Search properties..."
+              className="border rounded-lg px-10 py-2 w-full outline-none focus:ring-2 focus:ring-purple-400"
+              value={searchOfferTerm}
+              onChange={(e) => {
+                setSearchOfferTerm(e.target.value)
+              }}
             />
           </div>
 
@@ -323,6 +322,8 @@ const Offer = () => {
               if (offerCount <= 0) {
                 setShowOfferCountModal(true);
               } else {
+                resetOfferFormFields();
+                // Then show modal and fetch projects
                 setShowModal(true)
                 fetchProjects();
               }
@@ -439,44 +440,47 @@ const Offer = () => {
         </div>
 
         {/* Pagination */}
-        <div className="flex justify-center items-center space-x-3 mt-6">
-          <button
-            className={`px-3 py-2 border rounded-full ${currentPage === 1
-              ? "text-gray-400 cursor-not-allowed"
-              : "hover:bg-gray-100"
-              }`}
-            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-            disabled={currentPage === 1}
-          >
-            &lt;
-          </button>
-
-          {[...Array(totalPages)].map((_, index) => (
+        {totalPages > 1 && (
+          <div className="flex justify-center items-center space-x-3 mt-6">
             <button
-              key={index}
-              className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
-                ? "border-2 border-purple-600 text-purple-600"
-                : "text-gray-500 hover:bg-gray-100"
+              className={`px-3 py-2 border rounded-full ${currentPage === 1
+                ? "text-gray-400 cursor-not-allowed"
+                : "hover:bg-gray-100"
                 }`}
-              onClick={() => setCurrentPage(index + 1)}
+              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
             >
-              {index + 1}
+              &lt;
             </button>
-          ))}
 
-          <button
-            className={`px-3 py-2 border rounded-full ${currentPage === totalPages
-              ? "text-gray-400 cursor-not-allowed"
-              : "hover:bg-gray-100"
-              }`}
-            onClick={() =>
-              setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-            }
-            disabled={currentPage === totalPages}
-          >
-            &gt;
-          </button>
-        </div>
+            {[...Array(totalPages)].map((_, index) => (
+              <button
+                key={index}
+                className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
+                  ? "border-2 border-purple-600 text-purple-600"
+                  : "text-gray-500 hover:bg-gray-100"
+                  }`}
+                onClick={() => setCurrentPage(index + 1)}
+              >
+                {index + 1}
+              </button>
+            ))}
+
+            <button
+              className={`px-3 py-2 border rounded-full ${currentPage === totalPages
+                ? "text-gray-400 cursor-not-allowed"
+                : "hover:bg-gray-100"
+                }`}
+              onClick={() =>
+                setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+              }
+              disabled={currentPage === totalPages}
+            >
+              &gt;
+            </button>
+          </div>
+        )}
+
       </div>
 
       {showModal && (
@@ -487,7 +491,10 @@ const Offer = () => {
               <h2 className="text-xl font-semibold">Select Property</h2>
               <button
                 className="absolute top-2 right-2 text-black hover:text-black text-2xl"
-                onClick={() => setShowModal(false)}
+                onClick={() => {
+                  resetOfferFormFields()
+                  setShowModal(false)
+                }}
               >
                 <IoCloseCircleOutline />
               </button>
@@ -598,6 +605,7 @@ const Offer = () => {
                 onClick={() => {
                   fetchOffers();
                   setShowEditModal(false);
+                  resetOfferFormFields();
                 }}
               >
                 <IoCloseCircleOutline />
@@ -685,13 +693,7 @@ const Offer = () => {
                   onChange={(e) => setOfferName(e.target.value)}
                   className="w-full border rounded-lg p-2 mb-3"
                 />
-                <input
-                  type="text"
-                  placeholder="Offer Time"
-                  value={offerTime}
-                  onChange={(e) => setOfferTime(e.target.value)}
-                  className="w-full border rounded-lg p-2 mb-3"
-                />
+
                 <textarea
                   placeholder="Offer Description"
                   value={offerDescription}
@@ -720,7 +722,6 @@ const Offer = () => {
           </div>
         </div>
       )}
-
 
       {/* Next Modal */}
       {showNextModal && (
@@ -826,13 +827,7 @@ const Offer = () => {
                   onChange={(e) => setCreateOfferName(e.target.value)}
                   className="w-full border rounded-lg p-2 mb-3"
                 />
-                <input
-                  type="text"
-                  placeholder="Offer Time"
-                  value={createOfferTime}
-                  onChange={(e) => setCreateOfferTime(e.target.value)}
-                  className="w-full border rounded-lg p-2 mb-3"
-                />
+
                 <textarea
                   placeholder="Offer Description"
                   value={createOfferDescription}
@@ -876,7 +871,7 @@ const Offer = () => {
               <button
                 className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-green-700"
                 onClick={() => {
-                  setShowModal(false); // FIXED
+                  setShowModal(false);
                   history.push({
                     pathname: "/dashboard",
                     state: { page: "mySubscriptions" },

@@ -24,6 +24,7 @@ import City_Wise from "../containers/City_Wise";
 import SpotliteDetail from "../containers/SpotliteDetail";
 import PDetails from "../containers/PDetails";
 import OfferProperties from "../containers/OfferProperties";
+import OfferDetail from "../containers/OfferDetail";
 import AddOffer from "../containers/AddOffer";
 import PlanPurchase from "../containers/PlanPurchase";
 import SearchResults from "../containers/SearchResults";
@@ -134,6 +135,7 @@ const Routes = () => {
         <Route exact path="/signup1" component={SignUp1} />
         <Route exact path="/otp" component={OtpVerification} />
         <Route exact path="/all-offers" component={AllOffers} />
+        <Route exact path="/offerdetail/:_id" component={OfferDetail} />
         <Route path="/about-us" component={AboutUs} />
         <Route path="/privacy-policy" component={Privacy} />
         <Route path="/terms-conditions" component={Terms} />

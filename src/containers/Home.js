@@ -138,8 +138,8 @@ const Home = () => {
 
         <div className="w-full mx-auto px-2 space-y-6 md:max-w-[97%]">
           <Cities data={homeData?.cities || []} />
-          <OffersForYou data={homeData.offersForYou} />
           <Spotlight data={homeData.spotlight} />
+          <OffersForYou data={homeData.offersForYou} />
           <RecommendedProperties
             data={homeData.recommendedProperties}
             openRecommendedShareModal={openRecommendedShareModal}

@@ -9,6 +9,7 @@ import {
 import axios from "axios";
 import { FaHouse } from "react-icons/fa";
 import { useHistory } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
   const history = useHistory();
@@ -17,9 +18,10 @@ const Footer = () => {
     history.push(path);
   };
 
-const handleCityClick = (cityName) => {
-  history.push(`/citywiseproperties?city_name=${cityName}`);
-};
+  const handleCityClick = (cityName) => {
+    window.scrollTo(0, 0);
+    history.push(`/citywiseproperties/${cityName}`);
+  };
 
 
   const [socialLinks, setSocialLinks] = useState({
@@ -122,7 +124,7 @@ const handleCityClick = (cityName) => {
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {[
-                  "New Delhi",
+                  "Delhi",
                   "Mumbai",
                   "Chennai",
                   "Pune",
@@ -202,18 +204,18 @@ const handleCityClick = (cityName) => {
             </span>
           </div>
           <div className="flex space-x-8 mt-4 md:mt-0">
-            <a
-              href="#"
+            <Link
+              to="/privacy-policy"
               className="text-xs text-gray-500 hover:text-gray-700 hover:no-underline no-underline"
             >
               PRIVACY POLICY
-            </a>
-            <a
-              href="#"
+            </Link>
+            <Link
+              to="/terms-conditions"
               className="text-xs text-gray-500 hover:text-gray-700 hover:no-underline no-underline"
             >
               TERMS OF SERVICE
-            </a>
+            </Link>
           </div>
         </div>
       </div>

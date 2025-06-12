@@ -241,7 +241,7 @@ const MyProjects = () => {
   const totalPages = Math.ceil(totalCount / itemsPerPage);
   const currentItems = projects;
 
-   useEffect(() => {
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
@@ -401,74 +401,66 @@ const MyProjects = () => {
                     Create Offers
                   </button> */}
                   <button
-                        className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          history.push(`/Editproject/${project.id}`);
-                        }}
-                      >
-                        Edit Project
-                      </button>
+                    className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      history.push(`/Editproject/${project.id}`);
+                    }}
+                  >
+                    Edit Project
+                  </button>
                   <button className="text-red-500 p-2 rounded-lg hover:bg-red-100 transition border-1 border-red-500"
                     onClick={() => handleDeleteClick(project)}>
                     <Trash />
                   </button>
                 </div>
               </div>
-
-              {/* Status Badge */}
-              {/* <div
-                className={`absolute top-2 right-2 px-3 py-2 text-sm rounded-lg cursor-pointer ${project.soldOut
-                  ? "bg-gray-300 text-gray-600"
-                  : "border border-black"
-                  }`}
-                onClick={() => handleStatusClick(project)}
-              >
-                {project.status}
-              </div> */}
             </div>
           ))}
         </div>
 
         {/* Pagination */}
-        <div className="flex justify-center items-center space-x-3 mt-6">
-          <button
-            className={`px-3 py-2 border rounded-full ${currentPage === 1
-              ? "text-gray-400 cursor-not-allowed"
-              : "hover:bg-gray-100"
-              }`}
-            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-            disabled={currentPage === 1}
-          >
-            &lt;
-          </button>
-
-          {[...Array(totalPages)].map((_, index) => (
+        {totalPages > 1 && (
+          <div className="flex justify-center items-center space-x-3 mt-6">
             <button
-              key={index}
-              className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
-                ? "border-2 border-purple-600 text-purple-600"
-                : "text-gray-500 hover:bg-gray-100"
+              className={`px-3 py-2 border rounded-full ${currentPage === 1
+                ? "text-gray-400 cursor-not-allowed"
+                : "hover:bg-gray-100"
                 }`}
-              onClick={() => setCurrentPage(index + 1)}
+              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
             >
-              {index + 1}
+              &lt;
             </button>
-          ))}
 
-          <button
-            className={`px-3 py-2 border rounded-full ${currentPage === totalPages
-              ? "text-gray-400 cursor-not-allowed"
-              : "hover:bg-gray-100"
-              }`}
-            onClick={() =>
-              setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-            }
-            disabled={currentPage === totalPages}
-          >
-            &gt;
-          </button>
-        </div>
+            {[...Array(totalPages)].map((_, index) => (
+              <button
+                key={index}
+                className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
+                  ? "border-2 border-purple-600 text-purple-600"
+                  : "text-gray-500 hover:bg-gray-100"
+                  }`}
+                onClick={() => setCurrentPage(index + 1)}
+              >
+                {index + 1}
+              </button>
+            ))}
+
+            <button
+              className={`px-3 py-2 border rounded-full ${currentPage === totalPages
+                ? "text-gray-400 cursor-not-allowed"
+                : "hover:bg-gray-100"
+                }`}
+              onClick={() =>
+                setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+              }
+              disabled={currentPage === totalPages}
+            >
+              &gt;
+            </button>
+          </div>
+        )}
+
       </div>
 
       {/* MODAL */}

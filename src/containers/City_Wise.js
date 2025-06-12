@@ -117,7 +117,6 @@ const City_Wise = () => {
 
   useEffect(() => {
     setError(null);
-    setProperties([]);
     const style = document.createElement("style");
     style.innerHTML = `
       .leaflet-popup-content-wrapper {
@@ -314,7 +313,6 @@ const City_Wise = () => {
   const handleButtonClick = async () => {
 
     setError(null);
-    setProperties([]);
     if (filtersApplied) {
       setSearch("");
       setPropertyType("");
@@ -364,10 +362,7 @@ const City_Wise = () => {
         );
         if (response.status === 200 && response.data.status === 1) {
           setProperties(response.data.data);
-        } else {
-
-          setProperties([]);
-        }
+        } 
       } catch (error) {
         setError("Failed to apply filters.");
       }
@@ -396,9 +391,9 @@ const City_Wise = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       setActiveIndex((prevIndex) => (prevIndex + 1) % images.length);
-    }, 3000); // 3000ms = 3 seconds for auto-slide
+    }, 3000); 
 
-    return () => clearInterval(interval); // Cleanup on component unmount
+    return () => clearInterval(interval);
   }, [images.length]);
 
 
@@ -453,6 +448,8 @@ const City_Wise = () => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
+
+
 
   return (
     <>
@@ -842,7 +839,7 @@ const City_Wise = () => {
                     <p>No properties available at the moment.</p>
                   </div>
                 )}
-              </div>\
+              </div>
 
               {/* Pagination */}
               {totalPages > 1 && (

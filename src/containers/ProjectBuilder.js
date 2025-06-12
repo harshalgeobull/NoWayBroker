@@ -202,8 +202,8 @@ const ProjectBuilder = () => {
                       {/* Logo inside white circle */}
                       <div className="absolute -top-7 left-1/2 transform -translate-x-1/2 bg-white border-2 border-gray-200 w-[55px] h-[55px] rounded-full flex justify-center items-center shadow-lg overflow-hidden">
                         <img
-                          src={project.cover_image}
-                          alt={project.project_name}
+                          src={project.logo}
+                          alt="Project Logo"
                           className="w-full h-full object-cover"
                         />
                       </div>

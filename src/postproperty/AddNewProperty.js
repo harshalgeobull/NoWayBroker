@@ -114,6 +114,8 @@ const AddNewProperty = () => {
   const [isPostCountLoaded, setIsPostCountLoaded] = useState(false);
 
   const [formErrors, setFormErrors] = useState({});
+  const [isStepValid, setIsStepValid] = useState(true);
+  const [completedSteps, setCompletedSteps] = useState([]);
 
 
   useEffect(() => {
@@ -186,9 +188,16 @@ const AddNewProperty = () => {
   ];
   const [activeStep, setActiveStep] = useState(0);
 
-  const nextStep = () =>
+  const prevStep = () => {
+    setActiveStep((prev) => Math.max(prev - 1, 0));
+  };
+
+  const nextStep = () => {
+    if (!completedSteps.includes(activeStep)) {
+      setCompletedSteps((prev) => [...prev, activeStep]);
+    }
     setActiveStep((prev) => Math.min(prev + 1, steps.length - 1));
-  const prevStep = () => setActiveStep((prev) => Math.max(prev - 1, 0));
+  };
 
   const [propertyCategory, setPropertyCategory] = useState("Buy");
   const [buildingType, setBuildingType] = useState("Residential");
@@ -318,29 +327,40 @@ const AddNewProperty = () => {
   const [fileData2, setFileData2] = useState([]);
 
   const imageInputRef2 = useRef(null);
+  const handleImageUpload2 = (input) => {
+    // input can be event or array of files
+    let files = [];
 
-  const handleImageUpload2 = (e) => {
-    const files = Array.from(e.target.files);
+    if (input && input.target && input.target.files) {
+      // called from <input onChange>
+      files = Array.from(input.target.files);
+    } else if (Array.isArray(input)) {
+      // called from drag-drop with files array
+      files = input;
+    } else {
+      return; // invalid input
+    }
+
     const maxSize = 50 * 1024 * 1024; // 50MB
     const maxImages = 5;
 
     let oversizeFound = false;
     let oversizedFiles = [];
     let newImages = [];
-    let newFiles = []; // <-- for original file objects
+    let newFiles = [];
 
     for (let file of files) {
       if (file.size > maxSize) {
         oversizeFound = true;
         oversizedFiles.push(file.name);
       } else {
-        newImages.push(URL.createObjectURL(file));  // for preview
-        newFiles.push(file);                        // for backend upload
+        newImages.push(URL.createObjectURL(file));
+        newFiles.push(file);
       }
     }
 
     if (oversizeFound) {
-      toast.error(`The following images are larger than 10MB: ${oversizedFiles.join(', ')}`);
+      toast.error(`The following images are larger than 50MB: ${oversizedFiles.join(', ')}`);
     }
 
     if (propertyimages.length + newImages.length > maxImages) {
@@ -351,7 +371,10 @@ const AddNewProperty = () => {
     setPropertyImages((prev) => [...prev, ...newImages]);
     setFileData2((prev) => [...prev, ...newFiles]);
 
-    e.target.value = '';
+    // Clear the file input value if this was an event
+    if (input.target) {
+      input.target.value = '';
+    }
   };
 
   const handleDelete2 = (index) => {
@@ -503,9 +526,13 @@ const AddNewProperty = () => {
   });
 
 
+  // Inside your component
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    setIsSubmitting(true);
     const form = new FormData();
     for (const key in formData) {
       form.append(key, formData[key]);
@@ -558,30 +585,11 @@ const AddNewProperty = () => {
         imageForm.append("property_id", property_id);
         imageForm.append("property_image", fileData2[i]);
 
-        try {
-          const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_property_images`, {
-            method: "POST",
-            body: imageForm,
-          });
-
-          const result = await res.json();
-
-          if (res.ok) {
-            imagesSuccess++;
-          } else {
-            imagesFailure++;
-            console.error(`Image ${i + 1} failed:`, result);
-          }
-        } catch (err) {
-          imagesFailure++;
-          console.error(`Image ${i + 1} error:`, err);
-        }
+        const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_property_images`, {
+          method: "POST",
+          body: imageForm,
+        });
       }
-
-      // Notify user
-      if (imagesSuccess > 0) toast.success(`${imagesSuccess} image(s) uploaded successfully.`);
-      if (imagesFailure > 0) toast.error(`${imagesFailure} image(s) failed to upload.`);
-
 
       toast.success("Property posted successfully.");
       history.push({
@@ -596,6 +604,8 @@ const AddNewProperty = () => {
         pathname: "/dashboard",
         state: { page: "myProperties" },
       });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -635,6 +645,9 @@ const AddNewProperty = () => {
       if (!formData.property_name?.trim()) {
         errors.property_name = "Property Name is required";
       }
+      else if (!/^[a-zA-Z0-9\s]+$/.test(formData.property_name)) {
+        errors.property_name = "Alphanumeric fields only";
+      }
     }
 
     if (activeStep === 1) {
@@ -644,28 +657,633 @@ const AddNewProperty = () => {
     }
 
     if (activeStep === 2) {
-      const requiredFields = [
-        'property_price', 'area', 'area_in', 'area_type', 'units', 'rent',
-        'security_deposit_type', 'furnished_type', 'available_for', 'suited_for',
-        'food_charges_included', 'plot_no'
-      ];
 
-      requiredFields.forEach(field => {
-        if (!formData[field]?.trim()) {
-          errors[field] = `${field.replace(/_/g, ' ')} is required`;
+      if (
+        !(propertyCategory === "Rent")
+      ) {
+        if (!formData.property_price?.trim()) {
+          errors.property_price = "Property Price is required";
         }
-      });
-
-      if (!formData.room_type || formData.room_type.length === 0) {
-        errors.room_type = "Room Type is required";
+      }
+      if (!formData.area?.trim()) {
+        errors.area = "area is required";
       }
 
+      if (!formData.area_in?.trim()) {
+        errors.area_in = "area in is required";
+      }
+
+      if (
+        !(
+          (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Plot") ||
+          (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Plot") ||
+          (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Industrial Plot") ||
+          (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Land") ||
+          (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Land") ||
+          (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Industrial Plot") ||
+          (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Industrial Plot") ||
+          (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "PG")
+        )
+      ) {
+        if (!formData.area_type?.trim()) {
+          errors.area_type = "Area type is required";
+        }
+      }
+
+      if (
+        !(
+          (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Plot") ||
+          (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Plot") ||
+          (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "PG")
+        )
+      ) {
+        if (!formData.units?.trim()) {
+          errors.units = "Units is required";
+        }
+      }
+
+      if (
+        !(
+          (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            (propertyType === "Apartment" ||
+              propertyType === "Villa" ||
+              propertyType === "Plot"))
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Builder Floor")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Penthouse")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Independent House")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom ")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Shop")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space in IT/SEZ")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Warehouse")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Industrial Plot")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Co-working Space")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Land")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Apartment")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Villa")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Builder Floor")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Penthouse")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Independent House")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Plot")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "PG")
+        )
+      ) {
+        if (!formData.rent?.trim()) {
+          errors.rent = "rent is required";
+        }
+      }
+
+      if (
+        !(
+          (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            (propertyType === "Apartment" ||
+              propertyType === "Villa" ||
+              propertyType === "Plot"))
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Builder Floor")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Penthouse")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Independent House")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Shop")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Land")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space in IT/SEZ")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Warehouse")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Industrial Plot")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Co-working Space")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Apartment")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Villa")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Builder Floor")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Penthouse")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Independent House")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "PG")
+        )
+      ) {
+        if (!formData.security_deposit_type?.trim()) {
+          errors.security_deposit_type = "security deposit type is required";
+        }
+      }
+
+      if (
+        !(
+          (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Plot")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Plot")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Land")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Warehouse")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Industrial Plot")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Land")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Warehouse")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Industrial Plot")
+        )
+      ) {
+        if (!formData.furnished_type?.trim()) {
+          errors.furnished_type = "furnished type is required";
+        }
+      }
+      if (
+        !(
+          (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            (propertyType === "Apartment" ||
+              propertyType === "Villa" ||
+              propertyType === "Plot"))
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Builder Floor")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Penthouse")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Independent House")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Plot")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Builder Floor")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Land")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space in IT/SEZ 22")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Co-working Space")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Shop")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Land")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space in IT/SEZ")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Warehouse")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Industrial Plot")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Co-working Space")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Apartment")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Villa")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Builder Floor")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Penthouse")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Independent House")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "PG")
+        )
+      ) {
+        if (!formData.available_for?.trim()) {
+          errors.available_for = "available for is required";
+        }
+      }
+
+      if (
+        !(
+          (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            (propertyType === "Apartment" ||
+              propertyType === "Villa" ||
+              propertyType === "Plot"))
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Builder Floor")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Penthouse")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Independent House")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Apartment")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Villa")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Plot")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Builder Floor")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Penthouse")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Independent House")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Shop")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Land")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space in IT/SEZ")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Warehouse")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Industrial Plot")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Co-working Space")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Shop")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Land")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space in IT/SEZ")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Warehouse")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Industrial Plot")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Co-working Space")
+        )
+      ) {
+        if (!formData.room_type || formData.room_type.length === 0) {
+          errors.room_type = "Room Type is required";
+        }
+      }
+
+      if (
+        !(
+          (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            (propertyType === "Apartment" ||
+              propertyType === "Villa" ||
+              propertyType === "Plot"))
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Builder Floor")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Penthouse")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Independent House")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Apartment")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Villa")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Plot")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Builder Floor")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Independent House")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space 18")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Shop")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Land")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space in IT/SEZ")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Warehouse")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Industrial Plot")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Co-working Space")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Shop")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Land")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space in IT/SEZ")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom")
+          || (propertyCategory === "Buy" && buildingType === "Commercial" && propertyType === "Warehouse")
+          || (propertyCategory === "Buy" && buildingType === "Commercial" && propertyType === "Industrial Plot")
+          || (propertyCategory === "Buy" && buildingType === "Commercial" && propertyType === "Co-working Space")
+          || (propertyCategory === "Rent" && buildingType === "Residential" && propertyType === "Penthouse")
+        )
+      ) {
+        if (!formData.suited_for?.trim()) {
+          errors.suited_for = "suited for is required";
+        }
+      }
+
+      if (
+        !(
+          (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            (propertyType === "Apartment" ||
+              propertyType === "Villa" ||
+              propertyType === "Plot"))
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Builder Floor")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Penthouse")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Independent House")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Apartment")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Villa")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Plot")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Builder Floor")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Penthouse")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Independent House")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Shop")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Land")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space in IT/SEZ")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Warehouse")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Industrial Plot")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Commercial" &&
+            propertyType === "Co-working Space")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Shop")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Land")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Office Space in IT/SEZ")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Showroom")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Warehouse")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Industrial Plot")
+          || (propertyCategory === "Buy" &&
+            buildingType === "Commercial" &&
+            propertyType === "Co-working Space")
+        )
+      ) {
+        if (!formData.food_charges_included?.trim()) {
+          errors.food_charges_included = "food charges included is required";
+        }
+      }
+
+      if (
+        (propertyCategory === "Buy" && buildingType === "Residential" && propertyType === "Plot")
+        ||
+        (propertyCategory === "Rent" && buildingType === "Residential" && propertyType === "Plot")
+      ) {
+        if (!formData.plot_no?.trim()) {
+          errors.plot_no = "plot no is required";
+        }
+      }
+
+      if (
+        !(
+          (propertyCategory === "Buy" &&
+            buildingType === "Residential" &&
+            propertyType === "Plot")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "Plot")
+          || (buildingType === "Commercial")
+          || (propertyCategory === "Rent" &&
+            buildingType === "Residential" &&
+            propertyType === "PG")
+        )
+      ) {
+        if (!formData.bhk_type?.trim()) {
+          errors.bhk_type = "bhk type is required";
+        }
+      }
     }
 
     setFormErrors(errors);
+
+    console.log(errors);
     return Object.keys(errors).length === 0;
   };
-
 
   return (
     <>
@@ -682,9 +1300,15 @@ const AddNewProperty = () => {
               key={index}
               className={`px-4 py-2 rounded-full text-sm font-medium transition ${activeStep === index
                 ? "bg-gray-200 text-purple-600"
-                : "text-gray-600"
+                : completedSteps.includes(index)
+                  ? "text-green-600"
+                  : "text-gray-600"
                 }`}
-              onClick={() => setActiveStep(index)}
+              onClick={() => {
+                if (completedSteps.includes(index)) {
+                  setActiveStep(index);
+                }
+              }}
             >
               {index + 1}. {step}
             </button>
@@ -693,8 +1317,8 @@ const AddNewProperty = () => {
 
         {/* Form Card */}
         <div className="bg-white p-6 w-full max-w-7xl">
-          {/* Render Step Content */}
 
+          {/* Render Step Content */}
           {activeStep === 0 && (
             <div className="max-w-3xl mx-auto rounded-xl  border border-gray-300 p-3 mb-20">
               <h2 className="text-xl font-semibold text-gray-800 mb-4">
@@ -737,9 +1361,9 @@ const AddNewProperty = () => {
 
                     setFormData({
                       ...formData,
-                      mark_as_featured: e.target.checked ? "Yes" : "No",
+                      mark_as_featured: e.taret.checked ? "Yes" : "No",
                     });
-                  }}
+                  }} g
                 />
                 <label
                   htmlFor="featured"
@@ -825,7 +1449,6 @@ const AddNewProperty = () => {
             </div>
           )}
 
-
           {activeStep === 1 && (
             <>
               <div className="max-w-5xl mx-auto bg-white rounded-xl mb-32">
@@ -860,7 +1483,13 @@ const AddNewProperty = () => {
                           <input
                             type="text"
                             value={address}
-                            onChange={(e) => setAddress(e.target.value)}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              const isValid = /^[a-zA-Z0-9\s]*$/.test(value);
+                              if (isValid) {
+                                setAddress(value);
+                              }
+                            }}
                             className={`w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.address ? "border-red-600" : "border-gray-300"
                               }`}
                           />
@@ -882,7 +1511,12 @@ const AddNewProperty = () => {
                         className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
                         <option value="">Select Country</option>
                         <option value="India">India</option>
-                        <option value="USA">USA</option>
+                        <option value="Nepal">Nepal</option>
+                        <option value="Bhutan">Bhutan</option>
+                        <option value="China">China</option>
+                        <option value="Myanmar">Myanmar</option>
+                        <option value="Sri Lanka">Sri Lanka</option>
+                        <option value="Afghanistan">Afghanistan</option>
                       </select>
                     </div>
 
@@ -933,7 +1567,13 @@ const AddNewProperty = () => {
                       <input
                         type="text"
                         value={city}
-                        onChange={(e) => setCity(e.target.value)}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          const isValid = /^[a-zA-Z0-9\s]*$/.test(value);
+                          if (isValid) {
+                            setCity(value);
+                          }
+                        }}
                         placeholder="Enter City"
                         className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                       />
@@ -950,7 +1590,7 @@ const AddNewProperty = () => {
                         value={zipCode}
                         onChange={(e) => {
                           const value = e.target.value;
-                          if (/^\d*$/.test(value)) {
+                          if (/^\d{0,10}$/.test(value)) {
                             setZipCode(value);
                           }
                         }}
@@ -962,7 +1602,6 @@ const AddNewProperty = () => {
               </div>
             </>
           )}
-
 
           {activeStep === 2 && (
             <div className="max-w-5xl mx-auto bg-white rounded-xl mb-20">
@@ -993,12 +1632,11 @@ const AddNewProperty = () => {
                             </label>
                             <input
                               type="text"
-                              placeholder="Rs."
+                              placeholder="₹"
                               name="property_price"
                               value={formData.property_price}
                               onChange={(e) => {
                                 const value = e.target.value;
-                                // Allow only numbers
                                 if (/^\d*$/.test(value)) {
                                   handleInputChange(e);
                                 }
@@ -1009,6 +1647,7 @@ const AddNewProperty = () => {
                             {formErrors.property_price && (
                               <p className="text-red-600 text-sm mt-1">{formErrors.property_price}</p>
                             )}
+
                             {/* Suggested Price Card */}
                             <div className="mt-4 p-1 rounded-lg bg-pink-100 flex items-center space-x-1">
                               <span className="text-purple-500">✨</span>
@@ -1033,9 +1672,12 @@ const AddNewProperty = () => {
                           propertyType === "PG")
                       ) && (
                           <div>
-                            <label className="text-gray-700 font-medium">BHK</label>
+                            <label className="text-gray-700 font-medium">
+                              BHK <span className="text-red-500 text-xl font-bold">*</span>
+                            </label>
                             <select
-                              className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                              className={`w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.bhk_type || !propertyPrice ? "border-red-600" : "border-gray-300"
+                                }`}
                               value={formData.bhk_type}
                               onChange={(e) =>
                                 setFormData({ ...formData, bhk_type: e.target.value })
@@ -1055,6 +1697,9 @@ const AddNewProperty = () => {
                               <option value="6 BHK">6 BHK</option>
                               <option value="6+ BHK">6+ BHK</option>
                             </select>
+                            {formErrors.bhk_type && (
+                              <p className="text-red-600 text-sm mt-1">{formErrors.bhk_type}</p>
+                            )}
                           </div>
                         )}
 
@@ -1127,7 +1772,12 @@ const AddNewProperty = () => {
                       type="text"
                       name="area"
                       value={formData.area}
-                      onChange={handleInputChange}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^\d{0,10}$/.test(value)) {
+                          handleInputChange(e);
+                        }
+                      }}
                       className={`w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.area ? "border-red-600" : "border-gray-300"
                         }`}
                     />
@@ -1385,7 +2035,12 @@ const AddNewProperty = () => {
                           name="developer"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.developer}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -1491,7 +2146,12 @@ const AddNewProperty = () => {
                           name="project_type"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.project_type}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -1534,7 +2194,12 @@ const AddNewProperty = () => {
                           name="property_floor"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.property_floor}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -1577,7 +2242,12 @@ const AddNewProperty = () => {
                           name="block"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.block}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -1645,7 +2315,12 @@ const AddNewProperty = () => {
                           name="total_floor"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.total_floor}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -1751,7 +2426,12 @@ const AddNewProperty = () => {
                           name="transaction_type"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.transaction_type}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -1817,18 +2497,20 @@ const AddNewProperty = () => {
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">Additional Rooms</label>
-                        <select
+                        <MultiSelect
                           name="additional_rooms"
-                          className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.additional_rooms}
-                          onChange={(e) => setFormData({ ...formData, additional_rooms: e.target.value })}
-                        >
-                          <option value="">Select Additional Room</option>
-                          <option value="Pooja Room">Pooja Room</option>
-                          <option value="Servant Room">Servant Room</option>
-                          <option value="Study Room">Study Room</option>
-                          <option value="Extra Room">Extra Room</option>
-                        </select>
+                          onChange={(e) => handleInputChange({ target: { name: "additional_rooms", value: e.value } })}
+                          options={[
+                            { label: "Pooja Room", value: "Pooja Room" },
+                            { label: "Servant Room", value: "Servant Room" },
+                            { label: "Study Room", value: "Study Room" },
+                            { label: "Extra Room", value: "Extra Room" }
+                          ]}
+                          placeholder="Select Additional Rooms"
+                          display="chip"
+                          className={`w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.additional_rooms ? 'p-invalid border-red-600' : ''}`}
+                        />
                       </div>
 
                     )}
@@ -2803,7 +3485,12 @@ const AddNewProperty = () => {
                           name="ceiling_height"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.ceiling_height}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -3006,7 +3693,12 @@ const AddNewProperty = () => {
                           name="number_of_seats_available"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.number_of_seats_available}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -3087,7 +3779,12 @@ const AddNewProperty = () => {
                           className={`w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.rent ? "border-red-600" : "border-gray-300"
                             }`}
                           value={formData.rent}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                         {formErrors.rent && (
                           <p className="text-red-600 text-sm mt-1">{formErrors.rent}</p>
@@ -3165,12 +3862,7 @@ const AddNewProperty = () => {
                         <select
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.rent_duration}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              rent_duration: e.target.value,
-                            })
-                          }
+                          onChange={handleInputChange}
                         >
                           <option value="">Select Rent Duration</option>
                           <option value="Per Month">Per Month</option>
@@ -3263,7 +3955,12 @@ const AddNewProperty = () => {
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           name="maintenance_cost"
                           value={formData.maintenance_cost}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -3653,7 +4350,12 @@ const AddNewProperty = () => {
                           name="custom_deposit_amount"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.custom_deposit_amount}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -4183,21 +4885,19 @@ const AddNewProperty = () => {
 
                       <div>
                         <label className="text-gray-700 font-medium">Food Available</label>
-                        <select
-                          className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                        <MultiSelect
+                          name="food_available"
                           value={formData.food_available}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              food_available: e.target.value,
-                            })
-                          }
-                        >
-                          <option value="">Select Food Availability</option>
-                          <option value="Breakfast">Breakfast</option>
-                          <option value="Lunch">Lunch</option>
-                          <option value="Dinner">Dinner</option>
-                        </select>
+                          onChange={(e) => handleInputChange({ target: { name: "food_available", value: e.value } })}
+                          options={[
+                            { label: "Breakfast", value: "Breakfast" },
+                            { label: "Lunch", value: "Lunch" },
+                            { label: "Dinner", value: "Dinner" }
+                          ]}
+                          placeholder="Select Food Availability"
+                          display="chip"
+                          className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none "
+                        />
                       </div>
                     )}
 
@@ -4382,12 +5082,9 @@ const AddNewProperty = () => {
                           value={formData.notice_period}
                           onChange={(e) => {
                             const value = e.target.value;
-
-                            // If user selects something other than "Others", reset the other days field
                             setFormData({
                               ...formData,
                               notice_period: value,
-                              // Clear 'notice_period_other_days' if the selected value is not "Others"
                               notice_period_other_days: value === "Others" ? formData.notice_period_other_days : "",
                             });
                           }}
@@ -4618,7 +5315,12 @@ const AddNewProperty = () => {
                           name="total_beds"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.total_beds}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -4713,26 +5415,28 @@ const AddNewProperty = () => {
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium block mb-2">PG Rules</label>
-                        <select
-                          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none bg-white text-gray-800"
-                          value={formData.pg_rule}
-                          onChange={(e) => {
-                            setFormData({
-                              ...formData,
-                              pg_rule: e.target.value,
-                            });
-                          }}
-                        >
-                          <option value="">Select a rule</option>
-                          <option value="No Smoking">1. No Smoking</option>
-                          <option value="No Guardian Stay">2. No Guardian Stay</option>
-                          <option value="No Drinking">3. No Drinking</option>
-                          <option value="No Non-Veg">4. No Non-Veg</option>
-                          <option value="Visitor Allow">5. Visitor Allow</option>
-                          <option value="Party">6. Party</option>
-                          <option value="Loud Music">7. Loud Music</option>
-                          <option value="Opposite Gender">8. Opposite Gender</option>
-                        </select>
+
+                        <MultiSelect
+                          name="pg_rules"
+                          value={formData.pg_rules}
+                          onChange={(e) =>
+                            handleInputChange({ target: { name: "pg_rules", value: e.value } })
+                          }
+                          options={[
+                            { label: "1. No Smoking", value: "No Smoking" },
+                            { label: "2. No Guardian Stay", value: "No Guardian Stay" },
+                            { label: "3. No Drinking", value: "No Drinking" },
+                            { label: "4. No Non-Veg", value: "No Non-Veg" },
+                            { label: "5. Visitor Allow", value: "Visitor Allow" },
+                            { label: "6. Party", value: "Party" },
+                            { label: "7. Loud Music", value: "Loud Music" },
+                            { label: "8. Opposite Gender", value: "Opposite Gender" },
+                          ]}
+                          placeholder="Select PG Rules"
+                          display="chip"
+                          className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                        />
+
                       </div>
                     )}
 
@@ -4899,7 +5603,12 @@ const AddNewProperty = () => {
                           name="gate_closing_hour"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.gate_closing_hour}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -4997,7 +5706,12 @@ const AddNewProperty = () => {
                           name="pg_services"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.pg_services}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -5090,7 +5804,12 @@ const AddNewProperty = () => {
                           type="text"
                           name="min_lockin_period"
                           value={formData.min_lockin_period}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                         />
                       </div>
@@ -5188,7 +5907,12 @@ const AddNewProperty = () => {
                             }`}
                           name="units"
                           value={formData.units}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                         {formErrors.units && (
                           <p className="text-red-600 text-sm mt-1">{formErrors.units}</p>
@@ -5211,7 +5935,12 @@ const AddNewProperty = () => {
                             }`}
                           name="plot_no"
                           value={formData.plot_no}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                         {formErrors.plot_no && (
                           <p className="text-red-600 text-sm mt-1">{formErrors.plot_no}</p>
@@ -5293,7 +6022,7 @@ const AddNewProperty = () => {
                     <label className="block text-gray-700 font-medium mb-2">
                       About Property
                     </label>
-                    <input
+                    <textarea
                       type="text"
                       name="property_description"
                       className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
@@ -5306,7 +6035,6 @@ const AddNewProperty = () => {
 
             </div>
           )}
-
 
           {(activeStep === 3) && (
             <div className="max-w-5xl mx-auto bg-white rounded-xl border border-gray-300 p-3 mb-3">
@@ -5347,7 +6075,17 @@ const AddNewProperty = () => {
             <div className="max-w-5xl mx-auto p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
                 {/* Upload Property Cover Photo */}
-                <div className="bg-white  rounded-xl p-6 border-1 border-gray-200">
+                <div
+                  className="bg-white  rounded-xl p-6 border-1 border-gray-200"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const file = e.dataTransfer.files[0];
+                    if (file && file.type.startsWith("image/")) {
+                      setCoverImage(file);
+                    }
+                  }}
+                >
                   <h2 className="text-xl  text-gray-900">
                     Upload property cover photo
                   </h2>
@@ -5409,10 +6147,20 @@ const AddNewProperty = () => {
                   </div>
                 </div>
 
-
                 {/* Upload Video Section */}
                 <div className="flex flex-col gap-6">
-                  <div className="bg-white rounded-xl p-6 border border-gray-200">
+
+                  <div
+                    className="bg-white rounded-xl p-6 border border-gray-200"
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const file = e.dataTransfer.files[0];
+                      if (file && file.type.startsWith("video/") && file.size <= 50 * 1024 * 1024) {
+                        handleVideoUpload({ target: { files: [file] } });
+                      }
+                    }}
+                  >
                     <h2 className="text-xl text-gray-900">Upload Video</h2>
                     <p className="text-gray-500 mt-1">You can upload one video. Max size: 50MB.</p>
 
@@ -5449,7 +6197,6 @@ const AddNewProperty = () => {
                       className="hidden"
                     />
                   </div>
-
 
                   {/* OR Divider */}
                   <div className="flex items-center justify-center">
@@ -5496,13 +6243,26 @@ const AddNewProperty = () => {
                       </div>
                     </div>
                   </div>
-
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Upload Property Photos */}
-                <div className="bg-white rounded-xl p-6 border-1 border-gray-200">
+                <div
+                  className="bg-white rounded-xl p-6 border-1 border-gray-200"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const files = Array.from(e.dataTransfer.files);
+                    const imageFiles = files.filter(
+                      (file) => file.type.startsWith("image/") && file.size <= 5 * 1024 * 1024
+                    );
+
+                    if (imageFiles.length > 0) {
+                      handleImageUpload2(imageFiles);
+                    }
+                  }}
+                >
                   <h2 className="text-xl text-gray-900">
                     Upload photos of your property
                   </h2>
@@ -5513,13 +6273,15 @@ const AddNewProperty = () => {
                     <div className="text-gray-400 text-8xl">
                       <MdOutlineDriveFolderUpload />
                     </div>
-                    <p className="text-gray-700 mt-2">Drag and Drop Image Or</p>
-                    <button
-                      onClick={() => imageInputRef2.current.click()}
-                      className="mt-2 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
-                    >
-                      + Add Photos
-                    </button>
+                    <p className="text-gray-700 mt-2">Drag and Drop Image Or Upload</p>
+                    {propertyimages.length < 5 && (
+                      <button
+                        onClick={() => imageInputRef2.current.click()}
+                        className="mt-2 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
+                      >
+                        + Add Photos
+                      </button>
+                    )}
                     <p className="text-xs text-gray-400 mt-2 text-center">
                       Property listing with more than 5 images gets 3x more
                       views.
@@ -5537,7 +6299,9 @@ const AddNewProperty = () => {
                   </div>
 
                   {/* Uploaded Images Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+                  <div
+                    className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6"
+                  >
                     {propertyimages.map((image, index) => (
                       <div key={index} className="relative">
                         <img
@@ -5615,8 +6379,10 @@ const AddNewProperty = () => {
             ) : (
               <button
                 onClick={handleSubmit}
-                className="bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700">
-                Submit
+                disabled={isSubmitting}
+                className={`mt-4 px-4 py-2 rounded ${isSubmitting ? "bg-gray-400" : "bg-green-600 hover:bg-green-700"} text-white`}
+              >
+                {isSubmitting ? "Submitting..." : "Submit"}
               </button>
             )}
           </div>
@@ -5684,7 +6450,6 @@ const AddNewProperty = () => {
                 className="bg-gray-300 text-black px-4 py-2 rounded hover:bg-gray-400"
                 onClick={() => {
                   setShowFeaturePopup(false);
-                  history.push("/");
                 }}
               >
                 Cancel

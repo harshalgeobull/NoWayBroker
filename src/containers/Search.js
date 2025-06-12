@@ -17,14 +17,14 @@ import { SearchContext } from "./SearchContext";
 const Search = () => {
   const history = useHistory();
 
-  const { searchCity , setSearchCity } = useContext(SearchContext);
+  const { searchCity, setSearchCity } = useContext(SearchContext);
   const [searchQuery, setSearchQuery] = useState("");
   const [type, setType] = useState("");
   const [error, setError] = useState("");
 
   const handleCityChange = (e) => {
     const selectedCity = e.target.value;
-    setSearchCity(selectedCity); // Update global state
+    setSearchCity(selectedCity);
   };
 
   const handleSearch = () => {
@@ -49,7 +49,7 @@ const Search = () => {
       <div
         className="absolute top-0 bottom-0 left-0 right-0 w-full h-full bg-cover bg-center rounded-3xl sm:rounded-3xl"
         style={{
-          backgroundImage: "url('/image/home-banner.png')", // Replace with actual image URL
+          backgroundImage: "url('/image/home-banner.png')",
         }}
       ></div>
 
@@ -69,7 +69,7 @@ const Search = () => {
           {/* Search Field */}
           <div className="w-full sm:w-1/2 flex items-center  rounded-lg p-2 hover:border-purple-500 transition-all duration-300">
             <button className="p-1 text-purple-500 hover:bg-purple-100 rounded-full focus:outline-none">
-              <FiSearch size={24} /> {/* Thin search icon */}
+              <FiSearch size={24} />
             </button>
             <input
               type="text"
@@ -90,14 +90,43 @@ const Search = () => {
               value={searchCity}
               onChange={handleCityChange}
             >
-              <option value="" disabled>
-                City
-              </option>
+              <option value="">Select a City</option>
               <option value="Mumbai">Mumbai</option>
               <option value="Delhi">Delhi</option>
               <option value="Bangalore">Bangalore</option>
               <option value="Pune">Pune</option>
               <option value="Hyderabad">Hyderabad</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Kolkata">Kolkata</option>
+              <option value="Ahmedabad">Ahmedabad</option>
+              <option value="Jaipur">Jaipur</option>
+              <option value="Lucknow">Lucknow</option>
+              <option value="Chandigarh">Chandigarh</option>
+              <option value="Surat">Surat</option>
+              <option value="Noida">Noida</option>
+              <option value="Gurgaon">Gurgaon</option>
+              <option value="Indore">Indore</option>
+              <option value="Nagpur">Nagpur</option>
+              <option value="Bhopal">Bhopal</option>
+              <option value="Visakhapatnam">Visakhapatnam</option>
+              <option value="Vadodara">Vadodara</option>
+              <option value="Patna">Patna</option>
+              <option value="Ranchi">Ranchi</option>
+              <option value="Raipur">Raipur</option>
+              <option value="Coimbatore">Coimbatore</option>
+              <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+              <option value="Kochi">Kochi</option>
+              <option value="Kanpur">Kanpur</option>
+              <option value="Ludhiana">Ludhiana</option>
+              <option value="Amritsar">Amritsar</option>
+              <option value="Nashik">Nashik</option>
+              <option value="Faridabad">Faridabad</option>
+              <option value="Meerut">Meerut</option>
+              <option value="Vijayawada">Vijayawada</option>
+              <option value="Rajkot">Rajkot</option>
+              <option value="Jodhpur">Jodhpur</option>
+              <option value="Madurai">Madurai</option>
+              <option value="Jabalpur">Jabalpur</option>
             </select>
           </div>
 
@@ -156,7 +185,7 @@ const Search = () => {
                 <span
                   key={location}
                   onClick={() =>
-                    history.push(`/citywiseproperties?city_name=${location}`)
+                    history.push(`/citywiseproperties/${location}`)
                   }
                   className="bg-gray-900/20 backdrop-blur-sm bg-transparnt/70 bg-opacity-70 text-white px-3 py-2 rounded-full text-sm hover:bg-gray-600 cursor-pointer"
                 >

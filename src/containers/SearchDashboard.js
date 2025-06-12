@@ -69,15 +69,6 @@ export default function SearchDashboard() {
 
 
   const [activeIndexes, setActiveIndexes] = useState({});
-  const BASE_URL = "http://13.127.244.70:4444";
-  const imageSliderSettings = {
-    dots: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    arrows: true,
-  };
 
   console.log("ABC: ", searchCity)
   const toggleSquareFtDropdown = () => {
@@ -91,30 +82,7 @@ export default function SearchDashboard() {
   };
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [propertyImages, setPropertyImages] = useState([]); // Dynamic images
-
-  const fetchPropertyImages = async (propertyId) => {
-    try {
-      const formData = new FormData();
-      formData.append("property_id", propertyId); // Add propertyId to formData
-
-      const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/get_property_images`,
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
-
-      if (response.data.status === 1) {
-        setPropertyImages(response.data.data);
-        // console.log("Fetched images:", response.data.data); // Check if the images are fetched
-        setCurrentIndex(0); // Start from the first image
-      } else {
-        // console.error("No images found for the property.");
-      }
-    } catch (error) {
-      // console.error("Error fetching property images:", error);
-    }
-  };
+  const [propertyImages, setPropertyImages] = useState([]);
 
   const handlePrev = () => {
     setCurrentIndex((prev) =>

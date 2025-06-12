@@ -13,7 +13,9 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
   const [isError, setIsError] = useState(false);
   const inputRefs = useRef([]);
   const history = useHistory();
-   const [showSignUpModal, setShowSignUpModal] = useState(false);
+  const [showSignUpModal, setShowSignUpModal] = useState(false);
+  // Inside your component
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (timer > 0) {
@@ -62,6 +64,8 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
   };
 
   const handleVerify = async () => {
+
+    setIsSubmitting(true);
     try {
       /* ---------- 1 Verify OTP ---------- */
       const enteredOtp = otp.join('').trim();
@@ -167,6 +171,8 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
       toast.error(
         err.response?.data?.message || 'Something went wrong. Please try again.'
       );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -236,9 +242,13 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
 
           <button
             onClick={handleVerify}
-            className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg font-medium hover:bg-purple-700 transition"
+            className={`w-full py-3 rounded-lg text-lg font-medium transition ${isSubmitting
+              ? "bg-gray-400 text-white cursor-not-allowed"
+              : "bg-purple-600 text-white hover:bg-purple-700"
+              }`}
+            disabled={isSubmitting}
           >
-            Verify
+            {isSubmitting ? "SignUp..." : "Verify"}
           </button>
         </div>
       </div>

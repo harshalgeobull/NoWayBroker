@@ -22,7 +22,18 @@ const Subscription = () => {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [currentPageAll]);
+  }, [currentPageAll, currentPageMy]);
+  useEffect(() => {
+    if (isPlanModalOpen || isAllPlanModalOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [isPlanModalOpen, isAllPlanModalOpen]);
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -87,41 +98,6 @@ const Subscription = () => {
       const response = await axios.post(`${process.env.REACT_APP_API_URL}/cust_api/purchase_plan`, formData);
 
       if (response.data.status === 1) {
-
-        /* ---------- 3 Fetch User Profile ---------- */
-        try {
-          const profileForm = new FormData();
-          profileForm.append("user_id", user_id);
-
-          const profileData = await axios.post(
-            `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
-            profileForm,
-            {
-              headers: {
-                "Content-Type": "multipart/form-data",
-              },
-            }
-          );
-
-          if (profileData?.data?.status === 1 && profileData?.data?.count_data) {
-            const countData = profileData.data.count_data;
-
-            // Store counts from profile response
-            sessionStorage.setItem("free_view_count", countData?.free_view_count?.toString() ?? "0");
-            sessionStorage.setItem("free_post_count", countData?.free_post_count?.toString() ?? "0");
-            sessionStorage.setItem("paid_view_count", countData?.paid_view_count?.toString() ?? "0");
-            sessionStorage.setItem("paid_post_count", countData?.paid_post_count?.toString() ?? "0");
-            sessionStorage.setItem("feature_count", countData?.feature_count?.toString() ?? "0");
-            sessionStorage.setItem("offer_count", countData?.offer_count?.toString() ?? "0");
-            sessionStorage.setItem("upcoming_project_count", countData?.upcoming_project_count?.toString() ?? "0");
-
-          } else {
-            toast.warning("Failed to fetch user profile.");
-          }
-        } catch (profileErr) {
-          toast.warning("Could not retrieve user profile.");
-        }
-
         toast.success("Plan purchased successfully!");
       } else {
         toast.error(" Failed: " + (response.data.message || "Try again."));
@@ -131,7 +107,6 @@ const Subscription = () => {
       toast.error("Something went wrong. Please try again.");
     }
   };
-
 
   const totalPagesForAllPlans = Math.ceil(allPlans.length / itemsPerPage);
   const totalPagesForMyPlans = Math.ceil(myPlans.length / itemsPerPage);
@@ -153,6 +128,8 @@ const Subscription = () => {
       fetchMyPlans();
     }
   };
+
+
 
   return (
     <div className="max-w-6xl mx-auto bg-white rounded-2xl p-3">
@@ -177,79 +154,107 @@ const Subscription = () => {
 
       {paginatedPlans.length > 0 ? (
         <>
-          {paginatedPlans.map((plan) => (
+          {paginatedPlans.map((plan) => {
+            const isExpired = activeTab === "my" && plan.plan_status === "Expired";
 
-            <div key={plan._id} className="border rounded-2xl shadow-md p-4 flex flex-col md:flex-row items-center md:items-start gap-4 bg-white mb-4">
-              <img
-                src={`${BASE_URL}${plan.plan_image}` || plan.plan_image}
-                alt={plan.plan_name}
-                className="w-full md:w-48 h-48 object-cover rounded-2xl"
-              />
-              <div className="flex-1">
-                <h3 className="text-xl font-semibold">{plan.plan_name}</h3>
-                <div className="flex items-center space-x-2 mt-1">
-                  {activeTab === "my" && (
-                    <span className="bg-green-200 text-green-700 text-xs font-semibold px-2 py-1 rounded-md">
-                      {plan.plan_status}
-                    </span>
-                  )}
-                  <span className="text-gray-500 text-sm">Plan ID: {plan._id || plan.id}</span>
-                </div>
-                <div className="mt-4">
-                  <div className="flex justify-between text-base text-gray-500 font-medium">
-                    <span>Price</span>
-                    <span>Validity</span>
-                    {activeTab !== "all" && <span>Expiry Date</span>}
+            return (
+              <div
+                key={plan._id}
+                className={`relative border rounded-2xl shadow-md p-4 flex flex-col md:flex-row items-center md:items-start gap-4 mb-4 ${isExpired ? "bg-gray-100 opacity-60 cursor-not-allowed" : "bg-white"
+                  }`}
+              >
+                {/* EXPIRED Watermark */}
+                {isExpired && (
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
+                    <div className="text-red-700 text-[60px] font-extrabold opacity-10 transform rotate-[-30deg]">
+                      EXPIRED
+                    </div>
                   </div>
-                  <div className="flex justify-between text-base font-semibold text-gray-800 mt-1">
-                    <span>₹{plan.final_price}</span>
-                    <span>{plan.validity} {plan.validity_unit}</span>
-                    {activeTab !== "all" && (
-                      <span>
-                        {new Date(plan.plan_expiry_date).toLocaleDateString("en-GB", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                        })}
+                )}
+
+                <img
+                  src={`${BASE_URL}${plan.plan_image}` || plan.plan_image}
+                  alt={plan.plan_name}
+                  className="w-full md:w-48 h-48 object-cover rounded-2xl"
+                />
+                <div className="flex-1">
+                  <h3 className="text-xl font-semibold text-gray-800">{plan.plan_name}</h3>
+                  <div className="flex items-center space-x-2 mt-1">
+                    {activeTab === "my" && (
+                      <span
+                        className={`${isExpired
+                          ? "bg-gray-300 text-gray-600"
+                          : "bg-green-200 text-green-700"
+                          } text-xs font-semibold px-2 py-1 rounded-md`}
+                      >
+                        {plan.plan_status}
                       </span>
                     )}
+                    <span className="text-gray-500 text-sm">Plan ID: {plan._id || plan.id}</span>
                   </div>
-                </div>
-                <div className="mt-4">
-                  {activeTab === "all" ? (
-                    <>
+
+                  <div className="mt-4">
+                    <div className="flex justify-between text-base text-gray-500 font-medium">
+                      <span>Price</span>
+                      <span>Validity</span>
+                      {activeTab !== "all" && <span>Expiry Date</span>}
+                    </div>
+                    <div className="flex justify-between text-base font-semibold text-gray-800 mt-1">
+                      <span>₹{plan.final_price}</span>
+                      <span>{plan.validity} {plan.validity_unit}</span>
+                      {activeTab !== "all" && (
+                        <span>
+                          {new Date(plan.plan_expiry_date).toLocaleDateString("en-GB", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-4">
+                    {activeTab === "all" ? (
+                      <>
+                        <button
+                          className="bg-green-400 text-white py-2 px-4 sm:px-6 text-sm rounded-lg mt-3 mr-2"
+                          onClick={() => handlePlanPurchase(plan, user_id)}
+                        >
+                          Start Now
+                        </button>
+                        <button
+                          className="bg-green-400 text-white py-2 px-4 sm:px-6 text-sm rounded-lg mt-3"
+                          onClick={() => {
+                            setSelectedPlan(plan);
+                            setIsAllPlanModalOpen(true);
+                          }}
+                        >
+                          View More Details
+                        </button>
+                      </>
+                    ) : (
                       <button
-                        className="bg-green-400 text-white py-2 px-4 sm:px-6 text-sm rounded-lg mt-3 mr-2"
-                        onClick={() => handlePlanPurchase(plan, user_id)}
-                      >
-                        Start now
-                      </button>
-                      <button
-                        className="bg-green-400 text-white py-2 px-4 sm:px-6 text-sm rounded-lg mt-3"
+                        disabled={isExpired}
+                        className={`py-2 px-4 sm:px-6 text-sm rounded-lg mt-3 ${isExpired
+                          ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                          : "bg-green-400 text-white"
+                          }`}
                         onClick={() => {
-                          setSelectedPlan(plan);
-                          setIsAllPlanModalOpen(true);
+                          if (!isExpired) {
+                            setSelectedPlan(plan);
+                            setIsPlanModalOpen(true);
+                          }
                         }}
                       >
                         View More Details
                       </button>
-                    </>
-                  ) : (
-                    <button
-                      className="bg-green-400 text-white py-2 px-4 sm:px-6 text-sm rounded-lg mt-3"
-                      onClick={() => {
-                        setSelectedPlan(plan);
-                        setIsPlanModalOpen(true);
-                      }}
-                    >
-                      View More Details
-                    </button>
-                  )}
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-
-          ))}
+            );
+          })}
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
@@ -285,6 +290,7 @@ const Subscription = () => {
       ) : (
         <div>No Plans Available</div>
       )}
+
       {isPlanModalOpen && selectedPlan && (
         <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center">
           <div className="bg-white p-6 rounded-xl w-[50%] max-w-lg shadow-2xl relative">

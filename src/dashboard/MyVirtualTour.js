@@ -728,44 +728,47 @@ const MyVirtualTour = () => {
         )}
       </div>
 
-      <div className="flex justify-center items-center space-x-3 mt-6">
-        <button
-          className={`px-3 py-2 border rounded-full ${currentPage === 1
-            ? "text-gray-400 cursor-not-allowed"
-            : "hover:bg-gray-100"
-            }`}
-          onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-          disabled={currentPage === 1}
-        >
-          &lt;
-        </button>
-
-        {[...Array(totalPages)].map((_, index) => (
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center space-x-3 mt-6">
           <button
-            key={index}
-            className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
-              ? "border-2 border-purple-600 text-purple-600"
-              : "text-gray-500 hover:bg-gray-100"
+            className={`px-3 py-2 border rounded-full ${currentPage === 1
+              ? "text-gray-400 cursor-not-allowed"
+              : "hover:bg-gray-100"
               }`}
-            onClick={() => setCurrentPage(index + 1)}
+            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+            disabled={currentPage === 1}
           >
-            {index + 1}
+            &lt;
           </button>
-        ))}
 
-        <button
-          className={`px-3 py-2 border rounded-full ${currentPage === totalPages
-            ? "text-gray-400 cursor-not-allowed"
-            : "hover:bg-gray-100"
-            }`}
-          onClick={() =>
-            setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-          }
-          disabled={currentPage === totalPages}
-        >
-          &gt;
-        </button>
-      </div>
+          {[...Array(totalPages)].map((_, index) => (
+            <button
+              key={index}
+              className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
+                ? "border-2 border-purple-600 text-purple-600"
+                : "text-gray-500 hover:bg-gray-100"
+                }`}
+              onClick={() => setCurrentPage(index + 1)}
+            >
+              {index + 1}
+            </button>
+          ))}
+
+          <button
+            className={`px-3 py-2 border rounded-full ${currentPage === totalPages
+              ? "text-gray-400 cursor-not-allowed"
+              : "hover:bg-gray-100"
+              }`}
+            onClick={() =>
+              setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+            }
+            disabled={currentPage === totalPages}
+          >
+            &gt;
+          </button>
+        </div>
+      )}
     </>
   );
 };

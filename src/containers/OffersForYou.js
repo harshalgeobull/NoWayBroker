@@ -53,9 +53,9 @@ const OffersForYou = ({ data }) => {
     <div className="bg-white py-4 ml-4 mr-4 sm:ml-10 sm:mr-10 rounded-2xl">
       <div className="flex flex-col sm:flex-row items-center justify-between px-2">
         {/* Title and Subtitle */}
-        <div className="flex flex-col text-center sm:text-left">
+        <div className="flex flex-col sm:text-left">
           <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
-            Featured offers
+            Hot, Deals, Discount & Offers
           </h2>
           <p className="text-gray-500 text-md">Go from browsing to buying</p>
         </div>
@@ -99,8 +99,8 @@ const OffersForYou = ({ data }) => {
           {offers.map((offer) => (
             <Link
               to={{
-                pathname: `/propertydetails/${offer?.property_id || "#"}`,
-                state: { offer }, // Pass offer as state
+                pathname: `/offerdetail/${offer?.property_id || "#"}`,
+                state: { offer },
               }}
               key={offer?._id}
               className="w-full no-underline hover:no-underline"

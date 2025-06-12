@@ -14,6 +14,8 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
   const inputRefs = useRef([]);
   const history = useHistory();
   const [showLoginModal, setShowLoginModal] = useState(false);
+  // Inside your component
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (timer > 0) {
@@ -58,10 +60,12 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
       }
     } catch (err) {
       toast.error("Something went wrong while resending OTP.");
-    }
+    } 
   };
 
   const handleVerify = async () => {
+
+    setIsSubmitting(true);
     try {
       const enteredOtp = otp.join("");
 
@@ -126,6 +130,8 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
       } else {
         toast.error(errorMsg || "Something went wrong during login.");
       }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -208,9 +214,13 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
 
           <button
             onClick={handleVerify}
-            className="w-full bg-purple-600 text-white py-3 rounded-lg text-lg font-medium hover:bg-purple-700 transition"
+            className={`w-full py-3 rounded-lg text-lg font-medium transition ${isSubmitting
+              ? "bg-gray-400 text-white cursor-not-allowed"
+              : "bg-purple-600 text-white hover:bg-purple-700"
+              }`}
+            disabled={isSubmitting}
           >
-            Verify
+            {isSubmitting ? "Loggin..." : "Verify"}
           </button>
         </div>
       </div>

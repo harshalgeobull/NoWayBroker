@@ -1347,8 +1347,8 @@ const ProjectDetail = () => {
                     <div className="absolute left-1/2 transform -translate-x-1/2 bottom-0 w-80 h-24 bg-gray-800/60 backdrop-blur-md flex flex-col justify-end p-4 rounded-t-3xl">
                       <div className="absolute -top-7 left-1/2 transform -translate-x-1/2 bg-white border-2 border-gray-200 w-14 h-14 rounded-full flex justify-center items-center shadow-lg overflow-hidden">
                         <img
-                          src={project.cover_image}
-                          alt={project.project_name}
+                          src={project.logo}
+                          alt="Project Logo"
                           className="w-full h-full object-cover"
                         />
                       </div>

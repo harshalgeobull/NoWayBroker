@@ -27,7 +27,6 @@ const Editproject = () => {
   const user_name = sessionStorage.getItem("user_name");
   const Mobile_Number = sessionStorage.getItem("Mobile_Number");
   const user_email = sessionStorage.getItem("user_email");
-  const [buildingType, setBuildingType] = useState("");
   const [propertyType, setPropertyType] = useState("");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
@@ -77,10 +76,32 @@ const Editproject = () => {
   const [amenitiesList, setAmenitiesList] = useState([]);
   const calendarRef = useRef(null);
   const possessionStartRef = useRef(null);
-
+  const [logo, setLogo] = useState(null);
+  const logoInputRef = useRef(null);
   const [brochureDoc, setBrochureDoc] = useState(null);
   const [brochureDocFromAPI, setBrochureDocFromAPI] = useState(null);
   const brochureInputRef = useRef();
+  // Inside your component
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleLogoFile = (file) => {
+    const maxSizeInBytes = 5 * 1024 * 1024;
+    const validTypes = ["image/jpeg", "image/png", "image/jpg", "image/gif", "image/webp", "image/bmp"];
+    if (!validTypes.includes(file.type)) {
+      alert("Invalid image type. Please upload a JPG, PNG, GIF, or BMP image.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image is too large. Max size is 5MB.");
+      return;
+    }
+    setLogo(file);
+  };
+
+  const handleLogoDelete = () => {
+    setLogo(null);
+  };
 
   const handleBrochureUpload = (e) => {
     const file = e.target.files[0];
@@ -104,9 +125,12 @@ const Editproject = () => {
   };
 
   const handlePossessionStartChange = (e) => {
-    setPossessionStart(e.target.value);
+    const value = e.target.value;
+    setFormData((prev) => ({
+      ...prev,
+      possession_start: value,
+    }));
   };
-
   const openPossessionStartCalendar = () => {
     if (possessionStartRef.current) {
       possessionStartRef.current.showPicker();
@@ -114,7 +138,11 @@ const Editproject = () => {
   };
 
   const handleDateChange = (e) => {
-    setLaunchDate(e.target.value);
+    const value = e.target.value;
+    setFormData((prev) => ({
+      ...prev,
+      launch_date: value,
+    }));
   };
 
   const openCalendar = () => {
@@ -136,7 +164,6 @@ const Editproject = () => {
     setActiveStep((prev) => Math.min(prev + 1, steps.length - 1));
   const prevStep = () => setActiveStep((prev) => Math.max(prev - 1, 0));
 
-  const buildingTypes = ["Residential", "Commercial"];
   const propertyTypes = [
     "Apartment",
     "Plot",
@@ -292,7 +319,7 @@ const Editproject = () => {
 
   const handleVideoUpload = (e) => {
     const file = e.target.files[0];
-    const maxSize = 50 * 1024 * 1024; // 50MB
+    const maxSize = 50 * 1024 * 1024;
 
     if (file && file.size > maxSize) {
       toast.error("Video size must be less than 50MB");
@@ -454,10 +481,11 @@ const Editproject = () => {
           connect_to_no: data.connect_to_no,
           connect_to_email: data.connect_to_email,
           total_project_size: data.total_project_size,
-          average_project_price: data.average_project_price,
-          congfigurations: data.congfigurations,
-          launch_date: data.launch_date,
-          possession_start: data.possession_start,
+          // Conditionally add launch_date and possession_start
+          ...(data.construction_status === "Ongoing" && {
+            launch_date: data.launch_date,
+            possession_start: data.possession_start,
+          }),
           construction_status: data.construction_status,
           rera_id: data.rera_id,
           project_description: data.project_description,
@@ -483,27 +511,28 @@ const Editproject = () => {
           backup: data.backup,
           security_system: data.security_system,
           project_description: data.project_description,
-          // cover_image: data.cover_image,
         });
 
         setProjects(res.data.data.project_properties);
-        setBuildingType(data.building_type);
-        setPropertyType(data.project_type); // assuming you mapped it to project_type
+        setPropertyType(data.project_type);
 
         console.log("Fetched Amenities:", data.amenities);
 
         if (data.amenities && typeof data.amenities === "string") {
-          const amenityIds = data.amenities.split(","); // Convert string to array
-          setSelectedAmenities(amenityIds); // Set selected amenities
+          const amenityIds = data.amenities.split(",");
+          setSelectedAmenities(amenityIds);
         }
 
-        setCoverImageFromAPI(data.cover_image); // store as blob URL if needed
+        setCoverImageFromAPI(data.cover_image);
         setVideoFromAPI(data.property_video);
-        setImagesFromAPI(res.data.data.project_images); // array of image URLs
+        setImagesFromAPI(res.data.data.project_images);
         setVirtualTourLink(data.virtual_tour === true ? "Yes" : "No");
 
         //Set brochure_doc
         setBrochureDocFromAPI(data.brochure_doc);
+
+        // Project Logo
+        setLogo(data.logo);
 
       } catch (error) {
         console.error("Error fetching project details", error);
@@ -512,8 +541,6 @@ const Editproject = () => {
 
     fetchProjectDetails();
   }, [_id]);
-
-  console.log("Selected Amenities:", selectedAmenities);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -530,6 +557,7 @@ const Editproject = () => {
   const handleEditProject = async (e) => {
     e.preventDefault();
 
+    setIsSubmitting(true);
     try {
       const form = new FormData();
       form.append("project_id", _id);
@@ -560,6 +588,11 @@ const Editproject = () => {
         form.append("deleted_images[]", id);
       });
 
+      // Append logo only if it's a valid File object
+      if (logo instanceof File) {
+        form.append("logo", logo);
+      }
+
       if (brochureDoc) {
         form.append("brochure_doc", brochureDoc);
       }
@@ -577,8 +610,6 @@ const Editproject = () => {
         "total_project_size",
         "average_project_price",
         "congfigurations",
-        "launch_date",
-        "possession_start",
         "construction_status",
         "rera_id",
         "floor_living_dining",
@@ -618,6 +649,16 @@ const Editproject = () => {
           form.append(field, formData[field]);
         }
       });
+
+      // Conditionally append launch_date and possession_start
+      if (formData.construction_status === "Ongoing") {
+        if (formData.launch_date) {
+          form.append("launch_date", formData.launch_date);
+        }
+        if (formData.possession_start) {
+          form.append("possession_start", formData.possession_start);
+        }
+      }
 
       const res = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/edit_project`,
@@ -678,6 +719,8 @@ const Editproject = () => {
         pathname: "/dashboard",
         state: { page: "myProjects" },
       });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -764,39 +807,6 @@ const Editproject = () => {
                   Showcase Your Project in the Top Projects
                   <IoIosInformationCircle className="text-yellow-500 ml-1 cursor-pointer text-lg" />
                 </label>
-              </div>
-
-              {/* Building Type */}
-              <div className="mb-4">
-                <label className="block text-gray-700 font-medium mb-1">
-                  Building Type
-                </label>
-                <div className="flex flex-wrap gap-3">
-                  {buildingTypes.map((type) => (
-                    <button
-                      key={type}
-                      disabled={!!buildingType}
-                      onClick={() => {
-                        if (!buildingType) {
-                          setBuildingType(type);
-                          setFormData({ ...formData, building_type: type });
-                        }
-                      }}
-                      className={`px-4 py-2 rounded-full border transition
-              ${buildingType === type
-                          ? "bg-purple-100 text-purple-700 border-purple-500"
-                          : "border-gray-300 text-gray-600"
-                        }
-              ${buildingType && buildingType !== type
-                          ? "opacity-50 cursor-not-allowed"
-                          : "hover:bg-gray-100"
-                        }
-            `}
-                    >
-                      {type}
-                    </button>
-                  ))}
-                </div>
               </div>
 
               {/* Property Type */}
@@ -1254,86 +1264,6 @@ const Editproject = () => {
                     />
                   </div>
 
-                  {/* Avg. Project Price */}
-                  <div>
-                    <label className="block text-gray-700 font-medium mb-2">
-                      Avg. Project Price
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.average_project_price}
-                      onChange={(e) => {
-                        handleInputChange(e);
-                        setIsModified(true);
-                      }}
-                      name="average_project_price"
-                      className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
-                    />
-                  </div>
-
-                  {/* Configurations */}
-                  <div>
-                    <label className="block text-gray-700 font-medium mb-2">
-                      Configurations
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.congfigurations} // Correct field name
-                      onChange={(e) => {
-                        handleInputChange(e);
-                        setIsModified(true);
-                      }}
-                      name="congfigurations" // Correct name to match field
-                      className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
-                    />
-                  </div>
-
-                  {/* Launch Date */}
-                  <div className="relative">
-                    <label className="block text-gray-700 font-medium mb-2">
-                      Launch Date
-                    </label>
-                    <input
-                      ref={calendarRef}
-                      type="date"
-                      value={formData.launch_date}
-                      onChange={(e) => {
-                        handleDateChange(e);
-                        setIsModified(true);
-                      }}
-                      className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
-                    />
-                    <span
-                      className="absolute top-11 right-4 text-purple-600 cursor-pointer"
-                      onClick={openCalendar}
-                    >
-                      📅
-                    </span>
-                  </div>
-
-                  {/* Possession Starts */}
-                  <div className="relative">
-                    <label className="block text-gray-700 font-medium mb-2">
-                      Possession Starts
-                    </label>
-                    <input
-                      ref={possessionStartRef}
-                      type="date"
-                      value={formData.possession_start}
-                      onChange={(e) => {
-                        handlePossessionStartChange(e);
-                        setIsModified(true);
-                      }}
-                      className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
-                    />
-                    <span
-                      className="absolute top-11 right-4 text-purple-600 cursor-pointer"
-                      onClick={openPossessionStartCalendar}
-                    >
-                      📅
-                    </span>
-                  </div>
-
                   {/* Construction Status */}
                   <div>
                     <label className="block text-gray-700 font-medium mb-2">
@@ -1349,10 +1279,61 @@ const Editproject = () => {
                       className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                     >
                       <option value="">Select Status</option>
-                      <option value="Completed">Completed</option>
-                      <option value="Ongoing">Ongoing</option>
+                      <option value="Completed">Ready To Move</option>
+                      <option value="Ongoing">Under Construction</option>
                     </select>
                   </div>
+
+                  {formData.construction_status === "Ongoing" && (
+                    <>
+                      {/* Launch Date */}
+                      <div className="relative">
+                        <label className="block text-gray-700 font-medium mb-2">
+                          Launch Date
+                        </label>
+                        <input
+                          ref={calendarRef}
+                          type="date"
+                          value={formData.launch_date}
+                          onChange={(e) => {
+                            handleDateChange(e);
+                            setIsModified(true);
+                          }}
+                          className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                        />
+                        <span
+                          className="absolute top-11 right-4 text-purple-600 cursor-pointer"
+                          onClick={openCalendar}
+                        >
+                          📅
+                        </span>
+                      </div>
+
+                      {/* Possession Starts */}
+                      <div className="relative">
+                        <label className="block text-gray-700 font-medium mb-2">
+                          Possession Starts
+                        </label>
+                        <input
+                          ref={possessionStartRef}
+                          min={launchDate}
+                          type="date"
+                          value={formData.possession_start}
+                          onChange={(e) => {
+                            handlePossessionStartChange(e);
+                            setIsModified(true);
+                          }}
+                          className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                        />
+                        <span
+                          className="absolute top-11 right-4 text-purple-600 cursor-pointer"
+                          onClick={openPossessionStartCalendar}
+                        >
+                          📅
+                        </span>
+                      </div>
+                    </>
+                  )}
 
                   {/* RERA ID */}
                   <div className="col-span-1 md:col-span-2 lg:col-span-3">
@@ -1812,7 +1793,7 @@ const Editproject = () => {
                     <label className="block text-gray-700 font-medium mb-2">
                       About Project
                     </label>
-                    <input
+                    <textarea
                       type="text"
                       value={formData.project_description}
                       onChange={(e) => {
@@ -1872,7 +1853,72 @@ const Editproject = () => {
 
           {activeStep === 4 && (
             <>
-              <div className="max-w-5xl mx-auto p-6">
+              <div className="max-w-5xl mx-auto p-6 pt-0">
+                {/* Logo Upload Section */}
+                <div
+                  className="bg-white rounded-xl p-6 border border-gray-200 mb-6"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const file = e.dataTransfer.files[0];
+                    if (file) handleLogoFile(file);
+                  }}
+                >
+                  <h2 className="text-xl text-gray-900">Upload Project Logo</h2>
+                  <p className="text-gray-500 mt-1">Upload your brand or project logo here.</p>
+
+                  <div className="border-dashed border-2 border-gray-300 rounded-lg p-6 flex flex-col items-center mt-4 relative">
+                    {logo ? (
+                      <div className="relative w-full flex flex-col items-center">
+                        <img
+                          src={
+                            typeof logo === "string"
+                              ? logo
+                              : logo instanceof File
+                                ? URL.createObjectURL(logo)
+                                : ""
+                          }
+                          alt="Logo Preview"
+                          className="w-28 h-28 object-contain rounded-md mb-2"
+                        />
+                        <button
+                          onClick={handleLogoDelete}
+                          className="absolute top-2 right-2 bg-black bg-opacity-50 p-1 rounded-full"
+                        >
+                          <Trash className="text-white w-4 h-4" />
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <MdOutlineDriveFolderUpload className="text-gray-400 text-8xl" />
+                        <p className="text-gray-500 mt-2">Drag and Drop Logo or Upload</p>
+                        <button
+                          onClick={() => logoInputRef.current.click()}
+                          className="mt-2 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
+                        >
+                          + Upload Logo
+                        </button>
+                        <p className="text-xs text-gray-400 mt-2 text-center">
+                          Accepted formats: .jpg, .png, .svg | Max size: 5MB
+                        </p>
+                      </>
+                    )}
+
+                    {/* Hidden input used only by custom button */}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      ref={logoInputRef}
+                      style={{ display: "none" }}
+                      onChange={(e) => {
+                        if (e.target.files[0]) {
+                          handleLogoFile(e.target.files[0]);
+                        }
+                      }}
+                    />
+                  </div>
+
+                </div>
                 {/* Grid Layout */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
                   {/* Upload Property Cover Photo */}
@@ -2157,6 +2203,13 @@ const Editproject = () => {
                         {/* Uploaded Preview (PDF or Image) */}
                         {(brochureDoc || brochureDocFromAPI) && (
                           <div className="relative w-full flex flex-col items-center mb-4">
+                            <button
+                              onClick={handleBrochureDelete}
+                              className="absolute top-0 right-0 bg-black bg-opacity-50 text-white rounded-full w-6 h-6 flex items-center justify-center z-10"
+                              title="Delete Brochure"
+                            >
+                              <Trash className="text-white w-4 h-4" />
+                            </button>
                             {(brochureDoc?.type === "application/pdf" || brochureDocFromAPI?.endsWith(".pdf")) ? (
                               <div className="flex items-center justify-between w-full px-2 py-2 bg-gray-50 rounded-md">
                                 <FaFilePdf className="text-red-600 text-lg" />
@@ -2229,15 +2282,16 @@ const Editproject = () => {
               // isModified && (
               <button
                 onClick={handleEditProject}
-                className="bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700"
+                disabled={isSubmitting}
+                className={`mt-4 px-4 py-2 rounded ${isSubmitting ? "bg-gray-400" : "bg-green-600 hover:bg-purple-700"} text-white`}
               >
-                Submit
+                {isSubmitting ? "Submitting..." : "Submit"}
               </button>
               // )
             )}
           </div>
         </div>
-      </div>
+      </div >
     </>
   );
 };
