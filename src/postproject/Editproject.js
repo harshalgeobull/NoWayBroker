@@ -70,7 +70,6 @@ const Editproject = () => {
   const videoInputRef = useRef(null);
   const [videoSource, setVideoSource] = useState("");
   const [videoURL, setVideoURL] = useState("");
-  const [virtualTourLink, setVirtualTourLink] = useState("");
   const history = useHistory();
   const [mapCenter, setMapCenter] = useState({ lat: 18.5204, lng: 73.8567 });
   const [amenitiesList, setAmenitiesList] = useState([]);
@@ -455,7 +454,6 @@ const Editproject = () => {
   const [coverImageFromAPI, setCoverImageFromAPI] = useState(null);
   const [videoFromAPI, setVideoFromAPI] = useState(null);
   const [imagesFromAPI, setImagesFromAPI] = useState([]);
-  // const [virtualTourLink, setVirtualTourLink] = useState('no');
   const [deletedImageIds, setDeletedImageIds] = useState([]);
   useEffect(() => {
     const fetchProjectDetails = async () => {
@@ -511,6 +509,7 @@ const Editproject = () => {
           backup: data.backup,
           security_system: data.security_system,
           project_description: data.project_description,
+          virtual_tour_availability: data.virtual_tour_availability
         });
 
         setProjects(res.data.data.project_properties);
@@ -526,7 +525,6 @@ const Editproject = () => {
         setCoverImageFromAPI(data.cover_image);
         setVideoFromAPI(data.property_video);
         setImagesFromAPI(res.data.data.project_images);
-        setVirtualTourLink(data.virtual_tour === true ? "Yes" : "No");
 
         //Set brochure_doc
         setBrochureDocFromAPI(data.brochure_doc);
@@ -2184,8 +2182,9 @@ const Editproject = () => {
 
                       {/* Dropdown for Yes/No */}
                       <select
-                        value={virtualTourLink}
-                        onChange={(e) => setVirtualTourLink(e.target.value)}
+                        name="virtual_tour_availability"
+                        value={formData.virtual_tour_availability}
+                        onChange={handleInputChange}
                         className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                       >
                         <option value="">Select Virtual Tour Available?</option>

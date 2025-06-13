@@ -16,7 +16,8 @@ import { MultiSelect } from 'primereact/multiselect';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
-
+import { MdErrorOutline } from "react-icons/md";
+import Select, { components } from "react-select";
 
 const AddNewProperty = () => {
   const [mapCenter, setMapCenter] = useState({ lat: 18.5204, lng: 73.8567 });
@@ -117,6 +118,36 @@ const AddNewProperty = () => {
   const [isStepValid, setIsStepValid] = useState(true);
   const [completedSteps, setCompletedSteps] = useState([]);
 
+  const options = [
+    { value: "Pooja Room", label: "Pooja Room" },
+    { value: "Servant Room", label: "Servant Room" },
+    { value: "Study Room", label: "Study Room" },
+    { value: "Extra Room", label: "Extra Room" },
+  ];
+
+  const roomOptions = [
+    { label: "Private Room", value: "Private Room" },
+    { label: "Twin Sharing", value: "Twin Sharing" },
+    { label: "Triple Sharing", value: "Triple Sharing" },
+    { label: "Quad Sharing", value: "Quad Sharing" }
+  ];
+
+  const pgRuleOptions = [
+    { label: "1. No Smoking", value: "No Smoking" },
+    { label: "2. No Guardian Stay", value: "No Guardian Stay" },
+    { label: "3. No Drinking", value: "No Drinking" },
+    { label: "4. No Non-Veg", value: "No Non-Veg" },
+    { label: "5. Visitor Allow", value: "Visitor Allow" },
+    { label: "6. Party", value: "Party" },
+    { label: "7. Loud Music", value: "Loud Music" },
+    { label: "8. Opposite Gender", value: "Opposite Gender" },
+  ];
+
+  const foodOptions = [
+    { label: "Breakfast", value: "Breakfast" },
+    { label: "Lunch", value: "Lunch" },
+    { label: "Dinner", value: "Dinner" },
+  ];
 
   useEffect(() => {
     const checkPostLimits = async () => {
@@ -1277,6 +1308,12 @@ const AddNewProperty = () => {
           errors.bhk_type = "bhk type is required";
         }
       }
+      if (formData.possession_status === "Under Construction") {
+        if (!formData.possession_date?.trim()) {
+          errors.possession_date = "Possession Date is required";
+        }
+      }
+
     }
 
     setFormErrors(errors);
@@ -1330,6 +1367,7 @@ const AddNewProperty = () => {
                 <label className="block text-gray-700 font-medium mb-1">
                   Property Name <span className="text-red-500 text-xl font-bold">*</span>
                 </label>
+
                 <input
                   type="text"
                   placeholder="Enter Name"
@@ -1339,8 +1377,12 @@ const AddNewProperty = () => {
                   value={formData.property_name}
                   onChange={handleInputChange}
                 />
+
                 {formErrors.property_name && (
-                  <p className="text-red-500 text-sm mt-1">{formErrors.property_name}</p>
+                  <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                    <MdErrorOutline className="text-lg" />
+                    {formErrors.property_name}
+                  </p>
                 )}
               </div>
 
@@ -1361,9 +1403,9 @@ const AddNewProperty = () => {
 
                     setFormData({
                       ...formData,
-                      mark_as_featured: e.taret.checked ? "Yes" : "No",
+                      mark_as_featured: e.target.checked ? "Yes" : "No",
                     });
-                  }} g
+                  }}
                 />
                 <label
                   htmlFor="featured"
@@ -1496,7 +1538,10 @@ const AddNewProperty = () => {
                         </Autocomplete>
 
                         {formErrors.address && (
-                          <p className="text-red-600 text-sm mt-1">{formErrors.address}</p>
+                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                            <MdErrorOutline className="text-lg" />
+                            {formErrors.address}
+                          </p>
                         )}
                       </LoadScript>
                     </div>
@@ -1645,7 +1690,10 @@ const AddNewProperty = () => {
                                 }`}
                             />
                             {formErrors.property_price && (
-                              <p className="text-red-600 text-sm mt-1">{formErrors.property_price}</p>
+                              <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                                <MdErrorOutline className="text-lg" />
+                                {formErrors.property_price}
+                              </p>
                             )}
 
                             {/* Suggested Price Card */}
@@ -1698,7 +1746,10 @@ const AddNewProperty = () => {
                               <option value="6+ BHK">6+ BHK</option>
                             </select>
                             {formErrors.bhk_type && (
-                              <p className="text-red-600 text-sm mt-1">{formErrors.bhk_type}</p>
+                              <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                                <MdErrorOutline className="text-lg" />
+                                {formErrors.bhk_type}
+                              </p>
                             )}
                           </div>
                         )}
@@ -1782,7 +1833,10 @@ const AddNewProperty = () => {
                         }`}
                     />
                     {formErrors.area && (
-                      <p className="text-red-600 text-sm mt-1">{formErrors.area}</p>
+                      <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                        <MdErrorOutline className="text-lg" />
+                        {formErrors.area}
+                      </p>
                     )}
                   </div>
 
@@ -1808,7 +1862,10 @@ const AddNewProperty = () => {
                       <option value="Acre">Acre</option>
                     </select>
                     {formErrors.area_in && (
-                      <p className="text-red-600 text-sm mt-1">{formErrors.area_in}</p>
+                      <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                        <MdErrorOutline className="text-lg" />
+                        {formErrors.area_in}
+                      </p>
                     )}
                   </div>
 
@@ -1860,7 +1917,10 @@ const AddNewProperty = () => {
                           <option value="Built-up Area">Built-up Area</option>
                         </select>
                         {formErrors.area_type && (
-                          <p className="text-red-600 text-sm mt-1">{formErrors.area_type}</p>
+                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                            <MdErrorOutline className="text-lg" />
+                            {formErrors.area_type}
+                          </p>
                         )}
                       </div>
                     )}
@@ -1941,7 +2001,7 @@ const AddNewProperty = () => {
                       <input
                         type="date"
                         name="possession_date"
-                        className={`w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.possession_date ? "border-red-600" : "border-gray-300"
+                        className={`w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.possession_date ? "border-red-600" : "border-purple-300"
                           }`}
                         value={formData.possession_date || ""}
                         onChange={(e) =>
@@ -1949,7 +2009,10 @@ const AddNewProperty = () => {
                         }
                       />
                       {formErrors.possession_date && (
-                        <p className="text-red-600 text-sm mt-1">{formErrors.possession_date}</p>
+                        <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                          <MdErrorOutline className="text-lg" />
+                          {formErrors.possession_date}
+                        </p>
                       )}
                     </div>
                   )}
@@ -2497,22 +2560,74 @@ const AddNewProperty = () => {
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">Additional Rooms</label>
-                        <MultiSelect
+                        <Select
+                          isMulti
                           name="additional_rooms"
-                          value={formData.additional_rooms}
-                          onChange={(e) => handleInputChange({ target: { name: "additional_rooms", value: e.value } })}
-                          options={[
-                            { label: "Pooja Room", value: "Pooja Room" },
-                            { label: "Servant Room", value: "Servant Room" },
-                            { label: "Study Room", value: "Study Room" },
-                            { label: "Extra Room", value: "Extra Room" }
-                          ]}
-                          placeholder="Select Additional Rooms"
-                          display="chip"
-                          className={`w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.additional_rooms ? 'p-invalid border-red-600' : ''}`}
+                          options={options}
+                          value={options.filter(opt => formData.additional_rooms.includes(opt.value))}
+                          onChange={(selectedOptions) =>
+                            handleInputChange({
+                              target: {
+                                name: "additional_rooms",
+                                value: selectedOptions.map((opt) => opt.value),
+                              },
+                            })
+                          }
+                          classNamePrefix="react-select"
+                          styles={{
+                            control: (base, state) => ({
+                              ...base,
+                              minHeight: "60px",
+                              padding: "6px",
+                              borderColor: state.isFocused ? "#a855f7" : "#d1d5db",
+                              boxShadow: state.isFocused ? "0 0 0 2px #a855f7" : "none",
+                              borderRadius: "0.5rem",
+                              fontSize: "16px",
+                              display: "flex",
+                              flexWrap: "nowrap",
+                              overflowX: "auto",
+                            }),
+                            valueContainer: (base) => ({
+                              ...base,
+                              padding: "0 6px",
+                              display: "flex",
+                              flexWrap: "nowrap",
+                              gap: "6px",
+                              overflowX: "auto",
+                              scrollbarWidth: "thin",
+                              alignItems: "center",
+                            }),
+                            placeholder: (base) => ({
+                              ...base,
+                              color: "#1f2937",
+                              fontSize: "16px",
+                            }),
+                            multiValue: (base) => ({
+                              ...base,
+                              backgroundColor: "#ede9fe",
+                              borderRadius: "0.375rem",
+                              display: "flex",
+                              alignItems: "center",
+                              padding: "2px 6px",
+                              whiteSpace: "nowrap",
+                            }),
+                            multiValueLabel: (base) => ({
+                              ...base,
+                              color: "#6b21a8",
+                              fontWeight: "500",
+                            }),
+                            multiValueRemove: (base) => ({
+                              ...base,
+                              color: "#6b21a8",
+                              ':hover': {
+                                backgroundColor: "#ddd6fe",
+                                color: "#4c1d95",
+                              }
+                            }),
+                          }}
+
                         />
                       </div>
-
                     )}
 
                   {!(
@@ -2608,7 +2723,10 @@ const AddNewProperty = () => {
                           <option value="SemiFurnished">SemiFurnished</option>
                         </select>
                         {formErrors.furnished_type && (
-                          <p className="text-red-600 text-sm mt-1">{formErrors.furnished_type}</p>
+                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                            <MdErrorOutline className="text-lg" />
+                            {formErrors.furnished_type}
+                          </p>
                         )}
                       </div>
                     )}
@@ -2733,7 +2851,6 @@ const AddNewProperty = () => {
                       buildingType === "Commercial" &&
                       propertyType === "Industrial Plot")
                   ) && (
-
                       <div>
                         <label className="text-gray-700 font-medium">
                           Uncovered Parking
@@ -3682,8 +3799,6 @@ const AddNewProperty = () => {
                       buildingType === "Residential" &&
                       propertyType === "PG")
                   ) && (
-
-
                       <div>
                         <label className="text-gray-700 font-medium">
                           Number of Seats Available
@@ -3768,7 +3883,6 @@ const AddNewProperty = () => {
                       buildingType === "Residential" &&
                       propertyType === "PG")
                   ) && (
-
                       <div>
                         <label className="text-gray-700 font-medium">
                           Rent <span className="text-red-500 text-xl font-bold">*</span>
@@ -3787,7 +3901,10 @@ const AddNewProperty = () => {
                           }}
                         />
                         {formErrors.rent && (
-                          <p className="text-red-600 text-sm mt-1">{formErrors.rent}</p>
+                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                            <MdErrorOutline className="text-lg" />
+                            {formErrors.rent}
+                          </p>
                         )}
                       </div>
                     )}
@@ -3856,7 +3973,6 @@ const AddNewProperty = () => {
                       buildingType === "Residential" &&
                       propertyType === "PG")
                   ) && (
-
                       <div>
                         <label className="text-gray-700 font-medium">Rent Duration</label>
                         <select
@@ -3945,7 +4061,6 @@ const AddNewProperty = () => {
                       buildingType === "Residential" &&
                       propertyType === "PG")
                   ) && (
-
                       <div>
                         <label className="text-gray-700 font-medium">
                           Maintenance Cost
@@ -4035,7 +4150,6 @@ const AddNewProperty = () => {
                       buildingType === "Residential" &&
                       propertyType === "PG")
                   ) && (
-
                       <div>
                         <label className="text-gray-700 font-medium">Maintenance Frequency</label>
                         <select
@@ -4152,7 +4266,6 @@ const AddNewProperty = () => {
                       buildingType === "Residential" &&
                       propertyType === "PG")
                   ) && (
-
                       <div>
                         <label className="text-gray-700 font-medium">Maintenance Included</label>
                         <select
@@ -4233,7 +4346,6 @@ const AddNewProperty = () => {
                       buildingType === "Residential" &&
                       propertyType === "PG")
                   ) && (
-
                       <div>
                         <label className="text-gray-700 font-medium">
                           Security Deposit Type <span className="text-red-500 text-xl font-bold">*</span>
@@ -4256,7 +4368,10 @@ const AddNewProperty = () => {
                           <option value="Other">Other</option>
                         </select>
                         {formErrors.security_deposit_type && (
-                          <p className="text-red-600 text-sm mt-1">{formErrors.security_deposit_type}</p>
+                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                            <MdErrorOutline className="text-lg" />
+                            {formErrors.security_deposit_type}
+                          </p>
                         )}
                       </div>
                     )}
@@ -4566,7 +4681,10 @@ const AddNewProperty = () => {
                           <option value="All">All</option>
                         </select>
                         {formErrors.available_for && (
-                          <p className="text-red-600 text-sm mt-1">{formErrors.available_for}</p>
+                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                            <MdErrorOutline className="text-lg" />
+                            {formErrors.available_for}
+                          </p>
                         )}
                       </div>
                     )}
@@ -4679,7 +4797,10 @@ const AddNewProperty = () => {
                           <option value="Any">Any</option>
                         </select>
                         {formErrors.suited_for && (
-                          <p className="text-red-600 text-sm mt-1">{formErrors.suited_for}</p>
+                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                            <MdErrorOutline className="text-lg" />
+                            {formErrors.suited_for}
+                          </p>
                         )}
                       </div>
                     )}
@@ -4776,23 +4897,78 @@ const AddNewProperty = () => {
                           Room Type <span className="text-red-500 text-xl font-bold">*</span>
                         </label>
 
-                        <MultiSelect
+                        <Select
+                          isMulti
                           name="room_type"
-                          value={formData.room_type}
-                          onChange={(e) => handleInputChange({ target: { name: "room_type", value: e.value } })}
-                          options={[
-                            { label: "Private Room", value: "Private Room" },
-                            { label: "Twin Sharing", value: "Twin Sharing" },
-                            { label: "Triple Sharing", value: "Triple Sharing" },
-                            { label: "Quad Sharing", value: "Quad Sharing" }
-                          ]}
+                          options={roomOptions}
+                          value={roomOptions.filter(opt => formData.room_type.includes(opt.value))}
+                          onChange={(selectedOptions) =>
+                            handleInputChange({
+                              target: {
+                                name: "room_type",
+                                value: selectedOptions.map((opt) => opt.value),
+                              },
+                            })
+                          }
                           placeholder="Select Room Types"
-                          display="chip"
-                          className={`w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.room_type ? 'p-invalid border-red-600' : ''}`}
+                          classNamePrefix="react-select"
+                          styles={{
+                            control: (base, state) => ({
+                              ...base,
+                              minHeight: "60px",
+                              padding: "6px",
+                              borderColor: state.isFocused ? "#a855f7" : "#d1d5db",
+                              boxShadow: state.isFocused ? "0 0 0 2px #a855f7" : "none",
+                              borderRadius: "0.5rem",
+                              fontSize: "16px",
+                              display: "flex",
+                              flexWrap: "nowrap",
+                              overflowX: "auto",
+                            }),
+                            valueContainer: (base) => ({
+                              ...base,
+                              padding: "0 6px",
+                              display: "flex",
+                              flexWrap: "nowrap",
+                              gap: "6px",
+                              overflowX: "auto",
+                              scrollbarWidth: "thin",
+                              alignItems: "center",
+                            }),
+                            placeholder: (base) => ({
+                              ...base,
+                              color: "#1f2937",
+                              fontSize: "16px",
+                            }),
+                            multiValue: (base) => ({
+                              ...base,
+                              backgroundColor: "#ede9fe",
+                              borderRadius: "0.375rem",
+                              display: "flex",
+                              alignItems: "center",
+                              padding: "2px 6px",
+                              whiteSpace: "nowrap",
+                            }),
+                            multiValueLabel: (base) => ({
+                              ...base,
+                              color: "#6b21a8",
+                              fontWeight: "500",
+                            }),
+                            multiValueRemove: (base) => ({
+                              ...base,
+                              color: "#6b21a8",
+                              ':hover': {
+                                backgroundColor: "#ddd6fe",
+                                color: "#4c1d95",
+                              }
+                            }),
+                          }}
                         />
-
                         {formErrors.room_type && (
-                          <p className="text-red-600 text-sm mt-1">{formErrors.room_type}</p>
+                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                            <MdErrorOutline className="text-lg" />
+                            {formErrors.room_type}
+                          </p>
                         )}
                       </div>
                     )}
@@ -4885,19 +5061,74 @@ const AddNewProperty = () => {
 
                       <div>
                         <label className="text-gray-700 font-medium">Food Available</label>
-                        <MultiSelect
+                        <Select
+                          isMulti
                           name="food_available"
-                          value={formData.food_available}
-                          onChange={(e) => handleInputChange({ target: { name: "food_available", value: e.value } })}
-                          options={[
-                            { label: "Breakfast", value: "Breakfast" },
-                            { label: "Lunch", value: "Lunch" },
-                            { label: "Dinner", value: "Dinner" }
-                          ]}
-                          placeholder="Select Food Availability"
-                          display="chip"
-                          className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none "
+                          options={foodOptions}
+                          value={foodOptions.filter(opt => formData.food_available.includes(opt.value))}
+                          onChange={(selectedOptions) =>
+                            handleInputChange({
+                              target: {
+                                name: "food_available",
+                                value: selectedOptions.map((opt) => opt.value),
+                              },
+                            })
+                          }
+                          placeholder="Select food available"
+                          classNamePrefix="react-select"
+                          styles={{
+                            control: (base, state) => ({
+                              ...base,
+                              minHeight: "60px",
+                              padding: "6px",
+                              borderColor: state.isFocused ? "#a855f7" : "#d1d5db",
+                              boxShadow: state.isFocused ? "0 0 0 2px #a855f7" : "none",
+                              borderRadius: "0.5rem",
+                              fontSize: "16px",
+                              display: "flex",
+                              flexWrap: "nowrap",
+                              overflowX: "auto",
+                            }),
+                            valueContainer: (base) => ({
+                              ...base,
+                              padding: "0 6px",
+                              display: "flex",
+                              flexWrap: "nowrap",
+                              gap: "6px",
+                              overflowX: "auto",
+                              scrollbarWidth: "thin",
+                              alignItems: "center",
+                            }),
+                            placeholder: (base) => ({
+                              ...base,
+                              color: "#1f2937",
+                              fontSize: "16px",
+                            }),
+                            multiValue: (base) => ({
+                              ...base,
+                              backgroundColor: "#ede9fe",
+                              borderRadius: "0.375rem",
+                              display: "flex",
+                              alignItems: "center",
+                              padding: "2px 6px",
+                              whiteSpace: "nowrap",
+                            }),
+                            multiValueLabel: (base) => ({
+                              ...base,
+                              color: "#6b21a8",
+                              fontWeight: "500",
+                            }),
+                            multiValueRemove: (base) => ({
+                              ...base,
+                              color: "#6b21a8",
+                              ':hover': {
+                                backgroundColor: "#ddd6fe",
+                                color: "#4c1d95",
+                              }
+                            }),
+                          }}
                         />
+
                       </div>
                     )}
 
@@ -5008,7 +5239,10 @@ const AddNewProperty = () => {
                           <option value="No">No</option>
                         </select>
                         {formErrors.food_charges_included && (
-                          <p className="text-red-600 text-sm mt-1">{formErrors.food_charges_included}</p>
+                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                            <MdErrorOutline className="text-lg" />
+                            {formErrors.food_charges_included}
+                          </p>
                         )}
                       </div>
                     )}
@@ -5305,7 +5539,6 @@ const AddNewProperty = () => {
                       buildingType === "Commercial" &&
                       propertyType === "Co-working Space")
                   ) && (
-
                       <div>
                         <label className="text-gray-700 font-medium">
                           Total Beds
@@ -5416,26 +5649,74 @@ const AddNewProperty = () => {
                       <div>
                         <label className="text-gray-700 font-medium block mb-2">PG Rules</label>
 
-                        <MultiSelect
+                        <Select
+                          isMulti
                           name="pg_rules"
-                          value={formData.pg_rules}
-                          onChange={(e) =>
-                            handleInputChange({ target: { name: "pg_rules", value: e.value } })
+                          options={pgRuleOptions}
+                          value={pgRuleOptions.filter(opt => formData.pg_rules.includes(opt.value))}
+                          onChange={(selectedOptions) =>
+                            handleInputChange({
+                              target: {
+                                name: "pg_rules",
+                                value: selectedOptions.map((opt) => opt.value),
+                              },
+                            })
                           }
-                          options={[
-                            { label: "1. No Smoking", value: "No Smoking" },
-                            { label: "2. No Guardian Stay", value: "No Guardian Stay" },
-                            { label: "3. No Drinking", value: "No Drinking" },
-                            { label: "4. No Non-Veg", value: "No Non-Veg" },
-                            { label: "5. Visitor Allow", value: "Visitor Allow" },
-                            { label: "6. Party", value: "Party" },
-                            { label: "7. Loud Music", value: "Loud Music" },
-                            { label: "8. Opposite Gender", value: "Opposite Gender" },
-                          ]}
                           placeholder="Select PG Rules"
-                          display="chip"
-                          className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                          classNamePrefix="react-select"
+                          styles={{
+                            control: (base, state) => ({
+                              ...base,
+                              minHeight: "60px",
+                              padding: "6px",
+                              borderColor: state.isFocused ? "#a855f7" : "#d1d5db",
+                              boxShadow: state.isFocused ? "0 0 0 2px #a855f7" : "none",
+                              borderRadius: "0.5rem",
+                              fontSize: "16px",
+                              display: "flex",
+                              flexWrap: "nowrap",
+                              overflowX: "auto",
+                            }),
+                            valueContainer: (base) => ({
+                              ...base,
+                              padding: "0 6px",
+                              display: "flex",
+                              flexWrap: "nowrap",
+                              gap: "6px",
+                              overflowX: "auto",
+                              scrollbarWidth: "thin",
+                              alignItems: "center",
+                            }),
+                            placeholder: (base) => ({
+                              ...base,
+                              color: "#1f2937",
+                              fontSize: "16px",
+                            }),
+                            multiValue: (base) => ({
+                              ...base,
+                              backgroundColor: "#ede9fe",
+                              borderRadius: "0.375rem",
+                              display: "flex",
+                              alignItems: "center",
+                              padding: "2px 6px",
+                              whiteSpace: "nowrap",
+                            }),
+                            multiValueLabel: (base) => ({
+                              ...base,
+                              color: "#6b21a8",
+                              fontWeight: "500",
+                            }),
+                            multiValueRemove: (base) => ({
+                              ...base,
+                              color: "#6b21a8",
+                              ':hover': {
+                                backgroundColor: "#ddd6fe",
+                                color: "#4c1d95",
+                              }
+                            }),
+                          }}
                         />
+
 
                       </div>
                     )}
@@ -5915,7 +6196,10 @@ const AddNewProperty = () => {
                           }}
                         />
                         {formErrors.units && (
-                          <p className="text-red-600 text-sm mt-1">{formErrors.units}</p>
+                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                            <MdErrorOutline className="text-lg" />
+                            {formErrors.units}
+                          </p>
                         )}
                       </div>
                     )}
@@ -5943,7 +6227,10 @@ const AddNewProperty = () => {
                           }}
                         />
                         {formErrors.plot_no && (
-                          <p className="text-red-600 text-sm mt-1">{formErrors.plot_no}</p>
+                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                            <MdErrorOutline className="text-lg" />
+                            {formErrors.plot_no}
+                          </p>
                         )}
                       </div>
                     )}
@@ -6274,14 +6561,16 @@ const AddNewProperty = () => {
                       <MdOutlineDriveFolderUpload />
                     </div>
                     <p className="text-gray-700 mt-2">Drag and Drop Image Or Upload</p>
-                    {propertyimages.length < 5 && (
-                      <button
-                        onClick={() => imageInputRef2.current.click()}
-                        className="mt-2 bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700"
-                      >
-                        + Add Photos
-                      </button>
-                    )}
+                    <button
+                      disabled={propertyimages.length >= 5}
+                      onClick={() => imageInputRef2.current.click()}
+                      className={`mt-2 px-4 py-2 rounded-md ${propertyimages.length >= 5
+                        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                        : "bg-purple-600 text-white hover:bg-purple-700"
+                        }`}
+                    >
+                      + Add Photos
+                    </button>
                     <p className="text-xs text-gray-400 mt-2 text-center">
                       Property listing with more than 5 images gets 3x more
                       views.

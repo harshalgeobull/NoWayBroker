@@ -9,7 +9,7 @@ import { useHistory } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { GoogleMap, LoadScript, Marker, Autocomplete } from "@react-google-maps/api";
-
+import { MdErrorOutline } from "react-icons/md";
 
 const AddNewProject = () => {
   // Define state for the form fields
@@ -309,8 +309,6 @@ const AddNewProject = () => {
 
     e.target.value = '';
   };
-
-
 
   const handleVideoUpload = (e) => {
     const file = e.target.files[0];
@@ -774,7 +772,10 @@ const AddNewProject = () => {
                       }`}
                   />
                   {errors.projectName && (
-                    <p className="text-red-500 text-sm mt-1">{errors.projectName}</p>
+                    <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                      <MdErrorOutline className="text-lg" />
+                      {errors.projectName}
+                    </p>
                   )}
                 </div>
 
@@ -894,7 +895,10 @@ const AddNewProject = () => {
                         </Autocomplete>
 
                         {errors.address && (
-                          <p className="text-red-600 text-sm mt-1">{errors.address}</p>
+                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                            <MdErrorOutline className="text-lg" />
+                            {errors.address}
+                          </p>
                         )}
                       </LoadScript>
                     </div>
@@ -1036,7 +1040,10 @@ const AddNewProject = () => {
                         className="border p-2 mt-1 rounded-md w-full text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                       />
                       {errors.projects?.[index]?.price && (
-                        <p className="text-sm text-red-500 mt-1">{errors.projects[index].price}</p>
+                        <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                          <MdErrorOutline className="text-lg" />
+                          {errors.projects[index].price}
+                        </p>
                       )}
                       <div className="flex items-center p-1 mt-4 space-x-1 bg-pink-100 rounded-lg">
                         <span className="text-purple-500">✨</span>
@@ -1079,7 +1086,10 @@ const AddNewProject = () => {
                         </option>
                       </select>
                       {errors.projects?.[index]?.bhk && (
-                        <p className="text-sm text-red-500 mt-1">{errors.projects[index].bhk}</p>
+                        <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                          <MdErrorOutline className="text-lg" />
+                          {errors.projects[index].bhk}
+                        </p>
                       )}
 
                     </div>
@@ -1104,7 +1114,10 @@ const AddNewProject = () => {
                         className="border p-2 mt-1 rounded-md w-full text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                       />
                       {errors.projects?.[index]?.area && (
-                        <p className="text-sm text-red-500 mt-1">{errors.projects[index].area}</p>
+                        <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                          <MdErrorOutline className="text-lg" />
+                          {errors.projects[index].area}
+                        </p>
                       )}
 
                     </div>
@@ -1135,7 +1148,10 @@ const AddNewProject = () => {
                         <option value="Sq M">Sq M</option>
                       </select>
                       {errors.projects?.[index]?.areaIn && (
-                        <p className="text-sm text-red-500 mt-1">{errors.projects[index].areaIn}</p>
+                        <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                          <MdErrorOutline className="text-lg" />
+                          {errors.projects[index].areaIn}
+                        </p>
                       )}
 
                     </div>
@@ -1217,7 +1233,8 @@ const AddNewProject = () => {
 
                         {/* Inline Error for Image */}
                         {errors?.projects?.[index]?.image && (
-                          <p className="text-red-500 text-xs mt-1">
+                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                            <MdErrorOutline className="text-lg" />
                             {errors.projects[index].image}
                           </p>
                         )}
@@ -1292,7 +1309,10 @@ const AddNewProject = () => {
                       <option value="Ongoing">Under Construction</option>
                     </select>
                     {errors.constructionStatus && (
-                      <p className="text-red-600 text-sm mt-1">{errors.constructionStatus}</p>
+                      <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                        <MdErrorOutline className="text-lg" />
+                        {errors.constructionStatus}
+                      </p>
                     )}
                   </div>
 
@@ -1311,7 +1331,10 @@ const AddNewProject = () => {
                           }`}
                       />
                       {errors.launchDate && (
-                        <p className="text-red-600 text-sm mt-1">{errors.launchDate}</p>
+                        <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                          <MdErrorOutline className="text-lg" />
+                          {errors.launchDate}
+                        </p>
                       )}
                       <span
                         className="absolute top-11 right-4 text-purple-600 cursor-pointer"
@@ -1338,7 +1361,10 @@ const AddNewProject = () => {
                           }`}
                       />
                       {errors.possessionStart && (
-                        <p className="text-red-600 text-sm mt-1">{errors.possessionStart}</p>
+                        <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                          <MdErrorOutline className="text-lg" />
+                          {errors.possessionStart}
+                        </p>
                       )}
                       <span
                         className="absolute top-11 right-4 text-purple-600 cursor-pointer"
