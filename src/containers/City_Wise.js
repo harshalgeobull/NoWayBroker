@@ -39,10 +39,11 @@ import { Heart } from "lucide-react";
 import { toast } from 'react-toastify';
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
+import { useCity } from "./SearchContext";
 
-const REACT_APP_API_URL = process.env.REACT_APP_API_URL;
 
 const City_Wise = () => {
+  const REACT_APP_API_URL = process.env.REACT_APP_API_URL;
   const [hoveredPropertyId, setHoveredPropertyId] = useState(null);
   const [squareFtDropdownOpen, setSquareFtDropdownOpen] = useState(false);
   const location = useLocation();
@@ -68,7 +69,7 @@ const City_Wise = () => {
   const [activeShareId, setActiveShareId] = useState(null);
   const propertyRefs = useRef({});
   const accessToken = sessionStorage.getItem("accessToken");
-
+  const { searchCity } = useCity();
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState();
   const itemsPerPage = 10;
@@ -113,7 +114,6 @@ const City_Wise = () => {
       prev === propertyImages.length - 1 ? 0 : prev + 1
     );
   };
-
 
   useEffect(() => {
     setError(null);
@@ -271,15 +271,32 @@ const City_Wise = () => {
       if (response.status === 200 && response.data.status === 1) {
         setProperties(response.data.data);
         setTotalPages(response.data.total_pages || 1);
+      } else {
+        setProperties([]);
+        setTotalPages(0);
+        setError("No properties available");
       }
     } catch (error) {
-      // console.error("Error fetching properties:", error);
       setProperties([]);
+      setTotalPages(0);
+      setError("Failed to load properties.");
     } finally {
       setLoading(false);
     }
   };
 
+  useEffect(() => {
+    if (searchCity.trim() !== "") {
+      fetchProperties(searchCity.trim());
+    }
+  }, [searchCity, currentPage]);
+
+  useEffect(() => {
+    if (searchCity.trim() !== "") {
+      setCurrentPage(1);
+      fetchProperties(searchCity.trim());
+    }
+  }, [searchCity]);
 
   const formatPrice = (price) => {
     if (price >= 10000000) {
@@ -362,9 +379,15 @@ const City_Wise = () => {
         );
         if (response.status === 200 && response.data.status === 1) {
           setProperties(response.data.data);
-        } 
+        } else {
+          setProperties([]);
+          setTotalPages(0);
+          setError("No properties available");
+        }
       } catch (error) {
-        setError("Failed to apply filters.");
+        setProperties([]);
+        setTotalPages(0);
+        setError("Failed to load properties.");
       }
     }
 
@@ -383,7 +406,6 @@ const City_Wise = () => {
     setActiveShareId(null);
   };
 
-
   const [activeIndex, setActiveIndex] = useState(0);
   const images = [properties.cover_image, "image2_url", "image3_url"];
 
@@ -391,7 +413,7 @@ const City_Wise = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       setActiveIndex((prevIndex) => (prevIndex + 1) % images.length);
-    }, 3000); 
+    }, 3000);
 
     return () => clearInterval(interval);
   }, [images.length]);
@@ -835,7 +857,7 @@ const City_Wise = () => {
                     </div>
                   ))
                 ) : (
-                  <div className="text-center text-white">
+                  <div className="text-center text-black">
                     <p>No properties available at the moment.</p>
                   </div>
                 )}
@@ -882,8 +904,6 @@ const City_Wise = () => {
             <div className="flex sticky top-0 w-full sm:w-3/4 md:w-1/2 lg:w-[560px]] h-screen overflow-hidden bg-white rounded-lg">
               {loading ? (
                 <p>Loading properties...</p>
-              ) : properties.length === 0 ? (
-                <div>No properties available.</div>
               ) : (
                 <MapContainer
                   center={
@@ -1009,7 +1029,6 @@ const City_Wise = () => {
 
           </div>
         </div>
-
 
         <Login1
           isOpen={isLoginModalOpen}

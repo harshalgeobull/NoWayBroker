@@ -118,6 +118,16 @@ const AddNewProperty = () => {
   const [isStepValid, setIsStepValid] = useState(true);
   const [completedSteps, setCompletedSteps] = useState([]);
 
+  const CustomMultiValue = (props) => {
+    return (
+      <components.MultiValue {...props}>
+        <div title={props.data.label} className="flex items-center">
+          {props.children}
+        </div>
+      </components.MultiValue>
+    );
+  };
+
   const options = [
     { value: "Pooja Room", label: "Pooja Room" },
     { value: "Servant Room", label: "Servant Room" },
@@ -2573,6 +2583,8 @@ const AddNewProperty = () => {
                               },
                             })
                           }
+                          components={{ MultiValue: CustomMultiValue }}
+                          placeholder="Select Additional Room"
                           classNamePrefix="react-select"
                           styles={{
                             control: (base, state) => ({
@@ -4910,6 +4922,7 @@ const AddNewProperty = () => {
                               },
                             })
                           }
+                          components={{ MultiValue: CustomMultiValue }}
                           placeholder="Select Room Types"
                           classNamePrefix="react-select"
                           styles={{
@@ -5074,6 +5087,7 @@ const AddNewProperty = () => {
                               },
                             })
                           }
+                          components={{ MultiValue: CustomMultiValue }}
                           placeholder="Select food available"
                           classNamePrefix="react-select"
                           styles={{
@@ -5662,6 +5676,7 @@ const AddNewProperty = () => {
                               },
                             })
                           }
+                          components={{ MultiValue: CustomMultiValue }}
                           placeholder="Select PG Rules"
                           classNamePrefix="react-select"
                           styles={{
@@ -5886,9 +5901,7 @@ const AddNewProperty = () => {
                           value={formData.gate_closing_hour}
                           onChange={(e) => {
                             const value = e.target.value;
-                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
-                              handleInputChange(e);
-                            }
+                            handleInputChange(e);
                           }}
                         />
                       </div>

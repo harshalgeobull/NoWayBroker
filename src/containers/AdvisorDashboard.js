@@ -28,7 +28,7 @@ import ShareModal from "../containers/ShareModal";
 import Slider from "react-slick";
 import { Heart } from "lucide-react";
 import { toast } from 'react-toastify';
-
+import { useCity } from "./SearchContext";
 
 const AdvisorDashboard = () => {
   const [hoveredPropertyId, setHoveredPropertyId] = useState(null);
@@ -53,7 +53,7 @@ const AdvisorDashboard = () => {
   const [activeShareId, setActiveShareId] = useState(null);
   const accessToken = sessionStorage.getItem("accessToken")
   const [activeIndexes, setActiveIndexes] = useState({});
-
+  const { searchCity, setSearchCity } = useCity();
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState();
   const itemsPerPage = 10;
@@ -262,7 +262,7 @@ const AdvisorDashboard = () => {
     document.head.appendChild(style);
 
     fetchProperties(label);
-  }, [label, currentPage]);
+  }, [label, currentPage, searchCity]);
 
   const fetchProperties = async (label) => {
     try {
@@ -271,6 +271,7 @@ const AdvisorDashboard = () => {
       formData.append("user_id", accessToken);
       formData.append("page", currentPage);
       formData.append("page_size", itemsPerPage);
+      formData.append("city_name", searchCity);
 
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
@@ -285,10 +286,15 @@ const AdvisorDashboard = () => {
       if (response.status === 200 && response.data.status === 1) {
         setProperties(response.data.data);
         setTotalPages(response.data.total_pages || 1)
+      } else {
+        setError("No properties available");
+        setProperties([]);
+        setTotalPages(0);
       }
     } catch (error) {
       setError("Failed to load properties.");
-      // console.error("Error fetching properties:", error);
+      setProperties([]);
+      setTotalPages(0);
     } finally {
       setLoading(false);
     }
@@ -861,7 +867,7 @@ const AdvisorDashboard = () => {
                     </div>
                   ))
                 ) : (
-                  <div className="text-center text-white">
+                  <div className="text-center text-black">
                     <p>No properties available at the moment.</p>
                   </div>
                 )}
@@ -900,17 +906,13 @@ const AdvisorDashboard = () => {
                     <MdOutlineNavigateNext className="text-xl text-gray-700" />
                   </button>
                 </div>
-
               )}
-
             </div>
 
             {/* Left: Map */}
             <div className="flex sticky top-0 w-full sm:w-3/4 md:w-1/2 lg:w-[560px]] h-screen overflow-hidden bg-white rounded-lg">
               {loading ? (
                 <p>Loading properties...</p>
-              ) : properties.length === 0 ? (
-                <div>No properties available.</div>
               ) : (
                 <MapContainer
                   center={

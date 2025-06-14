@@ -2,7 +2,6 @@ import React, { useState, useEffect, useContext, useRef } from "react";
 import { FiUser, FiMenu } from "react-icons/fi";
 import { Link, useLocation } from "react-router-dom";
 import { SearchContext } from "../containers/SearchContext";
-import { SearchPropertyContext } from "../containers/SearchPropertyContext";
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
 import { useHistory } from 'react-router-dom';
@@ -34,7 +33,23 @@ const HorizontalNav = () => {
     "/allproperties",
   ];
 
-  const isSearchBarVisible = searchBarRoutes.includes(location.pathname);
+  const showSearchBar =
+    [
+      "/searchdashboard",
+      "/property",
+      "/advisordashboard",
+      "/featuredDashboard",
+      "/recommendedpropertiesDashboard",
+    ].includes(location.pathname) || location.pathname.startsWith("/citywiseproperties");
+
+  const hideTabLinks = showSearchBar;
+
+  useEffect(() => {
+    if (!showSearchBar) {
+      setSearchCity("");
+      setInputValue("");
+    }
+  }, [location.pathname]);
 
   const checkLoginStatus = () => {
     const userId = sessionStorage.getItem("accessToken");
@@ -61,7 +76,7 @@ const HorizontalNav = () => {
     if (isDropdownOpen) {
       const timer = setTimeout(() => {
         setIsDropdownOpen(false);
-      }, 3000); // 3000ms = 3 seconds
+      }, 3000);
 
       return () => clearTimeout(timer);
     }
@@ -120,6 +135,9 @@ const HorizontalNav = () => {
     };
   }, [isLoginModalOpen, isSignUpModalOpen]);
 
+
+
+
   return (
     <nav className="bg-white flex flex-wrap justify-between items-center rounded-lg text-sm font-light px-4 md:px-20 py-3">
       {/* Left side: Logo and Navigation Tabs */}
@@ -148,11 +166,9 @@ const HorizontalNav = () => {
           } md:flex md:items-center md:space-x-7 w-full md:w-auto mt-4 md:mt-0`}
       >
         {/* Show Search Bar on specific pages */}
-        {location.pathname === "/searchdashboard" ? (
+        {showSearchBar && (
           <div className="w-full md:w-auto flex flex-col md:flex-row items-center justify-between gap-4 mt-2 md:mt-0">
-            {/* Search Bar for /searchdashboard */}
             <div className="flex items-center flex-wrap gap-2 border-2 border-purple-600 rounded-md px-3 py-2 w-full md:w-[500px] bg-white min-h-12">
-              {/* Tags */}
               {searchCity && (
                 <span className="bg-gray-200 text-black px-3 py-1 rounded-full text-sm flex items-center">
                   {searchCity}
@@ -176,7 +192,7 @@ const HorizontalNav = () => {
                   </button>
                 </span>
               )}
-              {/* Input - always visible */}
+
               <input
                 type="text"
                 className="border-none outline-none bg-transparent"
@@ -192,90 +208,45 @@ const HorizontalNav = () => {
               />
             </div>
           </div>
-        ) : ["/property", "/advisordashboard", "/featuredDashboard", "/citywiseproperties/"].includes(location.pathname) && (
-          <div className="w-full md:w-auto flex flex-col md:flex-row items-center justify-between gap-4 mt-2 md:mt-0">
-            <div className="flex items-center h-12 border-2 border-purple-600 rounded-md px-3 w-full md:w-[500px] bg-white">
-              {searchCity && (
-                <span className="bg-gray-200 text-black px-3 py-1 rounded-full text-sm flex items-center mr-2">
-                  {searchCity}
-                  <button
-                    className="ml-2 text-black hover:text-gray-600 focus:outline-none"
-                    onClick={() => setSearchCity("")}
-                  >
-                    ✕
-                  </button>
-                </span>
-              )}
-
-              <input
-                type="text"
-                placeholder="Search Location..."
-                className="bg-transparent outline-none text-sm w-full h-full"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    const trimmedValue = inputValue.trim();
-                    if (trimmedValue !== "") {
-                      setSearchCity(trimmedValue);
-                      setInputValue("");
-                    }
-                  }
-                }}
-              />
-            </div>
-          </div>
         )}
 
-        {/* Show tab links only if NOT on dashboard/search pages */}
-        {
-          !["/searchdashboard", "/property", "/advisordashboard", "/featuredDashboard", "/citywiseproperties/"].includes(location.pathname) && (
-            <ul className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-10 w-full md:w-auto">
-              <li>
-                <Link
-                  to={{
-                    pathname: "/property",
-                    state: { propertyType: "Buy" },
-                  }}
-                  className="no-underline text-gray-600 hover:text-purple-600 transition font-medium hover:no-underline tracking-wider text-lg"
-                >
-                  BUY
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={{
-                    pathname: "/property",
-                    state: { propertyType: "Rent" },
-                  }}
-                  className="no-underline text-gray-600 hover:text-purple-600 transition font-medium hover:no-underline tracking-wider text-lg"
-                >
-                  RENT
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={{ pathname: "/property", state: { propertyType: "PG" } }}
-                  className="no-underline text-gray-600 hover:text-purple-600 transition font-medium hover:no-underline tracking-wider text-lg"
-                >
-                  PG
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={{
-                    pathname: "/property",
-                    state: { propertyType: "Commercial" },
-                  }}
-                  className="no-underline text-gray-600 hover:text-purple-600 transition font-medium hover:no-underline tracking-wider text-lg"
-                >
-                  COMMERCIAL
-                </Link>
-              </li>
-            </ul>
-          )
-        }
+        {!hideTabLinks && (
+          <ul className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-10 w-full md:w-auto">
+            <li>
+              <Link
+                to={{ pathname: "/property", state: { propertyType: "Buy" } }}
+                className="no-underline text-gray-600 hover:text-purple-600 transition font-medium hover:no-underline tracking-wider text-lg"
+              >
+                BUY
+              </Link>
+            </li>
+            <li>
+              <Link
+                to={{ pathname: "/property", state: { propertyType: "Rent" } }}
+                className="no-underline text-gray-600 hover:text-purple-600 transition font-medium hover:no-underline tracking-wider text-lg"
+              >
+                RENT
+              </Link>
+            </li>
+            <li>
+              <Link
+                to={{ pathname: "/property", state: { propertyType: "PG" } }}
+                className="no-underline text-gray-600 hover:text-purple-600 transition font-medium hover:no-underline tracking-wider text-lg"
+              >
+                PG
+              </Link>
+            </li>
+            <li>
+              <Link
+                to={{ pathname: "/property", state: { propertyType: "Commercial" } }}
+                className="no-underline text-gray-600 hover:text-purple-600 transition font-medium hover:no-underline tracking-wider text-lg"
+              >
+                COMMERCIAL
+              </Link>
+            </li>
+          </ul>
+        )}
+
       </div >
 
 

@@ -68,6 +68,7 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
     setIsSubmitting(true);
     try {
       /* ---------- 1 Verify OTP ---------- */
+      
       const enteredOtp = otp.join('').trim();
       if (!enteredOtp) {
         toast.error('Please enter the OTP.');
@@ -161,9 +162,12 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
       );
 
       /* ----------  Done ---------- */
-      onClose();
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+
       toast.success('Registration successful!');
-      history.push("/");
+
       // fetchHomeData();
     } catch (err) {
       console.error(err);

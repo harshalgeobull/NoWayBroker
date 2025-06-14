@@ -26,6 +26,8 @@ import { toast } from "react-toastify";
 import ShareModal from "../containers/ShareModal";
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
+import { useCity } from "./SearchContext";
+
 
 const FeaturedDashboard = () => {
   const [hoveredPropertyId, setHoveredPropertyId] = useState(null);
@@ -50,13 +52,17 @@ const FeaturedDashboard = () => {
   const [activeShareId, setActiveShareId] = useState(null);
   const [openShareModalAfterLogin, setOpenShareModalAfterLogin] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
-
+  const { searchCity } = useCity();
+  const accessToken = sessionStorage.getItem("accessToken")
   // Modal open states
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
-
   const [activePropertyId, setActivePropertyId] = useState(null);
-  // const handlePropertyHover = (propertyId) => setActivePropertyId(propertyId);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [propertyImages, setPropertyImages] = useState([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   const toggleSquareFtDropdown = () => {
     setSquareFtDropdownOpen((prev) => !prev);
@@ -66,28 +72,6 @@ const FeaturedDashboard = () => {
 
   const togglePriceDropdown = () => {
     setPriceDropdownOpen((prev) => !prev);
-  };
-
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [propertyImages, setPropertyImages] = useState([]);
-
-  const fetchPropertyImages = async (propertyId) => {
-    try {
-      const formData = new FormData();
-      formData.append("property_id", propertyId);
-
-      const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/get_property_images`,
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
-
-      if (response.data.status === 1) {
-        setPropertyImages(response.data.data);
-        setCurrentIndex(0);
-      } else {
-      }
-    } catch (error) { }
   };
 
   const handlePrev = () => {
@@ -104,7 +88,6 @@ const FeaturedDashboard = () => {
 
   useEffect(() => {
     setError(null);
-    setProperties([]);
     const style = document.createElement("style");
     style.innerHTML = `
       .leaflet-popup-content-wrapper {
@@ -236,14 +219,10 @@ const FeaturedDashboard = () => {
     document.head.appendChild(style);
 
     fetchProperties(propertytype);
-  }, [propertytype]);
+  }, [propertyType]);
 
-  const [totalPages, setTotalPages] = useState(1);
-  const itemsPerPage = 10;
-
-  const [currentPage, setCurrentPage] = useState(1);
   // Fetch properties from the backend
-  const fetchProperties = async (propertytype) => {
+  const fetchProperties = async () => {
     try {
       const payloadKey =
         propertytype === "Commercial" || propertytype === "Residential"
@@ -257,16 +236,21 @@ const FeaturedDashboard = () => {
           [payloadKey]: propertytype,
           page: currentPage,
           page_size: itemsPerPage,
+          city_name: searchCity
         }
       );
 
       if (response.status === 200 && response.data.status === 1) {
-        setProperties(response.data.data);
-        setTotalPages(Math.ceil(response.data.total_count / itemsPerPage));
+        setProperties(response.data.data)
+        setTotalPages(response.data.total_pages || 1);
       } else {
+        setProperties([]);
+        setTotalPages(0);
         setError("No properties available");
       }
     } catch (error) {
+      setProperties([]);
+      setTotalPages(0);
       setError("Failed to load properties.");
     } finally {
       setLoading(false);
@@ -275,8 +259,8 @@ const FeaturedDashboard = () => {
 
   // Fetch properties when component mounts or page changes
   useEffect(() => {
-    fetchProperties(propertyType);
-  }, [propertyType, currentPage]);
+    fetchProperties();
+  }, [searchCity, userId, currentPage]);
 
   // Handle page change
   const handlePageChange = (page) => {
@@ -284,7 +268,6 @@ const FeaturedDashboard = () => {
       setCurrentPage(page);
     }
   };
-
 
   // Pagination UI logic
   const getPaginationRange = () => {
@@ -384,9 +367,13 @@ const FeaturedDashboard = () => {
           setProperties(response.data.data);
         } else {
           setProperties([]);
+          setTotalPages(0);
+          setError("No properties available");
         }
       } catch (error) {
-        setError("Failed to apply filters.");
+        setProperties([]);
+        setTotalPages(0);
+        setError("Failed to load properties.");
       }
     }
 
@@ -512,15 +499,6 @@ const FeaturedDashboard = () => {
   }, [userId, currentPage]);
 
   const [activeIndexes, setActiveIndexes] = useState({});
-  const BASE_URL = "http://13.127.244.70:4444";
-  const imageSliderSettings = {
-    dots: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    arrows: true,
-  };
 
   const openShareModal = (url, propertyId) => {
     setCurrentShareUrl(url);
@@ -680,22 +658,6 @@ const FeaturedDashboard = () => {
               className="flex-1 p-4 z-10 border-white no-scrollbar"
               style={{ scrollbarWidth: "none" }}
             >
-              {/* --- Advertisement Banner --- */}
-              {/* <div className="w-full sm:w-100 mb-3">
-                <div className="relative w-full h-48 rounded-2xl overflow-hidden shadow-md">
-                  <img
-                    src="/image/r1.jpg" // Replace with your actual image
-                    alt="Advertisement"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg bg-opacity-30 flex items-center justify-center">
-                    <h2 className="text-white text-3xl font-bold">
-                      Advertisement
-                    </h2>
-                  </div>
-                </div>
-              </div> */}
-
               {/* Right: Properties */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
                 {properties.length > 0 ? (
@@ -939,7 +901,7 @@ const FeaturedDashboard = () => {
                     </div>
                   ))
                 ) : (
-                  <div className="text-center text-white">
+                  <div className="text-center text-black">
                     <p>No properties available at the moment.</p>
                   </div>
                 )}
@@ -994,8 +956,8 @@ const FeaturedDashboard = () => {
                 <MapContainer
                   center={
                     properties.length > 0
-                      ? [properties[0].latitude, properties[0].longitude] // Center the map on the first property
-                      : [18.5204, 73.8567] // Default map center (Pune)
+                      ? [properties[0].latitude, properties[0].longitude]
+                      : [18.5204, 73.8567]
                   }
                   zoom={12}
                   scrollWheelZoom={false}
@@ -1018,19 +980,19 @@ const FeaturedDashboard = () => {
                           <button
                             className="absolute top-2 right-2 z-10"
                             onClick={(e) => {
-                              if (!userId) {
-                                setIsLoginModalOpen(true);
-                                return;
+                              e.preventDefault(); // prevent Link click
+                              if (property.is_favorite) {
+                                removeFromFavorites(property.favorite_id);
+                              } else {
+                                addToFavorites(property._id);
                               }
-                              e.stopPropagation(); // Prevent popup from closing
-                              toggleFavorite(property._id); // Call the toggle function
                             }}
                           >
-                            {isFavorited ? (
-                              <FaHeart className="text-red-500" />
-                            ) : (
-                              <FaRegHeart />
-                            )}
+                            <Heart
+                              size={18}
+                              color={property.is_favorite ? "red" : "white"}
+                              fill={property.is_favorite ? "red" : "white"}
+                            />
                           </button>
 
                           {/* Slider Implementation */}
@@ -1043,6 +1005,7 @@ const FeaturedDashboard = () => {
                               }
                               alt={`Property Image ${currentIndex + 1}`}
                               className="w-full h-[200px] object-cover"
+
                             />
                             <button
                               onClick={(e) => {
@@ -1058,8 +1021,7 @@ const FeaturedDashboard = () => {
                                 e.stopPropagation();
                                 handleNext();
                               }}
-                              className="absolute top-1/2 right-1 transform -translate-y-1/2 bg-white p-1 ps-2 rounded"
-                            >
+                              className="absolute top-1/2 right-1 transform -translate-y-1/2 bg-white p-1 ps-2 rounded"                              >
                               <b>&#x232A;</b>
                             </button>
                           </div>
@@ -1077,16 +1039,13 @@ const FeaturedDashboard = () => {
                                 className="border-2 rounded-lg bg-white block no-underline hover:no-underline"
                               >
                                 <button className="flex items-center text-white rounded-full btn btn-secondary">
-                                  <b>
-                                    <AiOutlineInfo />
-                                  </b>
+                                  <b><AiOutlineInfo /></b>
                                 </button>
                               </Link>
                             </div>
                             <div className="text-gray-600 text-sm">
                               <p className="m-0">
-                                <strong>{property.bhk_type}</strong> |{" "}
-                                {property.city_name} | {property.area_sq} sq ft
+                                <strong>{property.bhk_type}</strong> | {property.city_name} | {property.area_sq} sq ft
                               </p>
                               <p className="m-0">{property.address}</p>
                             </div>
@@ -1098,6 +1057,7 @@ const FeaturedDashboard = () => {
                 </MapContainer>
               )}
             </div>
+
           </div>
           {isShareModalOpen && (
             <div className="absolute z-50 right-0">

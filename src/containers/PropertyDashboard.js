@@ -29,7 +29,6 @@ import { Heart } from "lucide-react";
 import { toast } from 'react-toastify';
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
-import { usePropertyCity } from "./SearchPropertyContext";
 import { useCity } from "./SearchContext";
 
 
@@ -43,7 +42,7 @@ const PropertyDashboard = () => {
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
   const [propertyType, setPropertyType] = useState("");
-   const { propertyCity } = useCity();
+  const { searchCity } = useCity();
   const [bhkType, setBhkType] = useState("");
   const [furnishedStatus, setFurnishedStatus] = useState("");
   const [minPrice, setMinPrice] = useState("");
@@ -179,6 +178,7 @@ const PropertyDashboard = () => {
       formData.append(payloadKey, propertytype);
       formData.append("page", currentPage);
       formData.append("page_size", itemsPerPage);
+      formData.append("city_name", searchCity);
 
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/search_location`,
@@ -193,9 +193,13 @@ const PropertyDashboard = () => {
         setTotalPages(response.data.total_pages || 1);
       } else {
         setError("No properties available");
+        setProperties([]);
+        setTotalPages(0);
       }
     } catch (error) {
       setError("Failed to load properties.");
+      setProperties([]);
+      setTotalPages(0);
     } finally {
       setLoading(false);
     }
@@ -347,7 +351,7 @@ const PropertyDashboard = () => {
     document.head.appendChild(style);
 
     fetchProperties(propertytype);
-  }, [propertytype, currentPage, accessToken, propertyCity]);
+  }, [propertytype, currentPage, accessToken, searchCity]);
 
   const createCustomIcon = (price, isActive = false) =>
     L.divIcon({
@@ -406,7 +410,7 @@ const PropertyDashboard = () => {
         });
 
         formData.append('user_id', accessToken);
-        formData.append('city_name', propertyCity);
+        formData.append('city_name', searchCity);
 
         const response = await axios.post(
           `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
@@ -417,15 +421,20 @@ const PropertyDashboard = () => {
         );
         if (response.status === 200 && response.data.status === 1) {
           setProperties(response.data.data);
+        } else {
+          setProperties([]);
+          setTotalPages(0);
+          setError("No properties available");
         }
       } catch (error) {
-        setError("Failed to apply filters.");
+        setProperties([]);
+        setTotalPages(0);
+        setError("Failed to load properties.");
       }
     }
 
     setFiltersApplied(!filtersApplied);
   };
-
 
   const [activeIndex, setActiveIndex] = useState(0);
   const images = [properties.cover_image, "image2_url", "image3_url"];
@@ -450,44 +459,44 @@ const PropertyDashboard = () => {
     setActiveShareId(null);
   };
 
- const handleSaveSearch = async () => {
-  const propertyIds = [];
-  const propertyNames = [];
-  const propertyCategories = [];
-  const buildingType = [];
+  const handleSaveSearch = async () => {
+    const propertyIds = [];
+    const propertyNames = [];
+    const propertyCategories = [];
+    const buildingType = [];
 
-  // Loop through properties to extract data
-  properties.forEach((prop) => {
-    propertyIds.push(prop._id);
-    propertyNames.push(prop.property_name);
-    propertyCategories.push(prop.property_category_type);
-    buildingType.push(prop.building_type);
-  });
-
-  const formData = new FormData();
-  formData.append('user_id', accessToken);
-  formData.append('property_id', propertyIds.join('|'));
-  formData.append('property_name', propertyNames.join('|'));
-  formData.append('property_category_type', propertyCategories.join('|'));
-  formData.append('building_type', buildingType.join('|'));
-
-  try {
-    const response = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_save_search_property`, {
-      method: 'POST',
-      body: formData,
+    // Loop through properties to extract data
+    properties.forEach((prop) => {
+      propertyIds.push(prop._id);
+      propertyNames.push(prop.property_name);
+      propertyCategories.push(prop.property_category_type);
+      buildingType.push(prop.building_type);
     });
 
-    const result = await response.json();
+    const formData = new FormData();
+    formData.append('user_id', accessToken);
+    formData.append('property_id', propertyIds.join('|'));
+    formData.append('property_name', propertyNames.join('|'));
+    formData.append('property_category_type', propertyCategories.join('|'));
+    formData.append('building_type', buildingType.join('|'));
 
-    if (response.ok) {
-      toast.success('Search saved successfully!');
-    } else {
-      toast.error('Failed to save search.');
+    try {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_save_search_property`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        toast.success('Search saved successfully!');
+      } else {
+        toast.error('Failed to save search.');
+      }
+    } catch (error) {
+      toast.error('Something went wrong.');
     }
-  } catch (error) {
-    toast.error('Something went wrong.');
-  }
-};
+  };
 
 
   useEffect(() => {
@@ -880,7 +889,7 @@ const PropertyDashboard = () => {
                     </div>
                   ))
                 ) : (
-                  <div className="text-center text-white">
+                  <div className="text-center text-black">
                     <p>No properties available at the moment.</p>
                   </div>
                 )}
@@ -931,8 +940,6 @@ const PropertyDashboard = () => {
             <div className="flex sticky top-0 w-full sm:w-3/4 md:w-1/2 lg:w-[560px]] h-screen overflow-hidden bg-white rounded-lg">
               {loading ? (
                 <p>Loading properties...</p>
-              ) : properties.length === 0 ? (
-                <div>No properties available.</div>
               ) : (
                 <MapContainer
                   center={

@@ -26,6 +26,8 @@ import { toast } from "react-toastify";
 import ShareModal from "../containers/ShareModal";
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
+import { useCity } from "./SearchContext";
+
 
 const FeaturedDashboard = () => {
   const [hoveredPropertyId, setHoveredPropertyId] = useState(null);
@@ -44,17 +46,22 @@ const FeaturedDashboard = () => {
   const [minSquareFt, setMinSquareFt] = useState("");
   const [maxSquareFt, setMaxSquareFt] = useState("");
   const [filtersApplied, setFiltersApplied] = useState(false);
-
   const [isFavorited, setIsFavorited] = useState(false);
   const userId = sessionStorage.getItem("accessToken");
   const [currentShareUrl, setCurrentShareUrl] = useState("");
   const [activeShareId, setActiveShareId] = useState(null);
   const [openShareModalAfterLogin, setOpenShareModalAfterLogin] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
-
   const [activePropertyId, setActivePropertyId] = useState(null);
-
+  const { searchCity } = useCity();
   const accessToken = sessionStorage.getItem("accessToken");
+  //pagination logic
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [propertyImages, setPropertyImages] = useState([]);
+  const [currentPropertyType, setCurrentPropertyType] = useState("Residential");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const [totalPages, setTotalPages] = useState(1);
   // Modal open states
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
@@ -68,14 +75,6 @@ const FeaturedDashboard = () => {
   const togglePriceDropdown = () => {
     setPriceDropdownOpen((prev) => !prev);
   };
-
-  //pagination logic
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [propertyImages, setPropertyImages] = useState([]);
-  const [currentPropertyType, setCurrentPropertyType] = useState("Residential");
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
-  const [totalPages, setTotalPages] = useState(1);
 
   // Pagination UI logic
   const getPaginationRange = () => {
@@ -95,25 +94,6 @@ const FeaturedDashboard = () => {
     }
 
     return range;
-  };
-
-  const fetchPropertyImages = async (propertyId) => {
-    try {
-      const formData = new FormData();
-      formData.append("property_id", propertyId);
-
-      const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/get_property_images`,
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
-
-      if (response.data.status === 1) {
-        setPropertyImages(response.data.data);
-        setCurrentIndex(0);
-      } else {
-      }
-    } catch (error) { }
   };
 
   const handlePrev = () => {
@@ -267,7 +247,7 @@ const FeaturedDashboard = () => {
     document.head.appendChild(style);
 
     fetchProperties(propertytype);
-  }, [propertytype]);
+  }, [propertyType]);
 
 
   const fetchProperties = async () => {
@@ -284,6 +264,7 @@ const FeaturedDashboard = () => {
           [payloadKey]: propertytype,
           page: currentPage,
           page_size: itemsPerPage,
+          city_name: searchCity,
         },
       );
 
@@ -292,9 +273,13 @@ const FeaturedDashboard = () => {
         setTotalPages(response.data.total_pages || 1);
       } else {
         setError("No properties available");
+        setProperties([]);
+        setTotalPages(0);
       }
     } catch (error) {
       setError("Failed to load properties.");
+      setProperties([]);
+      setTotalPages(0);
     } finally {
       setLoading(false);
     }
@@ -302,7 +287,7 @@ const FeaturedDashboard = () => {
 
   useEffect(() => {
     fetchProperties();
-  }, [userId, currentPage]);
+  }, [userId, searchCity, currentPage]);
 
 
   //  Add to favorites
@@ -429,9 +414,13 @@ const FeaturedDashboard = () => {
           setProperties(response.data.data);
         } else {
           setProperties([]);
+          setTotalPages(0);
+          setError("No properties available");
         }
       } catch (error) {
-        setError("Failed to apply filters.");
+        setProperties([]);
+        setTotalPages(0);
+        setError("Failed to load properties.");
       }
     }
 
@@ -705,22 +694,6 @@ const FeaturedDashboard = () => {
               className="flex-1 p-4 z-10 border-white no-scrollbar"
               style={{ scrollbarWidth: "none" }}
             >
-              {/* --- Advertisement Banner --- */}
-              {/* <div className="w-full sm:w-100 mb-3">
-                <div className="relative w-full h-48 rounded-2xl overflow-hidden shadow-md">
-                  <img
-                    src="/image/r1.jpg" // Replace with your actual image
-                    alt="Advertisement"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg bg-opacity-30 flex items-center justify-center">
-                    <h2 className="text-white text-3xl font-bold">
-                      Advertisement
-                    </h2>
-                  </div>
-                </div>
-              </div> */}
-
               {/* Right: Properties */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
                 {properties.length > 0 ? (
@@ -965,7 +938,7 @@ const FeaturedDashboard = () => {
                     </div>
                   ))
                 ) : (
-                  <div className="text-center text-white">
+                  <div className="text-center text-black">
                     <p>No properties available at the moment.</p>
                   </div>
                 )}
@@ -1020,8 +993,8 @@ const FeaturedDashboard = () => {
                 <MapContainer
                   center={
                     properties.length > 0
-                      ? [properties[0].latitude, properties[0].longitude] // Center the map on the first property
-                      : [18.5204, 73.8567] // Default map center (Pune)
+                      ? [properties[0].latitude, properties[0].longitude]
+                      : [18.5204, 73.8567]
                   }
                   zoom={12}
                   scrollWheelZoom={false}

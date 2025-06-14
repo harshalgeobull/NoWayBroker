@@ -13,7 +13,7 @@ const MyProperties = () => {
   const [properties, setProperties] = useState([]);
   const userId = sessionStorage.getItem('accessToken');
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [searchKeyword, setSearchKeyword] = useState("");
   const itemsPerPage = 10;
   const history = useHistory();
@@ -133,12 +133,14 @@ const MyProperties = () => {
         });
 
         setProperties(transformed);
-        setTotalCount(response.data.total_count);
-        const totalPages = Math.ceil(totalCount / itemsPerPage);
-        const currentItems = properties;
-
+        setTotalPages(response.data.total_pages);
+      } else {
+        setProperties([]);
+        setTotalPages(0)
       }
     } catch (err) {
+      setProperties([]);
+      setTotalPages(0)
       console.error("Failed to fetch property enquiries", err);
     }
   };
@@ -255,11 +257,14 @@ const MyProperties = () => {
         });
 
         setProperties(transformed);
-        setTotalCount(response.data.total_count);
-        const totalPages = Math.ceil(totalCount / itemsPerPage);
-        const currentItems = properties;
+        setTotalPages(response.data.total_pages);
+      } else {
+        setProperties([]);
+        setTotalPages(0)
       }
     } catch (error) {
+      setProperties([]);
+      setTotalPages(0)
       console.error("Error calling search API:", error);
     }
   };
@@ -348,12 +353,14 @@ const MyProperties = () => {
           });
 
           setProperties(transformed);
-          setTotalCount(response.data.total_count || 0);
-
+          setTotalPages(response.data.total_pages || 0);
         } else {
           setProperties([]);
+          setTotalPages(0)
         }
       } catch (error) {
+        setProperties([]);
+        setTotalPages(0)
         console.error("Error fetching filtered properties:", error);
       }
     };
@@ -364,11 +371,6 @@ const MyProperties = () => {
       fetchFilteredProperties();
     }
   }, [category, city, locality, propertyType, minPrice, maxPrice, userId]);
-
-
-  // Pagination - 
-  const totalPages = Math.ceil(totalCount / itemsPerPage);
-  const currentItems = properties;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -578,7 +580,7 @@ const MyProperties = () => {
 
         {/* Property Listings */}
         <div className="mt-6 space-y-4">
-          {currentItems.map((property) => (
+          {properties.map((property) => (
             <div
               key={property.id}
               className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative
@@ -761,7 +763,7 @@ const MyProperties = () => {
             </button>
           </div>
         )}
-        
+
       </div>
 
       {/* MODAL */}

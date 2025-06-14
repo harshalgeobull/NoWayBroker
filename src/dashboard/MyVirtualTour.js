@@ -25,7 +25,6 @@ const MyVirtualTour = () => {
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [showPhone, setShowPhone] = useState(false);
 
-
   const fetchAppointments = async () => {
     const formData = new FormData();
 
@@ -44,83 +43,84 @@ const MyVirtualTour = () => {
         `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
         formData
       );
-      const mappedAppointments = response.data.data.map((item) => {
-        // Use the correct user info depending on the tab
-        const userInfo =
-          activeTab === "sent" ? item.property_owner_details : item.user_details;
+      if (response.data.status === 1) {
+        const mappedAppointments = response.data.data.map((item) => {
+          // Use the correct user info depending on the tab
+          const userInfo =
+            activeTab === "sent" ? item.property_owner_details : item.user_details;
 
-        let status = item.status || "Pending";
-        let borderColor = {
-          Booked: "border-yellow-400",
-          Accepted: "border-green-400",
-          Rejected: "border-red-400",
-        }[status] || "border-yellow-400";
+          let status = item.status || "Pending";
+          let borderColor = {
+            Booked: "border-yellow-400",
+            Accepted: "border-green-400",
+            Rejected: "border-red-400",
+          }[status] || "border-yellow-400";
 
-        // Common keys to be used in UI
-        let appointmentData = {
-          id: item._id,
-          user_id: item.user_id,
-          property_id: item.property_id,
-          tour_type: item.tour_type,
-          property_owner_id: item.property_owner_id,
-          name: userInfo?.full_name || "N/A",
-          role: userInfo?.user_type || "N/A",
-          phone: userInfo?.mobile_number || "N/A",
-          email: userInfo?.email || "N/A",
-          status: item.status,
-          date: new Date(item.schedule_date).toLocaleDateString("en-IN", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-          }),
-          time: item.timeslot,
-          time_unit: item.time_unit,
-          borderColor
-
-        };
-
-        // If the tour type is Property, set the property details
-        if (item.tour_type === "Property") {
-          appointmentData = {
-            ...appointmentData,
-            property_name: item.property_details.property_name,
-            price: `₹${item.property_details.property_price}`,
-            location: item.property_details.address,
-            type: item.property_details.property_category_type,
-            image: item.property_details.cover_image,
-            rent: item.property_details.rent,
-            rent_duration: item.property_details.rent_duration
-          };
-        }
-        // If the tour type is Project, set the project details
-        else if (item.tour_type === "Project") {
-          appointmentData = {
-            ...appointmentData,
-            property_name: item.project_details.project_name,
-            price: `₹${item.project_details.average_project_price}`,
-            location: item.project_details.address,
-            image: item.project_details.cover_image
+          // Common keys to be used in UI
+          let appointmentData = {
+            id: item._id,
+            user_id: item.user_id,
+            property_id: item.property_id,
+            tour_type: item.tour_type,
+            property_owner_id: item.property_owner_id,
+            name: userInfo?.full_name || "N/A",
+            role: userInfo?.user_type || "N/A",
+            phone: userInfo?.mobile_number || "N/A",
+            email: userInfo?.email || "N/A",
+            status: item.status,
+            date: new Date(item.schedule_date).toLocaleDateString("en-IN", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            }),
+            time: item.timeslot,
+            time_unit: item.time_unit,
+            borderColor
 
           };
-        }
 
-        return appointmentData;
-      });
+          // If the tour type is Property, set the property details
+          if (item.tour_type === "Property") {
+            appointmentData = {
+              ...appointmentData,
+              property_name: item.property_details.property_name,
+              price: `₹${item.property_details.property_price}`,
+              location: item.property_details.address,
+              type: item.property_details.property_category_type,
+              image: item.property_details.cover_image,
+              rent: item.property_details.rent,
+              rent_duration: item.property_details.rent_duration
+            };
+          }
+          // If the tour type is Project, set the project details
+          else if (item.tour_type === "Project") {
+            appointmentData = {
+              ...appointmentData,
+              property_name: item.project_details.project_name,
+              price: `₹${item.project_details.average_project_price}`,
+              location: item.project_details.address,
+              image: item.project_details.cover_image
 
-
-      setAppointments(mappedAppointments);
-      setTotalPages(response.data.total_pages || 1);
-
+            };
+          }
+          return appointmentData;
+        });
+        setAppointments(mappedAppointments);
+        setTotalPages(response.data.total_pages || 1);
+      } else {
+        setAppointments([]);
+        setTotalPages(0);
+      }
     } catch (error) {
-      console.error("Error fetching appointments:", error);
+      setAppointments([]);
+      setTotalPages(0)
+      console.error("Error fetching filtered properties:", error);
     }
   };
 
   useEffect(() => {
     fetchAppointments();
   }, [currentPage, user_id, activeFilter]);
-
-
 
   // // Sent Invitation API
   const handleCount = async () => {
@@ -193,7 +193,6 @@ const MyVirtualTour = () => {
     setSelectedAppointment(appointment);
     setShowModal(true);
   };
-
 
   const filteredSentAppointments = appointments.filter((appointment) =>
     activeFilter === "all"

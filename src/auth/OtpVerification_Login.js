@@ -4,7 +4,6 @@ import axios from "axios";
 import { useHistory } from "react-router-dom";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { HistoryOutlined } from "@material-ui/icons";
 import Login1 from "./Login1";
 
 const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToLogIn }) => {
@@ -14,8 +13,8 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
   const inputRefs = useRef([]);
   const history = useHistory();
   const [showLoginModal, setShowLoginModal] = useState(false);
-  // Inside your component
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showOverlay, setShowOverlay] = useState(false);
 
   useEffect(() => {
     if (timer > 0) {
@@ -60,11 +59,10 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
       }
     } catch (err) {
       toast.error("Something went wrong while resending OTP.");
-    } 
+    }
   };
 
   const handleVerify = async () => {
-
     setIsSubmitting(true);
     try {
       const enteredOtp = otp.join("");
@@ -76,48 +74,23 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
       });
 
       if (loginResponse.status === 200 && loginResponse.data.status === 1) {
-        const userData = loginResponse.data;
-        const user = userData.user;
-        const userId = user?._id;
+        const user = loginResponse.data.user;
 
-        // Store user session info
-        sessionStorage.setItem("accessToken", userId || "N/A");
+        sessionStorage.setItem("accessToken", user?._id || "N/A");
         sessionStorage.setItem("Country_code", user.country_code || "N/A");
         sessionStorage.setItem("Mobile_Number", user.mobile_number || "N/A");
         sessionStorage.setItem("user_type", user.user_type || "N/A");
         sessionStorage.setItem("user_name", user.full_name || "N/A");
         sessionStorage.setItem("user_email", user.email || "N/A");
 
-        /* ---------- 1 Fetch Global Settings ---------- */
-        let freeViewCount = '0';
-        let freePostCount = '0';
-
-        try {
-          const { data: settingsData } = await axios.get(
-            `${process.env.REACT_APP_API_URL}/cust_api/get_setting`
-          );
-
-          if (
-            settingsData?.status === 1 &&
-            Array.isArray(settingsData.data) &&
-            settingsData.data.length
-          ) {
-            const setting = settingsData.data[0];
-            freeViewCount = setting?.free_view_count ?? '0';
-            freePostCount = setting?.free_post_count ?? '0';
-          } else {
-            toast.warning('Invalid settings received.');
-          }
-        } catch (settingsErr) {
-          console.error('Failed to fetch settings:', settingsErr);
-          toast.warning('Could not fetch free-view / free-post limits.');
-        }
-
-        /* ----------  Done ---------- */
         onClose();
-        history.push("");
+        setShowOverlay(true); 
+
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+
         toast.success("Login successful!");
-        // fetchHomeData();
       }
 
     } catch (error) {
@@ -135,32 +108,27 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
     }
   };
 
-  // Prevent background scrolling when modal is open
   useEffect(() => {
-    if (showLoginModal || onSwitchToLogIn) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
-    // Cleanup when component unmounts
-    return () => {
-      document.body.style.overflow = "auto";
-    };
+    document.body.style.overflow = (showLoginModal || onSwitchToLogIn) ? "hidden" : "auto";
+    return () => { document.body.style.overflow = "auto"; };
   }, [showLoginModal, onSwitchToLogIn]);
 
   return (
     <>
-      {showLoginModal &&
-        <Login1
-          isOpen={showLoginModal}
-          onClose={() => setShowLoginModal(false)}
-        />
-      }
+      {showOverlay && (
+        <div className="fixed inset-0 bg-white/60 backdrop-blur-sm z-[9999] flex items-center justify-center">
+          <div className="w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+        </div>
+      )}
+
+      {showLoginModal && (
+        <Login1 isOpen={showLoginModal} onClose={() => setShowLoginModal(false)} />
+      )}
+
       <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 px-4 z-50">
         <div className="bg-white rounded-2xl shadow-lg p-4 md:p-8 w-full max-w-md">
           <div className="flex justify-end">
-            <button
-              onClick={onClose} className="text-black hover:text-black">
+            <button onClick={onClose} className="text-black hover:text-black">
               <IoCloseCircleOutline size={20} />
             </button>
           </div>
@@ -203,8 +171,7 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
           <div className="flex justify-between text-sm text-gray-600 mb-4">
             <button
               onClick={handleResendOtp}
-              className={`${timer > 0 ? "text-gray-400 cursor-not-allowed" : "text-purple-600 hover:underline"
-                }`}
+              className={`${timer > 0 ? "text-gray-400 cursor-not-allowed" : "text-purple-600 hover:underline"}`}
               disabled={timer > 0}
             >
               Resend OTP

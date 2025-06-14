@@ -4140,6 +4140,7 @@ const EditProperty = () => {
                               },
                             })
                           }
+                          components={{ MultiValue: CustomMultiValue }}
                           placeholder="Select Room Types"
                           classNamePrefix="react-select"
                           styles={{
@@ -4297,6 +4298,7 @@ const EditProperty = () => {
                               },
                             })
                           }
+                          components={{ MultiValue: CustomMultiValue }}
                           placeholder="Select food available"
                           classNamePrefix="react-select"
                           styles={{
@@ -4870,6 +4872,7 @@ const EditProperty = () => {
                               },
                             })
                           }
+                          components={{ MultiValue: CustomMultiValue }}
                           placeholder="Select PG Rules"
                           classNamePrefix="react-select"
                           styles={{
