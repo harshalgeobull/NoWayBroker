@@ -111,7 +111,7 @@ const MyProjects = () => {
             soldOut: false,
             image: item.cover_image || "https://via.placeholder.com/150",
             admin_approval: item.admin_approval,
-            bhk_type: item.congfigurations ? `${item.congfigurations} BHK` : "BHK Not Mentioned",
+            bhk_type: item.congfigurations ? `${item.congfigurations}` : "BHK Not Mentioned",
           }));
 
           // Log transformed data
@@ -162,7 +162,7 @@ const MyProjects = () => {
             ? `${process.env.REACT_APP_API_URL}/${item.cover_image}`
             : "https://via.placeholder.com/150",
           admin_approval: item.admin_approval,
-          bhk_type: item.congfigurations ? `${item.congfigurations} BHK` : "BHK Not Mentioned",
+          bhk_type: item.congfigurations ? `${item.congfigurations}` : "BHK Not Mentioned",
         }));
 
         setProjects(transformed);
@@ -216,7 +216,7 @@ const MyProjects = () => {
             image: item.cover_image
               || `${process.env.REACT_APP_API_URL}/${item.cover_image}`,
             admin_approval: item.admin_approval,
-            bhk_type: item.congfigurations ? `${item.congfigurations} BHK` : "BHK Not Mentioned",
+            bhk_type: item.congfigurations ? `${item.congfigurations}` : "BHK Not Mentioned",
           }));
 
           setProjects(transformed);

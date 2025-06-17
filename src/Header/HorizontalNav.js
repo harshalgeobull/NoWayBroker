@@ -69,6 +69,9 @@ const HorizontalNav = () => {
     setIsLoggedIn(false);
     history.push('/');
     toast.success("Logout Successfully");
+    setTimeout(() => {
+      window.location.reload();
+    } );
 
   };
 

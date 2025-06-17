@@ -68,40 +68,27 @@ const City_Wise = () => {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [activeShareId, setActiveShareId] = useState(null);
   const propertyRefs = useRef({});
+  const [priceDropdownOpen, setPriceDropdownOpen] = useState(false);
   const accessToken = sessionStorage.getItem("accessToken");
   const { searchCity } = useCity();
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState();
   const itemsPerPage = 10;
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [propertyImages, setPropertyImages] = useState([]);
 
   // Modal open states
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
-
   const [activeIndexes, setActiveIndexes] = useState({});
-  const BASE_URL = REACT_APP_API_URL;
-  const imageSliderSettings = {
-    dots: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    arrows: true,
-  };
-
 
   const toggleSquareFtDropdown = () => {
     setSquareFtDropdownOpen((prev) => !prev);
   };
 
-  const [priceDropdownOpen, setPriceDropdownOpen] = useState(false);
-
   const togglePriceDropdown = () => {
     setPriceDropdownOpen((prev) => !prev);
   };
-
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [propertyImages, setPropertyImages] = useState([]);
 
   const handlePrev = () => {
     setCurrentIndex((prev) =>
@@ -116,7 +103,9 @@ const City_Wise = () => {
   };
 
   useEffect(() => {
+
     setError(null);
+    setProperties([]);
     const style = document.createElement("style");
     style.innerHTML = `
       .leaflet-popup-content-wrapper {
@@ -286,8 +275,9 @@ const City_Wise = () => {
   };
 
   useEffect(() => {
-    if (searchCity.trim() !== "") {
-      fetchProperties(searchCity.trim());
+    const cityToFetch = searchCity.trim() !== "" ? searchCity.trim() : city_name;
+    if (cityToFetch) {
+      fetchProperties(cityToFetch);
     }
   }, [searchCity, currentPage]);
 
@@ -326,10 +316,10 @@ const City_Wise = () => {
     });
 
   // Handle button click
-
   const handleButtonClick = async () => {
 
     setError(null);
+    setProperties([]);
     if (filtersApplied) {
       setSearch("");
       setPropertyType("");

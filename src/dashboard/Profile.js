@@ -14,35 +14,35 @@ const Profile = () => {
     const [leadsCount, setLeadsCount] = useState(0);
     const [appointmentsCount, setAppointmentsCount] = useState(0);
 
-    const accessToken=sessionStorage.getItem('accessToken');
+    const accessToken = sessionStorage.getItem('accessToken');
 
     const fetchProfile = async () => {
         try {
-          const response = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/get_profile`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ user_id: accessToken }),
-          });
-    
-          const data = await response.json();
-          if (data.status === 1 && data.data) {
-            setProfileData(data.data);
-            setUpdatedData(data.data);
-            if (data.data.profile_image) {
-              setProfileImage(data.data.profile_image);
+            const response = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/get_profile`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ user_id: accessToken }),
+            });
+
+            const data = await response.json();
+            if (data.status === 1 && data.data) {
+                setProfileData(data.data);
+                setUpdatedData(data.data);
+                if (data.data.profile_image) {
+                    setProfileImage(data.data.profile_image);
+                }
             }
-          }
         } catch (error) {
-          console.error("API Error:", error);
+            console.error("API Error:", error);
         }
-      };
-    
-      useEffect(() => {
+    };
+
+    useEffect(() => {
         if (accessToken) {
-          fetchProfile();
-          fetchCounts();  
+            fetchProfile();
+            fetchCounts();
         }
-      }, [accessToken, profileImage]);
+    }, [accessToken, profileImage]);
 
     const displayValue = (value) => (value !== null && value !== "" ? value : "N/A");
 
@@ -76,15 +76,15 @@ const Profile = () => {
             console.error("API Update Error:", error);
         }
     };
-    
+
     const handleImageChange = async (e) => {
-        await fetchProfile(); 
+        await fetchProfile();
         const file = e.target.files[0];
         if (!file) return;
-    
+
         const previewURL = URL.createObjectURL(file);
         setProfileImage(previewURL);
-    
+
         const formData = new FormData();
         formData.append("user_id", accessToken);
         formData.append("profile_image", file);
@@ -97,7 +97,7 @@ const Profile = () => {
         formData.append("mobile_number", profileData.mobile_number);
         formData.append("experience", profileData.experience || "");
         formData.append("proprietorship", profileData.proprietorship || "");
-    
+
         try {
             const res = await axios.post(
                 `${process.env.REACT_APP_API_URL}/cust_api/edit_profile`,
@@ -108,14 +108,14 @@ const Profile = () => {
                     },
                 }
             );
-    
+
             console.log("Upload success:", res.data);
-    
+
             // If backend returns image URL, use it
             if (res.data.status === 1 && res.data.data?.profile_image) {
                 setProfileImage(res.data.data.profile_image);
             }
-    
+
         } catch (err) {
             console.error("Upload failed:", err);
         }
@@ -123,51 +123,51 @@ const Profile = () => {
 
     const fetchCounts = async () => {
         try {
-          const formData = new FormData();
-          formData.append('user_id', accessToken);
-      
-          const config = { headers: { 'Content-Type': 'multipart/form-data' } };
-      
-          // Fetch listings count
-          const listingsRes = await axios.post(
-            `${process.env.REACT_APP_API_URL}/cust_api/get-listing-properties`,
-            formData,
-            config
-          );
-          if (listingsRes.data.status === 1) {
-            setListingCount(listingsRes.data.total_count);
-            console.log("Listings Response:", listingsRes.data);
-          }
-      
-          // Fetch leads/enquiries count
-          const leadsRes = await axios.post(
-            `${process.env.REACT_APP_API_URL}/cust_api/get_property_enquiry`,
-            formData,
-            config
-          );
-          if (leadsRes.data.status === 1) {
-            setLeadsCount(leadsRes.data.total_count);
-            console.log("Lead Response:", leadsRes.data);
-          }
-      
-          // Fetch appointments count
-          const appointmentsRes = await axios.post(
-            `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
-            formData,
-            config
-          );
-          if (appointmentsRes.data.status === 1) {
-            setAppointmentsCount(appointmentsRes.data.total_count);
-            console.log("Appointments Response:", appointmentsRes.data);
-          }
-      
+            const formData = new FormData();
+            formData.append('user_id', accessToken);
+
+            const config = { headers: { 'Content-Type': 'multipart/form-data' } };
+
+            // Fetch listings count
+            const listingsRes = await axios.post(
+                `${process.env.REACT_APP_API_URL}/cust_api/get-listing-properties`,
+                formData,
+                config
+            );
+            if (listingsRes.data.status === 1) {
+                setListingCount(listingsRes.data.total_count);
+                console.log("Listings Response:", listingsRes.data);
+            }
+
+            // Fetch leads/enquiries count
+            const leadsRes = await axios.post(
+                `${process.env.REACT_APP_API_URL}/cust_api/get_property_enquiry`,
+                formData,
+                config
+            );
+            if (leadsRes.data.status === 1) {
+                setLeadsCount(leadsRes.data.total_count);
+                console.log("Lead Response:", leadsRes.data);
+            }
+
+            // Fetch appointments count
+            const appointmentsRes = await axios.post(
+                `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
+                formData,
+                config
+            );
+            if (appointmentsRes.data.status === 1) {
+                setAppointmentsCount(appointmentsRes.data.total_count);
+                console.log("Appointments Response:", appointmentsRes.data);
+            }
+
         } catch (error) {
-          console.error('Error fetching counts:', error);
+            console.error('Error fetching counts:', error);
         }
-      };
-      
-      
-    
+    };
+
+
+
     return (
         <>
             <h2 className="text-xl font-semibold mb-4 pt-3">
@@ -272,15 +272,53 @@ const Profile = () => {
                         <div className="space-y-3">
                             <label className="block">
                                 <span className="text-gray-600">Name</span>
-                                <input type="text" name="full_name" className="w-full border rounded-md p-2" value={updatedData.full_name} onChange={handleInputChange} />
+                                <input
+                                    type="text"
+                                    name="full_name"
+                                    className="w-full border rounded-md p-2"
+                                    value={updatedData.full_name}
+                                    onChange={handleInputChange}
+                                    onKeyDown={(e) => {
+                                        const key = e.key;
+                                        const isLetter = /^[a-zA-Z\s]$/.test(key);
+                                        const isControl = ["Backspace", "Tab", "ArrowLeft", "ArrowRight", "Delete"].includes(key);
+
+                                        if (!isLetter && !isControl) {
+                                            e.preventDefault();
+                                        }
+                                    }}
+                                />
                             </label>
                             <label className="block">
                                 <span className="text-gray-600">Email</span>
-                                <input type="email" name="email" className="w-full border rounded-md p-2" value={updatedData.email} onChange={handleInputChange} />
+                                <input
+                                    type="email"
+                                    name="email"
+                                    className="w-full border rounded-md p-2"
+                                    value={updatedData.email}
+                                    onChange={handleInputChange}
+                                    pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                                    title="Please enter a valid email address"
+                                />
                             </label>
                             <label className="block">
                                 <span className="text-gray-600">Experience</span>
-                                <input type="text" name="experience" className="w-full border rounded-md p-2" value={updatedData.experience} onChange={handleInputChange} />
+                                <input
+                                    type="text"
+                                    name="experience"
+                                    className="w-full border rounded-md p-2"
+                                    value={updatedData.experience}
+                                    onChange={handleInputChange}
+                                    onKeyDown={(e) => {
+                                        const key = e.key;
+                                        const isNumber = /^[0-9]$/.test(key);
+                                        const isControlKey = ["Backspace", "Tab", "ArrowLeft", "ArrowRight", "Delete"].includes(key);
+
+                                        if (!isNumber && !isControlKey) {
+                                            e.preventDefault(); 
+                                        }
+                                    }}
+                                />
                             </label>
                             <label className="block">
                                 <span className="text-gray-600">Proprietorship</span>

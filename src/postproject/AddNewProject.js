@@ -1070,21 +1070,16 @@ const AddNewProject = () => {
                           updatedProjects[index].bhk = e.target.value;
                           setProjects(updatedProjects);
                         }}
-                        className="border p-2 mt-1 rounded-md w-full text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none">
+                        className="border p-2 mt-1 rounded-md w-full text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                      >
                         <option value="">Select BHK Type</option>
-                        {[1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6].map((num) => (
-                          <option
-                            key={num}
-                            value={num}
-                            selected={num === Number(project.bhk)}
-                          >
-                            {num}
+                        {['Studio', '1 BHK', '1.5 BHK', '2 BHK', '2.5 BHK', '3 BHK', '3.5 BHK', '4 BHK', '5 BHK', '6 BHK', '6+ BHK'].map((bhk) => (
+                          <option key={bhk} value={bhk}>
+                            {bhk}
                           </option>
                         ))}
-                        <option value="6+" selected={project.bhk === "6+"}>
-                          6+
-                        </option>
                       </select>
+
                       {errors.projects?.[index]?.bhk && (
                         <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
                           <MdErrorOutline className="text-lg" />
@@ -2135,7 +2130,7 @@ const AddNewProject = () => {
                       onChange={(e) => setVirtualTourLink(e.target.value)}
                       className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg"
                     >
-                      <option value="">Select</option>
+                      <option value="">Select Virtual Tour Available?</option>
                       <option value="Yes">Yes</option>
                       <option value="No">No</option>
                     </select>

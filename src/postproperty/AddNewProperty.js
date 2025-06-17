@@ -18,9 +18,13 @@ import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
 import { MdErrorOutline } from "react-icons/md";
 import Select, { components } from "react-select";
+import { Country, State } from "country-state-city";
+
 
 const AddNewProperty = () => {
   const [mapCenter, setMapCenter] = useState({ lat: 18.5204, lng: 73.8567 });
+  const [allCountries, setAllCountries] = useState([]);
+  const [allStates, setAllStates] = useState([]);
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
@@ -117,6 +121,20 @@ const AddNewProperty = () => {
   const [formErrors, setFormErrors] = useState({});
   const [isStepValid, setIsStepValid] = useState(true);
   const [completedSteps, setCompletedSteps] = useState([]);
+
+  useEffect(() => {
+    const countries = Country.getAllCountries();
+    setAllCountries(countries);
+  }, []);
+
+  useEffect(() => {
+    if (country) {
+      const states = State.getStatesOfCountry(country);
+      setAllStates(states);
+    } else {
+      setAllStates([]);
+    }
+  }, [country]);
 
   const CustomMultiValue = (props) => {
     return (
@@ -307,8 +325,6 @@ const AddNewProperty = () => {
     }
   }, [propertyCategory, buildingType]);
 
-
-
   // Toggle logic for multiple selection
   const toggleAmenity = (amenity) => {
     console.log("Clicked Amenity:", amenity);
@@ -360,7 +376,6 @@ const AddNewProperty = () => {
   const handelCoverImageDelete = () => {
     setCoverImage(null);
   };
-
 
   // Properties Images - 
   const fileInputRef2 = useRef();
@@ -452,7 +467,6 @@ const AddNewProperty = () => {
     setVideoFile(file);
   };
 
-
   const handleVideoDelete = () => {
     setVideo(null);
     setVideoFile(null);
@@ -460,7 +474,6 @@ const AddNewProperty = () => {
       videoInputRef.current.value = "";
     }
   };
-
 
   const handlePlaceChanged = () => {
     const place = autoCompleteRef.current.getPlace();
@@ -483,7 +496,6 @@ const AddNewProperty = () => {
       if (types.includes("postal_code")) setZipCode(comp.long_name);
     }
   };
-
 
   const [formData, setFormData] = useState({
     user_id: userId,
@@ -1556,64 +1568,40 @@ const AddNewProperty = () => {
                       </LoadScript>
                     </div>
 
+                    {/* Country Dropdown */}
                     <div>
-                      <label className="text-gray-700 font-medium">
-                        Country
-                      </label>
+                      <label className="text-gray-700 font-medium">Country</label>
                       <select
                         value={country}
-                        onChange={(e) => setCountry(e.target.value)}
-                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
+                        onChange={(e) => {
+                          setCountry(e.target.value);
+                          setState(""); // Reset state when country changes
+                        }}
+                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                      >
                         <option value="">Select Country</option>
-                        <option value="India">India</option>
-                        <option value="Nepal">Nepal</option>
-                        <option value="Bhutan">Bhutan</option>
-                        <option value="China">China</option>
-                        <option value="Myanmar">Myanmar</option>
-                        <option value="Sri Lanka">Sri Lanka</option>
-                        <option value="Afghanistan">Afghanistan</option>
+                        {allCountries.map((c) => (
+                          <option key={c.isoCode} value={c.isoCode}>
+                            {c.name}
+                          </option>
+                        ))}
                       </select>
                     </div>
 
+                    {/* State Dropdown */}
                     <div>
                       <label className="text-gray-700 font-medium">State</label>
                       <select
-                        name="state"
                         value={state}
                         onChange={(e) => setState(e.target.value)}
-                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
+                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                      >
                         <option value="">Select State</option>
-                        <option value="Andhra Pradesh">Andhra Pradesh</option>
-                        <option value="Arunachal Pradesh">Arunachal Pradesh</option>
-                        <option value="Assam">Assam</option>
-                        <option value="Bihar">Bihar</option>
-                        <option value="Chhattisgarh">Chhattisgarh</option>
-                        <option value="Goa">Goa</option>
-                        <option value="Gujarat">Gujarat</option>
-                        <option value="Haryana">Haryana</option>
-                        <option value="Himachal Pradesh">Himachal Pradesh</option>
-                        <option value="Jharkhand">Jharkhand</option>
-                        <option value="Karnataka">Karnataka</option>
-                        <option value="Kerala">Kerala</option>
-                        <option value="Madhya Pradesh">Madhya Pradesh</option>
-                        <option value="Maharashtra">Maharashtra</option>
-                        <option value="Manipur">Manipur</option>
-                        <option value="Meghalaya">Meghalaya</option>
-                        <option value="Mizoram">Mizoram</option>
-                        <option value="NagaLand">NagaLand</option>
-                        <option value="Odisha">Odisha</option>
-                        <option value="Punjab">Punjab</option>
-                        <option value="Rajasthan">Rajasthan</option>
-                        <option value="Sikkim">Sikkim</option>
-                        <option value="Tamil Nadu">Tamil Nadu</option>
-                        <option value="Telangana">Telangana</option>
-                        <option value="Tripura">Tripura</option>
-                        <option value="Uttar Pradesh">Uttar Pradesh</option>
-                        <option value="Uttarakhand">Uttarakhand</option>
-                        <option value="West Bengal">West Bengal</option>
-                        <option value="Delhi">Delhi</option>
-                        <option value="Jammu and Kashmir">Jammu and Kashmir</option>
-                        <option value="Ladakh">Ladakh</option>
+                        {allStates.map((s) => (
+                          <option key={s.isoCode} value={s.name}>
+                            {s.name}
+                          </option>
+                        ))}
                       </select>
                     </div>
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { IoCloseCircleOutline } from "react-icons/io5";
+import { IoCloseCircleOutline, IoArrowBackCircleOutline } from "react-icons/io5";
 import OtpVerification from "./OtpVerification";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -81,6 +81,11 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
     onClose();
   };
 
+  const goToTermsAndConditions = () => {
+    history.push("/terms-conditions");
+    onClose();
+  };
+
 
   return (
     <>
@@ -102,7 +107,13 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
       ) : (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 px-4 z-50">
           <div className="bg-white rounded-2xl shadow-lg p-4 md:p-8 w-full max-w-sm">
-            <div className="flex justify-end">
+            <div className="flex justify-between items-center">
+              {/* Back Arrow */}
+              <button onClick={() => setShowLoginModal(true)} className="text-black hover:text-black">
+                <IoArrowBackCircleOutline size={20} />
+              </button>
+
+              {/* Close Icon */}
               <button onClick={onClose} className="text-black hover:text-black">
                 <IoCloseCircleOutline size={20} />
               </button>
@@ -136,7 +147,11 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
               type="text"
               placeholder="Name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                const input = e.target.value;
+                const alphabetOnly = input.replace(/[^a-zA-Z\s]/g, '');
+                setName(alphabetOnly);
+              }}
               className="w-full p-3 mb-4 border border-gray-300 rounded-lg text-gray-700 bg-white focus:outline-none"
             />
 
@@ -182,12 +197,18 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
               />
               <span>
                 <span className="text-red-500 text-xl font-bold mr-1">*</span>
-                I agree to{" "}
+                I agree to  Houzza {" "}
+                <span
+                  onClick={goToTermsAndConditions}
+                  className="text-purple-600 font-medium cursor-pointer hover:underline mr-2"
+                >
+                  T&C
+                </span>
                 <span
                   onClick={goToPrivacyPolicy}
                   className="text-purple-600 font-medium cursor-pointer hover:underline"
                 >
-                  Houzza T&C Privacy Policy
+                  Privacy Policy
                 </span>
               </span>
             </label>

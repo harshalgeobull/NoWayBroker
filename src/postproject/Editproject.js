@@ -1071,7 +1071,7 @@ const Editproject = () => {
                           className="border p-2 mt-1 rounded-md w-full text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                         >
                           <option value="">Select BHK Type</option>
-                          {[1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6].map((num) => (
+                          {['Studio', '1 BHK', '1.5 BHK', '2 BHK', '2.5 BHK', '3 BHK', '3.5 BHK', '4 BHK', '5 BHK', '6 BHK', '6+ BHK'].map((num) => (
                             <option
                               key={num}
                               value={num}
@@ -2187,7 +2187,6 @@ const Editproject = () => {
                         onChange={handleInputChange}
                         className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                       >
-                        <option value="">Select Virtual Tour Available?</option>
                         <option value="Yes">Yes</option>
                         <option value="No">No</option>
                       </select>

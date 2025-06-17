@@ -185,15 +185,6 @@ const AgentDetail = () => {
   }, [currentPage]);
 
   const [activeIndexes, setActiveIndexes] = useState({});
-  const BASE_URL = "http://13.127.244.70:4444";
-  const imageSliderSettings = {
-    dots: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    arrows: true,
-  };
 
   const openShareModal1 = (url, propertyId) => {
     setCurrentShareUrl(url);
@@ -319,76 +310,85 @@ const AgentDetail = () => {
                     {/* Property Slider */}
                     <div className="relative">
                       <Link to={`/propertydetails/${property._id}`} className="block">
-                        <Slider
-                          dots
-                          infinite
-                          speed={500}
-                          slidesToShow={1}
-                          slidesToScroll={1}
-                          arrows
-                          autoplay
-                          autoplaySpeed={2000}
-                          beforeChange={(current, next) =>
-                            setActiveIndexes((prev) => ({ ...prev, [property._id]: next }))
-                          }
-                          initialSlide={activeIndexes[property._id] || 0}
-                          customPaging={(i) => {
-                            const activeSlide = activeIndexes[property._id] || 0;
-                            const isActive = i === activeSlide % 3;
-                            return (
-                              <div
-                                style={{
-                                  width: "10px",
-                                  height: "10px",
-                                  borderRadius: "50%",
-                                  background: isActive ? "#fff" : "#888",
-                                  margin: "0 5px",
-                                  cursor: "pointer",
-                                }}
-                              />
-                            );
-                          }}
-                          appendDots={(dots) => {
-                            const totalImages = 1 + (property?.property_images?.length || 0);
-                            const visibleDots = dots.slice(0, totalImages);
-                            return (
-                              <div
-                                style={{
-                                  position: "absolute",
-                                  bottom: "10px",
-                                  left: "50%",
-                                  transform: "translateX(-50%)",
-                                  display: "flex",
-                                  justifyContent: "center",
-                                  width: "100%",
-                                }}
-                              >
-                                {visibleDots}
-                              </div>
-                            );
-                          }}
-                          className="rounded-t-2xl"
-                        >
-                          {/* First slide: cover image */}
-                          <div key={`cover-${property._id}`}>
-                            <img
-                              src={property.cover_image}
-                              alt="Cover"
-                              className="w-full h-48 object-cover rounded-t-2xl"
-                            />
-                          </div>
-
-                          {/* Other property images */}
-                          {(property?.property_images || []).map((imgObj) => (
-                            <div key={imgObj._id}>
+                        {(property.property_images?.length || 0) > 0 ? (
+                          <Slider
+                            dots
+                            infinite
+                            speed={500}
+                            slidesToShow={1}
+                            slidesToScroll={1}
+                            arrows
+                            autoplay
+                            autoplaySpeed={2000}
+                            beforeChange={(current, next) =>
+                              setActiveIndexes((prev) => ({ ...prev, [property._id]: next }))
+                            }
+                            initialSlide={activeIndexes[property._id] || 0}
+                            customPaging={(i) => {
+                              const activeSlide = activeIndexes[property._id] || 0;
+                              const isActive = i === activeSlide % 3;
+                              return (
+                                <div
+                                  style={{
+                                    width: "10px",
+                                    height: "10px",
+                                    borderRadius: "50%",
+                                    background: isActive ? "#fff" : "#888",
+                                    margin: "0 5px",
+                                    cursor: "pointer",
+                                  }}
+                                />
+                              );
+                            }}
+                            appendDots={(dots) => {
+                              const totalImages = 1 + (property?.property_images?.length || 0);
+                              const visibleDots = dots.slice(0, totalImages);
+                              return (
+                                <div
+                                  style={{
+                                    position: "absolute",
+                                    bottom: "10px",
+                                    left: "50%",
+                                    transform: "translateX(-50%)",
+                                    display: "flex",
+                                    justifyContent: "center",
+                                    width: "100%",
+                                  }}
+                                >
+                                  {visibleDots}
+                                </div>
+                              );
+                            }}
+                            className="rounded-t-2xl"
+                          >
+                            {/* Cover image */}
+                            <div key={`cover-${property._id}`}>
                               <img
-                                src={imgObj.image}
-                                alt="Property"
+                                src={property.cover_image}
+                                alt="Cover"
                                 className="w-full h-48 object-cover rounded-t-2xl"
                               />
                             </div>
-                          ))}
-                        </Slider>
+
+                            {/* Other property images */}
+                            {(property.property_images || []).map((imgObj) => (
+                              <div key={imgObj._id}>
+                                <img
+                                  src={imgObj.image}
+                                  alt="Property"
+                                  className="w-full h-48 object-cover rounded-t-2xl"
+                                />
+                              </div>
+                            ))}
+                          </Slider>
+                        ) : (
+                          // Show only single image without slider
+                          <img
+                            src={property.cover_image}
+                            alt="Cover"
+                            className="w-full h-48 object-cover rounded-t-2xl"
+                          />
+                        )}
                       </Link>
                       {/* 10 Days Houza Tag (Top Left) */}
                       <span className="absolute top-2 left-2 bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full">

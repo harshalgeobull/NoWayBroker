@@ -834,38 +834,39 @@ const Detail = ({ propertyData }) => {
           </div>
 
           <div className="flex justify-end mt-6 space-x-4">
-            <button
-              className={`px-6 py-2 text-lg flex items-center gap-2 w-full sm:w-auto justify-center 
-    ${scheduledDateLabel === "Virtual Tour"
-                  ? "bg-white border text-purple-600 rounded-lg"
-                  : "bg-[#FFD700] text-black rounded-full"
-                }`}
-              onClick={() => {
-                const token = sessionStorage.getItem("accessToken");
+            {propertyDetails.virtual_tour_availability === "Yes" && (
+              <button
+                className={`px-6 py-2 text-lg flex items-center gap-2 w-full sm:w-auto justify-center 
+      ${scheduledDateLabel === "Virtual Tour"
+                    ? "bg-white border text-purple-600 rounded-lg"
+                    : "bg-[#FFD700] text-black rounded-full"
+                  }`}
+                onClick={() => {
+                  const token = sessionStorage.getItem("accessToken");
 
-                if (scheduledDateLabel !== "Virtual Tour") {
-                  // Already scheduled → redirect to Dashboard → MyVirtualTour
-                  history.push({
-                    pathname: "/dashboard",
-                    state: { page: "myVirtualtour" },
-                  });
-                } else {
-                  // Not scheduled → show modal if logged in
-                  if (token) {
-                    setIsModalOpen(true);
+                  if (scheduledDateLabel !== "Virtual Tour") {
+                    history.push({
+                      pathname: "/dashboard",
+                      state: { page: "myVirtualtour" },
+                    });
                   } else {
-                    setOpenVirtualTourAfterLogin(true);
-                    setIsLoginModalOpen(true);
+                    if (token) {
+                      setIsModalOpen(true);
+                    } else {
+                      setOpenVirtualTourAfterLogin(true);
+                      setIsLoginModalOpen(true);
+                    }
                   }
-                }
-              }}
-            >
-              <PiCubeFocus size={20} />
-              {scheduledDateLabel}
-              {scheduledDateLabel !== "Virtual Tour" && (
-                <HiOutlineArrowRight size={16} />
-              )}
-            </button>
+                }}
+              >
+                <PiCubeFocus size={20} />
+                {scheduledDateLabel}
+                {scheduledDateLabel !== "Virtual Tour" && (
+                  <HiOutlineArrowRight size={16} />
+                )}
+              </button>
+            )}
+
             {isModalOpen && (
               <GetScheduleVTourproperty
                 onClose={() => setIsModalOpen(false)}

@@ -14,7 +14,7 @@ const Subscription = () => {
   const user_id = sessionStorage.getItem('accessToken')
   const [currentPageAll, setCurrentPageAll] = useState(1);
   const [currentPageMy, setCurrentPageMy] = useState(1);
-
+  const [isPlanAlertModalOpen, setIsPlanAlertModalOpen] = useState(false);
   const itemsPerPage = 10;
   const BASE_URL = process.env.REACT_APP_API_URL;
   const [isPlanModalOpen, setIsPlanModalOpen] = useState(false);
@@ -23,8 +23,9 @@ const Subscription = () => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPageAll, currentPageMy]);
+
   useEffect(() => {
-    if (isPlanModalOpen || isAllPlanModalOpen) {
+    if (isPlanModalOpen || isAllPlanModalOpen || isPlanAlertModalOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "auto";
@@ -33,7 +34,7 @@ const Subscription = () => {
     return () => {
       document.body.style.overflow = "auto";
     };
-  }, [isPlanModalOpen, isAllPlanModalOpen]);
+  }, [isPlanModalOpen, isAllPlanModalOpen, isPlanAlertModalOpen]);
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -129,6 +130,42 @@ const Subscription = () => {
     }
   };
 
+  const checkPlanAndPurchase = async (plan, user_id) => {
+    const userId = sessionStorage.getItem("accessToken");
+
+    try {
+      const formData = new FormData();
+      formData.append("user_id", userId);
+
+      const res = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/Plan_purchased_History`,
+        formData
+      );
+
+      const planHistory = res.data?.data || [];
+      let isCategoryPlanActive = false;
+
+      for (let item of planHistory) {
+        if (
+          item.category_type === plan.category_type &&
+          item.plan_status === "Active"
+        ) {
+          isCategoryPlanActive = true;
+          break;
+        }
+      }
+
+      if (isCategoryPlanActive) {
+        setSelectedPlan(plan);
+        setIsPlanAlertModalOpen(true);
+      } else {
+        handlePlanPurchase(plan, user_id);
+      }
+
+    } catch (error) {
+      console.error("Error fetching plan history:", error);
+    }
+  };
 
 
   return (
@@ -219,10 +256,40 @@ const Subscription = () => {
                       <>
                         <button
                           className="bg-green-400 text-white py-2 px-4 sm:px-6 text-sm rounded-lg mt-3 mr-2"
-                          onClick={() => handlePlanPurchase(plan, user_id)}
+                          onClick={() => checkPlanAndPurchase(plan, user_id)}
                         >
                           Start Now
                         </button>
+
+                        {/* Custom Modal Block */}
+                        {isPlanAlertModalOpen && selectedPlan && (
+                          <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-10 px-4 z-50">
+                            <div className="bg-white rounded-2xl p-4 md:p-8 w-full max-w-sm">
+                              <h2 className="text-lg font-semibold mb-4">
+                                You already purchased this plan.
+                              </h2>
+                              <p className="mb-6">Do you want to purchase it again?</p>
+                              <div className="flex justify-between">
+                                <button
+                                  onClick={() => {
+                                    handlePlanPurchase(selectedPlan, user_id);
+                                    setIsPlanAlertModalOpen(false);
+                                  }}
+                                  className="bg-green-500 text-white px-4 py-2 rounded"
+                                >
+                                  Purchase Again
+                                </button>
+                                <button
+                                  onClick={() => setIsPlanAlertModalOpen(false)}
+                                  className="bg-gray-300 text-black px-4 py-2 rounded"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
                         <button
                           className="bg-green-400 text-white py-2 px-4 sm:px-6 text-sm rounded-lg mt-3"
                           onClick={() => {

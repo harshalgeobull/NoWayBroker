@@ -164,7 +164,7 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
       /* ----------  Done ---------- */
       setTimeout(() => {
         window.location.reload();
-      }, 1000);
+      } );
 
       toast.success('Registration successful!');
 

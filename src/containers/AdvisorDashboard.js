@@ -29,6 +29,8 @@ import Slider from "react-slick";
 import { Heart } from "lucide-react";
 import { toast } from 'react-toastify';
 import { useCity } from "./SearchContext";
+import Login1 from "../auth/Login1";
+import SignUp1 from "../auth/SignUp1";
 
 const AdvisorDashboard = () => {
   const [hoveredPropertyId, setHoveredPropertyId] = useState(null);
@@ -57,7 +59,14 @@ const AdvisorDashboard = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState();
   const itemsPerPage = 10;
-
+  const [priceDropdownOpen, setPriceDropdownOpen] = useState(false);
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [propertyImages, setPropertyImages] = useState([]);
+  // Modal open states
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
   const toggleSquareFtDropdown = () => {
     setSquareFtDropdownOpen((prev) => !prev);
   };
@@ -79,6 +88,7 @@ const AdvisorDashboard = () => {
       );
       fetchProperties(label);
     } catch (error) {
+      fetchProperties(label);
       console.error("Error adding property to favorites:", error);
     }
   };
@@ -97,6 +107,7 @@ const AdvisorDashboard = () => {
       if (response.data.status === 1) {
         fetchProperties(label);
       } else {
+        fetchProperties(label);
         console.error("Failed to remove:", response.data.message);
       }
     } catch (error) {
@@ -104,16 +115,10 @@ const AdvisorDashboard = () => {
     }
   };
 
-  const [priceDropdownOpen, setPriceDropdownOpen] = useState(false);
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
-
   const togglePriceDropdown = () => {
     setPriceDropdownOpen((prev) => !prev);
   };
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [propertyImages, setPropertyImages] = useState([]);
   const handlePrev = () => {
     setCurrentIndex((prev) =>
       prev === 0 ? propertyImages.length - 1 : prev - 1
@@ -268,7 +273,6 @@ const AdvisorDashboard = () => {
     try {
       const formData = new FormData();
       formData.append("property_listed_by", label);
-      formData.append("user_id", accessToken);
       formData.append("page", currentPage);
       formData.append("page_size", itemsPerPage);
       formData.append("city_name", searchCity);
@@ -371,12 +375,10 @@ const AdvisorDashboard = () => {
           }
         );
 
-        // console.log("Filter response:", response.data); // Log the response
-
         if (response.status === 200 && response.data.status === 1) {
-          setProperties(response.data.data); // Update properties
+          setProperties(response.data.data);
         } else {
-          setProperties([]); // Clear map if no results
+          setProperties([]);
         }
       } catch (error) {
         // console.error("Error applying filters:", error);
@@ -384,7 +386,7 @@ const AdvisorDashboard = () => {
       }
     }
 
-    setFiltersApplied(!filtersApplied); // Toggle the state
+    setFiltersApplied(!filtersApplied);
   };
 
   const toggleFavorite = async (propertyId) => {
@@ -748,7 +750,11 @@ const AdvisorDashboard = () => {
                           <button
                             className="bg-gray-800/60 backdrop-blur-sm p-2 rounded-full shadow"
                             onClick={(e) => {
-                              e.preventDefault(); // prevent Link click
+                              if (!accessToken) {
+                                setIsLoginModalOpen(true);
+                                return;
+                              }
+                              e.preventDefault();
                               if (property.is_favorite) {
                                 removeFromFavorites(property.favorite_id);
                               } else {
@@ -1023,7 +1029,22 @@ const AdvisorDashboard = () => {
                 />
               </div>
             )}
-
+            <Login1
+              isOpen={isLoginModalOpen}
+              onClose={() => setIsLoginModalOpen(false)}
+              onSwitchToSignUp={() => {
+                setIsLoginModalOpen(false);
+                setIsSignUpModalOpen(true);
+              }}
+            />
+            <SignUp1
+              isOpen={isSignUpModalOpen}
+              onClose={() => setIsSignUpModalOpen(false)}
+              onSwitchToLogin={() => {
+                setIsSignUpModalOpen(false);
+                setIsLoginModalOpen(true);
+              }}
+            />
           </div>
         </div>
       </div>

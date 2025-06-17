@@ -770,7 +770,7 @@ const PropertyDashboard = () => {
                                 setIsLoginModalOpen(true);
                                 return;
                               }
-                              e.preventDefault(); // prevent Link click
+                              e.preventDefault();
                               if (property.is_favorite) {
                                 removeFromFavorites(property.favorite_id);
                               } else {

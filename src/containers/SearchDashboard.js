@@ -281,7 +281,6 @@ export default function SearchDashboard() {
     }
   };
 
-
   const createCustomIcon = (price, isActive = false) =>
     L.divIcon({
       className: `custom-marker ${isActive ? "active" : ""}`,
@@ -388,8 +387,6 @@ export default function SearchDashboard() {
 
     return () => clearInterval(interval); // Cleanup on component unmount
   }, [images.length]);
-
-
 
   //  Add to favorites
   const addToFavorites = async (PropertyId) => {

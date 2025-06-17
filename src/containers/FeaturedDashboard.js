@@ -356,6 +356,8 @@ const FeaturedDashboard = () => {
           if (value) formData.append(key, value);
         });
 
+        formData.append('user_id', accessToken);
+        
         const response = await axios.post(
           `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
           formData,

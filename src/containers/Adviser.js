@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import axios from "axios";
 import React, { useEffect, useState } from "react";
 
 
@@ -102,7 +101,7 @@ const Adviser = ({ data }) => {
               <p className="text-lg text-purple-600 flex items-center">
                 Explore{" "}
                 <span className="ml-2 text-purple-800">
-                  &#8594; {/* Right arrow */}
+                  &#8594; 
                 </span>
               </p>
             </div>
@@ -148,7 +147,7 @@ const Adviser = ({ data }) => {
               <p className="text-lg text-purple-600 flex items-center">
                 Explore{" "}
                 <span className="ml-2 text-purple-800">
-                  &#8594; {/* Right arrow */}
+                  &#8594;
                 </span>
               </p>
             </div>
@@ -156,7 +155,7 @@ const Adviser = ({ data }) => {
 
           {/* adviser 3 */}
           <Link
-            to={`/advisordashboard?label=Developer`}
+            to={`/advisordashboard?label=Builder`}
             className="flex items-center bg-slate-100 rounded-2xl transform hover:scale-105 p-3 no-underline text-gray-800 hover:no-underline"
           >
             <div className="w-1/3">
@@ -188,11 +187,13 @@ const Adviser = ({ data }) => {
               <h3 className="text-3xl font-semibold text-purple-800 mb-2">
                 {builderPropertyCount}
               </h3>
-              <p className="text-md text-gray-600 font-bold">Developers</p>
+              <p className="text-md text-gray-600 font-bold">
+                Builders  Properties
+                </p>
               <p className="text-lg text-purple-600 flex items-center">
                 Explore{" "}
                 <span className="ml-2 text-purple-800">
-                  &#8594; {/* Right arrow */}
+                  &#8594; 
                 </span>
               </p>
             </div>

@@ -88,7 +88,7 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
 
         setTimeout(() => {
           window.location.reload();
-        }, 1000);
+        } );
 
         toast.success("Login successful!");
       }
