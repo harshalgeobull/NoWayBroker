@@ -15,10 +15,14 @@ import { useHistory } from 'react-router-dom'
 import { useParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import Select, { components } from "react-select";
+import { Country, State } from "country-state-city";
+
 
 const EditProperty = () => {
   const [mapCenter, setMapCenter] = useState({ lat: 18.5204, lng: 73.8567 });
   const [address, setAddress] = useState("");
+  const [allCountries, setAllCountries] = useState([]);
+  const [allStates, setAllStates] = useState([]);
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
   const [country, setCountry] = useState("");
@@ -112,6 +116,33 @@ const EditProperty = () => {
   const [videoUrl, setVideoUrl] = useState("");
   const [propertyDetails, setPropertyDetails] = useState(null);
   const [imagesToDelete, setImagesToDelete] = useState([]);
+
+  useEffect(() => {
+    const countries = Country.getAllCountries();
+    setAllCountries(countries);
+  }, []);
+
+  useEffect(() => {
+    if (formData.country && formData.country.length > 2) {
+      const match = Country.getAllCountries().find(
+        (c) => c.name.toLowerCase() === formData.country.toLowerCase()
+      );
+      if (match) {
+        setCountry(match.isoCode); // Update actual country ISO
+      }
+    } else if (formData.country && formData.country.length === 2) {
+      setCountry(formData.country); // ISO code already
+    }
+  }, [formData.country]);
+
+  useEffect(() => {
+    if (country) {
+      const states = State.getStatesOfCountry(country);
+      setAllStates(states);
+    } else {
+      setAllStates([]);
+    }
+  }, [country]);
 
   const CustomMultiValue = (props) => {
     return (
@@ -448,21 +479,50 @@ const EditProperty = () => {
     }));
   };
 
-
   const handlePlaceChanged = () => {
     const place = autoCompleteRef.current.getPlace();
-    const address = place.formatted_address;
-    const latitude = place.geometry.location.lat();
-    const longitude = place.geometry.location.lng();
+    if (!place.geometry || !place.address_components) return;
+
+    const location = place.geometry.location;
+    const addressComponents = place.address_components;
+
+    let city = "";
+    let zip = "";
+    let state = "";
+    let country = "";
+
+    addressComponents.forEach((component) => {
+      const types = component.types;
+
+      if (types.includes("locality")) {
+        city = component.long_name;
+      }
+
+      if (types.includes("postal_code")) {
+        zip = component.long_name;
+      }
+
+      if (types.includes("administrative_area_level_1")) {
+        state = component.long_name; // Ex: "Maharashtra"
+      }
+
+      if (types.includes("country")) {
+        const countryLong = component.long_name; // Ex: "India"
+        if (["India", "United States", "USA"].includes(countryLong)) {
+          country = countryLong === "United States" ? "USA" : countryLong;
+        }
+      }
+    });
 
     setFormData((prev) => ({
       ...prev,
-      address: address,
-      latitude: latitude,
-      longitude: longitude,
-      city_name: place.address_components.find((comp) => comp.types.includes('locality'))?.long_name,
-      state: place.address_components.find((comp) => comp.types.includes('administrative_area_level_1'))?.long_name,
-      country: place.address_components.find((comp) => comp.types.includes('country'))?.long_name,
+      address: place.formatted_address,
+      city_name: city,
+      zip_code: zip,
+      state: state,
+      country: country,
+      latitude: location.lat(),
+      longitude: location.lng(),
     }));
   };
 
@@ -555,6 +615,7 @@ const EditProperty = () => {
           maintenance_frequency: data.property_details.maintenance_frequency,
           maintenance_included: data.property_details.maintenance_included,
           security_deposit_type: data.property_details.security_deposit_type,
+          security_deposit_amount: data.property_details.security_deposit_amount,
           custom_deposit_amount: data.property_details.custom_deposit_amount,
           available_for_company_lease: data.property_details.available_for_company_lease,
           available_for: data.property_details.available_for,
@@ -903,7 +964,6 @@ const EditProperty = () => {
             <div className="max-w-5xl mx-auto bg-white rounded-xl mb-32">
               <h2 className="text-2xl text-gray-900">Project Address</h2>
               <p className="text-gray-500 mt-1">Place the listing pin on the map</p>
-
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
                 <div className="w-full h-80 rounded-lg overflow-hidden bg-gray-200">
                   <LoadScript googleMapsApiKey={GOOGLE_MAPS_API_KEY} libraries={["places"]}>
@@ -943,63 +1003,55 @@ const EditProperty = () => {
                     </LoadScript>
                   </div>
 
+                  {/* Country Dropdown */}
                   <div>
                     <label className="text-gray-700 font-medium">Country</label>
                     <select
-                      value={formData.country || ""}
-                      onChange={(e) => setFormData(prev => ({ ...prev, country: e.target.value }))}
+                      value={country}
+                      onChange={(e) => {
+                        const selectedCountry = e.target.value;
+                        setCountry(selectedCountry);
+                        setFormData((prev) => ({
+                          ...prev,
+                          country: selectedCountry,
+                          state: "", // reset state
+                        }));
+                      }}
                       className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                     >
                       <option value="">Select Country</option>
-                      <option value="India">India</option>
-                      <option value="USA">USA</option>
+                      {allCountries.map((c) => (
+                        <option key={c.isoCode} value={c.isoCode}>
+                          {c.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
+                  {/* State Dropdown */}
                   <div>
                     <label className="text-gray-700 font-medium">State</label>
                     <select
                       name="state"
                       value={formData.state || ""}
-                      onChange={(e) => setFormData(prev => ({ ...prev, state: e.target.value }))}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          state: e.target.value,
+                        }))
+                      }
                       className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                     >
                       <option value="">Select State</option>
-                      <option value="">Select State</option>
-                      <option value="Andhra Pradesh">Andhra Pradesh</option>
-                      <option value="Arunachal Pradesh">Arunachal Pradesh</option>
-                      <option value="Assam">Assam</option>
-                      <option value="Bihar">Bihar</option>
-                      <option value="Chhattisgarh">Chhattisgarh</option>
-                      <option value="Goa">Goa</option>
-                      <option value="Gujarat">Gujarat</option>
-                      <option value="Haryana">Haryana</option>
-                      <option value="Himachal Pradesh">Himachal Pradesh</option>
-                      <option value="Jharkhand">Jharkhand</option>
-                      <option value="Karnataka">Karnataka</option>
-                      <option value="Kerala">Kerala</option>
-                      <option value="Madhya Pradesh">Madhya Pradesh</option>
-                      <option value="Maharashtra">Maharashtra</option>
-                      <option value="Manipur">Manipur</option>
-                      <option value="Meghalaya">Meghalaya</option>
-                      <option value="Mizoram">Mizoram</option>
-                      <option value="NagaLand">NagaLand</option>
-                      <option value="Odisha">Odisha</option>
-                      <option value="Punjab">Punjab</option>
-                      <option value="Rajasthan">Rajasthan</option>
-                      <option value="Sikkim">Sikkim</option>
-                      <option value="Tamil Nadu">Tamil Nadu</option>
-                      <option value="Telangana">Telangana</option>
-                      <option value="Tripura">Tripura</option>
-                      <option value="Uttar Pradesh">Uttar Pradesh</option>
-                      <option value="Uttarakhand">Uttarakhand</option>
-                      <option value="West Bengal">West Bengal</option>
-                      <option value="Delhi">Delhi</option>
-                      <option value="Jammu and Kashmir">Jammu and Kashmir</option>
-                      <option value="Ladakh">Ladakh</option>
+                      {allStates.map((state) => (
+                        <option key={state.isoCode} value={state.name}>
+                          {state.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
+                  {/* City */}
                   <div>
                     <label className="text-gray-700 font-medium">City</label>
                     <input
@@ -1011,6 +1063,7 @@ const EditProperty = () => {
                     />
                   </div>
 
+                  {/* Zip Code */}
                   <div>
                     <label className="text-gray-700 font-medium">Zip</label>
                     <input
@@ -1046,26 +1099,28 @@ const EditProperty = () => {
                     </p>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 ">
-
-                      <div>
-                        <label className="text-gray-700 font-medium">Property Price</label>
-                        <input
-                          type="text"
-                          placeholder="Rs."
-                          name="property_price"
-                          value={formData.property_price}
-                          onChange={handleInputChange}
-                          className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
-                        />
-                        {/* Suggested Price Card */}
-                        <div className="mt-4 p-1 rounded-lg bg-pink-100 flex items-center space-x-1">
-                          <span className="text-purple-500">✨</span>
+                      {!(propertyCategory === "Rent")
+                        && (
                           <div>
-                            <p className="text-gray-800 font-semibold">{formData.property_price}</p>
-                            <p className="text-gray-600 text-sm">Suggested price for your area</p>
+                            <label className="text-gray-700 font-medium">Property Price</label>
+                            <input
+                              type="text"
+                              placeholder="Rs."
+                              name="property_price"
+                              value={formData.property_price}
+                              onChange={handleInputChange}
+                              className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                            />
+                            {/* Suggested Price Card */}
+                            <div className="mt-4 p-1 rounded-lg bg-pink-100 flex items-center space-x-1">
+                              <span className="text-purple-500">✨</span>
+                              <div>
+                                <p className="text-gray-800 font-semibold">{formData.property_price}</p>
+                                <p className="text-gray-600 text-sm">Suggested price for your area</p>
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      </div>
+                        )}
 
                       {!(
                         (propertyCategory === "Buy" &&
@@ -1293,6 +1348,7 @@ const EditProperty = () => {
                         <label className="text-gray-700 font-medium">Possession Status</label>
                         <select
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                          value={formData.possession_status || ""}  
                           onChange={(e) =>
                             setFormData({
                               ...formData,
@@ -1302,9 +1358,7 @@ const EditProperty = () => {
                         >
                           <option value="">Select Status</option>
                           <option value="Ready To Move">Ready To Move</option>
-                          <option value="Under Construction">
-                            Under Construction
-                          </option>
+                          <option value="Under Construction">Under Construction</option>
                         </select>
                       </div>
                     )}
@@ -2214,6 +2268,9 @@ const EditProperty = () => {
                     || (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
                       propertyType === "Co-working Space")
+                    || (propertyCategory === "Rent" &&
+                      buildingType === "Residential" &&
+                      propertyType === "Plot")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">Balcony</label>
@@ -3144,27 +3201,6 @@ const EditProperty = () => {
                     || (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
                       propertyType === "Land")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Apartment")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Villa")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "PG")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">Rent</label>
@@ -3173,7 +3209,12 @@ const EditProperty = () => {
                           name="rent"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.rent}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^\d*$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -3220,27 +3261,6 @@ const EditProperty = () => {
                     || (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
                       propertyType === "Co-working Space")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Apartment")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Villa")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "PG")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">Rent Duration</label>
@@ -3635,6 +3655,69 @@ const EditProperty = () => {
                         </select>
                       </div>
                     )}
+
+                  {!(
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Residential" &&
+                      (propertyType === "Apartment" ||
+                        propertyType === "Villa" ||
+                        propertyType === "Plot"))
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Residential" &&
+                      propertyType === "Builder Floor")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Residential" &&
+                      propertyType === "Penthouse")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Residential" &&
+                      propertyType === "Independent House")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Showroom")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Shop")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space in IT/SEZ")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Showroom")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Warehouse")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Industrial Plot")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Co-working Space")
+                  ) && (
+                      <div>
+                        <label className="text-gray-700 font-medium">
+                          Security Deposit Amount
+                        </label>
+                        <input
+                          type="text"
+                          name="security_deposit_amount"
+                          className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                          value={formData.security_deposit_amount}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^\d*$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
+                        />
+                      </div>
+                    )}
+
                   {!(
                     (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
@@ -3723,7 +3806,12 @@ const EditProperty = () => {
                           name="custom_deposit_amount"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.custom_deposit_amount}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^\d*$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -4762,7 +4850,12 @@ const EditProperty = () => {
                           name="total_beds"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.total_beds}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^\d*$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}
@@ -5188,7 +5281,12 @@ const EditProperty = () => {
                           name="pg_services"
                           className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.pg_services}
-                          onChange={handleInputChange}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^[a-zA-Z0-9]*$/.test(value)) {
+                              handleInputChange(e);
+                            }
+                          }}
                         />
                       </div>
                     )}

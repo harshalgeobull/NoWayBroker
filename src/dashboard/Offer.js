@@ -76,9 +76,10 @@ const Offer = () => {
     try {
       const formData2 = new FormData();
       formData2.append("user_id", userId);
+      formData2.append("page_size", 999999);
 
       const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/get_property_list`,
+        `${process.env.REACT_APP_API_URL}/cust_api/get-listing-properties`,
         formData2
       );
 
@@ -89,7 +90,6 @@ const Offer = () => {
       console.error("Failed to fetch properties:", error);
     }
   };
-
 
   const fetchOffers = async () => {
     setLoading(true);
@@ -165,7 +165,6 @@ const Offer = () => {
     setOfferPhoto(null);
     setShowEditModal(true);
   };
-
 
   const handleOfferSubmit = async () => {
     if (!userId) {
@@ -263,7 +262,6 @@ const Offer = () => {
       toast.error(data?.message || "Something went wrong");
     }
   };
-
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -16,6 +16,8 @@ import {
 import { useParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import { FaFilePdf } from "react-icons/fa";
+import { Country, State } from "country-state-city";
+
 
 const Editproject = () => {
   // Define state for the form fields
@@ -28,6 +30,8 @@ const Editproject = () => {
   const Mobile_Number = sessionStorage.getItem("Mobile_Number");
   const user_email = sessionStorage.getItem("user_email");
   const [propertyType, setPropertyType] = useState("");
+  const [allCountries, setAllCountries] = useState([]);
+  const [allStates, setAllStates] = useState([]);
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
@@ -382,8 +386,8 @@ const Editproject = () => {
       price: "",
       bhk: "",
       area: "",
-      areaIn: "",
-      areaType: "",
+      area_in: "",
+      area_type: "",
       image: "",
     },
   ]);
@@ -398,8 +402,8 @@ const Editproject = () => {
         project.price &&
         project.bhk &&
         project.area &&
-        project.areaIn &&
-        project.areaType &&
+        project.area_in &&
+        project.area_type &&
         project.image
     );
 
@@ -415,8 +419,8 @@ const Editproject = () => {
         price: "",
         bhk: "",
         area: "",
-        areaIn: "",
-        areaType: "",
+        area_in: "",
+        area_type: "",
         image: "",
       },
     ]);
@@ -668,8 +672,6 @@ const Editproject = () => {
         setActiveStep(activeStep + 1);
         setIsModified(false);
 
-
-
         //  Upload images after project update
         if (fileData.length > 0) {
           const imageFormData = new FormData();
@@ -722,12 +724,40 @@ const Editproject = () => {
     }
   };
 
-
   const handleRemoveNewImage = (index) => {
     const updated = [...fileData];
     updated.splice(index, 1);
     setFileData(updated);
   };
+
+  useEffect(() => {
+    const countries = Country.getAllCountries();
+    setAllCountries(countries);
+  }, []);
+
+  useEffect(() => {
+    if (formData.country) {
+      const states = State.getStatesOfCountry(formData.country);
+      setAllStates(states);
+    } else {
+      setAllStates([]);
+    }
+  }, [formData.country]);
+
+  useEffect(() => {
+    if (formData.country && formData.country.length > 2) {
+      const found = Country.getAllCountries().find(
+        (c) => c.name.toLowerCase() === formData.country.toLowerCase()
+      );
+      if (found) {
+        setFormData((prev) => ({
+          ...prev,
+          country: found.isoCode,
+        }));
+      }
+    }
+  }, [formData.country]);
+
 
   return (
     <>
@@ -903,19 +933,23 @@ const Editproject = () => {
                   <div>
                     <label className="text-gray-700 font-medium">Country</label>
                     <select
-                      value={formData.country || ""}
+                      value={formData.country}
                       onChange={(e) => {
                         setFormData((prev) => ({
                           ...prev,
                           country: e.target.value,
+                          state: "", // reset state when country changes
                         }));
                         setIsModified(true);
                       }}
                       className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                     >
                       <option value="">Select Country</option>
-                      <option value="India">India</option>
-                      <option value="USA">USA</option>
+                      {allCountries.map((country) => (
+                        <option key={country.isoCode} value={country.isoCode}>
+                          {country.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
@@ -923,7 +957,7 @@ const Editproject = () => {
                     <label className="text-gray-700 font-medium">State</label>
                     <select
                       name="state"
-                      value={formData.state || ""}
+                      value={formData.state}
                       onChange={(e) => {
                         setFormData((prev) => ({
                           ...prev,
@@ -934,41 +968,11 @@ const Editproject = () => {
                       className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                     >
                       <option value="">Select State</option>
-                      <option value="Andhra Pradesh">Andhra Pradesh</option>
-                      <option value="Arunachal Pradesh">
-                        Arunachal Pradesh
-                      </option>
-                      <option value="Assam">Assam</option>
-                      <option value="Bihar">Bihar</option>
-                      <option value="Chhattisgarh">Chhattisgarh</option>
-                      <option value="Goa">Goa</option>
-                      <option value="Gujarat">Gujarat</option>
-                      <option value="Haryana">Haryana</option>
-                      <option value="Himachal Pradesh">Himachal Pradesh</option>
-                      <option value="Jharkhand">Jharkhand</option>
-                      <option value="Karnataka">Karnataka</option>
-                      <option value="Kerala">Kerala</option>
-                      <option value="Madhya Pradesh">Madhya Pradesh</option>
-                      <option value="Maharashtra">Maharashtra</option>
-                      <option value="Manipur">Manipur</option>
-                      <option value="Meghalaya">Meghalaya</option>
-                      <option value="Mizoram">Mizoram</option>
-                      <option value="Nagaland">Nagaland</option>
-                      <option value="Odisha">Odisha</option>
-                      <option value="Punjab">Punjab</option>
-                      <option value="Rajasthan">Rajasthan</option>
-                      <option value="Sikkim">Sikkim</option>
-                      <option value="Tamil Nadu">Tamil Nadu</option>
-                      <option value="Telangana">Telangana</option>
-                      <option value="Tripura">Tripura</option>
-                      <option value="Uttar Pradesh">Uttar Pradesh</option>
-                      <option value="Uttarakhand">Uttarakhand</option>
-                      <option value="West Bengal">West Bengal</option>
-                      <option value="Delhi">Delhi</option>
-                      <option value="Jammu and Kashmir">
-                        Jammu and Kashmir
-                      </option>
-                      <option value="Ladakh">Ladakh</option>
+                      {allStates.map((state) => (
+                        <option key={state.isoCode} value={state.name}>
+                          {state.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
@@ -1018,8 +1022,7 @@ const Editproject = () => {
                     Project Details
                   </h2>
                   <p className="text-gray-500">
-                    Enter and manage essential information related to your
-                    property project.
+                    Enter and manage essential information related to your project Properties..
                   </p>
                 </div>
 
@@ -1110,11 +1113,11 @@ const Editproject = () => {
                           Area In
                         </label>
                         <select
-                          value={project.areaIn}
+                          value={project.area_in}
                           onChange={(e) => {
                             const updatedProjects = [...projects];
                             if (updatedProjects[index]) {
-                              updatedProjects[index].areaIn = e.target.value;
+                              updatedProjects[index].area_in = e.target.value;
                               console.log(
                                 "Updated project at index:",
                                 updatedProjects[index]
@@ -1126,7 +1129,6 @@ const Editproject = () => {
                           }}
                           className="border p-2 mt-1 rounded-md w-full text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                         >
-                          <option value="">Select Area In</option>
                           <option value="Sq Ft">Sq.Ft</option>
                           <option value="Sq Yd">Sq Yd</option>
                           <option value="Acre">Acre</option>
@@ -1140,15 +1142,14 @@ const Editproject = () => {
                           Area Type
                         </label>
                         <select
-                          value={project.areaType}
+                          value={project.area_type}
                           onChange={(e) => {
                             const updatedProjects = [...projects];
-                            updatedProjects[index].areaType = e.target.value;
+                            updatedProjects[index].area_type = e.target.value;
                             setProjects(updatedProjects);
                           }}
                           className="border p-2 mt-1 rounded-md w-full text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
                         >
-                          <option value="">Select Area Type</option>
                           <option value="Carpet Area">Carpet Area</option>
                           <option value="Built-up Area">Built-up Area</option>
                           <option value="Saleable Area">Saleable Area</option>
@@ -1245,23 +1246,6 @@ const Editproject = () => {
 
                 {/* Form Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {/* Total Project Size / Total Unit */}
-                  <div>
-                    <label className="block text-gray-700 font-medium mb-2">
-                      Total Project Size / Total Unit
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.total_project_size}
-                      onChange={(e) => {
-                        handleInputChange(e);
-                        setIsModified(true);
-                      }}
-                      name="total_project_size"
-                      className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
-                    />
-                  </div>
-
                   {/* Construction Status */}
                   <div>
                     <label className="block text-gray-700 font-medium mb-2">
@@ -1332,6 +1316,23 @@ const Editproject = () => {
                       </div>
                     </>
                   )}
+
+                  {/* Total Project Size / Total Unit */}
+                  <div>
+                    <label className="block text-gray-700 font-medium mb-2">
+                      Total Project Size / Total Unit
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.total_project_size}
+                      onChange={(e) => {
+                        handleInputChange(e);
+                        setIsModified(true);
+                      }}
+                      name="total_project_size"
+                      className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                    />
+                  </div>
 
                   {/* RERA ID */}
                   <div className="col-span-1 md:col-span-2 lg:col-span-3">

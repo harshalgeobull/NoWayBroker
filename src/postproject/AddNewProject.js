@@ -10,6 +10,7 @@ import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { GoogleMap, LoadScript, Marker, Autocomplete } from "@react-google-maps/api";
 import { MdErrorOutline } from "react-icons/md";
+import { Country, State } from "country-state-city";
 
 const AddNewProject = () => {
   // Define state for the form fields
@@ -22,6 +23,8 @@ const AddNewProject = () => {
   const user_email = sessionStorage.getItem("user_email");
   const [buildingType, setBuildingType] = useState('Residential');
   const [propertyType, setPropertyType] = useState('Apartment');
+  const [allCountries, setAllCountries] = useState([]);
+  const [allStates, setAllStates] = useState([]);
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
@@ -75,14 +78,26 @@ const AddNewProject = () => {
   const [isCountLoaded, setIsCountLoaded] = useState(false);
   const [upcomingProjectCount, setUpcomingProjectCount] = useState(0);
   const [featureCount, setFeatureCount] = useState(0);
-
   const [brochureDoc, setBrochureDoc] = useState(null);
   const brochureInputRef = useRef(null);
   const [errors, setErrors] = useState({});
   const [completedSteps, setCompletedSteps] = useState([]);
-
   const [companyLogo, setCompanyLogo] = useState(null);
   const companyLogoInputRef = useRef(null);
+
+  useEffect(() => {
+    const countries = Country.getAllCountries();
+    setAllCountries(countries);
+  }, []);
+
+  useEffect(() => {
+    if (country) {
+      const states = State.getStatesOfCountry(country);
+      setAllStates(states);
+    } else {
+      setAllStates([]);
+    }
+  }, [country]);
 
   const handleBrochureUpload = (e) => {
     const file = e.target.files[0];
@@ -99,22 +114,6 @@ const AddNewProject = () => {
 
   const handleBrochureDelete = () => {
     setBrochureDoc(null);
-  };
-
-  // Builder Logo 
-  const handleImageChange = (file) => {
-    const validTypes = ["image/jpeg", "image/png", "image/jpg", "image/gif", "image/webp", "image/bmp"];
-    if (!validTypes.includes(file.type)) {
-      alert("Invalid image type. Please upload a JPG, PNG, GIF, or BMP image.");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      alert("Image is too large. Max size is 5MB.");
-      return;
-    }
-
-    setCompanyLogo(file);
   };
 
   const checkPostLimits = async () => {
@@ -350,22 +349,36 @@ const AddNewProject = () => {
     }
   };
 
-
   const handleProjectChange = (index, key, value) => {
     const updatedProjects = [...projects];
     updatedProjects[index][key] = value;
     setProjects(updatedProjects);
 
-    // If BHK is updated, refresh configurations string
+    // Update BHK configuration string
     if (key === "bhk") {
       const bhkList = updatedProjects
-        .map((item) => item.bhk.trim())
+        .map((item) => item.bhk?.trim())
         .filter((val) => val !== "")
         .join(",");
       setConfigurations(bhkList);
     }
-  };
 
+    // Recalculate average price if price is updated
+    if (key === "price") {
+      const validPrices = updatedProjects
+        .map((project) => Number(project.price))
+        .filter((price) => !isNaN(price) && price > 0);
+
+      if (validPrices.length > 0) {
+        const average = Math.round(
+          validPrices.reduce((a, b) => a + b, 0) / validPrices.length
+        );
+        setAveragePrice(average);
+      } else {
+        setAveragePrice("");
+      }
+    }
+  };
 
   const [projects, setProjects] = useState([
     {
@@ -410,7 +423,7 @@ const AddNewProject = () => {
       }
 
       if (!project.image) {
-        error.image = "Plan image is required.";
+        error.image = "Property image is required.";
       }
 
       currentErrors[index] = error;
@@ -602,24 +615,63 @@ const AddNewProject = () => {
 
   const handlePlaceChanged = () => {
     const place = autoCompleteRef.current.getPlace();
-    if (!place.geometry) return;
+    if (!place.geometry || !place.address_components) return;
 
-    const lat = place.geometry.location.lat();
-    const lng = place.geometry.location.lng();
-    setMapCenter({ lat, lng });
-    setLatitude(lat); // Save latitude
-    setLongitude(lng); // Save longitude
+    const location = place.geometry.location;
+    setMapCenter({
+      lat: location.lat(),
+      lng: location.lng(),
+    });
 
     setAddress(place.formatted_address || "");
 
-    const addressComponents = place.address_components;
-    for (let comp of addressComponents) {
-      const types = comp.types;
-      if (types.includes("country")) setCountry(comp.long_name);
-      if (types.includes("administrative_area_level_1"))
-        setState(comp.long_name);
-      if (types.includes("locality")) setCity(comp.long_name);
-      if (types.includes("postal_code")) setZipCode(comp.long_name);
+    let extractedCountry = "";
+    let extractedState = "";
+    let extractedCity = "";
+    let extractedZip = "";
+
+    place.address_components.forEach((component) => {
+      const types = component.types;
+
+      if (types.includes("country")) {
+        extractedCountry = component.short_name; // Use "IN", "US", etc.
+      }
+
+      if (types.includes("administrative_area_level_1")) {
+        extractedState = component.long_name; // Like "Maharashtra"
+      }
+
+      if (types.includes("locality")) {
+        extractedCity = component.long_name;
+      }
+
+      if (types.includes("postal_code")) {
+        extractedZip = component.long_name;
+      }
+    });
+
+    // Set address fields
+    setCity(extractedCity);
+    setZipCode(extractedZip);
+
+    // Match the country from allCountries by ISO code
+    const matchedCountry = allCountries.find(c => c.isoCode === extractedCountry);
+    if (matchedCountry) {
+      setCountry(matchedCountry.isoCode);
+
+      // Now set matching state
+      const states = State.getStatesOfCountry(matchedCountry.isoCode);
+      setAllStates(states);
+
+      const matchedState = states.find(s => s.name.toLowerCase() === extractedState.toLowerCase());
+      if (matchedState) {
+        setState(matchedState.name);
+      } else {
+        setState("");
+      }
+    } else {
+      setCountry("");
+      setState("");
     }
   };
 
@@ -648,6 +700,18 @@ const AddNewProject = () => {
     if (activeStep === 1) {
       if (!address?.trim()) {
         newErrors.address = "Address is required";
+      }
+      if (!city?.trim()) {
+        newErrors.city = "city is required";
+      }
+      if (!country?.trim()) {
+        newErrors.country = "country is required";
+      }
+      if (!state?.trim()) {
+        newErrors.state = "state is required";
+      }
+      if (!zipCode?.trim()) {
+        newErrors.zipCode = "zip code is required";
       }
     }
 
@@ -855,7 +919,6 @@ const AddNewProject = () => {
                 <p className="text-gray-500 mt-1">
                   Place the listing pin on the map
                 </p>
-
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
                   <div className="w-full h-80 rounded-lg overflow-hidden bg-gray-200">
                     <LoadScript googleMapsApiKey={GOOGLE_MAPS_API_KEY} libraries={["places"]}>
@@ -903,82 +966,85 @@ const AddNewProject = () => {
                       </LoadScript>
                     </div>
 
+                    {/* Country Dropdown */}
                     <div>
                       <label className="text-gray-700 font-medium">
-                        Country
+                        Country <span className="text-red-500 text-xl font-bold">*</span>
                       </label>
                       <select
                         value={country}
-                        onChange={(e) => setCountry(e.target.value)}
-                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
+                        onChange={(e) => {
+                          setCountry(e.target.value);
+                          setState("");
+                        }}
+                        className={`w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none ${errors.country ? "border-red-600" : "border-gray-300"
+                          }`}
+                      >
                         <option value="">Select Country</option>
-                        <option value="India">India</option>
-                        <option value="Nepal">Nepal</option>
-                        <option value="Bhutan">Bhutan</option>
-                        <option value="China">China</option>
-                        <option value="Myanmar">Myanmar</option>
-                        <option value="Sri Lanka">Sri Lanka</option>
-                        <option value="Afghanistan">Afghanistan</option>
+                        {allCountries.map((c) => (
+                          <option key={c.isoCode} value={c.isoCode}>
+                            {c.name}
+                          </option>
+                        ))}
                       </select>
+                      {errors.country && (
+                        <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                          <MdErrorOutline className="text-lg" />
+                          {errors.country}
+                        </p>
+                      )}
                     </div>
 
+                    {/* State Dropdown */}
                     <div>
-                      <label className="text-gray-700 font-medium">State</label>
+                      <label className="text-gray-700 font-medium">
+                        State <span className="text-red-500 text-xl font-bold">*</span>
+                      </label>
                       <select
-                        name="state"
                         value={state}
                         onChange={(e) => setState(e.target.value)}
-                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
+                        className={`w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none ${errors.state ? "border-red-600" : "border-gray-300"
+                          }`}
+                      >
                         <option value="">Select State</option>
-                        <option value="Andhra Pradesh">Andhra Pradesh</option>
-                        <option value="Arunachal Pradesh">Arunachal Pradesh</option>
-                        <option value="Assam">Assam</option>
-                        <option value="Bihar">Bihar</option>
-                        <option value="Chhattisgarh">Chhattisgarh</option>
-                        <option value="Goa">Goa</option>
-                        <option value="Gujarat">Gujarat</option>
-                        <option value="Haryana">Haryana</option>
-                        <option value="Himachal Pradesh">Himachal Pradesh</option>
-                        <option value="Jharkhand">Jharkhand</option>
-                        <option value="Karnataka">Karnataka</option>
-                        <option value="Kerala">Kerala</option>
-                        <option value="Madhya Pradesh">Madhya Pradesh</option>
-                        <option value="Maharashtra">Maharashtra</option>
-                        <option value="Manipur">Manipur</option>
-                        <option value="Meghalaya">Meghalaya</option>
-                        <option value="Mizoram">Mizoram</option>
-                        <option value="NagaLand">NagaLand</option>
-                        <option value="Odisha">Odisha</option>
-                        <option value="Punjab">Punjab</option>
-                        <option value="Rajasthan">Rajasthan</option>
-                        <option value="Sikkim">Sikkim</option>
-                        <option value="Tamil Nadu">Tamil Nadu</option>
-                        <option value="Telangana">Telangana</option>
-                        <option value="Tripura">Tripura</option>
-                        <option value="Uttar Pradesh">Uttar Pradesh</option>
-                        <option value="Uttarakhand">Uttarakhand</option>
-                        <option value="West Bengal">West Bengal</option>
-                        <option value="Delhi">Delhi</option>
-                        <option value="Jammu and Kashmir">Jammu and Kashmir</option>
-                        <option value="Ladakh">Ladakh</option>
+                        {allStates.map((s) => (
+                          <option key={s.isoCode} value={s.name}>
+                            {s.name}
+                          </option>
+                        ))}
                       </select>
+                      {errors.state && (
+                        <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                          <MdErrorOutline className="text-lg" />
+                          {errors.state}
+                        </p>
+                      )}
                     </div>
 
                     <div>
-                      <label className="text-gray-700 font-medium">City</label>
+                      <label className="text-gray-700 font-medium">
+                        City <span className="text-red-500 text-xl font-bold">*</span>
+                      </label>
                       <input
                         type="text"
                         value={city}
                         onChange={(e) => {
                           const value = e.target.value;
-                          const isValid = /^[a-zA-Z\s]*$/.test(value);
+                          const isValid = /^[a-zA-Z0-9\s]*$/.test(value);
                           if (isValid) {
                             setCity(value);
                           }
                         }}
                         placeholder="Enter City"
-                        className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                        className={`w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none ${errors.city ? "border-red-600" : "border-gray-300"
+                          }`}
                       />
+                      {errors.city && (
+                        <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                          <MdErrorOutline className="text-lg" />
+                          {errors.city}
+                        </p>
+                      )}
                     </div>
 
                     {/* Zip Code */}
@@ -996,8 +1062,15 @@ const AddNewProject = () => {
                             setZipCode(value);
                           }
                         }}
-                        className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                        className={`w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none ${errors.zipCode ? "border-red-600" : "border-gray-300"
+                          }`}
                       />
+                      {errors.zipCode && (
+                        <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                          <MdErrorOutline className="text-lg" />
+                          {errors.zipCode}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1013,7 +1086,7 @@ const AddNewProject = () => {
                     Project Details
                   </h2>
                   <p className="text-gray-500">
-                    Enter and manage essential information related to your property project.
+                    Enter and manage essential information related to your project Properties.
                   </p>
                 </div>
 
@@ -1275,19 +1348,6 @@ const AddNewProject = () => {
 
                 {/* Form Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {/* Total Project Size / Total Unit */}
-                  <div>
-                    <label className="block text-gray-700 font-medium mb-2">
-                      Total Project Size / Total Unit
-                    </label>
-                    <input
-                      type="text"
-                      value={totalProjectSize}
-                      onChange={(e) => setTotalProjectSize(e.target.value)}
-                      className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
-                    />
-                  </div>
-
                   {/* Construction Status */}
                   <div>
                     <label className="block text-gray-700 font-medium mb-2">
@@ -1369,6 +1429,24 @@ const AddNewProject = () => {
                       </span>
                     </div>
                   )}
+
+                  {/* Total Project Size / Total Unit */}
+                  <div>
+                    <label className="block text-gray-700 font-medium mb-2">
+                      Total Project Size / Total Unit
+                    </label>
+                    <input
+                      type="text"
+                      value={totalProjectSize}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^\d*$/.test(value)) {
+                          setTotalProjectSize(value);
+                        }
+                      }}
+                      className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                    />
+                  </div>
 
                   {/* RERA ID */}
                   <div className="col-span-1 md:col-span-2 lg:col-span-3">

@@ -585,7 +585,7 @@ const ProjectDetail = () => {
             projects[0]?.project_details?.state) && (
               <>
                 <p className="text-xl sm:text-xl text-gray-700 font-bold">
-                  By <span className="text-purple-500">Sales Enquiry</span>
+                  By <span className="text-purple-500">{projects[0]?.project_details?.connect_to_name}</span>
                 </p>
 
                 <p className="text-gray-600 text-base sm:text-lg mt-1">

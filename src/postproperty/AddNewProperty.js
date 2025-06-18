@@ -91,6 +91,7 @@ const AddNewProperty = () => {
   const [maintenanceFrequency, setMaintenanceFrequency] = useState("");
   const [maintenanceIncluded, setMaintenanceIncluded] = useState("");
   const [securityDepositType, setSecurityDepositType] = useState("");
+  const [securityDepositAmount, setSecurityDepositAmount] = useState("");
   const [customDepositAmount, setCustomDepositAmount] = useState("");
   const [availableForCompanyLease, setAvailableForCompanyLease] = useState("");
   const [availableFor, setAvailableFor] = useState("");
@@ -112,12 +113,10 @@ const AddNewProperty = () => {
   const history = useHistory();
   const [showFeaturePopup, setShowFeaturePopup] = useState(false);
   const [showModal, setShowModal] = useState(false);
-
   const [freePostCount, setFreePostCount] = useState(0);
   const [paidPostCount, setPaidPostCount] = useState(0);
   const [featureCount, setFeatureCount] = useState(0);
   const [isPostCountLoaded, setIsPostCountLoaded] = useState(false);
-
   const [formErrors, setFormErrors] = useState({});
   const [isStepValid, setIsStepValid] = useState(true);
   const [completedSteps, setCompletedSteps] = useState([]);
@@ -479,21 +478,61 @@ const AddNewProperty = () => {
     const place = autoCompleteRef.current.getPlace();
     if (!place.geometry || !place.address_components) return;
 
-    const lat = place.geometry.location.lat();
-    const lng = place.geometry.location.lng();
-
-    setLatitude(lat);
-    setLongitude(lng);
-    setMapCenter({ lat, lng });
+    const location = place.geometry.location;
+    setMapCenter({
+      lat: location.lat(),
+      lng: location.lng(),
+    });
 
     setAddress(place.formatted_address || "");
 
-    for (let comp of place.address_components) {
-      const types = comp.types;
-      if (types.includes("country")) setCountry(comp.long_name);
-      if (types.includes("administrative_area_level_1")) setState(comp.long_name);
-      if (types.includes("locality")) setCity(comp.long_name);
-      if (types.includes("postal_code")) setZipCode(comp.long_name);
+    let extractedCountry = "";
+    let extractedState = "";
+    let extractedCity = "";
+    let extractedZip = "";
+
+    place.address_components.forEach((component) => {
+      const types = component.types;
+
+      if (types.includes("country")) {
+        extractedCountry = component.short_name; // Use "IN", "US", etc.
+      }
+
+      if (types.includes("administrative_area_level_1")) {
+        extractedState = component.long_name; // Like "Maharashtra"
+      }
+
+      if (types.includes("locality")) {
+        extractedCity = component.long_name;
+      }
+
+      if (types.includes("postal_code")) {
+        extractedZip = component.long_name;
+      }
+    });
+
+    // Set address fields
+    setCity(extractedCity);
+    setZipCode(extractedZip);
+
+    // Match the country from allCountries by ISO code
+    const matchedCountry = allCountries.find(c => c.isoCode === extractedCountry);
+    if (matchedCountry) {
+      setCountry(matchedCountry.isoCode);
+
+      // Now set matching state
+      const states = State.getStatesOfCountry(matchedCountry.isoCode);
+      setAllStates(states);
+
+      const matchedState = states.find(s => s.name.toLowerCase() === extractedState.toLowerCase());
+      if (matchedState) {
+        setState(matchedState.name);
+      } else {
+        setState("");
+      }
+    } else {
+      setCountry("");
+      setState("");
     }
   };
 
@@ -557,6 +596,7 @@ const AddNewProperty = () => {
     maintenance_frequency: maintenanceFrequency,
     maintenance_included: maintenanceIncluded,
     security_deposit_type: securityDepositType,
+    security_deposit_amount: securityDepositAmount,
     custom_deposit_amount: customDepositAmount,
     available_for_company_lease: availableForCompanyLease,
     available_for: availableFor,
@@ -577,7 +617,6 @@ const AddNewProperty = () => {
     video_url_type: videoSource,
     virtual_tour_availability: virtualTourLink,
   });
-
 
   // Inside your component
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -662,7 +701,6 @@ const AddNewProperty = () => {
     }
   };
 
-
   const handleInputChange = (e) => {
     const { name, value } = e.target;
 
@@ -671,7 +709,6 @@ const AddNewProperty = () => {
       [name]: value,
     }));
   };
-
 
   const handleBuildingTypeChange = (type) => {
     setBuildingType(type);
@@ -706,6 +743,18 @@ const AddNewProperty = () => {
     if (activeStep === 1) {
       if (!address?.trim()) {
         errors.address = "Address is required";
+      }
+      if (!country?.trim()) {
+        errors.country = "country is required";
+      }
+      if (!state?.trim()) {
+        errors.state = "state is required";
+      }
+      if (!zipCode?.trim()) {
+        errors.zipCode = "zip code is required";
+      }
+      if (!city?.trim()) {
+        errors.city = "city name is required";
       }
     }
 
@@ -820,31 +869,12 @@ const AddNewProperty = () => {
           || (propertyCategory === "Buy" &&
             buildingType === "Commercial" &&
             propertyType === "Land")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Apartment")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Villa")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Builder Floor")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Penthouse")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Independent House")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Plot")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "PG")
         )
       ) {
         if (!formData.rent?.trim()) {
-          errors.rent = "rent is required";
+          errors.rent = "Rent is required";
+        } else if (!/^\d+$/.test(formData.rent.trim())) {
+          errors.rent = "Rent must be a numeric value";
         }
       }
 
@@ -891,28 +921,10 @@ const AddNewProperty = () => {
           || (propertyCategory === "Buy" &&
             buildingType === "Commercial" &&
             propertyType === "Co-working Space")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Apartment")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Villa")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Builder Floor")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Penthouse")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Independent House")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "PG")
         )
       ) {
-        if (!formData.security_deposit_type?.trim()) {
-          errors.security_deposit_type = "security deposit type is required";
+        if (!formData.security_deposit_amount?.trim()) {
+          errors.security_deposit_amount = "security deposit amount is required";
         }
       }
 
@@ -946,359 +958,6 @@ const AddNewProperty = () => {
       ) {
         if (!formData.furnished_type?.trim()) {
           errors.furnished_type = "furnished type is required";
-        }
-      }
-      if (
-        !(
-          (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            (propertyType === "Apartment" ||
-              propertyType === "Villa" ||
-              propertyType === "Plot"))
-          || (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            propertyType === "Builder Floor")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            propertyType === "Penthouse")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            propertyType === "Independent House")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Plot")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Builder Floor")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Land")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Office Space in IT/SEZ 22")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Showroom")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Co-working Space")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Showroom")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Office Space")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Shop")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Land")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Office Space in IT/SEZ")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Showroom")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Warehouse")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Industrial Plot")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Co-working Space")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Apartment")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Villa")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Builder Floor")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Penthouse")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Independent House")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "PG")
-        )
-      ) {
-        if (!formData.available_for?.trim()) {
-          errors.available_for = "available for is required";
-        }
-      }
-
-      if (
-        !(
-          (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            (propertyType === "Apartment" ||
-              propertyType === "Villa" ||
-              propertyType === "Plot"))
-          || (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            propertyType === "Builder Floor")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            propertyType === "Penthouse")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            propertyType === "Independent House")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Apartment")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Villa")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Plot")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Builder Floor")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Penthouse")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Independent House")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Office Space")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Shop")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Land")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Office Space in IT/SEZ")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Showroom")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Warehouse")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Industrial Plot")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Co-working Space")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Showroom")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Office Space")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Shop")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Land")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Office Space in IT/SEZ")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Showroom")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Warehouse")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Industrial Plot")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Co-working Space")
-        )
-      ) {
-        if (!formData.room_type || formData.room_type.length === 0) {
-          errors.room_type = "Room Type is required";
-        }
-      }
-
-      if (
-        !(
-          (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            (propertyType === "Apartment" ||
-              propertyType === "Villa" ||
-              propertyType === "Plot"))
-          || (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            propertyType === "Builder Floor")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            propertyType === "Penthouse")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            propertyType === "Independent House")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Apartment")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Villa")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Plot")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Builder Floor")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Independent House")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Office Space 18")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Shop")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Land")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Office Space in IT/SEZ")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Showroom")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Warehouse")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Industrial Plot")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Co-working Space")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Showroom")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Office Space")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Shop")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Land")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Office Space in IT/SEZ")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Showroom")
-          || (propertyCategory === "Buy" && buildingType === "Commercial" && propertyType === "Warehouse")
-          || (propertyCategory === "Buy" && buildingType === "Commercial" && propertyType === "Industrial Plot")
-          || (propertyCategory === "Buy" && buildingType === "Commercial" && propertyType === "Co-working Space")
-          || (propertyCategory === "Rent" && buildingType === "Residential" && propertyType === "Penthouse")
-        )
-      ) {
-        if (!formData.suited_for?.trim()) {
-          errors.suited_for = "suited for is required";
-        }
-      }
-
-      if (
-        !(
-          (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            (propertyType === "Apartment" ||
-              propertyType === "Villa" ||
-              propertyType === "Plot"))
-          || (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            propertyType === "Builder Floor")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            propertyType === "Penthouse")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Residential" &&
-            propertyType === "Independent House")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Apartment")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Villa")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Plot")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Builder Floor")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Penthouse")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Residential" &&
-            propertyType === "Independent House")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Office Space")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Shop")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Land")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Office Space in IT/SEZ")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Showroom")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Warehouse")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Industrial Plot")
-          || (propertyCategory === "Rent" &&
-            buildingType === "Commercial" &&
-            propertyType === "Co-working Space")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Showroom")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Office Space")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Shop")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Land")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Office Space in IT/SEZ")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Showroom")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Warehouse")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Industrial Plot")
-          || (propertyCategory === "Buy" &&
-            buildingType === "Commercial" &&
-            propertyType === "Co-working Space")
-        )
-      ) {
-        if (!formData.food_charges_included?.trim()) {
-          errors.food_charges_included = "food charges included is required";
         }
       }
 
@@ -1442,7 +1101,7 @@ const AddNewProperty = () => {
               {/* Property Category */}
               <div className="mb-4">
                 <label className="block text-gray-700 font-medium mb-1">
-                  Property Category Type
+                  Property Category Type <span className="text-red-500 text-xl font-bold">*</span>
                 </label>
                 <div className="flex flex-wrap gap-3">
                   {propertyCategories.map((category) => (
@@ -1469,7 +1128,7 @@ const AddNewProperty = () => {
               {/* Building Type */}
               <div className="mb-4">
                 <label className="block text-gray-700 font-medium mb-1">
-                  Building Type
+                  Building Type <span className="text-red-500 text-xl font-bold">*</span>
                 </label>
                 <div className="flex flex-wrap gap-3">
                   {buildingTypes.map((type) => (
@@ -1490,7 +1149,7 @@ const AddNewProperty = () => {
               {/* Property Type */}
               <div className="mb-4">
                 <label className="block text-gray-700 font-medium mb-1">
-                  Property Type
+                  Property Type <span className="text-red-500 text-xl font-bold">*</span>
                 </label>
                 <div className="flex flex-wrap gap-1">
                   {propertyTypes.map((type) => (
@@ -1520,7 +1179,6 @@ const AddNewProperty = () => {
                 <p className="text-gray-500 mt-1">
                   Place the listing pin on the map
                 </p>
-
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
                   <div className="w-full h-80 rounded-lg overflow-hidden bg-gray-200">
                     <LoadScript googleMapsApiKey={GOOGLE_MAPS_API_KEY} libraries={["places"]}>
@@ -1570,14 +1228,17 @@ const AddNewProperty = () => {
 
                     {/* Country Dropdown */}
                     <div>
-                      <label className="text-gray-700 font-medium">Country</label>
+                      <label className="text-gray-700 font-medium">
+                        Country <span className="text-red-500 text-xl font-bold">*</span>
+                      </label>
                       <select
                         value={country}
                         onChange={(e) => {
                           setCountry(e.target.value);
-                          setState(""); // Reset state when country changes
+                          setState("");
                         }}
-                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                        className={`w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.country ? "border-red-600" : "border-gray-300"
+                          }`}
                       >
                         <option value="">Select Country</option>
                         {allCountries.map((c) => (
@@ -1586,15 +1247,24 @@ const AddNewProperty = () => {
                           </option>
                         ))}
                       </select>
+                      {formErrors.country && (
+                        <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                          <MdErrorOutline className="text-lg" />
+                          {formErrors.country}
+                        </p>
+                      )}
                     </div>
 
                     {/* State Dropdown */}
                     <div>
-                      <label className="text-gray-700 font-medium">State</label>
+                      <label className="text-gray-700 font-medium">
+                        State <span className="text-red-500 text-xl font-bold">*</span>
+                      </label>
                       <select
                         value={state}
                         onChange={(e) => setState(e.target.value)}
-                        className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                        className={`w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.state ? "border-red-600" : "border-gray-300"
+                          }`}
                       >
                         <option value="">Select State</option>
                         {allStates.map((s) => (
@@ -1603,10 +1273,18 @@ const AddNewProperty = () => {
                           </option>
                         ))}
                       </select>
+                      {formErrors.state && (
+                        <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                          <MdErrorOutline className="text-lg" />
+                          {formErrors.state}
+                        </p>
+                      )}
                     </div>
 
                     <div>
-                      <label className="text-gray-700 font-medium">City</label>
+                      <label className="text-gray-700 font-medium">
+                        City <span className="text-red-500 text-xl font-bold">*</span>
+                      </label>
                       <input
                         type="text"
                         value={city}
@@ -1618,8 +1296,15 @@ const AddNewProperty = () => {
                           }
                         }}
                         placeholder="Enter City"
-                        className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                        className={`w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.city ? "border-red-600" : "border-gray-300"
+                          }`}
                       />
+                      {formErrors.city && (
+                        <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                          <MdErrorOutline className="text-lg" />
+                          {formErrors.city}
+                        </p>
+                      )}
                     </div>
 
                     {/* Zip Code */}
@@ -1637,8 +1322,15 @@ const AddNewProperty = () => {
                             setZipCode(value);
                           }
                         }}
-                        className="w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+                        className={`w-full border rounded-md p-3 text-gray-700 focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.zipCode ? "border-red-600" : "border-gray-300"
+                          }`}
                       />
+                      {formErrors.zipCode && (
+                        <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                          <MdErrorOutline className="text-lg" />
+                          {formErrors.zipCode}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -2921,6 +2613,9 @@ const AddNewProperty = () => {
                     || (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
                       propertyType === "Co-working Space")
+                    || (propertyCategory === "Rent" &&
+                      buildingType === "Residential" &&
+                      propertyType === "Plot")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">Balcony</label>
@@ -3861,27 +3556,6 @@ const AddNewProperty = () => {
                     || (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
                       propertyType === "Land")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Apartment")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Villa")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "PG")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
@@ -3951,27 +3625,6 @@ const AddNewProperty = () => {
                     || (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
                       propertyType === "Co-working Space")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Apartment")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Villa")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Builder Floor")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Penthouse")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Independent House")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "Plot")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Residential" &&
-                      propertyType === "PG")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">Rent Duration</label>
@@ -4003,12 +3656,6 @@ const AddNewProperty = () => {
                     || (propertyCategory === "Buy" &&
                       buildingType === "Residential" &&
                       propertyType === "Independent House")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Land")
-                    || (propertyCategory === "Rent" &&
-                      buildingType === "Commercial" &&
-                      propertyType === "Industrial Plot")
                     || (propertyCategory === "Buy" &&
                       buildingType === "Commercial" &&
                       propertyType === "Showroom")
@@ -4345,14 +3992,16 @@ const AddNewProperty = () => {
                     || (propertyCategory === "Rent" &&
                       buildingType === "Residential" &&
                       propertyType === "PG")
+                    || (propertyCategory === "Rent" &&
+                      buildingType === "Residential" &&
+                      propertyType === "Plot")
                   ) && (
                       <div>
                         <label className="text-gray-700 font-medium">
-                          Security Deposit Type <span className="text-red-500 text-xl font-bold">*</span>
+                          Security Deposit Type
                         </label>
                         <select
-                          className={`w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.security_deposit_type ? "border-red-600" : "border-gray-300"
-                            }`}
+                          className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.security_deposit_type}
                           onChange={(e) =>
                             setFormData({
@@ -4367,10 +4016,79 @@ const AddNewProperty = () => {
                           <option value="Two Months">Two Months</option>
                           <option value="Other">Other</option>
                         </select>
-                        {formErrors.security_deposit_type && (
+                      </div>
+                    )}
+
+                  {!(
+                    (propertyCategory === "Buy" &&
+                      buildingType === "Residential" &&
+                      (propertyType === "Apartment" ||
+                        propertyType === "Villa" ||
+                        propertyType === "Plot"))
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Residential" &&
+                      propertyType === "Builder Floor")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Residential" &&
+                      propertyType === "Penthouse")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Residential" &&
+                      propertyType === "Independent House")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Showroom")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Shop")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Land")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Office Space in IT/SEZ")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Showroom")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Warehouse")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Industrial Plot")
+                    || (propertyCategory === "Buy" &&
+                      buildingType === "Commercial" &&
+                      propertyType === "Co-working Space")
+                  ) && (
+                      <div>
+                        <label className="text-gray-700 font-medium">
+                          Security Deposit Amount <span className="text-red-500 text-xl font-bold">*</span>
+                        </label>
+
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          value={formData.security_deposit_amount || ""}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (/^\d*$/.test(value)) {
+                              setFormData({
+                                ...formData,
+                                security_deposit_amount: value,
+                              });
+                            }
+                          }}
+                          className={`w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.security_deposit_amount ? "border-red-600" : "border-gray-300"
+                            }`}
+                        />
+
+                        {formErrors.security_deposit_amount && (
                           <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
                             <MdErrorOutline className="text-lg" />
-                            {formErrors.security_deposit_type}
+                            {formErrors.security_deposit_amount}
                           </p>
                         )}
                       </div>
@@ -4467,7 +4185,7 @@ const AddNewProperty = () => {
                           value={formData.custom_deposit_amount}
                           onChange={(e) => {
                             const value = e.target.value;
-                            if (/^[a-zA-Z0-9]{0,10}$/.test(value)) {
+                            if (/^\d{0,10}$/.test(value)) {
                               handleInputChange(e);
                             }
                           }}
@@ -4662,11 +4380,10 @@ const AddNewProperty = () => {
 
                       <div>
                         <label className="text-gray-700 font-medium">
-                          Available For <span className="text-red-500 text-xl font-bold">*</span>
+                          Available For 
                         </label>
                         <select
-                          className={`w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.available_for ? "border-red-600" : "border-gray-300"
-                            }`}
+                          className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.available_for}
                           onChange={(e) =>
                             setFormData({
@@ -4680,12 +4397,6 @@ const AddNewProperty = () => {
                           <option value="Boys">Boys</option>
                           <option value="All">All</option>
                         </select>
-                        {formErrors.available_for && (
-                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
-                            <MdErrorOutline className="text-lg" />
-                            {formErrors.available_for}
-                          </p>
-                        )}
                       </div>
                     )}
 
@@ -4778,11 +4489,10 @@ const AddNewProperty = () => {
 
                       <div>
                         <label className="text-gray-700 font-medium">
-                          Suited For <span className="text-red-500 text-xl font-bold">*</span>
+                          Suited For 
                         </label>
                         <select
-                          className={`w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.suited_for ? "border-red-600" : "border-gray-300"
-                            }`}
+                          className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.suited_for}
                           onChange={(e) =>
                             setFormData({
@@ -4796,12 +4506,6 @@ const AddNewProperty = () => {
                           <option value="Working Professionals">Working Professionals</option>
                           <option value="Any">Any</option>
                         </select>
-                        {formErrors.suited_for && (
-                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
-                            <MdErrorOutline className="text-lg" />
-                            {formErrors.suited_for}
-                          </p>
-                        )}
                       </div>
                     )}
 
@@ -4894,7 +4598,7 @@ const AddNewProperty = () => {
 
                       <div>
                         <label className="text-gray-700 font-medium block mb-2">
-                          Room Type <span className="text-red-500 text-xl font-bold">*</span>
+                          Room Type 
                         </label>
 
                         <Select
@@ -4965,12 +4669,6 @@ const AddNewProperty = () => {
                             }),
                           }}
                         />
-                        {formErrors.room_type && (
-                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
-                            <MdErrorOutline className="text-lg" />
-                            {formErrors.room_type}
-                          </p>
-                        )}
                       </div>
                     )}
 
@@ -5223,11 +4921,10 @@ const AddNewProperty = () => {
 
                       <div>
                         <label className="text-gray-700 font-medium">
-                          Food Charges Included <span className="text-red-500 text-xl font-bold">*</span>
+                          Food Charges Included
                         </label>
                         <select
-                          className={`w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none ${formErrors.food_charges_included ? "border-red-600" : "border-gray-300"
-                            }`}
+                          className="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
                           value={formData.food_charges_included}
                           onChange={(e) =>
                             setFormData({
@@ -5240,12 +4937,6 @@ const AddNewProperty = () => {
                           <option value="Yes">Yes</option>
                           <option value="No">No</option>
                         </select>
-                        {formErrors.food_charges_included && (
-                          <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
-                            <MdErrorOutline className="text-lg" />
-                            {formErrors.food_charges_included}
-                          </p>
-                        )}
                       </div>
                     )}
 
