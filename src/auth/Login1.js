@@ -6,6 +6,7 @@ import SignUp1 from "../auth/SignUp1";
 import axios from "axios";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { IoAlertCircleOutline } from "react-icons/io5";
 
 const Login1 = ({ onClose, isOpen, defaultMobile }) => {
   const [mobile, setMobile] = useState(defaultMobile || "");
@@ -15,6 +16,9 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
   const history = useHistory();
   // Inside your component
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState({
+    mobile: "",
+  });
 
   // Prevent background scrolling when modal is open
   useEffect(() => {
@@ -29,6 +33,11 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
     };
   }, [showOtpModal, showSignUpModal, isOpen]);
 
+  const resetForm = () => {
+    setMobile(defaultMobile || "");
+    setCountryCode("+91");
+    setShowOtpModal(false);
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -40,7 +49,17 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
 
 
   const handleLogin = async () => {
+    let hasError = false;
+    const newErrors = { mobile: "" };
+
     if (!mobile.trim()) {
+      newErrors.mobile = "Mobile number is required";
+      hasError = true;
+    }
+
+    setErrors(newErrors);
+
+    if (hasError) {
       toast.error("Please enter your mobile number");
       return;
     }
@@ -86,12 +105,6 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
     );
   }
 
-  const resetForm = () => {
-    setMobile(defaultMobile || "");
-    setCountryCode("+91");
-    setShowOtpModal(false);
-  };
-
 
   return (
     <>
@@ -130,45 +143,54 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Mobile Number <span className="text-red-500 text-xl font-bold">*</span>
             </label>
-            <div className="flex gap-2 mb-4">
-              <div className="w-1/3">
-                <select
-                  className="w-full p-3 border border-gray-300 rounded-lg text-gray-700 bg-white focus:outline-none"
-                  value={countryCode}
-                  onChange={(e) => setCountryCode(e.target.value)}
-                >
-                  <option value="+91">IN +91</option>
-                  <option value="+1">US +1</option>
-                  <option value="+44">UK +44</option>
-                  <option value="+61">AU +61</option>
-                  <option value="+81">JP +81</option>
-                  <option value="+49">DE +49</option>
-                  <option value="+971">AE +971</option>
-                  <option value="+7">RU +7</option>
-                  <option value="+27">ZA +27</option>
-                </select>
+            <>
+              <div className="flex gap-2 mb-1">
+                <div className="w-1/3">
+                  <select
+                    className="w-full p-3 border border-gray-300 rounded-lg text-gray-700 bg-white focus:outline-none"
+                    value={countryCode}
+                    onChange={(e) => setCountryCode(e.target.value)}
+                  >
+                    <option value="+91">IN +91</option>
+                    <option value="+1">US +1</option>
+                    <option value="+44">UK +44</option>
+                    <option value="+61">AU +61</option>
+                    <option value="+81">JP +81</option>
+                    <option value="+49">DE +49</option>
+                    <option value="+971">AE +971</option>
+                    <option value="+7">RU +7</option>
+                    <option value="+27">ZA +27</option>
+                  </select>
+                </div>
+                <input
+                  type="text"
+                  placeholder="Mobile Number"
+                  value={mobile}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (/^\d{0,10}$/.test(value)) {
+                      setMobile(value);
+                      setErrors({ ...errors, mobile: "" });
+                    }
+                  }}
+                  className={`w-full p-3 pr-10 border rounded-lg text-gray-700 bg-white focus:outline-none ${errors.mobile ? "border-red-500" : "border-gray-300"
+                    }`}
+                />
               </div>
-
-              <input
-                type="text"
-                placeholder="Mobile Number"
-                value={mobile}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  if (/^\d{0,10}$/.test(value)) {
-                    setMobile(value);
-                  }
-                }}
-                className="w-2/3 p-3 border border-gray-300 rounded-lg text-gray-700 bg-white focus:outline-none"
-              />
-            </div>
+              {errors.mobile && (
+                <p className="text-sm text-red-500 mt-1 flex items-center gap-1">
+                  <IoAlertCircleOutline size={16} className="text-red-500" />
+                  {errors.mobile}
+                </p>
+              )}
+            </>
 
             {/* Login Button */}
             <button
               onClick={handleLogin}
-              className={`w-full py-3 rounded-lg text-lg font-medium transition ${isSubmitting
-                  ? "bg-gray-400 text-white cursor-not-allowed"
-                  : "bg-purple-600 text-white hover:bg-purple-700"
+              className={`w-full py-3 mt-3 rounded-lg text-lg font-medium transition ${isSubmitting
+                ? "bg-gray-400 text-white cursor-not-allowed"
+                : "bg-purple-600 text-white hover:bg-purple-700"
                 }`}
               disabled={isSubmitting}
             >

@@ -6,7 +6,7 @@ import { MdOutlineNavigateBefore, MdOutlineNavigateNext } from "react-icons/md";
 
 const OfferDetail = () => {
   const location = useLocation();
-  const offer = location.state?.offer;
+  const offer = location.state?.offer || JSON.parse(localStorage.getItem("lastOffer") || "{}");
 
   useEffect(() => {
     window.scrollTo(0, 0);

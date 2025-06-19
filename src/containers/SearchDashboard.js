@@ -908,120 +908,137 @@ export default function SearchDashboard() {
             </div>
 
             {/* Left: Map */}
-            <div className="flex sticky top-0 w-full sm:w-3/4 md:w-1/2 lg:w-[560px]] h-screen overflow-hidden bg-white rounded-lg">
+            <div className="flex sticky top-0 w-full sm:w-3/4 md:w-1/2 lg:w-[560px] h-screen overflow-hidden bg-white rounded-lg">
               {loading ? (
                 <p>Loading properties...</p>
               ) : (
                 <MapContainer
                   center={
-                    properties.length > 0
+                    properties.length > 0 &&
+                      properties[0].latitude != null &&
+                      properties[0].longitude != null &&
+                      !isNaN(properties[0].latitude) &&
+                      !isNaN(properties[0].longitude)
                       ? [properties[0].latitude, properties[0].longitude]
-                      : [18.5204, 73.8567]
+                      : [18.5204, 73.8567] // Fallback: Pune
                   }
                   zoom={12}
                   scrollWheelZoom={false}
                   style={{ width: "100%", height: "100%" }}
                 >
                   <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}" />
-                  {properties.map((property, index) => (
-                    <Marker
-                      key={property._id}
-                      position={[property.latitude, property.longitude]}
-                      icon={createCustomIcon(property.property_price, property._id === activePropertyId || property._id === hoveredPropertyId)}
-                      eventHandlers={{
-                        mouseover: () => setHoveredPropertyId(property._id),
-                        mouseout: () => setHoveredPropertyId(null),
-                      }}
-                    >
-                      <Popup>
-                        <div className="w-full sm:w-[300px] relative">
-                          {/* Heart Button */}
-                          <button
-                            className="absolute top-2 right-2 z-10"
-                            onClick={() => {
-                              if (!accessToken) {
-                                setIsLoginModalOpen(true);
-                                return;
-                              }
-                              if (property.is_favorite) {
-                                removeFromFavorites(property.favorite_id);
-                              } else {
-                                addToFavorites(property._id);
-                              }
-                            }}
-                          >
-                            <Heart
-                              size={18}
-                              color={property.is_favorite ? "red" : "white"}
-                              fill={property.is_favorite ? "red" : "white"}
-                            />
-                          </button>
 
-                          {/* Slider Implementation */}
-                          <div className="relative">
-                            <img
-                              src={
-                                propertyImages[currentIndex]?.image
-                                  ? `${process.env.REACT_APP_API_URL}${propertyImages[currentIndex]?.image}`
-                                  : `${property.cover_image}`
-                              }
-                              alt={`Property Image ${currentIndex + 1}`}
-                              className="w-full h-[200px] object-cover"
-                            />
+                  {properties
+                    .filter(
+                      (property) =>
+                        property.latitude != null &&
+                        property.longitude != null &&
+                        !isNaN(property.latitude) &&
+                        !isNaN(property.longitude)
+                    )
+                    .map((property, index) => (
+                      <Marker
+                        key={property._id}
+                        position={[property.latitude, property.longitude]}
+                        icon={createCustomIcon(
+                          property.property_price,
+                          property._id === activePropertyId || property._id === hoveredPropertyId
+                        )}
+                        eventHandlers={{
+                          mouseover: () => setHoveredPropertyId(property._id),
+                          mouseout: () => setHoveredPropertyId(null),
+                        }}
+                      >
+                        <Popup>
+                          <div className="w-full sm:w-[300px] relative">
+                            {/* Heart Button */}
                             <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handlePrev();
+                              className="absolute top-2 right-2 z-10"
+                              onClick={() => {
+                                if (!accessToken) {
+                                  setIsLoginModalOpen(true);
+                                  return;
+                                }
+                                if (property.is_favorite) {
+                                  removeFromFavorites(property.favorite_id);
+                                } else {
+                                  addToFavorites(property._id);
+                                }
                               }}
-                              className="absolute top-1/2 left-1 transform -translate-y-1/2 bg-white p-1 pe-2 rounded"
                             >
-                              <b>&#x3008;</b>
+                              <Heart
+                                size={18}
+                                color={property.is_favorite ? "red" : "white"}
+                                fill={property.is_favorite ? "red" : "white"}
+                              />
                             </button>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleNext();
-                              }}
-                              className="absolute top-1/2 right-1 transform -translate-y-1/2 bg-white p-1 ps-2 rounded"
-                            >
-                              <b>&#x232A;</b>
-                            </button>
-                          </div>
 
-                          {/* Property Info */}
-                          <div className="px-2">
-                            <div className="flex items-center justify-between text-lg font-semibold text-black">
-                              <div className="flex items-center">
-                                <BiRupee className="text-black mr-1 bg-white" />
-                                <span>{property.property_price}</span>
-                              </div>
-                              <Link
-                                key={property._id}
-                                to={`/propertydetails/${property._id}`}
-                                className="border-2 rounded-lg bg-white block no-underline hover:no-underline"
+                            {/* Image Slider */}
+                            <div className="relative">
+                              <img
+                                src={
+                                  propertyImages[currentIndex]?.image
+                                    ? `${process.env.REACT_APP_API_URL}${propertyImages[currentIndex]?.image}`
+                                    : property.cover_image
+                                }
+                                alt={`Property Image ${currentIndex + 1}`}
+                                className="w-full h-[200px] object-cover"
+                              />
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handlePrev();
+                                }}
+                                className="absolute top-1/2 left-1 transform -translate-y-1/2 bg-white p-1 pe-2 rounded"
                               >
-                                <button className="flex items-center text-white rounded-full btn btn-secondary">
-                                  <b>
-                                    <AiOutlineInfo />
-                                  </b>
-                                </button>
-                              </Link>
+                                <b>&#x3008;</b>
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleNext();
+                                }}
+                                className="absolute top-1/2 right-1 transform -translate-y-1/2 bg-white p-1 ps-2 rounded"
+                              >
+                                <b>&#x232A;</b>
+                              </button>
                             </div>
-                            <div className="text-gray-600 text-sm">
-                              <p className="m-0">
-                                <strong>{property.bhk_type}</strong> |{" "}
-                                {property.city_name} | {property.area_sq} sq ft
-                              </p>
-                              <p className="m-0">{property.address}</p>
+
+                            {/* Property Info */}
+                            <div className="px-2">
+                              <div className="flex items-center justify-between text-lg font-semibold text-black">
+                                <div className="flex items-center">
+                                  <BiRupee className="text-black mr-1 bg-white" />
+                                  <span>{property.property_price}</span>
+                                </div>
+                                <Link
+                                  key={property._id}
+                                  to={`/propertydetails/${property._id}`}
+                                  className="border-2 rounded-lg bg-white block no-underline hover:no-underline"
+                                >
+                                  <button className="flex items-center text-white rounded-full btn btn-secondary">
+                                    <b>
+                                      <AiOutlineInfo />
+                                    </b>
+                                  </button>
+                                </Link>
+                              </div>
+                              <div className="text-gray-600 text-sm">
+                                <p className="m-0">
+                                  <strong>{property.bhk_type}</strong> | {property.city_name} | {property.area_sq} sq ft
+                                </p>
+                                <p className="m-0">{property.address}</p>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </Popup>
-                    </Marker>
-                  ))}
+                        </Popup>
+                      </Marker>
+                    ))}
                 </MapContainer>
               )}
             </div>
+
+            {/* Shear Modal */}
             {isShareModalOpen && (
               <div className="absolute z-50 right-0">
                 <ShareModal

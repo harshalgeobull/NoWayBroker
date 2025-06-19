@@ -214,9 +214,9 @@ const ProjectDetail = () => {
         if (result.data?.tour_schedule?.length > 0) {
           const dateParts =
             result.data.tour_schedule[0].schedule_date.split("-");
-          const year = dateParts[0].slice(-2); // "25"
-          const month = parseInt(dateParts[1], 10) - 1; // month index
-          const day = parseInt(dateParts[2], 10); // 24
+          const year = dateParts[0].slice(-2); 
+          const month = parseInt(dateParts[1], 10) - 1;
+          const day = parseInt(dateParts[2], 10);
 
           const monthName = new Date(0, month).toLocaleString("default", {
             month: "short",
@@ -230,7 +230,7 @@ const ProjectDetail = () => {
 
         // console.log("userOwner details",result.data.user_details)
         if (result.data.user_details) {
-          setuserDetails(result.data.user_details[0]); // <-- Add this
+          setuserDetails(result.data.user_details[0]); 
         }
         console.log("userdetails", userDetails);
 
@@ -246,6 +246,30 @@ const ProjectDetail = () => {
   useEffect(() => {
     fetchProjectDetails();
   }, [projectId]);
+
+
+  const user_id = sessionStorage.getItem("accessToken");
+  useEffect(() => {
+    const customer_id = user_id;
+
+    if (projectDetails?._id && projectDetails?.user_id && customer_id) {
+      const formData = new FormData();
+      formData.append("project_id", projectDetails?._id);
+      formData.append("user_id", projectDetails?.user_id);
+      formData.append("customer_id", customer_id);
+
+      axios
+        .post(`${process.env.REACT_APP_API_URL}/cust_api/add_view_project`, formData)
+        .then((res) => {
+          if (res.data?.status === 1) {
+            console.log("View property recorded");
+          }
+        })
+        .catch((err) => {
+          console.error("Failed to record property view:", err);
+        });
+    }
+  }, [projectDetails?._id, user_id]);
 
   // Update Filtered Properties when selectedBHK or selectedFloorPlan changes
   useEffect(() => {
@@ -496,18 +520,17 @@ const ProjectDetail = () => {
   };
 
   useEffect(() => {
-      if (isModalOpen) {
-        document.body.style.overflow = "hidden";
-      } else {
-        document.body.style.overflow = "auto";
-      }
-  
-      // Cleanup when component unmounts
-      return () => {
-        document.body.style.overflow = "auto";
-      };
-    }, [isModalOpen]);
-  
+    if (isModalOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    // Cleanup when component unmounts
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [isModalOpen]);
 
 
   return (

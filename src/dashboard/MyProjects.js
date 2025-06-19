@@ -112,6 +112,8 @@ const MyProjects = () => {
             image: item.cover_image || "https://via.placeholder.com/150",
             admin_approval: item.admin_approval,
             bhk_type: item.congfigurations ? `${item.congfigurations}` : "BHK Not Mentioned",
+            view_count: item.view_count,
+            leads_count: item.leads_count,
           }));
 
           // Log transformed data
@@ -163,6 +165,8 @@ const MyProjects = () => {
             : "https://via.placeholder.com/150",
           admin_approval: item.admin_approval,
           bhk_type: item.congfigurations ? `${item.congfigurations}` : "BHK Not Mentioned",
+          view_count: item.view_count,
+          leads_count: item.leads_count,
         }));
 
         setProjects(transformed);
@@ -217,6 +221,8 @@ const MyProjects = () => {
               || `${process.env.REACT_APP_API_URL}/${item.cover_image}`,
             admin_approval: item.admin_approval,
             bhk_type: item.congfigurations ? `${item.congfigurations}` : "BHK Not Mentioned",
+            view_count: item.view_count,
+            leads_count: item.leads_count,
           }));
 
           setProjects(transformed);
@@ -387,11 +393,11 @@ const MyProjects = () => {
                 <div className="flex gap-20 mt-3">
                   <div className="text-center">
                     <p className="text-gray-500 text-sm">Views</p>
-                    <p className="text-black font-semibold">0</p>
+                    <p className="text-black font-semibold">{project.view_count || "0"}</p>
                   </div>
                   <div className="text-center">
                     <p className="text-gray-500 text-sm">Leads</p>
-                    <p className="text-black font-semibold">0</p>
+                    <p className="text-black font-semibold">{project.leads_count || "0"}</p>
                   </div>
                 </div>
 

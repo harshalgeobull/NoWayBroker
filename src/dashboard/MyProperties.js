@@ -129,6 +129,8 @@ const MyProperties = () => {
             published: item.admin_approval,
             rent: item.rent,
             rent_duration: item.rent_duration,
+            view_count: item.view_count,
+            leads_count: item.leads_count,
           };
         });
 
@@ -253,6 +255,8 @@ const MyProperties = () => {
             published: item.admin_approval,
             rent: item.rent,
             rent_duration: item.rent_duration,
+            view_count: item.view_count,
+            leads_count: item.leads_count,
           };
         });
 
@@ -349,6 +353,8 @@ const MyProperties = () => {
               published: item.admin_approval,
               rent: item.rent,
               rent_duration: item.rent_duration,
+              view_count: item.view_count,
+              leads_count: item.leads_count,
             };
           });
 
@@ -668,11 +674,11 @@ const MyProperties = () => {
                 <div className="flex gap-20 mt-3">
                   <div className="text-center">
                     <p className="text-gray-500 text-sm">Views</p>
-                    <p className="text-black font-semibold">{property.views || 0}</p>
+                    <p className="text-black font-semibold">{property.view_count || "0"}</p>
                   </div>
                   <div className="text-center">
                     <p className="text-gray-500 text-sm">Leads</p>
-                    <p className="text-black font-semibold">{property.leads || 0}</p>
+                    <p className="text-black font-semibold">{property.leads_count || "0"}</p>
                   </div>
                 </div>
 

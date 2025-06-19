@@ -10,10 +10,9 @@ const Profile = () => {
     const [updatedData, setUpdatedData] = useState({});
     const [profileImage, setProfileImage] = useState(null);
     const fileInputRef = useRef(null);
-    const [listingCount, setListingCount] = useState(0);
+    const [listingsCount, setListingsCount] = useState(0);
     const [leadsCount, setLeadsCount] = useState(0);
-    const [appointmentsCount, setAppointmentsCount] = useState(0);
-
+    const [virtualTourCount, setVirtualTourCount] = useState(0);
     const accessToken = sessionStorage.getItem('accessToken');
 
     const fetchProfile = async () => {
@@ -28,8 +27,17 @@ const Profile = () => {
             if (data.status === 1 && data.data) {
                 setProfileData(data.data);
                 setUpdatedData(data.data);
+
+                // Set profile image if available
                 if (data.data.profile_image) {
                     setProfileImage(data.data.profile_image);
+                }
+
+                // Access compare_data counts (listings, leads, tours)
+                if (data.compare_data) {
+                    setListingsCount(data.compare_data.listings_count || 0);
+                    setLeadsCount(data.compare_data.leads_count || 0);
+                    setVirtualTourCount(data.compare_data.virtual_tour_count || 0);
                 }
             }
         } catch (error) {
@@ -40,7 +48,6 @@ const Profile = () => {
     useEffect(() => {
         if (accessToken) {
             fetchProfile();
-            fetchCounts();
         }
     }, [accessToken, profileImage]);
 
@@ -121,52 +128,6 @@ const Profile = () => {
         }
     };
 
-    const fetchCounts = async () => {
-        try {
-            const formData = new FormData();
-            formData.append('user_id', accessToken);
-
-            const config = { headers: { 'Content-Type': 'multipart/form-data' } };
-
-            // Fetch listings count
-            const listingsRes = await axios.post(
-                `${process.env.REACT_APP_API_URL}/cust_api/get-listing-properties`,
-                formData,
-                config
-            );
-            if (listingsRes.data.status === 1) {
-                setListingCount(listingsRes.data.total_count);
-                console.log("Listings Response:", listingsRes.data);
-            }
-
-            // Fetch leads/enquiries count
-            const leadsRes = await axios.post(
-                `${process.env.REACT_APP_API_URL}/cust_api/get_property_enquiry`,
-                formData,
-                config
-            );
-            if (leadsRes.data.status === 1) {
-                setLeadsCount(leadsRes.data.total_count);
-                console.log("Lead Response:", leadsRes.data);
-            }
-
-            // Fetch appointments count
-            const appointmentsRes = await axios.post(
-                `${process.env.REACT_APP_API_URL}/cust_api/get_virtual_tour_schedule`,
-                formData,
-                config
-            );
-            if (appointmentsRes.data.status === 1) {
-                setAppointmentsCount(appointmentsRes.data.total_count);
-                console.log("Appointments Response:", appointmentsRes.data);
-            }
-
-        } catch (error) {
-            console.error('Error fetching counts:', error);
-        }
-    };
-
-
 
     return (
         <>
@@ -180,7 +141,7 @@ const Profile = () => {
                         <HouseSimple className="text-green-500 text-4xl" />
                     </div>
                     <div>
-                        <p className="text-2xl font-bold">{listingCount}</p>
+                        <p className="text-2xl font-bold">{listingsCount}</p>
                         <p className="text-gray-600">Your Listings</p>
                     </div>
                 </div>
@@ -198,7 +159,7 @@ const Profile = () => {
                         <IdentificationCard className="text-purple-500 text-3xl" />
                     </div>
                     <div>
-                        <p className="text-2xl font-bold">{appointmentsCount}</p>
+                        <p className="text-2xl font-bold">{virtualTourCount}</p>
                         <p className="text-gray-600">Virtual Appointments</p>
                     </div>
                 </div>
@@ -315,7 +276,7 @@ const Profile = () => {
                                         const isControlKey = ["Backspace", "Tab", "ArrowLeft", "ArrowRight", "Delete"].includes(key);
 
                                         if (!isNumber && !isControlKey) {
-                                            e.preventDefault(); 
+                                            e.preventDefault();
                                         }
                                     }}
                                 />

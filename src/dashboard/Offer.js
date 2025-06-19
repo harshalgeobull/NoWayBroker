@@ -31,7 +31,7 @@ const Offer = () => {
   const [offerName, setOfferName] = useState("");
   const [offerDescription, setOfferDescription] = useState("");
   const [offerPhoto, setOfferPhoto] = useState(null);
-
+  const [existingImage, setExistingImage] = useState("");
   // For cretae a new Offer - 
   const [createOfferName, setCreateOfferName] = useState("");
   const [createOfferDescription, setCreateOfferDescription] = useState("");
@@ -85,6 +85,7 @@ const Offer = () => {
 
       if (response.data?.data) {
         setProjects(response.data.data);
+        // setOfferPhoto(response.data.offer_img);
       }
     } catch (error) {
       console.error("Failed to fetch properties:", error);
@@ -152,23 +153,25 @@ const Offer = () => {
     if (!offerProjects || typeof offerProjects !== "object") return false;
 
     const searchOffer = String(searchOfferTerm || "").toLowerCase().trim();
-    const titleOffer = String(OfferProject.property_data?.property_name || "").toLowerCase().trim();
-    const locationOffer = String(OfferProject.property_data?.address || "").toLowerCase().trim();
+    const titleOffer = String(OfferProject?.offer_name || "").toLowerCase().trim();
+    const locationOffer = String(OfferProject?.offer_description || "").toLowerCase().trim();
 
     return titleOffer.includes(searchOffer) || locationOffer.includes(searchOffer);
   });
 
   const handlePropertyClick = (project) => {
+    
     setSelectedProperty(project);
     setOfferName(project.offer_name || "");
     setOfferDescription(project.offer_description || "");
-    setOfferPhoto(null);
+    setOfferPhoto(`${process.env.REACT_APP_API_URL}/` + project.offer_img);
     setShowEditModal(true);
+    console.log("Project: ",offerPhoto)
   };
 
   const handleOfferSubmit = async () => {
     if (!userId) {
-      Toast.error("You must be logged in to create an offer.");
+      toast.error("You must be logged in to create an offer.");
       return;
     }
 
@@ -182,7 +185,9 @@ const Offer = () => {
     formData3.append("offer_auto_id", selectedProperty._id);
     formData3.append("offer_name", offerName);
     formData3.append("offer_description", offerDescription);
-    formData3.append("offer_img", offerPhoto);
+    if (offerPhoto) {
+      formData3.append("offer_img", offerPhoto);
+    }
 
     try {
       const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/update_offer`, {
@@ -192,16 +197,16 @@ const Offer = () => {
 
       const data = await res.json();
       if (res.ok) {
-        toast.success("Offer Edite successfully!");
+        toast.success("Offer edited successfully!");
         fetchOffers();
-        // Reset state or close modals
         setShowNextModal(false);
         setSelectedProperties([]);
         setSelectedProperty({});
         setOfferName("");
         setOfferDescription("");
-        setOfferPhoto("");
-        setTotalPages(res.data.total_pages || 0);
+        setOfferPhoto(null);
+        setExistingImage("");
+        setTotalPages(data.total_pages || 0);
       } else {
         setTotalPages(0);
         toast.error(data?.message || "Something went wrong");
@@ -211,14 +216,17 @@ const Offer = () => {
     }
   };
 
+  const handleDeleteImage = () => {
+    setOfferPhoto(null);
+  };
+
   useEffect(() => {
     if (showEditModal && selectedProperty) {
       setOfferName(selectedProperty.offer_name);
       setOfferDescription(selectedProperty.offer_description);
-      setOfferPhoto(null);
+      setOfferPhoto(`${process.env.REACT_APP_API_URL}` + selectedProperty.offer_img);
     }
   }, [showEditModal, selectedProperty]);
-
 
   const handleAddOffer = async () => {
 
@@ -292,7 +300,6 @@ const Offer = () => {
     setSelectedProperties([]);
   };
 
-
   return (
     <>
       <div className="p-6 max-w-6xl mx-auto">
@@ -340,7 +347,7 @@ const Offer = () => {
               className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative 
                   ${OfferProject.status === "Approved"
                   ? "border-1 border-green-500"
-                  : OfferProject.status === "Rejected"
+                  : OfferProject.status === "Rejected" || OfferProject.status === "Disapproved"
                     ? "border-1 border-red-500"
                     : OfferProject.status === "Pending"
                       ? "border-1 border-yellow-500"
@@ -351,7 +358,7 @@ const Offer = () => {
               <div
                 className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md ${OfferProject.status === "Approved"
                   ? "bg-green-200 text-green-700"
-                  : OfferProject.status === "Rejected"
+                  : OfferProject.status === "Rejected" || OfferProject.status === "Disapproved"
                     ? "bg-red-200 text-red-700"
                     : "bg-yellow-200 text-yellow-700"
                   }`}
@@ -365,17 +372,17 @@ const Offer = () => {
                 {/* Property Image */}
                 <Link
                   to={{
-                    pathname: `/propertydetails/${OfferProject.property_id}`,
+                    pathname: `/offerdetail/${OfferProject?.property_id}`,
+                    state: { offer: OfferProject }
                   }}
-                  state={{ propertyId: OfferProject.property_id }}
                 >
                   <img
                     src={
-                      OfferProject.property_data?.cover_image
-                        ? `${process.env.REACT_APP_API_URL}${OfferProject.property_data?.cover_image}`
+                      OfferProject.offer_img
+                        ? `${process.env.REACT_APP_API_URL}${OfferProject.offer_img}`
                         : "/default-image.jpg"
                     }
-                    alt={OfferProject.property_data?.property_name || "Property Image"}
+                    alt="Property Image"
                     className="w-full h-full object-cover rounded-md"
                   />
                 </Link>
@@ -383,9 +390,8 @@ const Offer = () => {
 
               {/* Middle Section (Details) */}
               <div className="ml-4 flex-1 mt-3">
-                <h3 className="text-lg font-semibold mb-0">{OfferProject.property_data?.property_name}</h3>
-                <p className="text-gray-500 text-sm mb-0">{OfferProject.property_data?.address}</p>
-                <p className="text-black font-bold ">{OfferProject.property_data?.bhk_type}</p>
+                <h3 className="text-lg font-semibold mb-0">{OfferProject?.offer_name}</h3>
+                <p className="text-gray-500 text-sm mb-0">{OfferProject?.offer_description}</p>
                 <p className="text-gray-400 text-sm ">
                   Posted on: {new Date(OfferProject.created_at).toLocaleDateString('en-GB', {
                     day: '2-digit',
@@ -401,11 +407,11 @@ const Offer = () => {
                 <div className="flex gap-20 mt-3">
                   <div className="text-center">
                     <p className="text-gray-500 text-sm">Views</p>
-                    <p className="text-black font-semibold">{OfferProject.property_data?.views || 0}</p>
+                    <p className="text-black font-semibold">{OfferProject.property_data?.view_count || "0"}</p>
                   </div>
                   <div className="text-center">
                     <p className="text-gray-500 text-sm">Leads</p>
-                    <p className="text-black font-semibold">{OfferProject.property_data?.leads || 0}</p>
+                    <p className="text-black font-semibold">{OfferProject.property_data?.leads_count || "0"}</p>
                   </div>
                 </div>
 
@@ -424,7 +430,7 @@ const Offer = () => {
                     >
                       Stop
                     </button>
-                  ) : OfferProject.status === "Rejected" ? (
+                  ) : OfferProject.status === "Rejected" || OfferProject.status === "Disapproved" ? (
                     <button
                       className="border bg-white text-black px-4 py-1 rounded-lg border-black border-1"
                     >
@@ -591,7 +597,6 @@ const Offer = () => {
         </div>
       )}
 
-
       {/* Offer Edite Modal */}
       {showEditModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
@@ -610,7 +615,6 @@ const Offer = () => {
               </button>
             </div>
 
-            {/* Property Card */}
             <div className="flex items-center bg-white p-3 rounded-lg">
               <div className="relative w-24 h-24">
                 <img
@@ -645,7 +649,8 @@ const Offer = () => {
                 {selectedProperty.property_data?.property_category_type === "Rent" ? (
                   <p className="text-black font-bold mt-1">
                     ₹ {selectedProperty.property_data?.rent}
-                    {selectedProperty.property_data?.rent_duration && selectedProperty.property_data?.rent_duration !== "N/A"
+                    {selectedProperty.property_data?.rent_duration &&
+                      selectedProperty.property_data?.rent_duration !== "N/A"
                       ? ` / ${selectedProperty.property_data?.rent_duration}`
                       : ""}
                   </p>
@@ -658,20 +663,39 @@ const Offer = () => {
               </div>
             </div>
 
-            {/* Modal Body with Two Columns */}
             <div className="flex flex-col md:flex-row p-4 gap-6 bg-white">
               {/* Left Section - Upload Images */}
               <div className="md:w-1/2 flex flex-col items-center justify-center bg-gray-100 p-2 border-dashed border-2 border-gray-300 rounded-xl">
-                <div className="p-6 text-center w-full">
+                <div className="text-center w-full">
                   <p className="text-gray-500 mb-2">Upload Images</p>
-                  <button
-                    type="button"
-                    className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm"
-                    onClick={() => document.getElementById("offer_img").click()}
-                  >
-                    + Add Photos
-                  </button>
-                  {/* Hidden file input */}
+
+                  {(offerPhoto) ? (
+                    <div className="mb-1 relative inline-block">
+                      <button
+                        onClick={handleDeleteImage}
+                        className="absolute top-2 right-2 bg-black bg-opacity-50 p-1 rounded-full"
+                      >
+                        <Trash className="text-white w-4 h-4" />
+                      </button>
+                      <img
+                        src={offerPhoto}
+                        alt="Offer Image"
+                        className="w-40 h-28 object-cover mx-auto rounded-lg border shadow-md"
+                      />
+                      <p className="text-sm text-gray-400 mt-1">
+                        {offerPhoto ? "Selected image" : "Previously uploaded image"}
+                      </p>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm"
+                      onClick={() => document.getElementById("offer_img").click()}
+                    >
+                      + Add Photos
+                    </button>
+                  )}
+
                   <input
                     id="offer_img"
                     type="file"
@@ -682,7 +706,6 @@ const Offer = () => {
                 </div>
               </div>
 
-              {/* Right Section - Form Fields */}
               <div className="md:w-1/2">
                 <input
                   type="text"
@@ -701,11 +724,8 @@ const Offer = () => {
               </div>
             </div>
 
-            {/* Footer */}
             <div className="bg-white flex justify-between items-center p-4 border-t">
-              <p className="text-gray-500 text-sm">
-                {/* {selectedProperties.length} Property{selectedProperties.length !== 1 && "ies"} */}
-              </p>
+              <p className="text-gray-500 text-sm"></p>
               <button
                 className="bg-purple-500 text-white px-4 py-2 rounded-lg"
                 onClick={() => {
@@ -796,23 +816,47 @@ const Offer = () => {
             <div className="flex flex-col md:flex-row p-4 gap-6 bg-white">
               {/* Left Section - Upload Images */}
               <div className="md:w-1/2 flex flex-col items-center justify-center bg-gray-100 p-2 border-dashed border-2 border-gray-300 rounded-xl">
-                <div className="p-6 text-center w-full">
+                <div className="text-center w-full">
                   <p className="text-gray-500 mb-2">Upload Images</p>
-                  <button
-                    type="button"
-                    className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm"
-                    onClick={() => document.getElementById("offer_img").click()}
-                  >
-                    + Add Photos
-                  </button>
-                  {/* Hidden file input */}
-                  <input
-                    id="offer_img"
-                    type="file"
-                    accept="image/*"
-                    style={{ display: "none" }}
-                    onChange={(e) => setCreateOfferPhoto(e.target.files[0])}
-                  />
+
+                  {/* Show Preview if Image is Selected */}
+                  {createOfferPhoto && (
+                    <div className="relative inline-block">
+                      <button
+                        onClick={() => setCreateOfferPhoto(null)}
+                        className="absolute top-2 right-2 bg-black bg-opacity-50 p-1 rounded-full"
+                      >
+                        <Trash className="text-white w-4 h-4" />
+                      </button>
+
+                      <img
+                        src={URL.createObjectURL(createOfferPhoto)}
+                        alt="Selected"
+                        className="w-40 h-28 object-cover mx-auto rounded-lg border shadow-md"
+                      />
+                      <p className="text-sm text-gray-400 mt-1 text-center">Selected image</p>
+                    </div>
+                  )}
+
+                  {/* Hide Add Button if Image is Already Uploaded */}
+                  {!createOfferPhoto && (
+                    <>
+                      <button
+                        type="button"
+                        className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm"
+                        onClick={() => document.getElementById("offer_img").click()}
+                      >
+                        + Add Photos
+                      </button>
+                      <input
+                        id="offer_img"
+                        type="file"
+                        accept="image/*"
+                        style={{ display: "none" }}
+                        onChange={(e) => setCreateOfferPhoto(e.target.files[0])}
+                      />
+                    </>
+                  )}
                 </div>
               </div>
 

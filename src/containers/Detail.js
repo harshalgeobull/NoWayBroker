@@ -147,7 +147,6 @@ const Detail = ({ propertyData }) => {
     }
   };
 
-
   const fetchRecommendedProperties = async () => {
     try {
       const response = await axios.post(
@@ -251,7 +250,6 @@ const Detail = ({ propertyData }) => {
     }
   };
 
-
   //  Add to favorites
   const addToFavoritesRecommendedProperty = async (PropertyId) => {
     if (!userId) {
@@ -292,16 +290,6 @@ const Detail = ({ propertyData }) => {
       toast.error("Failed to remove the property. Please try again.");
     }
   };
-
-  //  Toggle favorite status
-  const handleFavoriteToggle = async () => {
-    if (isFavorite) {
-      await removeFromFavorites();
-    } else {
-      await addToFavorites();
-    }
-  };
-
 
   // Slider settings
   const [activeIndexes, setActiveIndexes] = useState({});
@@ -380,29 +368,28 @@ const Detail = ({ propertyData }) => {
   const [userDetails, setuserDetails] = useState([]);
 
 
+  const user_id = sessionStorage.getItem("accessToken");
   useEffect(() => {
-    const addView = async () => {
-      try {
-        const token = localStorage.getItem("accessToken");
-        const formData = new FormData();
-        formData.append("user_id", JSON.parse(atob(token.split('.')[1])).user_id); // Assuming user_id is in token
-        formData.append("property_id", _id);
-        formData.append("property_owner_id", property_owner_id);
+    const customer_id = user_id;
 
-        await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/add_view_property`,
-          formData,
-        );
-      } catch (error) {
-        console.error("Error adding property view:", error);
-      }
-    };
+    if (propertyDetails?._id && propertyDetails?.user_id && customer_id) {
+      const formData = new FormData();
+      formData.append("property_id", propertyDetails?._id);
+      formData.append("user_id", propertyDetails?.user_id);
+      formData.append("customer_id", customer_id);
 
-    if (property_owner_id) {
-      addView();
-    }
-  }, [_id, property_owner_id]);
-
+      axios
+      .post(`${process.env.REACT_APP_API_URL}/cust_api/add_view_property`, formData)
+      .then((res) => {
+        if (res.data?.status === 1) {
+          console.log("View property recorded");
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to record property view:", err);
+      });
+  }
+  }, [propertyDetails?._id, user_id]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -879,18 +866,23 @@ const Detail = ({ propertyData }) => {
               className="bg-purple-600 text-white px-3 py-1 sm:px-4 sm:py-2 rounded-lg text-sm sm:text-lg w-full sm:w-auto cursor-pointer"
               onClick={() => {
                 const token = sessionStorage.getItem("accessToken");
-
                 if (token) {
+                  if (!userDetails) {
+                    // Avoid opening the modal if user data is missing
+                    toast.error("User data not found");
+                    return;
+                  }
+
                   if (freeViewCount > 0) {
                     const updatedCount = -1;
                     setFreeViewCount(updatedCount);
                     handleAddCount(updatedCount);
-                  }
-                  else if (paidViewCount > 0) {
+                  } else if (paidViewCount > 0) {
                     const updatedCount = -1;
                     setPaidViewCount(updatedCount);
                     handleAddCount(updatedCount);
                   }
+
                   setIsContactModalOpen(true);
                 } else {
                   setOpenContactModalAfterLogin(true);
@@ -905,34 +897,24 @@ const Detail = ({ propertyData }) => {
                 onClose={() => setIsContactModalOpen(false)}
                 fullName={
                   freeViewCount <= 0 && paidViewCount <= 0
-                    ? `****${userDetails.full_name.slice(-1)}`
-                    : userDetails.full_name
+                    ? `****${userDetails?.full_name?.slice(-1) || "N/A"}`
+                    : userDetails?.full_name || "N/A"
                 }
                 mobile={
                   freeViewCount <= 0 && paidViewCount <= 0
-                    ? `********${userDetails.mobile_number.slice(-3)}`
-                    : userDetails.mobile_number
+                    ? `********${userDetails?.mobile_number?.slice(-3) || "000"}`
+                    : userDetails?.mobile_number || "N/A"
                 }
                 userEmail={
                   freeViewCount <= 0 && paidViewCount <= 0
                     ? userDetails?.email
-                      ? `*******${userDetails.email.slice(-3)}`
-                      : ""
-                    : userDetails?.email || ""
+                      ? `*******${userDetails?.email?.slice(-3)}`
+                      : "N/A"
+                    : userDetails?.email || "N/A"
                 }
                 showUpgradePrompt={freeViewCount <= 0 && paidViewCount <= 0}
               />
             )}
-            {/* 
-            <div
-              className="w-10 h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
-              onClick={handleFavoriteToggle}
-            >
-              <FiHeart
-                className={`text-2xl ${isFavorite ? "text-red-600 fill-red-600" : "text-gray-600"
-                  }`}
-              />
-            </div> */}
             <div
               className="w-10 h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
               onClick={() => {
@@ -1149,10 +1131,10 @@ const Detail = ({ propertyData }) => {
                   </Link>
                   <div className="flex flex-col items-center">
                     <span className="text-lg font-semibold">
-                      {userDetails.full_name}
+                      {userDetails.full_name || "N/A"}
                     </span>
                     <span className="text-sm font-semibold">
-                      {userDetails.user_type}
+                      {userDetails.user_type || "N/A"}
                     </span>
                   </div>
                 </div>
