@@ -12,13 +12,16 @@ import { useHistory } from 'react-router-dom'
 const Offer = () => {
   const [projects, setProjects] = useState([])
   const [offerProjects, setOfferProjects] = useState([])
+  const [filteredOffers, setFilteredOffers] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [showNextModal, setShowNextModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [TotalCount, setTotalCount] = useState(1);
   const itemsPerPage = 10;
-  const [totalPages, setTotalPages] = useState(0);
+  // Use totalPages based on filteredOffers
+  const totalPages = Math.ceil(TotalCount / itemsPerPage);
   const [loading, setLoading] = useState(false);
   const userId = sessionStorage.getItem("accessToken");
   const [searchTerm, setSearchTerm] = useState("");
@@ -71,7 +74,6 @@ const Offer = () => {
     }
   }, [userId]);
 
-
   const fetchProjects = async () => {
     try {
       const formData2 = new FormData();
@@ -108,10 +110,10 @@ const Offer = () => {
 
       if (response.data && response.data.data) {
         setOfferProjects(response.data.data);
-        setTotalPages(response.data.total_pages || 0);
+        setTotalCount(response.data.total_count || 0);
       } else {
         setOfferProjects([]);
-        setTotalPages(0);
+        setTotalCount(0);
       }
     } catch (error) {
       console.error("Failed to fetch offers:", error);
@@ -125,6 +127,24 @@ const Offer = () => {
       fetchOffers();
     }
   }, [userId, currentPage]);
+
+  // Filter logic
+  useEffect(() => {
+    const search = searchOfferTerm.toLowerCase().trim();
+    const filtered = offerProjects.filter((offer) => {
+      const name = (offer.offer_name || "").toLowerCase();
+      const desc = (offer.offer_description || "").toLowerCase();
+      return name.includes(search) || desc.includes(search);
+    });
+    setFilteredOffers(filtered);
+    setCurrentPage(1);
+  }, [searchOfferTerm, offerProjects]);
+
+  // Paginate filtered results
+  const paginatedOffers = filteredOffers.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
 
   const toggleSelect = (propertyId) => {
     if (selectedProperties.includes(propertyId)) {
@@ -148,25 +168,14 @@ const Offer = () => {
     return title.includes(search) || location.includes(search);
   });
 
-  // Here for Offer Modal - 
-  const filteredProjectsOffer = (offerProjects || []).filter((OfferProject) => {
-    if (!offerProjects || typeof offerProjects !== "object") return false;
-
-    const searchOffer = String(searchOfferTerm || "").toLowerCase().trim();
-    const titleOffer = String(OfferProject?.offer_name || "").toLowerCase().trim();
-    const locationOffer = String(OfferProject?.offer_description || "").toLowerCase().trim();
-
-    return titleOffer.includes(searchOffer) || locationOffer.includes(searchOffer);
-  });
-
   const handlePropertyClick = (project) => {
-    
+
     setSelectedProperty(project);
     setOfferName(project.offer_name || "");
     setOfferDescription(project.offer_description || "");
     setOfferPhoto(`${process.env.REACT_APP_API_URL}/` + project.offer_img);
     setShowEditModal(true);
-    console.log("Project: ",offerPhoto)
+    console.log("Project: ", offerPhoto)
   };
 
   const handleOfferSubmit = async () => {
@@ -206,9 +215,9 @@ const Offer = () => {
         setOfferDescription("");
         setOfferPhoto(null);
         setExistingImage("");
-        setTotalPages(data.total_pages || 0);
+        setTotalCount(data.total_pages || 0);
       } else {
-        setTotalPages(0);
+        setTotalCount(0);
         toast.error(data?.message || "Something went wrong");
       }
     } catch (error) {
@@ -266,14 +275,10 @@ const Offer = () => {
       setCreateOfferPhoto(null);
 
     } else {
-      setTotalPages(0);
+      setTotalCount(0);
       toast.error(data?.message || "Something went wrong");
     }
   };
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [currentPage]);
 
   useEffect(() => {
     if (showModal) {
@@ -341,7 +346,7 @@ const Offer = () => {
 
         {/* Property Listings */}
         <div className="mt-6 space-y-4">
-          {filteredProjectsOffer.map((OfferProject) => (
+          {paginatedOffers.map((OfferProject) => (
             <div
               key={OfferProject._id}
               className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative 
@@ -561,15 +566,32 @@ const Offer = () => {
                     <p className="text-gray-500 text-sm">{project.address}</p>
                     {project.property_category_type === "Rent" ? (
                       <p className="text-black font-bold mt-1">
-                        ₹ {project.rent}
+                        ₹ {
+                          Number(project.rent) >= 10000000
+                            ? (Number(project.rent) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                            : Number(project.rent) >= 100000
+                              ? (Number(project.rent) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                              : Number(project.rent) >= 1000
+                                ? (Number(project.rent) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                                : project.rent
+                        }
                         {project.rent_duration && project.rent_duration !== "N/A"
                           ? ` / ${project.rent_duration}`
                           : ""}
                       </p>
                     ) : (
-                      project.property_price &&
-                      project.property_price !== "N/A" && (
-                        <p className="text-black font-bold mt-1">₹ {project.property_price}</p>
+                      project.property_price && project.property_price !== "N/A" && (
+                        <p className="text-black font-bold mt-1">
+                          ₹ {
+                            Number(project.property_price) >= 10000000
+                              ? (Number(project.property_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                              : Number(project.property_price) >= 100000
+                                ? (Number(project.property_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                                : Number(project.property_price) >= 1000
+                                  ? (Number(project.property_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                                  : project.property_price
+                          }
+                        </p>
                       )
                     )}
                   </div>
@@ -648,16 +670,36 @@ const Offer = () => {
                 </p>
                 {selectedProperty.property_data?.property_category_type === "Rent" ? (
                   <p className="text-black font-bold mt-1">
-                    ₹ {selectedProperty.property_data?.rent}
-                    {selectedProperty.property_data?.rent_duration &&
-                      selectedProperty.property_data?.rent_duration !== "N/A"
-                      ? ` / ${selectedProperty.property_data?.rent_duration}`
-                      : ""}
+                    ₹ {
+                      Number(selectedProperty.property_data?.rent) >= 10000000
+                        ? (Number(selectedProperty.property_data?.rent) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                        : Number(selectedProperty.property_data?.rent) >= 100000
+                          ? (Number(selectedProperty.property_data?.rent) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                          : Number(selectedProperty.property_data?.rent) >= 1000
+                            ? (Number(selectedProperty.property_data?.rent) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                            : selectedProperty.property_data?.rent
+                    }
+                    {
+                      selectedProperty.property_data?.rent_duration &&
+                        selectedProperty.property_data?.rent_duration !== "N/A"
+                        ? ` / ${selectedProperty.property_data?.rent_duration}`
+                        : ""
+                    }
                   </p>
                 ) : (
                   selectedProperty.property_data?.property_price &&
                   selectedProperty.property_data?.property_price !== "N/A" && (
-                    <p className="text-black font-bold mt-1">₹ {selectedProperty.property_data?.property_price}</p>
+                    <p className="text-black font-bold mt-1">
+                      ₹ {
+                        Number(selectedProperty.property_data?.property_price) >= 10000000
+                          ? (Number(selectedProperty.property_data?.property_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                          : Number(selectedProperty.property_data?.property_price) >= 100000
+                            ? (Number(selectedProperty.property_data?.property_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                            : Number(selectedProperty.property_data?.property_price) >= 1000
+                              ? (Number(selectedProperty.property_data?.property_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                              : selectedProperty.property_data?.property_price
+                      }
+                    </p>
                   )
                 )}
               </div>

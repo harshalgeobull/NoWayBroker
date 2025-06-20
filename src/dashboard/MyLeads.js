@@ -54,9 +54,23 @@ const MyLeads = () => {
               title: item.enquiry_property_name || item.project_name,
               location: item.enquiry_address || item.enquiry_address || "Not provided",
               price: isProperty
-                ? `₹${Number(item.enquiry_property_price).toLocaleString("en-IN")}`
+                ? `₹${Number(item.enquiry_property_price) >= 10000000
+                  ? (Number(item.enquiry_property_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                  : Number(item.enquiry_property_price) >= 100000
+                    ? (Number(item.enquiry_property_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                    : Number(item.enquiry_property_price) >= 1000
+                      ? (Number(item.enquiry_property_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                      : item.enquiry_property_price
+                }`
                 : isProject
-                  ? `₹${Number(item.enquiry_average_project_price).toLocaleString("en-IN")}`
+                  ? `₹${Number(item.enquiry_average_project_price) >= 10000000
+                    ? (Number(item.enquiry_average_project_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                    : Number(item.enquiry_average_project_price) >= 100000
+                      ? (Number(item.enquiry_average_project_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                      : Number(item.enquiry_average_project_price) >= 1000
+                        ? (Number(item.enquiry_average_project_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                        : item.enquiry_average_project_price
+                  }`
                   : "N/A",
               receivedOn: new Date(item.created_at).toLocaleDateString("en-GB", {
                 day: "2-digit",

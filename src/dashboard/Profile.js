@@ -76,6 +76,8 @@ const Profile = () => {
             if (result.status === 1) {
                 setProfileData(updatedData);
                 setIsModalOpen(false);
+                // Save email in sessionStorage
+                sessionStorage.setItem("user_email", updatedData.email);
             } else {
                 console.error("Update failed:", result);
             }

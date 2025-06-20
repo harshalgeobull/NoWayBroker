@@ -368,16 +368,33 @@ const MyFavourite = () => {
                         <Home size={16} className="text-purple-600" />
                         {property.property_category_type === "Rent" ? (
                           <>
-                            ₹ {property.rent}
-                            {property.rent_duration &&
-                              property.rent_duration !== "N/A"
+                            ₹ {
+                              Number(property.rent) >= 10000000
+                                ? (Number(property.rent) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                                : Number(property.rent) >= 100000
+                                  ? (Number(property.rent) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                                  : Number(property.rent) >= 1000
+                                    ? (Number(property.rent) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                                    : property.rent
+                            }
+                            {property.rent_duration && property.rent_duration !== "N/A"
                               ? ` / ${property.rent_duration}`
                               : ""}
                           </>
                         ) : (
                           property.property_price &&
                           property.property_price !== "N/A" && (
-                            <>₹ {property.property_price}</>
+                            <>
+                              ₹ {
+                                Number(property.property_price) >= 10000000
+                                  ? (Number(property.property_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                                  : Number(property.property_price) >= 100000
+                                    ? (Number(property.property_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                                    : Number(property.property_price) >= 1000
+                                      ? (Number(property.property_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                                      : property.property_price
+                              }
+                            </>
                           )
                         )}
                       </div>

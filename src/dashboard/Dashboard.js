@@ -19,6 +19,7 @@ const Dashboard = () => {
   const history = useHistory();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [activeSection, setActiveSection] = useState(location.state?.page || "profile");
+  const userType = sessionStorage.getItem("user_type")
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -55,98 +56,91 @@ const Dashboard = () => {
       <div className="flex flex-1 flex-col md:flex-row">
         {/* Sidebar */}
         <aside
-          className={`w-full md:w-64 bg-white text-black p-4 md:block h-screen sticky top-0 overflow-y-auto ${
-            isSidebarOpen ? "block" : "hidden"
-          }`}
+          className={`w-full md:w-64 bg-white text-black p-4 md:block h-screen sticky top-0 overflow-y-auto ${isSidebarOpen ? "block" : "hidden"
+            }`}
         >
           <nav className="flex flex-col space-y-2">
             <button
               onClick={() => setActiveSection("profile")}
-              className={`py-3 px-4 rounded-md text-left ${
-                activeSection === "profile"
-                  ? "bg-gray-200 text-purple-600"
-                  : "text-gray-700 hover:bg-gray-300"
-              }`}
+              className={`py-3 px-4 rounded-md text-left ${activeSection === "profile"
+                ? "bg-gray-200 text-purple-600"
+                : "text-gray-700 hover:bg-gray-300"
+                }`}
             >
               Profile
             </button>
             <button
               onClick={() => setActiveSection("myProperties")}
-              className={`py-3 px-4 rounded-md text-left ${
-                activeSection === "myProperties"
-                  ? "bg-gray-200 text-purple-600"
-                  : "text-gray-700 hover:bg-gray-300"
-              }`}
+              className={`py-3 px-4 rounded-md text-left ${activeSection === "myProperties"
+                ? "bg-gray-200 text-purple-600"
+                : "text-gray-700 hover:bg-gray-300"
+                }`}
             >
               My Properties
             </button>
-            <button
-              onClick={() => setActiveSection("myProjects")}
-              className={`py-3 px-4 rounded-md text-left ${
-                activeSection === "myProjects"
+            {userType !== "Owner" && (
+              <button
+                onClick={() => setActiveSection("myProjects")}
+                className={`py-3 px-4 rounded-md text-left ${activeSection === "myProjects"
                   ? "bg-gray-200 text-purple-600"
                   : "text-gray-700 hover:bg-gray-300"
-              }`}
-            >
-              My Projects
-            </button>
+                  }`}
+              >
+                My Projects
+              </button>
+            )}
+
             <button
               onClick={() => setActiveSection("myLeads")}
-              className={`py-3 px-4 rounded-md text-left ${
-                activeSection === "myLeads"
-                  ? "bg-gray-200 text-purple-600"
-                  : "text-gray-700 hover:bg-gray-300"
-              }`}
+              className={`py-3 px-4 rounded-md text-left ${activeSection === "myLeads"
+                ? "bg-gray-200 text-purple-600"
+                : "text-gray-700 hover:bg-gray-300"
+                }`}
             >
               My Leads
             </button>
             <button
               onClick={() => setActiveSection("myVirtualtour")}
-              className={`py-3 px-4 rounded-md text-left ${
-                activeSection === "myVirtualtour"
-                  ? "bg-gray-200 text-purple-600"
-                  : "text-gray-700 hover:bg-gray-300"
-              }`}
+              className={`py-3 px-4 rounded-md text-left ${activeSection === "myVirtualtour"
+                ? "bg-gray-200 text-purple-600"
+                : "text-gray-700 hover:bg-gray-300"
+                }`}
             >
               My Virtual Tour
             </button>
             <button
               onClick={() => setActiveSection("mySubscriptions")}
-              className={`py-3 px-4 rounded-md text-left ${
-                activeSection === "mySubscriptions"
-                  ? "bg-gray-200 text-purple-600"
-                  : "text-gray-700 hover:bg-gray-300"
-              }`}
+              className={`py-3 px-4 rounded-md text-left ${activeSection === "mySubscriptions"
+                ? "bg-gray-200 text-purple-600"
+                : "text-gray-700 hover:bg-gray-300"
+                }`}
             >
               Subscriptions
             </button>
             <button
               onClick={() => setActiveSection("myFavourite")}
-              className={`py-3 px-4 rounded-md text-left ${
-                activeSection === "myFavourite"
-                  ? "bg-gray-200 text-purple-600"
-                  : "text-gray-700 hover:bg-gray-300"
-              }`}
+              className={`py-3 px-4 rounded-md text-left ${activeSection === "myFavourite"
+                ? "bg-gray-200 text-purple-600"
+                : "text-gray-700 hover:bg-gray-300"
+                }`}
             >
               My Favourites
             </button>
             <button
               onClick={() => setActiveSection("saveSerches")}
-              className={`py-3 px-4 rounded-md text-left ${
-                activeSection === "saveSerches"
-                  ? "bg-gray-200 text-purple-600"
-                  : "text-gray-700 hover:bg-gray-300"
-              }`}
+              className={`py-3 px-4 rounded-md text-left ${activeSection === "saveSerches"
+                ? "bg-gray-200 text-purple-600"
+                : "text-gray-700 hover:bg-gray-300"
+                }`}
             >
               Saved Searches
             </button>
             <button
               onClick={() => setActiveSection("offers")}
-              className={`py-3 px-4 rounded-md text-left ${
-                activeSection === "offers"
-                  ? "bg-gray-200 text-purple-600"
-                  : "text-gray-700 hover:bg-gray-300"
-              }`}
+              className={`py-3 px-4 rounded-md text-left ${activeSection === "offers"
+                ? "bg-gray-200 text-purple-600"
+                : "text-gray-700 hover:bg-gray-300"
+                }`}
             >
               Offers
             </button>

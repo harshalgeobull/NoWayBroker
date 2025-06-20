@@ -114,7 +114,7 @@ const MyProperties = () => {
             type,
             title: item.property_name,
             location: item.address,
-            price: `₹ ${item.property_price}`,
+            price: item.property_price,
             date: item.created_at
               ? new Date(item.created_at).toLocaleDateString("en-GB", {
                 day: "2-digit",
@@ -240,7 +240,7 @@ const MyProperties = () => {
             type,
             title: item.property_name,
             location: item.address,
-            price: `₹ ${item.property_price}`,
+            price: item.property_price,
             date: item.created_at
               ? new Date(item.created_at).toLocaleDateString("en-GB", {
                 day: "2-digit",
@@ -338,7 +338,7 @@ const MyProperties = () => {
               type,
               title: item.property_name,
               location: item.address,
-              price: `₹ ${item.property_price}`,
+              price: item.property_price,
               date: item.created_at
                 ? new Date(item.created_at).toLocaleDateString("en-GB", {
                   day: "2-digit",
@@ -480,7 +480,6 @@ const MyProperties = () => {
   };
 
 
-
   return (
     <>
       <div className="p-6 max-w-6xl mx-auto">
@@ -500,15 +499,16 @@ const MyProperties = () => {
               className="border rounded-lg px-10 py-2 w-72 outline-none focus:ring-2 focus:ring-purple-400"
             />
           </div>
-          <Link to="/add_new_property" className="no-underline hover:no-underline">
-            <button className="bg-purple-600 text-white px-4 py-2 rounded-lg flex items-center">
-              Add New Property{" "}
-              {freePostCount > 0 && (
-                <span className="bg-green-500 text-xs text-black px-2 py-0.5 ml-2 rounded-full">
-                  FREE
-                </span>
-              )}
-            </button>
+          <Link
+            to="/add_new_property"
+            className="bg-purple-600 text-white font-medium px-4 py-2 rounded border border-gray-300 hover:bg-purple-700 no-underline hover:no-underline text-base text-center"
+          >
+            Add New Property{" "}
+            {freePostCount > 0 && (
+              <span className="bg-green-500 text-black text-sm px-2 py-0 rounded-full ml-2">
+                FREE
+              </span>
+            )}
           </Link>
         </div>
 
@@ -652,7 +652,15 @@ const MyProperties = () => {
                 </p>
                 {property.type === "FOR RENT" ? (
                   <p className="text-black font-bold mt-1">
-                    ₹ {property.rent}
+                    ₹ {
+                      property.rent >= 10000000
+                        ? `${(property.rent / 10000000).toFixed(1).replace(/\.0$/, "")} Cr`
+                        : property.rent >= 100000
+                          ? `${(property.rent / 100000).toFixed(1).replace(/\.0$/, "")} L`
+                          : property.rent >= 1000
+                            ? `${(property.rent / 1000).toFixed(1).replace(/\.0$/, "")} K`
+                            : property.rent
+                    }
                     {property.rent_duration && property.rent_duration !== "N/A"
                       ? ` / ${property.rent_duration}`
                       : ""}
@@ -660,7 +668,17 @@ const MyProperties = () => {
                 ) : (
                   property.price &&
                   property.price !== "N/A" && (
-                    <p className="text-black font-bold mt-1"> {property.price}</p>
+                    <p className="text-black font-bold mt-1">
+                      ₹ {
+                        Number(property.price) >= 10000000
+                          ? `${(Number(property.price) / 10000000).toFixed(1).replace(/\.0$/, "")} Cr`
+                          : Number(property.price) >= 100000
+                            ? `${(Number(property.price) / 100000).toFixed(1).replace(/\.0$/, "")} L`
+                            : Number(property.price) >= 1000
+                              ? `${(Number(property.price) / 1000).toFixed(1).replace(/\.0$/, "")} K`
+                              : property.price
+                      }
+                    </p>
                   )
                 )}
                 <p className="text-gray-400 text-sm mt-1">

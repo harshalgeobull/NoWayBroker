@@ -66,16 +66,24 @@ const ProjectList = () => {
                       </div>
 
                       <h3 className="text-center text-white text-lg font-semibold">
-                        {project.project_name}
+                        {project.project_name || "Not Project Name Available"}
                       </h3>
                     </div>
                   </div>
 
                   {/* Project Details */}
                   <div className="px-6 py-4 text-center">
-                    <p className="text-[17px] text-gray-500 line-clamp-2">{project.project_description}</p>
+                    <p className="text-[17px] text-gray-500 line-clamp-2">{project.project_description || "No Project Description Available"}</p>
                     <h4 className="text-lg sm:text-md font-bold text-gray-800 mt-2">
-                      ₹{project.average_project_price}
+                      ₹ {
+                        Number(project.average_project_price) >= 10000000
+                          ? (Number(project.average_project_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                          : Number(project.average_project_price) >= 100000
+                            ? (Number(project.average_project_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                            : Number(project.average_project_price) >= 1000
+                              ? (Number(project.average_project_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                              : project.average_project_price
+                      }
                     </h4>
                   </div>
                 </div>

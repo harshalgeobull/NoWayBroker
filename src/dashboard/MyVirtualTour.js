@@ -84,7 +84,7 @@ const MyVirtualTour = () => {
             appointmentData = {
               ...appointmentData,
               property_name: item.property_details.property_name,
-              price: `₹${item.property_details.property_price}`,
+              price: item.property_details.property_price,
               location: item.property_details.address,
               type: item.property_details.property_category_type,
               image: item.property_details.cover_image,
@@ -97,7 +97,7 @@ const MyVirtualTour = () => {
             appointmentData = {
               ...appointmentData,
               property_name: item.project_details.project_name,
-              price: `₹${item.project_details.average_project_price}`,
+              price: item.project_details.average_project_price,
               location: item.project_details.address,
               image: item.project_details.cover_image
 
@@ -376,14 +376,32 @@ const MyVirtualTour = () => {
                         <p className="font-bold">
                           {appointment.type === "Rent" ? (
                             <>
-                              ₹ {appointment.rent}
+                              ₹ {
+                                Number(appointment.rent) >= 10000000
+                                  ? (Number(appointment.rent) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                                  : Number(appointment.rent) >= 100000
+                                    ? (Number(appointment.rent) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                                    : Number(appointment.rent) >= 1000
+                                      ? (Number(appointment.rent) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                                      : appointment.rent
+                              }
                               {appointment.rent_duration && appointment.rent_duration !== "N/A"
                                 ? ` / ${appointment.rent_duration}`
                                 : ""}
                             </>
                           ) : (
                             appointment.price && appointment.price !== "N/A" && (
-                              <>{appointment.price}</>
+                              <>
+                                ₹ {
+                                  Number(appointment.price) >= 10000000
+                                    ? (Number(appointment.price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                                    : Number(appointment.price) >= 100000
+                                      ? (Number(appointment.price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                                      : Number(appointment.price) >= 1000
+                                        ? (Number(appointment.price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                                        : appointment.price
+                                }
+                              </>
                             )
                           )}
                         </p>
@@ -632,14 +650,32 @@ const MyVirtualTour = () => {
                         <p className="font-bold">
                           {appointment.type === "Rent" ? (
                             <>
-                              ₹ {appointment.rent}
+                              ₹ {
+                                Number(appointment.rent) >= 10000000
+                                  ? (Number(appointment.rent) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                                  : Number(appointment.rent) >= 100000
+                                    ? (Number(appointment.rent) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                                    : Number(appointment.rent) >= 1000
+                                      ? (Number(appointment.rent) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                                      : appointment.rent
+                              }
                               {appointment.rent_duration && appointment.rent_duration !== "N/A"
                                 ? ` / ${appointment.rent_duration}`
                                 : ""}
                             </>
                           ) : (
                             appointment.price && appointment.price !== "N/A" && (
-                              <>{appointment.price}</>
+                              <>
+                                ₹ {
+                                  Number(appointment.price) >= 10000000
+                                    ? (Number(appointment.price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                                    : Number(appointment.price) >= 100000
+                                      ? (Number(appointment.price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                                      : Number(appointment.price) >= 1000
+                                        ? (Number(appointment.price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                                        : appointment.price
+                                }
+                              </>
                             )
                           )}
                         </p>

@@ -277,6 +277,9 @@ const AdvisorDashboard = () => {
       formData.append("page_size", itemsPerPage);
       formData.append("city_name", searchCity);
 
+      // const userIds = [...new Set(properties.map(p => p.user_id).filter(Boolean))];
+      // formData.append("user_id", userIds.join(","));
+
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
         formData,
@@ -304,15 +307,56 @@ const AdvisorDashboard = () => {
     }
   };
 
+  const userIds = [...new Set(properties.map(p => p.user_id).filter(Boolean))];
+  useEffect(() => {
+    const fetchPropertiesAgain = async (label) => {
+      try {
+        const formData = new FormData();
+        formData.append("property_listed_by", label);
+
+        formData.append("page", currentPage);
+        formData.append("page_size", itemsPerPage);
+        formData.append("city_name", searchCity);
+        formData.append("customer_id", userIds.join(","));
+
+        const response = await axios.post(
+          `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
+          formData,
+          {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          },
+        );
+
+        if (response.status === 200 && response.data.status === 1) {
+          setProperties(response.data.data);
+          setTotalPages(response.data.total_pages || 1)
+        } else {
+          setError("No properties available");
+          setProperties([]);
+          setTotalPages(0);
+        }
+      } catch (error) {
+        setError("Failed to load properties.");
+        setProperties([]);
+        setTotalPages(0);
+      } finally {
+        setLoading(false);
+      }
+    };
+  }, [userIds, currentPage]);
+
+
   const formatPrice = (price) => {
     if (price >= 10000000) {
-      return `&#8377; ${(price / 10000000).toFixed(2)} Cr`; // Crores
+      return `&#8377; ${(price / 10000000).toFixed(2)} Cr`;
     } else if (price >= 100000) {
-      return `&#8377; ${(price / 100000).toFixed(2)} L`; // Lakhs
+      return `&#8377; ${(price / 100000).toFixed(2)} L`;
     } else if (price >= 1000) {
-      return `&#8377; ${(price / 1000).toFixed(2)} K`; // Thousands
+      return `&#8377; ${(price / 1000).toFixed(2)} K`;
     } else {
-      return `&#8377; ${price}`; // Direct value for prices below 1000
+      return `&#8377; ${price}`;
     }
   };
 
@@ -822,10 +866,33 @@ const AdvisorDashboard = () => {
                             <FaRupeeSign className="text-purple-600 text-xl" />
                             {property.property_category_type === 'Rent' ? (
                               <span>
-                                {property.rent} / {property.rent_duration}
+                                {
+                                  Number(property.rent) >= 10000000
+                                    ? (Number(property.rent) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                                    : Number(property.rent) >= 100000
+                                      ? (Number(property.rent) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                                      : Number(property.rent) >= 1000
+                                        ? (Number(property.rent) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                                        : property.rent || "N/A"
+                                }
+                                {
+                                  property.rent_duration && property.rent_duration !== "N/A"
+                                    ? ` / ${property.rent_duration}`
+                                    : ""
+                                }
                               </span>
                             ) : (
-                              <span>{property.property_price}</span>
+                              <span>
+                                {
+                                  Number(property.property_price) >= 10000000
+                                    ? (Number(property.property_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                                    : Number(property.property_price) >= 100000
+                                      ? (Number(property.property_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                                      : Number(property.property_price) >= 1000
+                                        ? (Number(property.property_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                                        : property.property_price || "N/A"
+                                }
+                              </span>
                             )}
                           </div>
 

@@ -71,7 +71,7 @@ const HorizontalNav = () => {
     toast.success("Logout Successfully");
     setTimeout(() => {
       window.location.reload();
-    } );
+    });
 
   };
 
@@ -88,6 +88,7 @@ const HorizontalNav = () => {
 
   const [freePostCount, setFreePostCount] = useState(0);
   const userId = sessionStorage.getItem("accessToken");
+  const userType = sessionStorage.getItem("user_type");
 
   useEffect(() => {
     const checkPostLimits = async () => {
@@ -258,21 +259,23 @@ const HorizontalNav = () => {
         className={`${isMobileMenuOpen ? "block" : "hidden"
           } md:flex md:items-center md:space-x-6 w-full md:w-auto mt-4 md:mt-0`}
       >
-        <div className="flex flex-col md:flex-row md:space-x-4 space-y-4 md:space-y-0">
+        {/* Buttons Group */}
+        <div className="flex flex-col md:flex-row md:space-x-4 space-y-4 md:space-y-0 items-center">
           <Link
             to="/download"
-            className="text-base font-medium text-purple-500 border-1 border-purple-500 px-4 py-2 rounded transition duration-300 hover:no-underline no-underline hover:text-purple-900 focus:text-purple-900 active:text-purple-900 text-center"
+            className="text-base font-medium text-purple-500 border border-purple-500 px-4 py-2 rounded hover:text-purple-700 no-underline hover:no-underline"
           >
             Download Mobile App
           </Link>
+
           {isLoggedIn ? (
             <Link
               to="/add_new_property"
-              className="text-white font-normal bg-purple-600 border border-gray-300 px-4 py-2 rounded hover:bg-purple-700 transition hover:no-underline no-underline text-base text-center"
+              className="bg-purple-600 text-white font-medium px-4 py-2 rounded border border-gray-300 hover:bg-purple-700 no-underline hover:no-underline text-base text-center"
             >
               Post Property{" "}
               {freePostCount > 0 && (
-                <span className="bg-green-500 px-2 py-0 rounded-full text-black text-sm">
+                <span className="bg-green-500 text-black text-sm px-2 py-0 rounded-full ml-2">
                   FREE
                 </span>
               )}
@@ -280,16 +283,33 @@ const HorizontalNav = () => {
           ) : (
             <button
               onClick={() => setIsLoginModalOpen(true)}
-              className="text-white font-normal bg-purple-600 border border-gray-300 px-4 py-2 rounded hover:bg-purple-700 transition hover:no-underline no-underline text-base text-center"
+              className="bg-purple-600 text-white font-medium px-4 py-2 rounded border border-gray-300 hover:bg-purple-700 hover:no-underline text-base text-center"
             >
               Post Property{" "}
-              <span className="bg-green-500 px-2 py-0 rounded-full text-black text-sm">
+              <span className="bg-green-500 text-black text-sm px-2 py-0 rounded-full ml-2">
                 FREE
               </span>
             </button>
           )}
-        </div>
 
+          {isLoggedIn ? (
+            userType !== "Owner" ? (
+              <Link to="/add_new_project" className="no-underline hover:no-underline">
+                <button className="bg-black text-white font-medium px-4 py-2 rounded-lg text-base">
+                  Post Project
+                </button>
+              </Link>
+            ) : null 
+          ) : (
+            <button
+              onClick={() => setIsLoginModalOpen(true)}
+              className="bg-black text-white font-medium px-4 py-2 rounded-lg text-base"
+            >
+              Post Project
+            </button>
+          )}
+
+        </div>
         <div className="relative ">
           {isLoggedIn ? (
             <button
