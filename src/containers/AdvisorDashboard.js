@@ -276,9 +276,7 @@ const AdvisorDashboard = () => {
       formData.append("page", currentPage);
       formData.append("page_size", itemsPerPage);
       formData.append("city_name", searchCity);
-
-      // const userIds = [...new Set(properties.map(p => p.user_id).filter(Boolean))];
-      // formData.append("user_id", userIds.join(","));
+      formData.append("customer_id", accessToken);
 
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
@@ -307,46 +305,48 @@ const AdvisorDashboard = () => {
     }
   };
 
-  const userIds = [...new Set(properties.map(p => p.user_id).filter(Boolean))];
-  useEffect(() => {
-    const fetchPropertiesAgain = async (label) => {
-      try {
-        const formData = new FormData();
-        formData.append("property_listed_by", label);
+  // const userIds = [...new Set(properties.map(p => p.user_id).filter(Boolean))];
 
-        formData.append("page", currentPage);
-        formData.append("page_size", itemsPerPage);
-        formData.append("city_name", searchCity);
-        formData.append("customer_id", userIds.join(","));
+  // const fetchPropertiesAgain = async (label) => {
+  //   try {
+  //     const formData = new FormData();
+  //     formData.append("property_listed_by", label);
 
-        const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
-          formData,
-          {
-            headers: {
-              "Content-Type": "application/json",
-            },
-          },
-        );
+  //     formData.append("page", currentPage);
+  //     formData.append("page_size", itemsPerPage);
+  //     formData.append("city_name", searchCity);
+  //     formData.append("customer_id", userIds);
 
-        if (response.status === 200 && response.data.status === 1) {
-          setProperties(response.data.data);
-          setTotalPages(response.data.total_pages || 1)
-        } else {
-          setError("No properties available");
-          setProperties([]);
-          setTotalPages(0);
-        }
-      } catch (error) {
-        setError("Failed to load properties.");
-        setProperties([]);
-        setTotalPages(0);
-      } finally {
-        setLoading(false);
-      }
-    };
-  }, [userIds, currentPage]);
+  //     const response = await axios.post(
+  //       `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
+  //       formData,
+  //       {
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //         },
+  //       },
+  //     );
 
+  //     if (response.status === 200 && response.data.status === 1) {
+  //       setProperties(response.data.data);
+  //       setTotalPages(response.data.total_pages || 1)
+  //     } else {
+  //       setError("No properties available");
+  //       setProperties([]);
+  //       setTotalPages(0);
+  //     }
+  //   } catch (error) {
+  //     setError("Failed to load properties.");
+  //     setProperties([]);
+  //     setTotalPages(0);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  // useEffect(() => {
+  //   fetchPropertiesAgain(label);
+  // }, [currentPage]);
 
   const formatPrice = (price) => {
     if (price >= 10000000) {
@@ -434,7 +434,7 @@ const AdvisorDashboard = () => {
   };
 
   const toggleFavorite = async (propertyId) => {
-    const userId = sessionStorage.getItem("AccessToken");
+    const userId = sessionStorage.getItem("accessToken");
     if (!userId) {
       alert("Please log in to save properties to your favorites.");
       return;

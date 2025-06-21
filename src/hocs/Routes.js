@@ -85,12 +85,6 @@ const Routes = () => {
   const accessToken = sessionStorage.getItem('accessToken');
   const history = useHistory();
 
-  // useEffect(() => {
-  //   if (!accessToken) {
-  //     history.push('/');
-  //   }
-  // }, [accessToken, history]);
-
   return (
     <>
       <ToastContainer position="top-center" autoClose={3000} />
@@ -102,9 +96,6 @@ const Routes = () => {
         <Route exact path="/login" component={Login} />
         <Route exact path="/signup" component={Signup} />
 
-        {/* Protected Routes (Require Access Token) */}
-        {/* {accessToken ? (
-          <> */}
         <Route exact path="/profile" component={Profile} />
         <Route exact path="/dashboard" component={Dashboard} />
         <Route exact path="/add_new_property" component={AddNewProperty} />
@@ -116,9 +107,6 @@ const Routes = () => {
         <Route exact path="/get-shedule-property" component={GetScheduleVTourproperty} />
         <Route path="/post-property" component={PostProperty} />
         <Route path="/ContactDetails" component={ContactDetails} />
-        {/* </>
-        ) : null} */}
-
 
         <Route path="/mytour" component={MyTour} />
         <Route path="/ShareModal" component={ShareModal} />
@@ -146,13 +134,6 @@ const Routes = () => {
         <Route path="/add-not-approved" component={AdsNotApprovedModal} />
         <Route path="/app-download" component={AppDownloadPopup} />
 
-
-
-
-
-
-
-
         <Route path="/vaibhav" component={Vaibhav} />
         <Route path="/alldeveloper" component={AllDeveloper} />
         <Route path="/offer/:id" component={Offer} />
@@ -164,7 +145,6 @@ const Routes = () => {
         <Route path="/download" component={Download} />
         <Route path="/downloadhouzzashots" component={DownloadHouzzaShots} />
         <Route path="/citywiseproperties/:city_name" component={City_Wise} />
-
         <Route
           path="/spotlitedetails/:developerId/:userId"
           component={SpotliteDetail}
@@ -173,10 +153,7 @@ const Routes = () => {
         <Route path="/offerproperties" component={OfferProperties} />
         <Route path="/addoffer" component={AddOffer} />
         <Route path="/plan" component={PlanPurchase} />
-        {/* <Route path="/propertysearch" component={PropertySearch} /> */}
-
         <Route path="/search/:cityName/:category" component={SearchResults} />
-        {/* <Route path="/editproperty/:_id" component={EditProperty} /> */}
         <Route path="/amenity" component={Amenities} />
         <Route path="/updatedeveloper" component={UpdateDeveloper} />
         <Route path="/add-developer" component={AddDeveloper} />
@@ -188,12 +165,9 @@ const Routes = () => {
         <Route path="/plan-history" component={PlanHistory} />
         <Route path="/contactedproperties" component={ContactedProperties} />
         <Route path="/bhkproperties" component={BhkProperties} />
-
         <Route path="/agentdetail/:id" component={AgentDetail} />
         <Route path="/projectbuilder/:id" component={ProjectBuilder} />
-
         <Route path="/projectdetail/:id" component={ProjectDetail} />
-        {/* <Route path="/agentdetail" component={AgentDetail} /> */}
         <Route path="/projectlist" component={ProjectList} />
         <Route component={NotFound} />
       </Switch >
