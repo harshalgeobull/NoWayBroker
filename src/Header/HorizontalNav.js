@@ -295,15 +295,17 @@ const HorizontalNav = () => {
           {isLoggedIn ? (
             userType !== "Owner" ? (
               <Link to="/add_new_project" className="no-underline hover:no-underline">
-                <button className="bg-black text-white font-medium px-4 py-2 rounded-lg text-base">
+                <button
+                  className="bg-purple-600 text-white font-medium px-4 py-2 rounded border border-gray-300 hover:bg-purple-700 hover:no-underline text-base text-center"
+                >
                   Post Project
                 </button>
               </Link>
-            ) : null 
+            ) : null
           ) : (
             <button
               onClick={() => setIsLoginModalOpen(true)}
-              className="bg-black text-white font-medium px-4 py-2 rounded-lg text-base"
+              className="bg-purple-600 text-white font-medium px-4 py-2 rounded border border-gray-300 hover:bg-purple-700 hover:no-underline text-base text-center"
             >
               Post Project
             </button>
