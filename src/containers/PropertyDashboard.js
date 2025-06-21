@@ -409,7 +409,7 @@ const PropertyDashboard = () => {
           if (value) formData.append(key, value);
         });
 
-        formData.append('user_id', accessToken);
+        formData.append('customer_id', accessToken);
         formData.append('city_name', searchCity);
 
         const response = await axios.post(
