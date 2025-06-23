@@ -34,7 +34,8 @@ const Offer = () => {
   const [offerName, setOfferName] = useState("");
   const [offerDescription, setOfferDescription] = useState("");
   const [offerPhoto, setOfferPhoto] = useState(null);
-  const [existingImage, setExistingImage] = useState("");
+  const [previewUrl, setPreviewUrl] = useState("");
+
   // For cretae a new Offer - 
   const [createOfferName, setCreateOfferName] = useState("");
   const [createOfferDescription, setCreateOfferDescription] = useState("");
@@ -87,7 +88,7 @@ const Offer = () => {
 
       if (response.data?.data) {
         setProjects(response.data.data);
-        // setOfferPhoto(response.data.offer_img);
+        setOfferPhoto(response.data.offer_img);
       }
     } catch (error) {
       console.error("Failed to fetch properties:", error);
@@ -189,32 +190,38 @@ const Offer = () => {
       return;
     }
 
-    const formData3 = new FormData();
-    formData3.append("user_id", selectedProperty.user_id);
-    formData3.append("offer_auto_id", selectedProperty._id);
-    formData3.append("offer_name", offerName);
-    formData3.append("offer_description", offerDescription);
-    if (offerPhoto) {
-      formData3.append("offer_img", offerPhoto);
+    const formData = new FormData();
+    formData.append("user_id", selectedProperty.user_id);
+    formData.append("offer_auto_id", selectedProperty._id);
+    formData.append("offer_name", offerName);
+    formData.append("offer_description", offerDescription);
+
+    if (offerPhoto instanceof File) {
+      formData.append("offer_img", offerPhoto);
     }
 
     try {
       const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/update_offer`, {
         method: "POST",
-        body: formData3,
+        body: formData,
       });
 
       const data = await res.json();
       if (res.ok) {
         toast.success("Offer edited successfully!");
         fetchOffers();
+
+        // Clean up
+        if (previewUrl?.startsWith("blob:")) {
+          URL.revokeObjectURL(previewUrl);
+        }
+
         setShowNextModal(false);
         setSelectedProperties([]);
-        setSelectedProperty({});
         setOfferName("");
         setOfferDescription("");
         setOfferPhoto(null);
-        setExistingImage("");
+        setPreviewUrl("");
         setTotalCount(data.total_pages || 0);
       } else {
         setTotalCount(0);
@@ -222,18 +229,35 @@ const Offer = () => {
       }
     } catch (error) {
       console.error("Error submitting offer:", error);
+      toast.error("Error submitting offer.");
+    }
+  };
+
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setOfferPhoto(file);
+      setPreviewUrl(URL.createObjectURL(file));
     }
   };
 
   const handleDeleteImage = () => {
+    if (previewUrl?.startsWith("blob:")) {
+      URL.revokeObjectURL(previewUrl);
+    }
     setOfferPhoto(null);
+    setPreviewUrl("");
   };
 
+  // Load existing property data when modal opens
   useEffect(() => {
-    if (showEditModal && selectedProperty) {
+    if (showEditModal || selectedProperty) {
       setOfferName(selectedProperty.offer_name);
       setOfferDescription(selectedProperty.offer_description);
-      setOfferPhoto(`${process.env.REACT_APP_API_URL}` + selectedProperty.offer_img);
+
+      const imageUrl = `${process.env.REACT_APP_API_URL}${selectedProperty.offer_img}`;
+      setOfferPhoto(imageUrl);
+      setPreviewUrl(imageUrl);
     }
   }, [showEditModal, selectedProperty]);
 
@@ -281,7 +305,7 @@ const Offer = () => {
   };
 
   useEffect(() => {
-    if (showModal) {
+    if (showModal || showEditModal || showNextModal) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "auto";
@@ -290,7 +314,7 @@ const Offer = () => {
     return () => {
       document.body.style.overflow = "auto";
     };
-  }, [showModal]);
+  }, [showModal, showEditModal, showNextModal]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -711,7 +735,7 @@ const Offer = () => {
                 <div className="text-center w-full">
                   <p className="text-gray-500 mb-2">Upload Images</p>
 
-                  {(offerPhoto) ? (
+                  {previewUrl ? (
                     <div className="mb-1 relative inline-block">
                       <button
                         onClick={handleDeleteImage}
@@ -720,13 +744,11 @@ const Offer = () => {
                         <Trash className="text-white w-4 h-4" />
                       </button>
                       <img
-                        src={offerPhoto}
+                        src={previewUrl}
                         alt="Offer Image"
                         className="w-40 h-28 object-cover mx-auto rounded-lg border shadow-md"
                       />
-                      <p className="text-sm text-gray-400 mt-1">
-                        {offerPhoto ? "Selected image" : "Previously uploaded image"}
-                      </p>
+                      <p className="text-sm text-gray-400 mt-1">Selected image</p>
                     </div>
                   ) : (
                     <button
@@ -743,7 +765,7 @@ const Offer = () => {
                     type="file"
                     accept="image/*"
                     style={{ display: "none" }}
-                    onChange={(e) => setOfferPhoto(e.target.files[0])}
+                    onChange={handleImageUpload}
                   />
                 </div>
               </div>

@@ -340,6 +340,8 @@ export default function SearchDashboard() {
 
         formData.append('customer_id', accessToken);
         formData.append('city_name', searchCity);
+        formData.append("page", currentPage);
+        formData.append("page_size", itemsPerPage);
         formData.append('search_keyword', searchQuery);
         formData.append('building_type', type);
 

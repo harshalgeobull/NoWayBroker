@@ -98,7 +98,7 @@ const Spotlights = ({ data }) => {
       <Slider ref={sliderRef} {...settings} className="mx-auto">
         {projectList.map((project, index) => (
           <div key={index} className="px-4">
-            <div className="max-w-[500px] w-full bg-white rounded-3xl ">
+            <div className="max-w-[500px] w-full bg-white rounded-3xl">
               <div className="relative">
                 <img
                   src={project.cover_image}
@@ -106,6 +106,7 @@ const Spotlights = ({ data }) => {
                   className="w-full h-[450px] object-cover rounded-3xl cursor-pointer"
                   onClick={() => handleProjectClick(project._id)}
                 />
+
                 <div className="absolute left-1/2 transform -translate-x-1/2 bottom-0 w-[80%] sm:w-80 h-[100px] bg-gray-800/60 backdrop-blur-md flex flex-col justify-end p-4 rounded-t-3xl">
                   <div className="absolute -top-7 left-1/2 transform -translate-x-1/2 bg-white border-2 border-gray-200 w-[55px] h-[55px] rounded-full flex justify-center items-center shadow-lg overflow-hidden">
                     <img
@@ -114,7 +115,8 @@ const Spotlights = ({ data }) => {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <h3 className="text-center text-white text-lg font-semibold">
+
+                  <h3 className="text-center text-white text-lg font-semibold min-h-[24px]">
                     {project.project_name || "No Project Name Available"}
                   </h3>
                 </div>
@@ -122,19 +124,20 @@ const Spotlights = ({ data }) => {
 
               <div className="px-14 sm:px-14">
                 <div className="bg-white shadow-sm p-3 text-center rounded-b-3xl">
-                  <p className="text-[17px] text-gray-500 line-clamp-2">
-                    {project.project_description || "No Project Description Available"}
+                  <p className="text-[17px] text-gray-500 line-clamp-2 min-h-[48px]">
+                    {project.project_description?.trim() || "No Project Description Available"}
                   </p>
-                  <h4 className="text-lg sm:text-md font-bold text-gray-800 mt-2">
-                    ₹ {
-                      Number(project.average_project_price) >= 10000000
+
+                  <h4 className="text-lg sm:text-md font-bold text-gray-800 mt-2 min-h-[24px]">
+                    {project.average_project_price
+                      ? Number(project.average_project_price) >= 10000000
                         ? (Number(project.average_project_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
                         : Number(project.average_project_price) >= 100000
                           ? (Number(project.average_project_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
                           : Number(project.average_project_price) >= 1000
                             ? (Number(project.average_project_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
                             : project.average_project_price
-                    }
+                      : "No Price Available"}
                   </h4>
                 </div>
               </div>

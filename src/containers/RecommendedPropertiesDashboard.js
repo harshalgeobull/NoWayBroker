@@ -403,6 +403,10 @@ const FeaturedDashboard = () => {
           if (value) formData.append(key, value);
         });
 
+        formData.append('customer_id', accessToken);
+        formData.append("page", currentPage);
+        formData.append("page_size", itemsPerPage);
+
         const response = await axios.post(
           `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
           formData,

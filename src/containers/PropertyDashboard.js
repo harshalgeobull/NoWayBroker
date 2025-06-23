@@ -411,6 +411,8 @@ const PropertyDashboard = () => {
 
         formData.append('customer_id', accessToken);
         formData.append('city_name', searchCity);
+        formData.append("page", currentPage);
+        formData.append("page_size", itemsPerPage);
 
         const response = await axios.post(
           `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
