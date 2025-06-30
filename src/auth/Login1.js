@@ -55,12 +55,15 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
     if (!mobile.trim()) {
       newErrors.mobile = "Mobile number is required";
       hasError = true;
+    } else if (mobile.trim().length < 10) {
+      newErrors.mobile = "Mobile number must be at least 10 digits";
+      hasError = true;
     }
 
     setErrors(newErrors);
 
     if (hasError) {
-      toast.error("Please enter your mobile number");
+      toast.error("Please enter a valid mobile number");
       return;
     }
 
@@ -76,14 +79,22 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
 
       const data = response.data;
 
-      if (response.status === 200 && data.status === 1) {
+      if (data.status === 1) {
         toast.success("OTP sent successfully!");
         setShowOtpModal(true);
       } else {
-        toast.error(data.message || "Failed to send OTP");
+        toast.error("User not found. Please Sign Up First");
       }
     } catch (error) {
-      toast.error("Something went wrong. Please try again.");
+      if (
+        error.response &&
+        error.response.data &&
+        error.response.data.message
+      ) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error("Something went wrong. Please try again.");
+      }
       console.error("Login OTP Error:", error);
     } finally {
       setIsSubmitting(false);

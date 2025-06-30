@@ -159,16 +159,6 @@ const RecommendedProperties = ({
     }
   };
 
-  // Handle bookmark click
-  const handleBookmarkClick = (propertyId) => {
-    if (isLoggedIn) {
-      toggleSaveProperty(propertyId);
-    } else {
-      alert("Please log in to save properties to your favorites.");
-    }
-  };
-
-
   // Slider settings
   const [activeIndexes, setActiveIndexes] = useState({});
   const BASE_URL = "http://13.127.244.70:4444";
@@ -266,7 +256,8 @@ const RecommendedProperties = ({
           </div>
 
           <Slider {...settings} className="slider-container" ref={sliderRef}>
-            {properties?.map((property) => {
+            {properties
+            ?.map((property) => {
               const getValidImageUrl = (img) => {
                 if (typeof img !== "string" || !img.trim()) return null;
                 return img.startsWith("http") ? img : BASE_URL + img;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { IoCloseCircleOutline } from "react-icons/io5";
+import { IoCloseCircleOutline, IoArrowBackCircleOutline } from "react-icons/io5";
 import axios from "axios";
 import { useHistory } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -84,11 +84,11 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
         sessionStorage.setItem("user_email", user.email || "N/A");
 
         onClose();
-        setShowOverlay(true); 
+        setShowOverlay(true);
 
         setTimeout(() => {
           window.location.reload();
-        } );
+        });
 
         toast.success("Login successful!");
       }
@@ -127,8 +127,19 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
 
       <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 px-4 z-50">
         <div className="bg-white rounded-2xl shadow-lg p-4 md:p-8 w-full max-w-md">
-          <div className="flex justify-end">
-            <button onClick={onClose} className="text-black hover:text-black">
+          <div className="flex justify-between items-center">
+            {/* Back Arrow — Left */}
+            <button
+              onClick={onSwitchToLogIn}
+              className="text-black hover:text-black"
+            >
+              <IoArrowBackCircleOutline size={20} />
+            </button>
+            {/* Close — Right */}
+            <button
+              onClick={onClose}
+              className="text-black hover:text-black"
+            >
               <IoCloseCircleOutline size={20} />
             </button>
           </div>

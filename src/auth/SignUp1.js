@@ -52,6 +52,9 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
     if (!mobile.trim()) {
       newErrors.mobile = "Mobile number is required";
       hasError = true;
+    } else if (mobile.trim().length < 10) {
+      newErrors.mobile = "Mobile number must be at least 10 digits";
+      hasError = true;
     }
 
     if (!agreed) {
@@ -73,12 +76,30 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
         }
       );
 
-      if (response.status === 200) {
+      const data = response.data;
+
+      if (data.status === 1) {
         toast.success("OTP sent successfully!");
         setShowOtpModal(true);
+      } else {
+        toast.error(data.message || "Something went wrong.");
       }
     } catch (error) {
-      toast.error("Error generating OTP. Please try again.");
+      if (
+        error.response &&
+        error.response.data &&
+        error.response.data.message === "Mobile number already registered."
+      ) {
+        setErrors({ ...newErrors, mobile: "Mobile number already registered." });
+      } else if (
+        error.response &&
+        error.response.data &&
+        error.response.data.message
+      ) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error("Error generating OTP. Please try again.");
+      }
     } finally {
       setIsSubmitting(false);
     }
