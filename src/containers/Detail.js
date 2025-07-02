@@ -379,16 +379,16 @@ const Detail = ({ propertyData }) => {
       formData.append("customer_id", customer_id);
 
       axios
-      .post(`${process.env.REACT_APP_API_URL}/cust_api/add_view_property`, formData)
-      .then((res) => {
-        if (res.data?.status === 1) {
-          console.log("View property recorded");
-        }
-      })
-      .catch((err) => {
-        console.error("Failed to record property view:", err);
-      });
-  }
+        .post(`${process.env.REACT_APP_API_URL}/cust_api/add_view_property`, formData)
+        .then((res) => {
+          if (res.data?.status === 1) {
+            console.log("View property recorded");
+          }
+        })
+        .catch((err) => {
+          console.error("Failed to record property view:", err);
+        });
+    }
   }, [propertyDetails?._id, user_id]);
 
   useEffect(() => {
@@ -1516,8 +1516,38 @@ const Detail = ({ propertyData }) => {
             currentShareUrl={window.location.href}
             closeShareModal={handleCloseShareModal}
             copyLink={() => {
-              navigator.clipboard.writeText(window.location.href);
-              alert("Link copied!");
+              const url = window.location.href;
+
+              if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url)
+                  .then(() => alert("Link copied!"))
+                  .catch((err) => {
+                    console.error(err);
+                    fallbackCopyTextToClipboard(url);
+                  });
+              } else {
+                fallbackCopyTextToClipboard(url);
+              }
+
+              function fallbackCopyTextToClipboard(text) {
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                textArea.style.position = "fixed"; 
+                textArea.style.left = "-9999px";
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+
+                try {
+                  const successful = document.execCommand('copy');
+                  alert(successful ? "Link copied!" : "Copy failed");
+                } catch (err) {
+                  console.error("Fallback: Could not copy text: ", err);
+                  alert("Copy failed");
+                }
+
+                document.body.removeChild(textArea);
+              }
             }}
           />
         )}

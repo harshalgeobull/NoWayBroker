@@ -1075,8 +1075,40 @@ const PropertyDashboard = () => {
                   currentShareUrl={currentShareUrl}
                   closeShareModal={handleCloseShareModal}
                   copyLink={() => {
-                    navigator.clipboard.writeText(currentShareUrl);
-                    alert("Link copied!");
+                    const url = currentShareUrl;
+
+                    if (navigator.clipboard && window.isSecureContext) {
+                      navigator.clipboard.writeText(url)
+                        .then(() => {
+                          alert("Link copied!");
+                        })
+                        .catch((err) => {
+                          console.error("Clipboard API failed:", err);
+                          fallbackCopyTextToClipboard(url);
+                        });
+                    } else {
+                      fallbackCopyTextToClipboard(url);
+                    }
+
+                    function fallbackCopyTextToClipboard(text) {
+                      const textArea = document.createElement("textarea");
+                      textArea.value = text;
+                      textArea.style.position = "fixed"; // avoid scroll jump
+                      textArea.style.left = "-9999px";
+                      document.body.appendChild(textArea);
+                      textArea.focus();
+                      textArea.select();
+
+                      try {
+                        const successful = document.execCommand("copy");
+                        alert(successful ? "Link copied!" : "Copy failed");
+                      } catch (err) {
+                        console.error("Fallback copy failed:", err);
+                        alert("Copy failed");
+                      }
+
+                      document.body.removeChild(textArea);
+                    }
                   }}
                 />
               </div>
