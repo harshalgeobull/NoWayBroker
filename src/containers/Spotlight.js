@@ -58,39 +58,39 @@ const Spotlights = ({ data }) => {
   };
 
   return (
-    <div className="bg-white py-4 ml-10 mr-10 rounded-2xl">
-      <div className="flex flex-col sm:flex-row items-center justify-between px-2">
+    <div className="py-4 ml-10 mr-10 bg-white rounded-2xl">
+      <div className="flex flex-col items-center justify-between px-2 sm:flex-row">
         <div className="flex flex-col text-center sm:text-left">
-          <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
+          <h2 className="text-2xl font-bold text-gray-800 sm:text-3xl">
             Builders Projects
           </h2>
           <p className="text-gray-500">Go from browsing to buying</p>
         </div>
 
-        <div className="flex items-center space-x-3 mt-4 sm:mt-0 w-full sm:w-auto mb-3">
+        <div className="flex items-center w-full mt-4 mb-3 space-x-3 sm:mt-0 sm:w-auto">
           <button
-            className="bg-white text-purple-700 border-2 border-purple-700 py-2 px-4 sm:px-6 text-sm rounded-lg w-full sm:hidden"
+            className="w-full px-4 py-2 text-sm text-purple-700 bg-white border-2 border-purple-700 rounded-lg sm:px-6 sm:hidden"
             onClick={handleClick}
           >
             View All Projects
           </button>
           <button
-            className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg hidden sm:block"
+            className="hidden px-4 py-2 text-sm text-purple-500 bg-white border-2 border-purple-500 rounded-lg sm:px-6 sm:block"
             onClick={handleClick}
           >
             View All Projects
           </button>
           <button
-            className="bg-white text-gray-700 rounded-full text-lg sm:text-2xl font-semibold p-2 shadow-md hover:shadow-lg"
+            className="p-2 text-lg font-semibold text-gray-700 bg-white rounded-full shadow-md sm:text-2xl hover:shadow-lg"
             onClick={() => sliderRef.current.slickPrev()}
           >
-            <GoArrowLeft className="text-black text-3xl" />
+            <GoArrowLeft className="text-3xl text-black" />
           </button>
           <button
-            className="bg-white text-gray-700 rounded-full text-lg sm:text-2xl font-semibold p-2 shadow-md hover:shadow-lg"
+            className="p-2 text-lg font-semibold text-gray-700 bg-white rounded-full shadow-md sm:text-2xl hover:shadow-lg"
             onClick={() => sliderRef.current.slickNext()}
           >
-            <GoArrowRight className="text-black text-3xl" />
+            <GoArrowRight className="text-3xl text-black" />
           </button>
         </div>
       </div>
@@ -112,7 +112,7 @@ const Spotlights = ({ data }) => {
                     <img
                       src={project.logo}
                       alt="Project Logo"
-                      className="w-full h-full object-cover"
+                      className="object-cover w-full h-full"
                     />
                   </div>
 
@@ -123,12 +123,12 @@ const Spotlights = ({ data }) => {
               </div>
 
               <div className="px-14 sm:px-14">
-                <div className="bg-white shadow-sm p-3 text-center rounded-b-3xl">
+                <div className="p-3 text-center bg-white shadow-sm rounded-b-3xl">
                   <p className="text-[17px] text-gray-500 line-clamp-2 min-h-[48px]">
                     {project.project_description?.trim() || "No Project Description Available"}
                   </p>
 
-                  <h4 className="text-lg sm:text-md font-bold text-gray-800 mt-2 min-h-[24px]">
+                  {/* <h4 className="text-lg sm:text-md font-bold text-gray-800 mt-2 min-h-[24px]">
                     {project.average_project_price
                       ? Number(project.average_project_price) >= 10000000
                         ? (Number(project.average_project_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
@@ -138,7 +138,7 @@ const Spotlights = ({ data }) => {
                             ? (Number(project.average_project_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
                             : project.average_project_price
                       : "No Price Available"}
-                  </h4>
+                  </h4> */}
                 </div>
               </div>
             </div>

@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from "react";
 import axios from "axios";
 import { FaRupeeSign } from "react-icons/fa";
@@ -214,7 +215,7 @@ const ProjectDetail = () => {
         if (result.data?.tour_schedule?.length > 0) {
           const dateParts =
             result.data.tour_schedule[0].schedule_date.split("-");
-          const year = dateParts[0].slice(-2); 
+          const year = dateParts[0].slice(-2);
           const month = parseInt(dateParts[1], 10) - 1;
           const day = parseInt(dateParts[2], 10);
 
@@ -230,7 +231,7 @@ const ProjectDetail = () => {
 
         // console.log("userOwner details",result.data.user_details)
         if (result.data.user_details) {
-          setuserDetails(result.data.user_details[0]); 
+          setuserDetails(result.data.user_details[0]);
         }
         console.log("userdetails", userDetails);
 
@@ -534,29 +535,33 @@ const ProjectDetail = () => {
 
 
   return (
-    <div className="max-w-full px-4 md:px-16 mx-auto">
+    <div className="max-w-full px-4 mx-auto md:px-16">
       {/* Property Details Section */}
-      <div className="bg-purple-50 shadow-sm rounded-lg p-4 mb-4 relative">
+      <div className="relative p-4 mb-4 rounded-lg shadow-sm bg-purple-50">
         {/* Price Section - Moved to top on mobile */}
-        <div className="flex flex-col sm:absolute sm:top-4 sm:right-4 items-start sm:items-end space-y-1 mb-4 sm:mb-0">
+        <div className="flex flex-col items-start mb-4 space-y-1 sm:absolute sm:top-4 sm:right-4 sm:items-end sm:mb-0">
           {loading ? (
-            <p className="text-xl sm:text-2xl font-bold text-purple-600">
+            <p className="text-xl font-bold text-purple-600 sm:text-2xl">
               Loading...
             </p>
           ) : (
             <>
-              {projects[0]?.project_details?.average_project_price && (
-                <p className="text-xl sm:text-2xl font-bold text-purple-600 flex items-center">
-                  <FaRupeeSign className="mr-2" />
-                  {formatPrice(
-                    projects[0].project_details.average_project_price
-                  )}
-                </p>
-              )}
+              {projects[0]?.project_properties?.length > 0 && (() => {
+                const prices = projects[0].project_properties.map(p => Number(p.price));
+                const minPrice = Math.min(...prices);
+                const maxPrice = Math.max(...prices);
+
+                return (
+                  <p className="flex items-center text-xl font-bold text-purple-600 sm:text-2xl">
+                    <FaRupeeSign className="mr-2" />
+                    {formatPrice(minPrice)} - {formatPrice(maxPrice)}
+                  </p>
+                );
+              })()}
 
               {projects[0]?.project_details?.average_project_price &&
                 projects[0]?.project_details?.total_project_size && (
-                  <p className="text-base sm:text-lg font-bold text-black flex items-center sm:-mt-2">
+                  <p className="flex items-center text-base font-bold text-black sm:text-lg sm:-mt-2">
                     ₹
                     {formatPrice(
                       Math.round(
@@ -576,15 +581,15 @@ const ProjectDetail = () => {
         </div>
 
         {/* Property Title and Info */}
-        <div className="ml-0 sm:ml-2 mt-0 sm:mt-2">
+        <div className="mt-0 ml-0 sm:ml-2 sm:mt-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-2xl sm:text-3xl font-normal">
+            <h2 className="text-2xl font-normal sm:text-3xl">
               {projects[0]?.project_details?.project_name || "Project Name"}
             </h2>
 
             {/* RERA badge  */}
-            <div className="flex items-center gap-1 px-2 py-1 bg-white  shadow-sm">
-              <div className="w-6 h-6 rounded-full bg-green-400 flex items-center justify-center">
+            <div className="flex items-center gap-1 px-2 py-1 bg-white shadow-sm">
+              <div className="flex items-center justify-center w-6 h-6 bg-green-400 rounded-full">
                 <svg
                   className="w-4 h-4 text-white"
                   fill="none"
@@ -599,7 +604,7 @@ const ProjectDetail = () => {
                   />
                 </svg>
               </div>
-              <span className="text-sm text-gray-700 font-medium">RERA</span>
+              <span className="text-sm font-medium text-gray-700">RERA</span>
             </div>
           </div>
 
@@ -607,11 +612,11 @@ const ProjectDetail = () => {
             projects[0]?.project_details?.city_name ||
             projects[0]?.project_details?.state) && (
               <>
-                <p className="text-xl sm:text-xl text-gray-700 font-bold">
+                <p className="text-xl font-bold text-gray-700 sm:text-xl">
                   By <span className="text-purple-500">{projects[0]?.project_details?.connect_to_name}</span>
                 </p>
 
-                <p className="text-gray-600 text-base sm:text-lg mt-1">
+                <p className="mt-1 text-base text-gray-600 sm:text-lg">
                   {projects[0]?.project_details?.address && (
                     <>
                       {projects[0].project_details.address}
@@ -636,35 +641,35 @@ const ProjectDetail = () => {
         </div>
 
         {/* Property Features */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between w-full mt-4">
-          <div className="flex flex-wrap gap-2 sm:gap-4 w-full sm:w-auto justify-between sm:justify-start">
-            <div className="pr-2 sm:pr-4 border-r-2 border-purple-100 flex flex-col items-start sm:items-center">
+        <div className="flex flex-col items-start justify-between w-full mt-4 md:flex-row md:items-center">
+          <div className="flex flex-wrap justify-between w-full gap-2 sm:gap-4 sm:w-auto sm:justify-start">
+            <div className="flex flex-col items-start pr-2 border-r-2 border-purple-100 sm:pr-4 sm:items-center">
               <p className="flex items-centertext-base sm:text-lg">
-                <AiFillHome className="text-lg sm:text-xl text-purple-700" />
+                <AiFillHome className="text-lg text-purple-700 sm:text-xl" />
                 {projects[0]?.project_details?.congfigurations || "2, 3, 4 BHK"}
               </p>
-              <span className="text-base sm:text-lg text-gray-600 leading-none">
+              <span className="text-base leading-none text-gray-600 sm:text-lg">
                 {projects[0]?.project_details?.project_type} Conf
               </span>
             </div>
 
-            <div className="px-2 sm:px-4 border-r-2 border-purple-100 flex flex-col items-start sm:items-center">
+            <div className="flex flex-col items-start px-2 border-r-2 border-purple-100 sm:px-4 sm:items-center">
               <p className="flex items-center text-base sm:text-lg">
-                <BiShapeSquare className="text-lg sm:text-xl text-purple-700" />
+                <BiShapeSquare className="text-lg text-purple-700 sm:text-xl" />
                 <span className="ml-1">
                   {projects[0]?.project_details?.total_project_size
                     ? `${projects[0].project_details.total_project_size} sq.ft`
                     : "635 - 1835 sq.ft"}
                 </span>
               </p>
-              <span className="text-base sm:text-lg text-gray-600 leading-none">
+              <span className="text-base leading-none text-gray-600 sm:text-lg">
                 Carpet Area
               </span>
             </div>
 
-            <div className="pl-2 sm:pl-3 flex flex-col items-start sm:items-center">
+            <div className="flex flex-col items-start pl-2 sm:pl-3 sm:items-center">
               <p className="flex items-center text-base sm:text-lg">
-                <MdDateRange className="text-lg sm:text-xl text-purple-700" />
+                <MdDateRange className="text-lg text-purple-700 sm:text-xl" />
                 <span className="ml-1">
                   {projects[0]?.project_details?.possession_start
                     ? new Date(
@@ -676,14 +681,14 @@ const ProjectDetail = () => {
                     : "Jun, 2030"}
                 </span>
               </p>
-              <span className="text-base sm:text-lg text-gray-600 leading-none">
+              <span className="text-base leading-none text-gray-600 sm:text-lg">
                 Possession Starts
               </span>
             </div>
           </div>
 
           {/* Action Buttons - Stacked on mobile 'virtual tour */}
-          <div className="flex flex-wrap gap-2 sm:gap-4 mt-4 md:mt-0 w-full sm:w-auto">
+          <div className="flex flex-wrap w-full gap-2 mt-4 sm:gap-4 md:mt-0 sm:w-auto">
             <button
               className={`px-6 py-2 text-lg flex items-center gap-2 w-full sm:w-auto justify-center 
     ${scheduledDateLabel === "Virtual Tour"
@@ -748,7 +753,7 @@ const ProjectDetail = () => {
             />
 
             <button
-              className="bg-white text-black px-3 py-1 sm:px-4 sm:py-2 border rounded-lg text-sm sm:text-lg w-full sm:w-auto"
+              className="w-full px-3 py-1 text-sm text-black bg-white border rounded-lg sm:px-4 sm:py-2 sm:text-lg sm:w-auto"
               onClick={() => {
                 const filePath = projects[0]?.project_details?.brochure_doc;
 
@@ -775,7 +780,7 @@ const ProjectDetail = () => {
               Download Brochure
             </button>
             <div
-              className="bg-purple-600 text-white px-3 py-1 sm:px-4 sm:py-2 rounded-lg text-sm sm:text-lg w-full sm:w-auto cursor-pointer"
+              className="w-full px-3 py-1 text-sm text-white bg-purple-600 rounded-lg cursor-pointer sm:px-4 sm:py-2 sm:text-lg sm:w-auto"
               onClick={() => {
                 const token = sessionStorage.getItem("accessToken");
 
@@ -823,11 +828,11 @@ const ProjectDetail = () => {
                 showUpgradePrompt={freeViewCount <= 0 && paidViewCount <= 0}
               />
             )}
-            <div className="flex gap-2 sm:gap-4 w-full sm:w-auto justify-between sm:justify-start">
+            <div className="flex justify-between w-full gap-2 sm:gap-4 sm:w-auto sm:justify-start">
               {/* Favorite Button */}
               <button
                 type="button"
-                className=" bg-white backdrop-blur-sm text-white text-xs font-normal bg-opacity-50 p-2"
+                className="p-2 text-xs font-normal text-white bg-white bg-opacity-50  backdrop-blur-sm"
                 onClick={() => {
                   if (projects[0]?.project_details?.is_favorite) {
                     removeFromFavoritesRecommendedProperty(projects[0]?.project_details?.favorite_id);
@@ -846,10 +851,10 @@ const ProjectDetail = () => {
               {/* Share Button */}
               <button
                 type="button"
-                className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
+                className="flex items-center justify-center w-8 h-8 bg-white rounded-md cursor-pointer sm:w-10 sm:h-10"
                 onClick={() => setIsShareModalOpen(true)}
               >
-                <FiShare2 className="text-gray-600 text-xl sm:text-2xl" />
+                <FiShare2 className="text-xl text-gray-600 sm:text-2xl" />
               </button>
               {/* Share Modal */}
               {isShareModalOpen && (
@@ -857,11 +862,44 @@ const ProjectDetail = () => {
                   currentShareUrl={window.location.href}
                   closeShareModal={handleCloseShareModal}
                   copyLink={() => {
-                    navigator.clipboard.writeText(window.location.href);
-                    alert("Link copied!");
+                    const url = window.location.href;
+
+                    if (navigator.clipboard && window.isSecureContext) {
+                      navigator.clipboard.writeText(url)
+                        .then(() => {
+                          alert("Link copied!");
+                        })
+                        .catch((err) => {
+                          console.error("Clipboard API failed:", err);
+                          fallbackCopyTextToClipboard(url);
+                        });
+                    } else {
+                      fallbackCopyTextToClipboard(url);
+                    }
+
+                    function fallbackCopyTextToClipboard(text) {
+                      const textArea = document.createElement("textarea");
+                      textArea.value = text;
+                      textArea.style.position = "fixed"; // prevent scroll jump
+                      textArea.style.left = "-9999px";
+                      document.body.appendChild(textArea);
+                      textArea.focus();
+                      textArea.select();
+
+                      try {
+                        const successful = document.execCommand("copy");
+                        alert(successful ? "Link copied!" : "Copy failed");
+                      } catch (err) {
+                        console.error("Fallback copy failed:", err);
+                        alert("Copy failed");
+                      }
+
+                      document.body.removeChild(textArea);
+                    }
                   }}
                 />
               )}
+
             </div>
           </div>
         </div>
@@ -869,8 +907,8 @@ const ProjectDetail = () => {
 
       {/* Image Section & Contact Form */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 h-auto md:h-[550px]">
-        <div className="col-span-2 grid grid-cols-1 md:grid-cols-1 gap-1">
-          <div className="flex flex-col md:flex-row gap-2 mt-6">
+        <div className="grid grid-cols-1 col-span-2 gap-1 md:grid-cols-1">
+          <div className="flex flex-col gap-2 mt-6 md:flex-row">
             {/* Left Side - Main Image (Always shown) */}
             <div className="md:basis-[60%]">
               <img
@@ -892,7 +930,7 @@ const ProjectDetail = () => {
                   />
                 </div>
               ) : (
-                <p className="text-gray-500 text-lg text-center mt-2">
+                <p className="mt-2 text-lg text-center text-gray-500">
                   No video available for this project.
                 </p>
               )}
@@ -907,7 +945,7 @@ const ProjectDetail = () => {
 
                   if (filteredImages.length === 0) {
                     return (
-                      <p className="text-gray-500 text-lg text-center mt-4">
+                      <p className="mt-4 text-lg text-center text-gray-500">
                         No images available for this project.
                       </p>
                     );
@@ -924,7 +962,7 @@ const ProjectDetail = () => {
                         className="rounded-2xl w-full h-48 md:h-[190px] object-cover"
                       />
                       {filteredImages.length > 1 && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
+                        <div className="absolute inset-0 flex items-center justify-center text-xl font-semibold text-white bg-black bg-opacity-50 rounded-2xl">
                           +{filteredImages.length - 1} View All
                         </div>
                       )}
@@ -936,23 +974,23 @@ const ProjectDetail = () => {
           </div>
 
           {showAllImages && (
-            <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
-              <div className="bg-white p-6 rounded-lg w-11/12 h-5/6 overflow-auto relative">
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75">
+              <div className="relative w-11/12 p-6 overflow-auto bg-white rounded-lg h-5/6">
                 <button
-                  className="absolute top-4 right-4 text-black text-3xl"
+                  className="absolute text-3xl text-black top-4 right-4"
                   onClick={() => setShowAllImages(false)}
                 >
                   ×
                 </button>
-                <h2 className="text-2xl font-semibold mb-4">Gallery</h2>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                <h2 className="mb-4 text-2xl font-semibold">Gallery</h2>
+                <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
                   {/* All Images */}
                   {images.map((img, index) => (
                     <img
                       key={img._id || index}
                       src={img.image}
                       alt={`Gallery ${index}`}
-                      className="w-full h-48 object-cover rounded-lg"
+                      className="object-cover w-full h-48 rounded-lg"
                     />
                   ))}
                 </div>
@@ -961,12 +999,12 @@ const ProjectDetail = () => {
           )}
 
           {/* About Property Section */}
-          <div className="bg-white shadow-md mt-4 rounded-2xl p-4">
+          <div className="p-4 mt-4 bg-white shadow-md rounded-2xl">
             <h3 className="text-xl font-bold text-gray-700">
               About{" "}
               {projects[0]?.project_details?.project_name || "the Property"}
             </h3>
-            <p className="text-lg text-gray-600 mt-2">
+            <p className="mt-2 text-lg text-gray-600">
               {projects[0]?.project_details?.project_description ||
                 "No description available."}
             </p>
@@ -974,18 +1012,18 @@ const ProjectDetail = () => {
 
           {/* Property Location Section */}
           {projects[0]?.project_details?.address && (
-            <div className="bg-white shadow-sm mt-6 rounded-lg p-3">
+            <div className="p-3 mt-6 bg-white rounded-lg shadow-sm">
               <h3 className="text-xl font-bold">Property Location</h3>
-              <p className="text-lg text-black mt-1">
+              <p className="mt-1 text-lg text-black">
                 {projects[0].project_details.address}
               </p>
             </div>
           )}
 
           {/* Overview Section */}
-          <div className="bg-white shadow-sm rounded-lg mt-4 p-4">
-            <h3 className="text-xl font-bold mb-3">Overview</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 text-gray-700 text-lg">
+          <div className="p-4 mt-4 bg-white rounded-lg shadow-sm">
+            <h3 className="mb-3 text-xl font-bold">Overview</h3>
+            <div className="grid grid-cols-1 text-lg text-gray-700 md:grid-cols-2 gap-y-2">
               {[
                 ["Project Area", projects[0]?.overview?.project_area],
                 ["Sizes", projects[0]?.overview?.sizes],
@@ -1005,7 +1043,7 @@ const ProjectDetail = () => {
                     key={index}
                     className="flex justify-start p-2 border-gray-200"
                   >
-                    <span className="text-gray-500 w-1/2">{key}</span>
+                    <span className="w-1/2 text-gray-500">{key}</span>
                     <span
                       className={
                         key === "RERA ID"
@@ -1021,11 +1059,11 @@ const ProjectDetail = () => {
           </div>
 
           {/* Price & Floor Plan Section */}
-          <div className="bg-white shadow-sm mt-4 rounded-lg p-4">
+          <div className="p-4 mt-4 bg-white rounded-lg shadow-sm">
             <h2 className="text-xl font-bold">Price & Floor Plan</h2>
 
             {/* BHK Buttons */}
-            <div className="flex flex-wrap gap-4 text-lg mt-4">
+            <div className="flex flex-wrap gap-4 mt-4 text-lg">
               {[
                 ...new Set(
                   projects[0]?.project_properties?.map((item) => item.bhk)
@@ -1055,7 +1093,7 @@ const ProjectDetail = () => {
             </div>
 
             {/* Floor Plan Details */}
-            <div className="flex flex-col lg:flex-row mt-4 gap-0">
+            <div className="flex flex-col gap-0 mt-4 lg:flex-row">
               {filteredProperties.length > 0 ? (
                 <>
                   {/* Area list */}
@@ -1075,7 +1113,7 @@ const ProjectDetail = () => {
                   </div>
 
                   {/* Image + Price block */}
-                  <div className="flex flex-col sm:flex-row gap-6 sm:gap-11 w-full">
+                  <div className="flex flex-col w-full gap-6 sm:flex-row sm:gap-11">
                     {/* Image */}
                     <img
                       src={
@@ -1084,12 +1122,12 @@ const ProjectDetail = () => {
                         )?.image || filteredProperties[0].image
                       }
                       alt="Floor Plan"
-                      className="w-full sm:w-1/2 lg:w-96 object-cover rounded-xl cursor-pointer"
+                      className="object-cover w-full cursor-pointer sm:w-1/2 lg:w-96 rounded-xl"
                       onClick={() => setIsOpen(true)}
                     />
 
                     {/* Price and Carpet Area */}
-                    <div className="w-full sm:w-1/2 lg:w-96 sm:text-right text-left">
+                    <div className="w-full text-left sm:w-1/2 lg:w-96 sm:text-right">
                       <p className="text-gray-400">Price</p>
                       <p className="text-xl font-bold">
                         ₹{" "}
@@ -1097,7 +1135,7 @@ const ProjectDetail = () => {
                           (item) => item.area === selectedFloorPlan
                         )?.price || filteredProperties[0].price}
                       </p>
-                      <p className="text-gray-400 mt-4">Carpet Area</p>
+                      <p className="mt-4 text-gray-400">Carpet Area</p>
                       <p className="font-semibold">
                         {filteredProperties
                           .map((item) => `${item.area} ${item.area_in}`)
@@ -1115,12 +1153,12 @@ const ProjectDetail = () => {
           </div>
 
           {/* Amenities Section */}
-          <div className="bg-white shadow-sm mt-4 rounded-lg p-4">
+          <div className="p-4 mt-4 bg-white rounded-lg shadow-sm">
             <h3 className="text-xl font-bold">Amenities</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-lg mt-4">
+            <div className="grid grid-cols-1 gap-4 mt-4 text-lg md:grid-cols-2 lg:grid-cols-4">
               {displayedAmenities.map((amenity, index) => (
                 // <p key={index} className="flex items-center text-lg">
-                //   <PiCricketThin className="text-black text-lg mr-2" />{" "}
+                //   <PiCricketThin className="mr-2 text-lg text-black" />{" "}
                 //   {amenity.name}
                 // </p>
                 <p key={index} className="flex items-center text-lg">
@@ -1131,7 +1169,7 @@ const ProjectDetail = () => {
                       className="w-10 h-10 mr-2"
                     />
                   ) : (
-                    <PiCricketThin className="text-black text-lg mr-2" />
+                    <PiCricketThin className="mr-2 text-lg text-black" />
                   )}
                   {amenity.name}
                 </p>
@@ -1139,7 +1177,7 @@ const ProjectDetail = () => {
             </div>
             {amenitiesList.length > 8 && !showAllAmenities && (
               <p
-                className="font-bold text-lg text-purple-500 ml-4 mt-2 cursor-pointer"
+                className="mt-2 ml-4 text-lg font-bold text-purple-500 cursor-pointer"
                 onClick={toggleAmenities}
               >
                 +{amenitiesList.length - 8} More
@@ -1168,16 +1206,16 @@ const ProjectDetail = () => {
             return (
               <div
                 key={index}
-                className="bg-white text-lg shadow-sm mt-4 rounded-lg p-4"
+                className="p-4 mt-4 text-lg bg-white rounded-lg shadow-sm"
               >
                 <h3 className="text-xl font-bold">{section}</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 text-gray-700 mt-4">
+                <div className="grid grid-cols-1 mt-4 text-gray-700 md:grid-cols-2 gap-y-2">
                   {validItems.map(([key, value], i) => (
                     <div
                       key={i}
                       className="flex justify-start p-2 border-gray-200"
                     >
-                      <span className="text-gray-500 w-1/2">{key}</span>
+                      <span className="w-1/2 text-gray-500">{key}</span>
                       <span className="font-semibold">{value}</span>
                     </div>
                   ))}
@@ -1187,7 +1225,7 @@ const ProjectDetail = () => {
           })}
 
           {/* Location Section with Map */}
-          <div className="bg-white shadow-sm mt-4 rounded-2xl p-4">
+          <div className="p-4 mt-4 bg-white shadow-sm rounded-2xl">
             <h2 className="text-xl font-bold text-gray-900">Location</h2>
             <div className="mt-4 overflow-hidden rounded-lg">
               <iframe
@@ -1200,17 +1238,17 @@ const ProjectDetail = () => {
           </div>
         </div>
         {/* Right Side Contact Form with Increased Height */}
-        <div className="flex flex-col pt-4 sticky top-0 max-h-screen overflow-auto">
+        <div className="sticky top-0 flex flex-col max-h-screen pt-4 overflow-auto">
           <div className="bg-white shadow-lg rounded-2xl p-4 min-h-[650px] flex flex-col justify-between">
             <div>
-              <h3 className="text-xl font-semibold mb-5">Contact Details</h3>
-              <div className="flex items-center space-x-6 mb-6 border-b-2 border-black pb-3">
+              <h3 className="mb-5 text-xl font-semibold">Contact Details</h3>
+              <div className="flex items-center pb-3 mb-6 space-x-6 border-b-2 border-black">
                 <Link
                   to={`/projectbuilder/${userDetails?._id}`}
                   onClick={() =>
                     window.scrollTo({ top: 0, behavior: "smooth" })
                   }
-                  className="shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline"
+                  className="block overflow-hidden no-underline shadow-md rounded-2xl hover:no-underline"
                 >
                   <img
                     src={
@@ -1219,7 +1257,7 @@ const ProjectDetail = () => {
                         : "/image/app.png"
                     }
                     alt="Agent"
-                    className="w-16 h-16 rounded-full object-contain"
+                    className="object-contain w-16 h-16 rounded-full"
                   />
                 </Link>
                 <div className="flex flex-col items-center">
@@ -1241,7 +1279,7 @@ const ProjectDetail = () => {
                     setName(e.target.value);
                     handleFieldChange();
                   }}
-                  className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md text-lg mb-4"
+                  className="w-full p-3 mb-4 text-lg border rounded-md outline-none focus:ring-2 focus:ring-purple-500"
                   required
                 />
                 <input
@@ -1249,7 +1287,7 @@ const ProjectDetail = () => {
                   placeholder="Phone Number"
                   value={contactNumber}
                   readOnly
-                  className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md text-lg mb-4"
+                  className="w-full p-3 mb-4 text-lg border rounded-md outline-none focus:ring-2 focus:ring-purple-500"
                 />
                 <textarea
                   placeholder="Message"
@@ -1258,12 +1296,12 @@ const ProjectDetail = () => {
                     setMessage(e.target.value);
                     handleFieldChange();
                   }}
-                  className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-4 rounded-md text-lg mb-6"
+                  className="w-full p-4 mb-6 text-lg border rounded-md outline-none focus:ring-2 focus:ring-purple-500"
                   required
                 ></textarea>
                 <button
                   type="submit"
-                  className="w-full bg-purple-600 text-white py-4 rounded-lg text-lg"
+                  className="w-full py-4 text-lg text-white bg-purple-600 rounded-lg"
                 >
                   Send an Enquiry
                 </button>
@@ -1310,37 +1348,37 @@ const ProjectDetail = () => {
       </div>
 
       {/* Other Projects Section Start */}
-      <div className="bg-white py-4 rounded-2xl mt-8">
-        <div className="flex flex-col md:flex-row items-center justify-between px-4">
+      <div className="py-4 mt-8 bg-white rounded-2xl">
+        <div className="flex flex-col items-center justify-between px-4 md:flex-row">
           <div className="flex flex-col">
-            <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
+            <h2 className="text-2xl font-bold text-gray-800 sm:text-3xl">
               View other Projects
             </h2>
-            <p className="text-gray-500 text-base">
+            <p className="text-base text-gray-500">
               Go from browsing to buying
             </p>
           </div>
 
           <div className="flex items-center gap-3 mt-4 md:mt-0">
             <button
-              className="bg-white text-purple-700 border-2 border-purple-700 py-2 px-4 sm:px-6 text-sm rounded-lg"
+              className="px-4 py-2 text-sm text-purple-700 bg-white border-2 border-purple-700 rounded-lg sm:px-6"
               onClick={handleViewAll}
             >
               View All Projects
             </button>
 
             <button
-              className="bg-white text-gray-700 rounded-full text-lg sm:text-2xl font-semibold p-2 shadow-md hover:shadow-lg"
+              className="p-2 text-lg font-semibold text-gray-700 bg-white rounded-full shadow-md sm:text-2xl hover:shadow-lg"
               onClick={() => sliderRef.current.slickPrev()}
             >
-              <GoArrowLeft className="text-black text-3xl" />
+              <GoArrowLeft className="text-3xl text-black" />
             </button>
 
             <button
-              className="bg-white text-gray-700 rounded-full text-lg sm:text-2xl font-semibold p-2 shadow-md hover:shadow-lg "
+              className="p-2 text-lg font-semibold text-gray-700 bg-white rounded-full shadow-md sm:text-2xl hover:shadow-lg "
               onClick={() => sliderRef.current.slickNext()}
             >
-              <GoArrowRight className="text-black text-3xl" />
+              <GoArrowRight className="text-3xl text-black" />
             </button>
           </div>
         </div>
@@ -1364,30 +1402,30 @@ const ProjectDetail = () => {
                     <img
                       src={project.cover_image}
                       alt={project.project_name}
-                      className="w-full h-64 md:h-96 object-cover rounded-3xl"
+                      className="object-cover w-full h-64 md:h-96 rounded-3xl"
                     />
 
-                    <div className="absolute left-1/2 transform -translate-x-1/2 bottom-0 w-80 h-24 bg-gray-800/60 backdrop-blur-md flex flex-col justify-end p-4 rounded-t-3xl">
-                      <div className="absolute -top-7 left-1/2 transform -translate-x-1/2 bg-white border-2 border-gray-200 w-14 h-14 rounded-full flex justify-center items-center shadow-lg overflow-hidden">
+                    <div className="absolute bottom-0 flex flex-col justify-end h-24 p-4 transform -translate-x-1/2 left-1/2 w-80 bg-gray-800/60 backdrop-blur-md rounded-t-3xl">
+                      <div className="absolute flex items-center justify-center overflow-hidden transform -translate-x-1/2 bg-white border-2 border-gray-200 rounded-full shadow-lg -top-7 left-1/2 w-14 h-14">
                         <img
                           src={project.logo}
                           alt="Project Logo"
-                          className="w-full h-full object-cover"
+                          className="object-cover w-full h-full"
                         />
                       </div>
 
-                      <h3 className="text-center text-white text-xl font-semibold">
+                      <h3 className="text-xl font-semibold text-center text-white">
                         {project.project_name}
                       </h3>
                     </div>
                   </div>
 
                   <div className="px-4">
-                    <div className="bg-white shadow-sm p-3 text-center rounded-b-3xl">
-                      <p className="text-lg sm:text-base text-gray-500">
+                    <div className="p-3 text-center bg-white shadow-sm rounded-b-3xl">
+                      <p className="text-lg text-gray-500 sm:text-base">
                         {project.project_description || "No description"}
                       </p>
-                      <h4 className="text-lg sm:text-md font-bold text-gray-800 mt-2">
+                      <h4 className="mt-2 text-lg font-bold text-gray-800 sm:text-md">
                         {project.average_project_price}
                       </h4>
                     </div>
