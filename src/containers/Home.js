@@ -107,7 +107,7 @@ const Home = () => {
 
   // Fetch home data with debounce
   useEffect(() => {
-    if (!cityName) return;
+    // if (!cityName) return;
 
     const debounceFetch = setTimeout(() => {
       fetchHomeData();
