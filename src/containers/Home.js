@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Helmet } from "react-helmet";
 import RecommendedProperties from "../containers/RecommendedProperties";
 import OffersForYou from "../containers/OffersForYou";
@@ -16,9 +16,8 @@ const Home = () => {
   const [cityName, setCityName] = useState("");
   const [showShareModal, setShowShareModal] = useState(false);
   const [currentShareUrl, setCurrentShareUrl] = useState("");
-  const userId = sessionStorage.getItem('accessToken')
+  const userId = sessionStorage.getItem("accessToken");
 
-  // State to hold API response data
   const [homeData, setHomeData] = useState({
     recommendedProperties: [],
     offersForYou: [],
@@ -28,53 +27,8 @@ const Home = () => {
     adviser: {},
   });
 
-  // Get city from geolocation on mount
-  useEffect(() => {
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          const { latitude, longitude } = position.coords;
-
-          // Save location to sessionStorage
-          sessionStorage.setItem(
-            "userLocation",
-            JSON.stringify({ latitude, longitude })
-          );
-
-          try {
-            // Reverse Geocoding API request
-            const response = await axios.get(
-              `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=AIzaSyCY4i1-nQFNVTSYetMw7aofzBRwGvCH_Ms`
-            );
-
-            if (response.data.status === "OK") {
-              // Extract city name from the response
-              const addressComponents =
-                response.data.results[0].address_components;
-              const city = addressComponents.find((component) =>
-                component.types.includes("locality")
-              );
-
-              if (city) {
-                setCityName(city.long_name); // Set only city name
-                sessionStorage.setItem("cityName", city.long_name); // Save city name in session storage
-              }
-            }
-          } catch (error) {
-            console.error("Error fetching city name:", error);
-          }
-        },
-        (error) => {
-          console.error("Error accessing location:", error);
-        }
-      );
-    } else {
-      console.log("Geolocation is not supported by this browser.");
-    }
-  }, []);
-
-  // Fetch home data when cityName is set
-  const fetchHomeData = async () => {
+  // Memoized fetchHomeData
+  const fetchHomeData = useCallback(async () => {
     try {
       const formData = new FormData();
       formData.append("user_id", userId);
@@ -103,28 +57,80 @@ const Home = () => {
     } catch (error) {
       console.error("Error fetching home data:", error);
     }
-  };
+  }, [cityName, userId]);
 
+  // Geolocation useEffect
   useEffect(() => {
-    // if (!cityName) return;
-    fetchHomeData();
-  }, [cityName]);
+    const storedCityName = sessionStorage.getItem("cityName");
+    if (storedCityName) {
+      setCityName(storedCityName);
+      return;
+    }
 
-  const openRecommendedShareModal = (propertyId) => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          sessionStorage.setItem(
+            "userLocation",
+            JSON.stringify({ latitude, longitude })
+          );
+
+          try {
+            const response = await axios.get(
+              `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=AIzaSyCY4i1-nQFNVTSYetMw7aofzBRwGvCH_Ms`
+            );
+
+            if (response.data.status === "OK") {
+              const addressComponents = response.data.results[0].address_components;
+              const city = addressComponents.find((component) =>
+                component.types.includes("locality")
+              );
+
+              if (city) {
+                setCityName(city.long_name);
+                sessionStorage.setItem("cityName", city.long_name);
+              }
+            }
+          } catch (error) {
+            console.error("Error fetching city name:", error);
+          }
+        },
+        (error) => {
+          console.error("Error accessing location:", error);
+        }
+      );
+    } else {
+      console.log("Geolocation is not supported by this browser.");
+    }
+  }, []);
+
+  // Fetch home data with debounce
+  useEffect(() => {
+    if (!cityName) return;
+
+    const debounceFetch = setTimeout(() => {
+      fetchHomeData();
+    }, 300);
+
+    return () => clearTimeout(debounceFetch);
+  }, [cityName, fetchHomeData]);
+
+  const openRecommendedShareModal = useCallback((propertyId) => {
     const baseUrl = window.location.origin;
     const fullUrl = `${baseUrl}/propertydetails/${propertyId}`;
     setCurrentShareUrl(fullUrl);
     setShowShareModal(true);
-  };
+  }, []);
 
-  const closeShareModal = () => {
+  const closeShareModal = useCallback(() => {
     setShowShareModal(false);
-  };
+  }, []);
 
-  const copyLink = () => {
+  const copyLink = useCallback(() => {
     navigator.clipboard.writeText(currentShareUrl);
     alert("Link copied: " + currentShareUrl);
-  };
+  }, [currentShareUrl]);
 
   return (
     <>
@@ -135,7 +141,6 @@ const Home = () => {
 
       <section className="">
         <Search />
-
         <div className="w-full mx-auto px-2 space-y-6 md:max-w-[97%]">
           <Cities data={homeData?.cities || []} />
           <Spotlight data={homeData.spotlight} />
