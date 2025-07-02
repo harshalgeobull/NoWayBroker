@@ -456,11 +456,9 @@ const AddNewProject = () => {
     ]);
   };
 
-
   const handleRemove = (index) => {
     setProjects(projects.filter((_, i) => i !== index));
   };
-
 
   // Inside your component
   const [isSubmitting, setIsSubmitting] = useState(false);

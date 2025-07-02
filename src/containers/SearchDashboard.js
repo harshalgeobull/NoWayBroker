@@ -83,6 +83,53 @@ export default function SearchDashboard() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [propertyImages, setPropertyImages] = useState([]);
 
+  useEffect(() => {
+    const query = searchQuery.trim().toLowerCase();
+    const typeValue = type.trim().toLowerCase();
+
+    //Property Type matches
+    const propertyTypes = ["commercial", "residential", "buy", "rent"];
+    if (propertyTypes.includes(typeValue)) {
+      setPropertyType(capitalize(typeValue));
+    } else if (propertyTypes.includes(query)) {
+      setPropertyType(capitalize(query));
+    }
+
+    // Furnished Status matches
+    const furnishedOptions = ["furnished", "semi-furnished", "unfurnished"];
+    if (furnishedOptions.includes(typeValue)) {
+      setFurnishedStatus(capitalize(typeValue));
+    } else if (furnishedOptions.includes(query)) {
+      setFurnishedStatus(capitalize(query));
+    }
+
+    // BHK Type matches
+    const bhkOptions = [
+      "single room",
+      "1 rk",
+      "1 bhk",
+      "2 bhk",
+      "3 bhk",
+      "4+ bhk"
+    ];
+    if (bhkOptions.includes(typeValue)) {
+      setBhkType(matchBhk(typeValue));
+    } else if (bhkOptions.includes(query)) {
+      setBhkType(matchBhk(query));
+    }
+  }, [type, searchQuery]);
+
+  function capitalize(str) {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
+  function matchBhk(value) {
+    if (value === "1 rk") return "1 RK";
+    if (value === "single room") return "Single Room";
+    return value.toUpperCase();
+  }
+
+
   const handlePrev = () => {
     setCurrentIndex((prev) =>
       prev === 0 ? propertyImages.length - 1 : prev - 1
@@ -311,7 +358,7 @@ export default function SearchDashboard() {
       setMinSquareFt("");
       setMaxSquareFt("");
 
-      fetchProperties(searchCity, type, searchQuery, currentPage, accessToken);
+      fetchProperties(searchCity, type, currentPage, accessToken);
 
     } else {
 
@@ -502,7 +549,6 @@ export default function SearchDashboard() {
                 className="w-full h-16 p-2 border-2 border-gray-300 rounded-md focus:outline-none hover:bg-gray-300"
               >
                 <option value="">Property Type</option>
-
                 <option value="Commercial">Commercial</option>
                 <option value="Residential">Residential</option>
                 <option value="Buy">Buy</option>
@@ -1070,8 +1116,38 @@ export default function SearchDashboard() {
                   currentShareUrl={currentShareUrl}
                   closeShareModal={handleCloseShareModal}
                   copyLink={() => {
-                    navigator.clipboard.writeText(currentShareUrl);
-                    alert("Link copied!");
+                    const url = currentShareUrl;
+
+                    if (navigator.clipboard && window.isSecureContext) {
+                      navigator.clipboard.writeText(url)
+                        .then(() => alert("Link copied!"))
+                        .catch((err) => {
+                          console.error(err);
+                          fallbackCopyTextToClipboard(url);
+                        });
+                    } else {
+                      fallbackCopyTextToClipboard(url);
+                    }
+
+                    function fallbackCopyTextToClipboard(text) {
+                      const textArea = document.createElement("textarea");
+                      textArea.value = text;
+                      textArea.style.position = "fixed";
+                      textArea.style.left = "-9999px";
+                      document.body.appendChild(textArea);
+                      textArea.focus();
+                      textArea.select();
+
+                      try {
+                        const successful = document.execCommand('copy');
+                        alert(successful ? "Link copied!" : "Copy failed");
+                      } catch (err) {
+                        console.error("Fallback: Could not copy text: ", err);
+                        alert("Copy failed");
+                      }
+
+                      document.body.removeChild(textArea);
+                    }
                   }}
                 />
               </div>

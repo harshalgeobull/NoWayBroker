@@ -832,7 +832,7 @@ const ProjectDetail = () => {
               {/* Favorite Button */}
               <button
                 type="button"
-                className="p-2 text-xs font-normal text-white bg-white bg-opacity-50  backdrop-blur-sm"
+                className="p-2 text-xs font-normal text-white bg-white bg-opacity-50 backdrop-blur-sm"
                 onClick={() => {
                   if (projects[0]?.project_details?.is_favorite) {
                     removeFromFavoritesRecommendedProperty(projects[0]?.project_details?.favorite_id);

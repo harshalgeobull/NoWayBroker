@@ -70,7 +70,7 @@ const Cities = React.memo(({ data }) => {
         <p className="text-gray-500 pb-3">Go from browsing to buying</p>
 
         {/* Desktop Grid */}
-        <div className="hidden lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {updatedCities.map((city) => (
             <div
               key={city.name}
@@ -96,7 +96,7 @@ const Cities = React.memo(({ data }) => {
         </div>
 
         {/* Mobile Slider */}
-        <div className="block lg:hidden">
+        {/* <div className="block lg:hidden">
           <Slider {...sliderSettings}>
             {updatedCities.map((city) => (
               <div
@@ -123,7 +123,7 @@ const Cities = React.memo(({ data }) => {
               </div>
             ))}
           </Slider>
-        </div>
+        </div> */}
       </div>
     </section>
   );
