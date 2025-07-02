@@ -128,7 +128,7 @@ const Spotlights = ({ data }) => {
                     {project.project_description?.trim() || "No Project Description Available"}
                   </p>
 
-                  <h4 className="text-lg sm:text-md font-bold text-gray-800 mt-2 min-h-[24px]">
+                  {/* <h4 className="text-lg sm:text-md font-bold text-gray-800 mt-2 min-h-[24px]">
                     {project.average_project_price
                       ? Number(project.average_project_price) >= 10000000
                         ? (Number(project.average_project_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
@@ -138,7 +138,7 @@ const Spotlights = ({ data }) => {
                             ? (Number(project.average_project_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
                             : project.average_project_price
                       : "No Price Available"}
-                  </h4>
+                  </h4> */}
                 </div>
               </div>
             </div>

@@ -214,7 +214,7 @@ const ProjectDetail = () => {
         if (result.data?.tour_schedule?.length > 0) {
           const dateParts =
             result.data.tour_schedule[0].schedule_date.split("-");
-          const year = dateParts[0].slice(-2); 
+          const year = dateParts[0].slice(-2);
           const month = parseInt(dateParts[1], 10) - 1;
           const day = parseInt(dateParts[2], 10);
 
@@ -230,7 +230,7 @@ const ProjectDetail = () => {
 
         // console.log("userOwner details",result.data.user_details)
         if (result.data.user_details) {
-          setuserDetails(result.data.user_details[0]); 
+          setuserDetails(result.data.user_details[0]);
         }
         console.log("userdetails", userDetails);
 
@@ -545,14 +545,18 @@ const ProjectDetail = () => {
             </p>
           ) : (
             <>
-              {projects[0]?.project_details?.average_project_price && (
-                <p className="text-xl sm:text-2xl font-bold text-purple-600 flex items-center">
-                  <FaRupeeSign className="mr-2" />
-                  {formatPrice(
-                    projects[0].project_details.average_project_price
-                  )}
-                </p>
-              )}
+              {projects[0]?.project_properties?.length > 0 && (() => {
+                const prices = projects[0].project_properties.map(p => Number(p.price));
+                const minPrice = Math.min(...prices);
+                const maxPrice = Math.max(...prices);
+
+                return (
+                  <p className="text-xl sm:text-2xl font-bold text-purple-600 flex items-center">
+                    <FaRupeeSign className="mr-2" />
+                    {formatPrice(minPrice)} - {formatPrice(maxPrice)}
+                  </p>
+                );
+              })()}
 
               {projects[0]?.project_details?.average_project_price &&
                 projects[0]?.project_details?.total_project_size && (

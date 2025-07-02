@@ -828,7 +828,7 @@ const PropertyDashboard = () => {
                             icon={faShareNodes}
                             className="text-gray-500 bg-white p-2 rounded shadow cursor-pointer"
                             onClick={() =>
-                              openShareModal1(`${window.location.origin}/property/${property._id}`, property._id)
+                              openShareModal1(`${window.location.origin}/propertydetails/${property._id}`, property._id)
                             }
                           />
                         </div>
