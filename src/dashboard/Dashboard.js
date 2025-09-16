@@ -13,6 +13,7 @@ import MyFavourite from "./MyFavourite";
 import Offer from "./Offer";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { IoCloseCircleOutline } from "react-icons/io5";
 
 const Dashboard = () => {
   const location = useLocation();
@@ -20,6 +21,8 @@ const Dashboard = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [activeSection, setActiveSection] = useState(location.state?.page || "profile");
   const userType = sessionStorage.getItem("user_type")
+  const [showModal, setShowModal] = useState(false);
+
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -31,10 +34,16 @@ const Dashboard = () => {
     }
   }, [location.state]);
 
+
   const handleLogout = () => {
+    setShowModal(true);
+  };
+
+  const confirmLogout = () => {
     sessionStorage.clear();
     history.push("/");
     toast.success("Logout Successfully");
+    setShowModal(false);
   };
 
   return (
@@ -150,6 +159,7 @@ const Dashboard = () => {
             >
               Logout
             </button>
+
           </nav>
         </aside>
 
@@ -181,6 +191,37 @@ const Dashboard = () => {
           {activeSection === "offers" && <Offer />}
         </main>
       </div>
+      {showModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+          <div className="bg-white rounded-2xl p-6 w-96 text-center shadow-lg relative">
+            {/* Close (X) Icon */}
+            <button
+              className="absolute top-2 right-2 text-black text-2xl"
+              onClick={() => setShowModal(false)}
+            >
+              <IoCloseCircleOutline />
+            </button>
+
+            <h2 className="text-2xl font-semibold">Are you sure?</h2>
+            <p className="text-gray-500 mt-2">You will be logged out!</p>
+
+            <div className="flex justify-center gap-6 mt-4">
+              <button
+                className="bg-purple-600 text-white px-8 py-2 rounded-md"
+                onClick={confirmLogout}
+              >
+                Yes, logout!
+              </button>
+              <button
+                className="bg-white border border-black text-black px-8 py-2 rounded-md"
+                onClick={() => setShowModal(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

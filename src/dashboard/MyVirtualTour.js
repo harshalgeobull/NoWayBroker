@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { AiOutlineUser } from "react-icons/ai";
@@ -9,6 +10,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ReScheduleModal from "../containers/ReScheduleModal";
 import { Link } from "react-router-dom";
+import { useHistory } from 'react-router-dom'
 
 const MyVirtualTour = () => {
   const [activeTab, setActiveTab] = useState("sent");
@@ -24,6 +26,71 @@ const MyVirtualTour = () => {
   const [showModal, setShowModal] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [showPhone, setShowPhone] = useState(false);
+  // state
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
+  const [freeViewCount, setFreeViewCount] = useState(0);
+  const [paidViewCount, setPaidViewCount] = useState(0);
+  const history = useHistory();
+
+  const checkPostLimits = async () => {
+    try {
+      const profileForm = new FormData();
+      profileForm.append("user_id", user_id);
+
+      const profileResponse = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
+        profileForm,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+      const countData = profileResponse?.data?.count_data;  
+
+      if (countData) {
+        setFreeViewCount(countData.free_view_count || 0);
+        setPaidViewCount(countData.paid_view_count || 0);
+      }
+    } catch (error) {
+      console.error("Error checking post limits:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (user_id) {
+      checkPostLimits();
+    }
+  }, [user_id]);
+
+
+  const handleAddCount = async (updatedCount) => {
+    try {
+      const addCountFormData = new FormData();
+      if (freeViewCount > 0) {
+        addCountFormData.append("free_view_count", updatedCount);
+      } else {
+        addCountFormData.append("paid_view_count", updatedCount);
+      }
+      addCountFormData.append("user_id", user_id);
+
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_count`, {
+        method: "POST",
+        body: addCountFormData,
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        checkPostLimits();
+      } else {
+        console.error("Failed to update count:", data.message);
+      }
+    } catch (error) {
+      console.error("API error:", error);
+    }
+  };
 
   const fetchAppointments = async () => {
     const formData = new FormData();
@@ -54,6 +121,7 @@ const MyVirtualTour = () => {
             Booked: "border-yellow-400",
             Accepted: "border-green-400",
             Rejected: "border-red-400",
+            Expired: "border-blue-400",
           }[status] || "border-yellow-400";
 
           // Common keys to be used in UI
@@ -85,9 +153,9 @@ const MyVirtualTour = () => {
               ...appointmentData,
               property_name: item.property_details.property_name,
               price: item.property_details.property_price,
-              location: item.property_details.address,
+              location: item.property_details.address_area,
               type: item.property_details.property_category_type,
-              image: item.property_details.cover_image,
+              image: item.property_details?.cover_image,
               rent: item.property_details.rent,
               rent_duration: item.property_details.rent_duration
             };
@@ -98,7 +166,7 @@ const MyVirtualTour = () => {
               ...appointmentData,
               property_name: item.project_details.project_name,
               price: item.project_details.average_project_price,
-              location: item.project_details.address,
+              location: item.project_details.address_area,
               image: item.project_details.cover_image
 
             };
@@ -263,7 +331,7 @@ const MyVirtualTour = () => {
         {activeTab === "sent" && (
           <>
             <div className="flex gap-4 mt-4">
-              {["All", "Pending", "Accepted", "Rejected"].map((filter) => (
+              {["All", "Pending", "Accepted", "Rejected", "Expired"].map((filter) => (
                 <button
                   key={filter}
                   className={`px-4 py-2 rounded-3xl ${activeFilter === filter.toLowerCase()
@@ -285,7 +353,9 @@ const MyVirtualTour = () => {
                     ? "border-green-400"
                     : appointment.status === "Rejected"
                       ? "border-red-400"
-                      : "border-yellow-400"
+                      : appointment.status === "Expired"
+                        ? "border-blue-400"
+                        : "border-yellow-400"
                     } bg-white p-6 rounded-lg shadow-md`}
                 >
                   {/* Top Section: Name, Role, Phone, Email in a Row */}
@@ -314,13 +384,35 @@ const MyVirtualTour = () => {
                           <span className="text-black">{appointment.phone}</span>
                         ) : (
                           <button
-                            onClick={() => setShowPhone(true)}
+                            // onClick={() => setShowPhone(true)}
+                            onClick={() => {
+                              if (user_id) {
+                                if (freeViewCount || paidViewCount) {
+                                  if (freeViewCount > 0) {
+                                    const updatedCount = -1;
+                                    setFreeViewCount(updatedCount);
+                                    handleAddCount(updatedCount);
+                                  } else if (paidViewCount > 0) {
+                                    const updatedCount = -1;
+                                    setPaidViewCount(updatedCount);
+                                    handleAddCount(updatedCount);
+                                  }
+                                  setShowPhone(true)
+                                }
+                                else {
+                                  setShowModal(true);
+                                }
+                              }
+                              else {
+                                toast.success("Plzz Log In To Continue...");
+                              }
+                            }
+                            }
                             className="bg-purple-600 text-white px-3 py-1 rounded-md text-sm"
                           >
                             Contact
                           </button>
                         )}
-
                       </div>
                     </div>
                   </div>
@@ -345,10 +437,10 @@ const MyVirtualTour = () => {
                             src={
                               appointment.image?.startsWith("http")
                                 ? appointment.image
-                                : `${process.env.REACT_APP_API_URL}/media/${appointment.image}`
+                                : `${process.env.REACT_APP_API_URL}/${appointment.image}`
                             }
                             alt="Property Cover"
-                            className="w-full h-full object-cover rounded-md cursor-pointer"
+                            className="w-32 h-24 object-cover rounded-md cursor-pointer"
                           />
                         </Link>
                         <span
@@ -503,7 +595,7 @@ const MyVirtualTour = () => {
                     </div>
                   )}
 
-                  {appointment.status === "Rejected" && (
+                  {/* {appointment.status === "Rejected" && (
                     <div className="flex justify-end">
                       <button
                         onClick={() => handleRescheduleClick(appointment)}
@@ -520,7 +612,7 @@ const MyVirtualTour = () => {
                       propertyDetails={selectedAppointment}
                       setIsModalOpen={setShowModal}
                     />
-                  )}
+                  )} */}
 
                 </div>
               ))}
@@ -532,7 +624,7 @@ const MyVirtualTour = () => {
           <>
             {/* Filter Buttons */}
             <div className="flex gap-4 mt-4">
-              {["All", "New Leads", "Accepted", "Rejected"].map((filter) => (
+              {["All", "Pending", "Accepted", "Rejected", "Expired"].map((filter) => (
                 <button
                   key={filter}
                   className={`px-4 py-2 rounded-3xl ${activeFilter === filter.toLowerCase()
@@ -555,7 +647,9 @@ const MyVirtualTour = () => {
                     ? "border-green-400"
                     : appointment.status === "Rejected"
                       ? "border-red-400"
-                      : "border-yellow-400"
+                      : appointment.status === "Expired"
+                        ? "border-blue-400"
+                        : "border-yellow-400"
                     } bg-white p-6 rounded-lg shadow-md`}
                 >
                   {/* Top Section: Name, Role, Phone, Email */}
@@ -606,7 +700,7 @@ const MyVirtualTour = () => {
                     {/* Left Column: Property Details */}
                     <div className="flex items-start gap-4">
                       {/* Image Wrapper */}
-                      <div className="relative w-32 h-24">
+                      <div className="relative w-44 h-24">
                         <Link
                           to={{
                             pathname:
@@ -620,10 +714,11 @@ const MyVirtualTour = () => {
                             src={
                               appointment.image?.startsWith("http")
                                 ? appointment.image
-                                : `${process.env.REACT_APP_API_URL}/media/${appointment.image}`
+                                : `${process.env.REACT_APP_API_URL}/${appointment.image}`
                             }
                             alt="Property Cover"
-                            className="w-full h-full object-cover rounded-md"
+                            className="w-32 h-24 object-cover rounded-md"
+
                           />
                         </Link>
                         <span
@@ -726,13 +821,20 @@ const MyVirtualTour = () => {
                       <>
                         <button
                           className="bg-green-500 text-white px-4 py-2 rounded-md"
-                          onClick={() => handleStatusUpdate(appointment.id, "Accepted")}
+                          onClick={() => {
+                            setPendingAction({ id: appointment.id, status: "Accepted" });
+                            setIsConfirmOpen(true);
+                          }}
                         >
                           Accept
                         </button>
+
                         <button
                           className="bg-red-500 text-white px-4 py-2 rounded-md"
-                          onClick={() => handleStatusUpdate(appointment.id, "Rejected")}
+                          onClick={() => {
+                            setPendingAction({ id: appointment.id, status: "Rejected" });
+                            setIsConfirmOpen(true);
+                          }}
                         >
                           Reject
                         </button>
@@ -804,6 +906,85 @@ const MyVirtualTour = () => {
           </button>
         </div>
       )}
+
+      {isConfirmOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+          <div className="bg-white p-6 rounded-2xl shadow-lg w-80 text-center relative">
+            {/* Close Button */}
+            <button
+              onClick={() => setIsConfirmOpen(false)}
+              className="absolute top-3 right-3 text-gray-500"
+            >
+              <IoCloseCircleOutline size={18} />
+            </button>
+
+            <h2 className="text-lg font-semibold">Confirm Action</h2>
+            <p className="text-gray-500 text-sm mt-2">
+              Are you sure you want to{" "}
+              <b>{pendingAction?.status}</b> this tour?
+            </p>
+
+            <div className="flex justify-between mt-4">
+              <button
+                className="bg-gray-300 text-black px-4 py-2 rounded-lg w-1/2 mr-2"
+                onClick={() => setIsConfirmOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                className={`${pendingAction?.status === "Accepted"
+                  ? "bg-purple-500"
+                  : "bg-purple-500"
+                  } text-white px-4 py-2 rounded-lg w-1/2`}
+                onClick={() => {
+                  handleStatusUpdate(pendingAction.id, pendingAction.status);
+                  setIsConfirmOpen(false);
+                }}
+              >
+                Confirm
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="w-full max-w-md p-6 bg-white shadow-2xl rounded-xl">
+            <h2 className="mb-4 text-xl font-semibold text-red-600">
+              Free Property Posting Limit Reached
+            </h2>
+            <p className="mb-6 text-gray-700">
+              Your free property posting limit has ended. Please purchase a plan to continue posting properties.
+            </p>
+            {/* Align buttons side by side on the right */}
+            <div className="flex items-center justify-between px-1">
+              <button
+                className="px-4 py-2 text-white bg-purple-600 rounded hover:bg-green-700"
+                onClick={() => {
+                  setShowModal(false); // FIXED
+                  history.push({
+                    pathname: "/dashboard",
+                    state: { page: "mySubscriptions" },
+                  });
+                }}
+              >
+                Purchase Plan
+              </button>
+              <button
+                className="px-4 py-2 text-black bg-gray-300 rounded hover:bg-gray-400"
+                onClick={() => {
+                  setShowModal(false);
+                  history.push("/dashboard", { page: "myVirtualtour" });
+                }}
+              >
+                Cancel
+              </button>
+
+            </div>
+          </div>
+        </div>
+      )}
+
     </>
   );
 };

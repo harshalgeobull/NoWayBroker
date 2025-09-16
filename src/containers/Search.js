@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useHistory } from "react-router-dom";
+import { Link, useHistory } from "react-router-dom";
 import {
   FaSearch,
   FaCity,
@@ -46,18 +46,18 @@ const Search = () => {
   };
 
   return (
-    <div className="relative min-h-96 flex items-center justify-center bg-white py-9 sm:py-18 m-3">
+    <div className="relative flex items-center justify-center m-3 bg-white min-h-96 py-9 sm:py-18">
       <div
-        className="absolute top-0 bottom-0 left-0 right-0 w-full h-full bg-cover bg-center rounded-3xl sm:rounded-3xl"
+        className="absolute top-0 bottom-0 left-0 right-0 w-full h-full bg-center bg-cover rounded-3xl sm:rounded-3xl"
         style={{
           backgroundImage: "url('/image/home-banner.png')",
         }}
       ></div>
 
-      <div className="bg-transparent rounded-3xl p-4 sm:p-6 w-11/12 max-w-lg sm:max-w-5xl relative">
+      <div className="relative w-11/12 max-w-lg p-4 bg-transparent rounded-3xl sm:p-6 sm:max-w-5xl">
         {/* Heading Section */}
-        <div className="text-center mb-6 sm:mb-11">
-          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-semibold text-white tracking-widest">
+        <div className="mb-6 text-center sm:mb-11">
+          <h1 className="text-2xl font-semibold tracking-widest text-white sm:text-4xl lg:text-5xl">
             Let's find your home
             <br />
             that's perfect for you
@@ -65,29 +65,34 @@ const Search = () => {
         </div>
 
         {/* Search Form */}
-        {/* Search Form */}
         <div className="flex flex-col sm:flex-row items-center bg-white rounded-2xl shadow-lg p-3 gap-2 sm:gap-3 w-[120%] -ml-[10%]">
           {/* Search Field */}
-          <div className="w-full sm:w-1/2 flex items-center  rounded-lg p-2 hover:border-purple-500 transition-all duration-300">
-            <button className="p-1 text-purple-500 hover:bg-purple-100 rounded-full focus:outline-none">
+          <div className="flex items-center w-full p-2 transition-all duration-300 rounded-lg sm:w-1/2 hover:border-purple-500">
+            <button className="p-1 text-purple-500 rounded-full hover:bg-purple-100 focus:outline-none">
               <FiSearch size={24} />
             </button>
             <input
               type="text"
               id="search"
-              placeholder="Search..."
-              className="w-full bg-transparent outline-none text-gray-600 text-sm sm:text-base px-3 ml-2"
+              placeholder="Search by Project , Locality , Property Type..."
+              className="w-full px-3 ml-2 text-sm text-gray-600 bg-transparent outline-none sm:text-base"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleSearch();
+                }
+              }}
             />
           </div>
 
           {/* City Dropdown */}
-          <div className="w-full sm:w-1/4 flex items-center  rounded-lg p-2 hover:border-purple-500 transition-all duration-300">
+          <div className="flex items-center w-full p-2 transition-all duration-300 rounded-lg sm:w-1/4 hover:border-purple-500">
             <MdOutlineAddLocation className="text-purple-500" size={22} />
             <select
               id="city"
-              className="w-full bg-transparent outline-none text-gray-600 text-base ml-2"
+              className="w-full ml-2 text-base text-gray-600 bg-transparent outline-none"
               value={searchCity}
               onChange={handleCityChange}
             >
@@ -132,11 +137,11 @@ const Search = () => {
           </div>
 
           {/* Type Dropdown */}
-          <div className="w-full sm:w-1/4 flex items-center  rounded-lg p-2 hover:border-purple-500 transition-all duration-300">
+          <div className="flex items-center w-full p-2 transition-all duration-300 rounded-lg sm:w-1/4 hover:border-purple-500">
             <RiHomeLine className="text-purple-500" size={22} />
             <select
               id="type"
-              className="w-full bg-transparent outline-none text-gray-600 text-base ml-2"
+              className="w-full ml-2 text-base text-gray-600 bg-transparent outline-none"
               value={type}
               onChange={(e) => setType(e.target.value)}
             >
@@ -150,8 +155,7 @@ const Search = () => {
 
           {/* Search Button */}
           <button
-            className="w-full sm:w-auto flex items-center justify-center bg-purple-600 border border-purple-600 px-4 py-2
-      rounded-lg text-white hover:bg-purple-700 hover:border-purple-700 transition-all duration-300 gap-2"
+            className="flex items-center justify-center w-full gap-2 px-4 py-2 text-white transition-all duration-300 bg-purple-600 border border-purple-600 rounded-lg sm:w-auto hover:bg-purple-700 hover:border-purple-700"
             onClick={handleSearch}
           >
             <FiSearch size={20} />
@@ -161,18 +165,18 @@ const Search = () => {
 
         {/* Error Message */}
         {error && (
-          <div className="text-center mt-3">
-            <span className="mt-4 bg-gray-800 text-center text-white text-sm rounded px-4">
+          <div className="mt-3 text-center">
+            <span className="px-4 mt-4 text-sm text-center text-white bg-gray-800 rounded">
               {error}
             </span>
           </div>
         )}
 
         {/* Suggestions Section */}
-        <div className="mt-6 sm:mt-10 text-center">
-          <div className="flex flex-wrap gap-2 justify-center sm:justify-start">
+        <div className="mt-6 text-center sm:mt-10">
+          <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
             <h3
-              className="mt-2 w-full sm:w-auto"
+              className="w-full mt-2 sm:w-auto"
               style={{
                 fontSize: "1rem",
                 color: "rgb(229, 231, 235)",
@@ -183,15 +187,13 @@ const Search = () => {
             </h3>
             {["Mumbai", "Pune", "Hyderabad", "Bangalore", "Chennai"].map(
               (location) => (
-                <span
+                <Link
                   key={location}
-                  onClick={() =>
-                    history.push(`/citywiseproperties/${location}`)
-                  }
-                  className="bg-gray-900/20 backdrop-blur-sm bg-transparnt/70 bg-opacity-70 text-white px-3 py-2 rounded-full text-sm hover:bg-gray-600 cursor-pointer"
+                  to={`/citywiseproperties/${location}`}
+                  className="px-3 py-2 text-sm text-white no-underline rounded-full cursor-pointer bg-gray-900/20 backdrop-blur-sm bg-transparnt/70 bg-opacity-70 hover:bg-gray-600 hover:no-underline"
                 >
                   {location}
-                </span>
+                </Link>
               )
             )}
           </div>

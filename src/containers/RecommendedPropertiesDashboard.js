@@ -66,6 +66,16 @@ const FeaturedDashboard = () => {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
 
+
+    const DEFAULT_CENTER = [18.5204, 73.8567];
+  const getMapCenter = () => {
+    if (properties.length > 0 && properties[0].latitude && properties[0].longitude) {
+      return [properties[0].latitude, properties[0].longitude];
+    }
+    return DEFAULT_CENTER;
+  };
+
+
   const toggleSquareFtDropdown = () => {
     setSquareFtDropdownOpen((prev) => !prev);
   };
@@ -96,6 +106,53 @@ const FeaturedDashboard = () => {
     return range;
   };
 
+  const priceOptions = [
+    500000,    // 5 Lakh
+    1000000,   // 10 Lakh
+    1500000,   // 15 Lakh
+    2000000,   // 20 Lakh
+    2500000,   // 25 Lakh
+    3000000,   // 30 Lakh
+    3500000,   // 35 Lakh
+    4000000,   // 40 Lakh
+    4500000,   // 45 Lakh
+    5000000,   // 50 Lakh
+    5500000,   // 55 Lakh
+    6000000,   // 60 Lakh
+    6500000,   // 65 Lakh
+    7000000,   // 70 Lakh
+    7500000,   // 75 Lakh
+    8000000,   // 80 Lakh
+    8500000,   // 85 Lakh
+    9000000,   // 90 Lakh
+    9500000,   // 95 Lakh
+    10000000,  // 1 Crore
+    12500000,  // 1.25 Crore
+    15000000,  // 1.5 Crore
+    17500000,  // 1.75 Crore
+    20000000,  // 2 Crore
+    30000000,  // 3 Crore
+    40000000,  // 4 Crore
+    50000000,  // 5 Crore
+    100000000, // 10 Crore
+    200000000, // 20 Crore
+    300000000, // 30 Crore
+    400000000, // 40 Crore
+    500000000, // 50 Crore
+    600000000, // 60 Crore
+    700000000, // 70 Crore
+    750000000, // 75 Crore
+  ];
+
+
+  const formatPriceMinMax = (value) => {
+    const num = Number(value);
+    if (num >= 10000000) return (num / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr";
+    if (num >= 100000) return (num / 100000).toFixed(1).replace(/\.0$/, "") + " L";
+    if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, "") + " K";
+    return num;
+  };
+
   const handlePrev = () => {
     setCurrentIndex((prev) =>
       prev === 0 ? propertyImages.length - 1 : prev - 1
@@ -115,7 +172,6 @@ const FeaturedDashboard = () => {
 
   useEffect(() => {
     setError(null);
-    setProperties([]);
     const style = document.createElement("style");
     style.innerHTML = `
       .leaflet-popup-content-wrapper {
@@ -246,48 +302,92 @@ const FeaturedDashboard = () => {
     `;
     document.head.appendChild(style);
 
-    fetchProperties(propertytype);
-  }, [propertyType]);
+  }, []);
 
 
-  const fetchProperties = async () => {
+  const loadProperties = async () => {
+    setLoading(true);
+    setError(null);
+
+    // Determine payload key based on property type
+    const payloadKey =
+      propertytype === "Commercial" || propertytype === "Residential"
+        ? "properties_category_type"
+        : "category_price_type";
+
     try {
-      const payloadKey =
-        propertytype === "Commercial" || propertytype === "Residential"
-          ? "properties_category_type"
-          : "category_price_type";
-
-      const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/get_recommended_properties`,
-        {
-          user_id: userId,
-          [payloadKey]: propertytype,
-          page: currentPage,
-          page_size: itemsPerPage,
+      let response;
+      if (filtersApplied) {
+        // Construct filter payload for filtered properties
+        const filters = {
+          area: search,
+          bhk_type: bhkType,
+          furnished_type: furnishedStatus,
+          min_price: minPrice,
+          max_price: maxPrice,
+          min_area: minSquareFt,
+          max_area: maxSquareFt,
           city_name: searchCity,
-        },
-      );
+        };
 
+        const formData = new FormData();
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value) formData.append(key, value);
+        });
+
+        // Add property type or building type based on context
+        if (propertyType === "Commercial" || propertyType === "Residential") {
+          formData.append("building_type", propertyType);
+        } else {
+          formData.append("property_category_type", propertyType);
+        }
+
+        formData.append("customer_id", accessToken);
+        formData.append("page", currentPage);
+        formData.append("page_size", itemsPerPage);
+
+        response = await axios.post(
+          `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
+          formData,
+          {
+            headers: { "Content-Type": "multipart/form-data" },
+          }
+        );
+      } else {
+        // Fetch recommended properties
+        response = await axios.post(
+          `${process.env.REACT_APP_API_URL}/cust_api/get_recommended_properties`,
+          {
+            user_id: userId,
+            [payloadKey]: propertytype,
+            page: currentPage,
+            page_size: itemsPerPage,
+            city_name: searchCity,
+          }
+        );
+      }
+
+      // Handle API response
       if (response.status === 200 && response.data.status === 1) {
-        setProperties(response.data.data);
+        setProperties(response.data.data || []);
         setTotalPages(response.data.total_pages || 1);
       } else {
         setError("No properties available");
         setProperties([]);
-        setTotalPages(0);
+        setTotalPages(1); // Set to 1 to avoid negative or zero pages
       }
     } catch (error) {
-      setError("Failed to load properties.");
+      console.error("Error loading properties:", error);
+      setError("Failed to load properties. Please try again.");
       setProperties([]);
-      setTotalPages(0);
+      setTotalPages(1);
     } finally {
       setLoading(false);
     }
   };
-
   useEffect(() => {
-    fetchProperties();
-  }, [userId, searchCity, currentPage]);
+    loadProperties();
+  }, [userId, searchCity, currentPage, filtersApplied, propertytype]);
 
 
   //  Add to favorites
@@ -305,7 +405,7 @@ const FeaturedDashboard = () => {
         }
       );
       toast.success("Property has been saved to your favorites!");
-      fetchProperties();
+      loadProperties();
     } catch (error) {
       toast.error("Failed to save the property. Please try again.");
     }
@@ -325,7 +425,7 @@ const FeaturedDashboard = () => {
       );
 
       toast.success("Property removed from your favorites.");
-      fetchProperties();
+      loadProperties();
     } catch (error) {
       toast.error("Failed to remove the property. Please try again.");
     }
@@ -336,27 +436,41 @@ const FeaturedDashboard = () => {
     setCurrentPage(pageNumber);
   };
 
-  const formatPrice = (price) => {
-    if (!price) return "";
+ const formatPrice = (price) => {
+  if (!price) return "";
 
-    if (price >= 10000000) {
-      return (price / 10000000).toFixed(1) + " Cr";
-    } else if (price >= 100000) {
-      return (price / 100000).toFixed(1) + " L";
-    } else if (price >= 1000) {
-      return (price / 1000).toFixed(1) + " K";
-    } else {
-      return price;
-    }
+  price = parseInt(price);
+
+  const formatNumber = (num) => {
+    return num % 1 === 0 ? num.toFixed(0) : num.toFixed(2); // no decimals if whole number
   };
 
-  const createCustomIcon = (price, isActive = false) =>
-    L.divIcon({
+  if (price >= 10000000) {
+    return `₹ ${formatNumber(price / 10000000)} Cr`; // Crores
+  } else if (price >= 100000) {
+    return `₹ ${formatNumber(price / 100000)} L`; // Lakhs
+  } else if (price >= 1000) {
+    return `₹ ${formatNumber(price / 1000)} K`; // Thousands
+  } else {
+    return `₹ ${price}`;
+  }
+};
+
+  const createCustomIcon = (property, isActive = false) => {
+    // Decide what to display
+    let displayValue = "";
+    if (property.property_category_type === "Buy" && property.property_price) {
+      displayValue = formatPrice(property.property_price);
+    } else if (property.property_category_type === "Rent" && property.rent) {
+      displayValue = formatPrice(property.rent);
+    }
+
+    return L.divIcon({
       className: `custom-marker ${isActive ? "active" : ""}`,
       html: `
         <div class="marker-wrapper">
           <div class="price-tooltip">
-            ${formatPrice(price)} <!-- Formatted Price -->
+            ${displayValue}
             <div class="pointer"></div>
           </div>
         </div>
@@ -364,6 +478,8 @@ const FeaturedDashboard = () => {
       iconSize: [50, 60],
       iconAnchor: [25, 60],
     });
+  };
+
 
   const handleButtonClick = async () => {
     setError(null);
@@ -377,58 +493,12 @@ const FeaturedDashboard = () => {
       setMaxPrice("");
       setMinSquareFt("");
       setMaxSquareFt("");
-
-      fetchProperties(propertytype);
+      setFiltersApplied(false);
+      setCurrentPage(1);
     } else {
-      const payloadKey =
-        propertytype === "Commercial" || propertytype === "Residential"
-          ? "property_category_type"
-          : "category_price_type";
-
-      const filters = {
-        area: search,
-        property_category_type: propertyType,
-        [payloadKey]: propertytype,
-        bhk_type: bhkType,
-        furnished_type: furnishedStatus,
-        min_price: minPrice,
-        max_price: maxPrice,
-        min_area: minSquareFt,
-        max_area: maxSquareFt,
-      };
-
-      try {
-        const formData = new FormData();
-        Object.entries(filters).forEach(([key, value]) => {
-          if (value) formData.append(key, value);
-        });
-
-        formData.append('customer_id', accessToken);
-        formData.append("page", currentPage);
-        formData.append("page_size", itemsPerPage);
-
-        const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
-          formData,
-          {
-            headers: { "Content-Type": "multipart/form-data" },
-          }
-        );
-        if (response.status === 200 && response.data.status === 1) {
-          setProperties(response.data.data);
-        } else {
-          setProperties([]);
-          setTotalPages(0);
-          setError("No properties available");
-        }
-      } catch (error) {
-        setProperties([]);
-        setTotalPages(0);
-        setError("Failed to load properties.");
-      }
+      setFiltersApplied(true);
+      setCurrentPage(1);
     }
-
-    setFiltersApplied(!filtersApplied);
   };
 
   const toggleFavorite = async (propertyId) => {
@@ -553,13 +623,13 @@ const FeaturedDashboard = () => {
 
   return (
     <>
-      <div className="flex flex-col p-1 sm:p-6 bg-purple-50 rounded-xl space-y-4">
+      <div className="flex flex-col p-1 space-y-4 sm:p-6 bg-purple-50 rounded-xl">
         {/* Search and Filter Section */}
-        <div className="flex flex-col md:flex-row items-center md:items-center justify-center flex-wrap gap-4">
+        <div className="flex flex-col flex-wrap items-center justify-center gap-4 md:flex-row md:items-center">
           {/* Left Side - Search Input (Optional Placeholder) */}
 
           {/* Right Side Fields */}
-          <div className="flex flex-wrap w-full md:w-auto gap-2 mt-2">
+          <div className="flex flex-wrap w-full gap-2 mt-2 md:w-auto">
             {/* Property Type Dropdown */}
             <div className="w-full sm:w-[200px]">
               <select
@@ -568,8 +638,8 @@ const FeaturedDashboard = () => {
                 className="w-full h-16 p-2 border-2 border-gray-300 rounded-md focus:outline-none hover:bg-gray-300"
               >
                 <option value="">Property Type</option>
-                <option value="Apartment">Apartment</option>
-                <option value="Villa">Villa</option>
+                <option value="Rent">Rent</option>
+                <option value="Buy">Buy</option>
                 <option value="Commercial">Commercial</option>
                 <option value="Residential">Residential</option>
               </select>
@@ -579,9 +649,18 @@ const FeaturedDashboard = () => {
             <div className="relative w-full sm:w-48 md:w-60">
               <button
                 onClick={togglePriceDropdown}
-                className="w-full h-16 flex items-center justify-between px-4 border-2 bg-white border-gray-300 rounded-md focus:outline-none hover:bg-gray-300"
+                className="flex items-center justify-between w-full h-16 px-4 bg-white border-2 border-gray-300 rounded-md focus:outline-none hover:bg-gray-300"
               >
-                <span>Budget</span>
+                <span>
+                  {minPrice && maxPrice
+                    ? `${formatPriceMinMax(minPrice)} - ${formatPriceMinMax(maxPrice)}`
+                    : minPrice
+                      ? `Above ${formatPriceMinMax(minPrice)}`
+                      : maxPrice
+                        ? `Below ${formatPriceMinMax(maxPrice)}`
+                        : "Budget"}
+                </span>
+
                 <RiArrowDropDownLine className="text-2xl" />
               </button>
 
@@ -589,21 +668,36 @@ const FeaturedDashboard = () => {
                 <div className="absolute left-0 mt-2 w-full p-4 bg-white border-2 border-gray-300 rounded-md shadow-lg z-[20]">
                   <div className="flex flex-col gap-2">
                     <label className="text-sm text-gray-600">Min Price</label>
-                    <input
-                      type="number"
+                    <select
                       value={minPrice}
                       onChange={(e) => setMinPrice(e.target.value)}
                       className="p-2 border-2 border-gray-300 rounded-md focus:outline-none"
-                      placeholder="Min"
-                    />
+                    >
+                      <option value="">Min</option>
+                      {priceOptions
+                        .filter((price) => !maxPrice || price < maxPrice) // enforce < Max
+                        .map((price) => (
+                          <option key={price} value={price}>
+                            {formatPriceMinMax(price)}
+                          </option>
+                        ))}
+                    </select>
+
                     <label className="text-sm text-gray-600">Max Price</label>
-                    <input
-                      type="number"
+                    <select
                       value={maxPrice}
                       onChange={(e) => setMaxPrice(e.target.value)}
                       className="p-2 border-2 border-gray-300 rounded-md focus:outline-none"
-                      placeholder="Max"
-                    />
+                    >
+                      <option value="">Max</option>
+                      {priceOptions
+                        .filter((price) => !minPrice || price > minPrice) // enforce > Min
+                        .map((price) => (
+                          <option key={price} value={price}>
+                            {formatPriceMinMax(price)}
+                          </option>
+                        ))}
+                    </select>
                   </div>
                 </div>
               )}
@@ -631,12 +725,17 @@ const FeaturedDashboard = () => {
                 className="w-full h-16 p-2 border-2 border-gray-300 rounded-md focus:outline-none hover:bg-gray-300"
               >
                 <option value="">Select BHK</option>
-                <option value="Single Room">Single Room</option>
+                <option value="Studio">Studio</option>
                 <option value="1 RK">1 RK</option>
                 <option value="1 BHK">1 BHK</option>
+                <option value="1.5 BHK">1.5 BHK</option>
                 <option value="2 BHK">2 BHK</option>
+                <option value="2.5 BHK">2.5 BHK</option>
                 <option value="3 BHK">3 BHK</option>
-                <option value="4+ BHK">4+ BHK</option>
+                <option value="3.5 BHK">3.5 BHK</option>
+                <option value="4 BHK">4 BHK</option>
+                <option value="5 BHK">5 BHK</option>
+                <option value="6+ BHK">6+ BHK</option>
               </select>
             </div>
 
@@ -644,7 +743,7 @@ const FeaturedDashboard = () => {
             <div className="relative w-full sm:w-[200px]">
               <button
                 onClick={toggleSquareFtDropdown}
-                className="w-full h-16 p-2 border-2 bg-white border-gray-300 rounded-md flex items-center justify-between focus:outline-none hover:bg-gray-300"
+                className="flex items-center justify-between w-full h-16 p-2 bg-white border-2 border-gray-300 rounded-md focus:outline-none hover:bg-gray-300"
               >
                 <span>Sq. Ft</span>
                 <RiArrowDropDownLine className="text-2xl" />
@@ -656,7 +755,7 @@ const FeaturedDashboard = () => {
                     type="number"
                     value={minSquareFt}
                     onChange={(e) => setMinSquareFt(e.target.value)}
-                    className="w-full p-2 border-2 border-gray-300 rounded-md mb-2 focus:outline-none"
+                    className="w-full p-2 mb-2 border-2 border-gray-300 rounded-md focus:outline-none"
                     placeholder="Min"
                   />
                   <label className="text-sm text-gray-600">Max Sq. Ft</label>
@@ -675,12 +774,12 @@ const FeaturedDashboard = () => {
             <div className="flex flex-wrap gap-4 ">
               <button
                 onClick={handleButtonClick}
-                className="p-3 w-40 border-2 text-purple-700 border-purple-500 rounded-md hover:bg-gray-300 focus:outline-none"
+                className="w-40 p-3 text-purple-700 border-2 border-purple-500 rounded-md hover:bg-gray-300 focus:outline-none"
               >
                 {filtersApplied ? "Reset Filters" : "Apply Filter"}
               </button>
               <button
-                className="p-3 w-40 border-2 border-purple-500 rounded-md hover:bg-gray-300 focus:outline-none"
+                className="w-40 p-3 border-2 border-purple-500 rounded-md hover:bg-gray-300 focus:outline-none"
                 onClick={handleSaveSearch}
               >
                 Save Search
@@ -691,15 +790,15 @@ const FeaturedDashboard = () => {
       </div>
 
       {/* Main Content */}
-      <div className="flex flex-col p-1 sm:p-6 bg-purple-50 rounded-xl space-y-4">
+      <div className="flex flex-col p-1 space-y-4 sm:p-6 bg-purple-50 rounded-xl">
         <div className="flex-grow">
-          <div className="flex flex-col sm:flex-row-reverse bg-white shadow-md border-white">
+          <div className="flex flex-col bg-white border-white shadow-md sm:flex-row-reverse">
             <div
-              className="flex-1 p-4 z-10 border-white no-scrollbar"
+              className="z-10 flex-1 p-4 border-white no-scrollbar"
               style={{ scrollbarWidth: "none" }}
             >
               {/* Right: Properties */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-2">
                 {properties.length > 0 ? (
                   properties.map((property) => (
                     <div
@@ -710,7 +809,7 @@ const FeaturedDashboard = () => {
                       onMouseLeave={() => setHoveredPropertyId(null)}
                     >
                       <div className="relative" key={property._id}>
-                        <Link to={`/propertydetails/${property._id}`} className="block rounded-lg overflow-hidden border-2 bg-white no-underline hover:no-underline">
+                        <Link to={`/propertydetails/${property._id}`} className="block overflow-hidden no-underline bg-white border-2 rounded-lg hover:no-underline">
                           {1 + (property?.property_images?.length || 0) > 1 ? (
                             <Slider
                               dots
@@ -768,7 +867,7 @@ const FeaturedDashboard = () => {
                                 <img
                                   src={property.cover_image}
                                   alt="Cover"
-                                  className="w-full h-48 object-cover rounded-t-2xl"
+                                  className="object-cover w-full h-48 rounded-t-2xl"
                                 />
                               </div>
 
@@ -778,7 +877,7 @@ const FeaturedDashboard = () => {
                                   <img
                                     src={imgObj.image}
                                     alt="Property"
-                                    className="w-full h-48 object-cover rounded-t-2xl"
+                                    className="object-cover w-full h-48 rounded-t-2xl"
                                   />
                                 </div>
                               ))}
@@ -788,27 +887,27 @@ const FeaturedDashboard = () => {
                               <img
                                 src={property.cover_image}
                                 alt="Cover"
-                                className="w-full h-48 object-cover rounded-t-2xl"
+                                className="object-cover w-full h-48 rounded-t-2xl"
                               />
                             </div>
                           )}
                         </Link>
 
                         {/* 10 Days Houza Tag (Top Left) */}
-                        <span className="absolute top-2 left-2 bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full">
+                        <span className="absolute px-2 py-1 text-xs font-normal text-white rounded-full top-2 left-2 bg-gray-800/60 backdrop-blur-sm">
                           {property.days_since_created} days on Houzza
                         </span>
 
                         {/* Virtual Tour & Heart Icon (Top Right) */}
-                        <div className="absolute top-2 right-2 flex items-center space-x-2">
+                        <div className="absolute flex items-center space-x-2 top-2 right-2">
                           {property.virtual_tour_availability === "Yes" && (
-                            <span className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full flex items-center gap-1">
-                              <PiCubeFocus className="text-white text-sm" />
+                            <span className="flex items-center gap-1 px-2 py-1 text-xs font-normal text-white rounded-full bg-gray-800/60 backdrop-blur-sm">
+                              <PiCubeFocus className="text-sm text-white" />
                               Virtual Tour
                             </span>
                           )}
                           <button
-                            className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal bg-opacity-50 rounded-full p-2"
+                            className="p-2 text-xs font-normal text-white bg-opacity-50 rounded-full bg-gray-800/60 backdrop-blur-sm"
                             onClick={() => {
                               if (!accessToken) {
                                 setIsLoginModalOpen(true);
@@ -850,7 +949,7 @@ const FeaturedDashboard = () => {
                         {/* FEATURED tag - only if marked */}
                         {property.mark_as_featured === "Yes" && (
                           <div className="absolute bottom-0 right-0">
-                            <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
+                            <span className="px-3 py-1 text-xs text-white bg-yellow-500 rounded-ss-lg">
                               FEATURED
                             </span>
                           </div>
@@ -860,12 +959,12 @@ const FeaturedDashboard = () => {
                       {/* Property Description */}
                       <div className="p-1">
                         {/* Property Name & Share Button */}
-                        <div className="flex justify-between items-center">
+                        <div className="flex items-center justify-between">
                           <h3 className="text-xl font-semibold text-gray-800 truncate">
                             {property.property_name}
                           </h3>
                           <PiShareNetworkLight
-                            className="text-gray-500 bg-white p-2 rounded shadow cursor-pointer"
+                            className="p-2 text-gray-500 bg-white rounded shadow cursor-pointer"
                             size={32}
                             onClick={() =>
                               openShareModal(
@@ -877,10 +976,10 @@ const FeaturedDashboard = () => {
                         </div>
 
                         {/* Property Details (Only 3 elements on top) */}
-                        <div className="flex flex-wrap items-center text-gray-700 mt-1 gap-4">
+                        <div className="flex flex-wrap items-center gap-4 mt-1 text-gray-700">
                           {/* Price */}
                           <div className="flex items-center gap-1 text-lg font-semibold">
-                            <FaRupeeSign className="text-purple-600 text-xl" />
+                            <FaRupeeSign className="text-xl text-purple-600" />
                             <span>
                               {property.property_category_type === "Rent"
                                 ? `${formatPrice(property.rent)} / ${property.rent_duration
@@ -892,7 +991,7 @@ const FeaturedDashboard = () => {
                           {/* BHK Type */}
                           {property.bhk_type && (
                             <div className="flex items-center gap-1">
-                              <MdOutlineBedroomParent className="text-purple-600 text-xl" />
+                              <MdOutlineBedroomParent className="text-xl text-purple-600" />
                               <p className="m-0 font-semibold">{property.bhk_type}</p>
                             </div>
                           )}
@@ -900,7 +999,7 @@ const FeaturedDashboard = () => {
                           {/* Area in Sq Ft */}
                           {property.area_sq && (
                             <div className="flex items-center gap-1">
-                              <BiArea className="text-purple-600 text-xl" />
+                              <BiArea className="text-xl text-purple-600" />
                               <p className="m-0 font-semibold">{property.area_sq} sq ft</p>
                             </div>
                           )}
@@ -920,14 +1019,14 @@ const FeaturedDashboard = () => {
                         )}
 
                         {/* Address */}
-                        <p className="text-gray-400 text-sm truncate mt-2">
+                        <p className="mt-2 text-sm text-gray-400 truncate">
                           <b>{property.address}</b>
                         </p>
 
                         {/* Owner Section */}
                         <div className="flex items-center text-gray-700">
-                          <div className="bg-blue-100 rounded-full p-1 ml-2">
-                            <AiOutlineUser className="text-gray-600 text-xl" />
+                          <div className="p-1 ml-2 bg-blue-100 rounded-full">
+                            <AiOutlineUser className="text-xl text-gray-600" />
                           </div>
                           <div className="flex flex-col ml-3">
                             <span className="text-sm font-semibold">
@@ -949,7 +1048,7 @@ const FeaturedDashboard = () => {
               </div>
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="flex justify-center items-center mt-4 gap-2">
+                <div className="flex items-center justify-center gap-2 mt-4">
                   <button
                     onClick={() => handlePageChange(currentPage - 1)}
                     disabled={currentPage === 1}
@@ -996,9 +1095,7 @@ const FeaturedDashboard = () => {
               ) : (
                 <MapContainer
                   center={
-                    properties.length > 0
-                      ? [properties[0].latitude, properties[0].longitude]
-                      : [18.5204, 73.8567]
+                      getMapCenter()
                   }
                   zoom={12}
                   scrollWheelZoom={false}
@@ -1009,7 +1106,7 @@ const FeaturedDashboard = () => {
                     <Marker
                       key={property._id}
                       position={[property.latitude, property.longitude]}
-                      icon={createCustomIcon(property.property_price, property._id === activePropertyId || property._id === hoveredPropertyId)}
+                      icon={createCustomIcon(property, property._id === activePropertyId || property._id === hoveredPropertyId)}
                       eventHandlers={{
                         mouseover: () => setHoveredPropertyId(property._id),
                         mouseout: () => setHoveredPropertyId(null),
@@ -1019,7 +1116,7 @@ const FeaturedDashboard = () => {
                         <div className="w-full sm:w-[300px] relative">
                           {/* Heart Button */}
                           <button
-                            className="absolute top-2 right-2 z-10"
+                            className="absolute z-10 top-2 right-2"
                             onClick={() => {
                               if (!accessToken) {
                                 setIsLoginModalOpen(true);
@@ -1055,7 +1152,7 @@ const FeaturedDashboard = () => {
                                 e.stopPropagation();
                                 handlePrev();
                               }}
-                              className="absolute top-1/2 left-1 transform -translate-y-1/2 bg-white p-1 pe-2 rounded"
+                              className="absolute p-1 transform -translate-y-1/2 bg-white rounded top-1/2 left-1 pe-2"
                             >
                               <b>&#x3008;</b>
                             </button>
@@ -1064,7 +1161,7 @@ const FeaturedDashboard = () => {
                                 e.stopPropagation();
                                 handleNext();
                               }}
-                              className="absolute top-1/2 right-1 transform -translate-y-1/2 bg-white p-1 ps-2 rounded"
+                              className="absolute p-1 transform -translate-y-1/2 bg-white rounded top-1/2 right-1 ps-2"
                             >
                               <b>&#x232A;</b>
                             </button>
@@ -1074,13 +1171,17 @@ const FeaturedDashboard = () => {
                           <div className="px-2">
                             <div className="flex items-center justify-between text-lg font-semibold text-black">
                               <div className="flex items-center">
-                                <BiRupee className="text-black mr-1 bg-white" />
-                                <span>{property.property_price}</span>
+                                <BiRupee className="mr-1 text-black bg-white" />
+                                <span>
+                                  {property.property_category_type === "Rent"
+                                    ? formatPrice(property.rent)
+                                    : formatPrice(property.property_price)}
+                                </span>
                               </div>
                               <Link
                                 key={property._id}
                                 to={`/propertydetails/${property._id}`}
-                                className="border-2 rounded-lg bg-white block no-underline hover:no-underline"
+                                className="block no-underline bg-white border-2 rounded-lg hover:no-underline"
                               >
                                 <button className="flex items-center text-white rounded-full btn btn-secondary">
                                   <b>
@@ -1089,7 +1190,7 @@ const FeaturedDashboard = () => {
                                 </button>
                               </Link>
                             </div>
-                            <div className="text-gray-600 text-sm">
+                            <div className="text-sm text-gray-600">
                               <p className="m-0">
                                 <strong>{property.bhk_type}</strong> |{" "}
                                 {property.city_name} | {property.area_sq} sq ft
@@ -1106,7 +1207,7 @@ const FeaturedDashboard = () => {
             </div>
           </div>
           {isShareModalOpen && (
-            <div className="absolute z-50 right-0">
+            <div className="absolute right-0 z-50">
               <ShareModal
                 currentShareUrl={currentShareUrl}
                 closeShareModal={handleCloseShareModal}

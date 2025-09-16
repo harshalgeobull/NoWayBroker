@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
@@ -37,7 +38,7 @@ const Shots = () => {
   // Slider settings
   const [activeIndexes, setActiveIndexes] = useState({});
 
- const settings = {
+  const settings = {
     infinite: true,
     slidesToShow: 3,
     slidesToScroll: 1,
@@ -94,7 +95,7 @@ const Shots = () => {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-3 mb-3 px-4">
           <div className="flex flex-col">
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2 tracking-wide">
-              Houzza Shots
+              Houzza Shorts
             </h2>
             <p className="text-gray-500">Go from browsing to buying</p>
           </div>
@@ -104,7 +105,7 @@ const Shots = () => {
               className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg"
               onClick={handleClick}
             >
-              View All Shots
+              View All Shorts
             </button>
 
             <button

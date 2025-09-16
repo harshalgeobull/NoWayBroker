@@ -54,10 +54,42 @@ const Detail = ({ propertyData }) => {
   const history = useHistory();
   const [currentShareUrl, setCurrentShareUrl] = useState("");
   const [activeShareId, setActiveShareId] = useState(null);
+  const [tourSchedule, setTourSchedule] = useState([]);
 
 
   const [freeViewCount, setFreeViewCount] = useState(0);
   const [paidViewCount, setPaidViewCount] = useState(0);
+
+  const convertToSquareFeet = (area, unit) => {
+    if (!area || !unit) return null;
+    const areaNum = parseFloat(area);
+    if (isNaN(areaNum)) return null;
+
+    switch (unit.toLowerCase()) {
+      case "sq ft":
+      case "sqft":
+      case "square feet":
+        return areaNum;
+      case "sq yd":
+      case "sqyd":
+      case "square yards":
+        return areaNum * 9;
+      case "sq mt":
+      case "sqmt":
+      case "square meters":
+        return areaNum * 10.7639;
+      case "acre":
+      case "acres":
+        return areaNum * 43560;
+      default:
+        return areaNum; // Return as-is if unit is unknown
+    }
+  };
+
+  const formatArea = (area, unit) => {
+    const convertedArea = convertToSquareFeet(area, unit);
+    return convertedArea ? `${Math.round(convertedArea)} Sq Ft` : null;
+  };
 
   const checkPostLimits = async () => {
     try {
@@ -265,12 +297,11 @@ const Detail = ({ propertyData }) => {
           property_id: PropertyId,
         }
       );
-      toast.success("Property has been saved to your favorites!");
       checkIfFavorite(_id);
       fetchPropertyDetails(_id);
       fetchRecommendedProperties();
     } catch (error) {
-      toast.error("Failed to save the property. Please try again.");
+      console.log("Failed to save the property. Please try again.");
     }
   };
 
@@ -282,12 +313,12 @@ const Detail = ({ propertyData }) => {
         { data: { favorite_id: FavoriteId } }
       );
 
-      toast.success("Property removed from your favorites.");
+
       checkIfFavorite(_id);
       fetchPropertyDetails(_id);
       fetchRecommendedProperties();
     } catch (error) {
-      toast.error("Failed to remove the property. Please try again.");
+      console.log("Failed to remove the property. Please try again.");
     }
   };
 
@@ -339,16 +370,18 @@ const Detail = ({ propertyData }) => {
 
   const formatPrice = (price) => {
     if (!price) return "";
+
     if (price >= 10000000) {
-      return (price / 10000000).toFixed(1) + " Cr";
+      return parseFloat((price / 10000000).toFixed(1)) + " Cr";
     } else if (price >= 100000) {
-      return (price / 100000).toFixed(1) + " L";
+      return parseFloat((price / 100000).toFixed(1)) + " L";
     } else if (price >= 1000) {
-      return (price / 1000).toFixed(1) + " K";
+      return parseFloat((price / 1000).toFixed(1)) + " K";
     } else {
       return price;
     }
   };
+
 
   // for the image section with 'get_property_detail' api
 
@@ -365,7 +398,8 @@ const Detail = ({ propertyData }) => {
   const [showAllImages, setShowAllImages] = useState(false);
   const [longitude, setLongitude] = useState(0);
   const [latitude, setLatitude] = useState(0);
-  const [userDetails, setuserDetails] = useState([]);
+  const [userDetails, setuserDetails] = useState({ full_name: "", mobile_number: "", email: "" });
+
 
 
   const user_id = sessionStorage.getItem("accessToken");
@@ -416,7 +450,8 @@ const Detail = ({ propertyData }) => {
         setAllAmenities([]);
       }
 
-      if (data?.tour_schedule?.length > 0) {
+      if (data?.tour_schedule?.length > 0 && data.tour_schedule[0].status !== "Rejected" && data.tour_schedule[0].status !== "Expired") {
+        setTourSchedule(data.tour_schedule);
         const dateParts = data.tour_schedule[0].schedule_date.split("-");
         const year = dateParts[0].slice(-2); // "25"
         const month = parseInt(dateParts[1], 10) - 1; // month index
@@ -429,6 +464,7 @@ const Detail = ({ propertyData }) => {
         const scheduledLabel = `Scheduled ${day} ${monthName} ${year}`;
         setScheduledDateLabel(scheduledLabel);
       } else {
+        setTourSchedule([])
         setScheduledDateLabel("Virtual Tour");
       }
 
@@ -444,10 +480,13 @@ const Detail = ({ propertyData }) => {
         setPropertyDetails({});
       }
 
-      if (data.user_details) {
-        setuserDetails(data.user_details[0]); // <-- Add this
+      if (data?.user_details && Array.isArray(data.user_details) && data.user_details.length > 0) {
+        setuserDetails(data.user_details[0]);
+      } else {
+        setuserDetails({ full_name: "N/A", mobile_number: "N/A", email: "N/A" });
+        console.warn("user_details is empty or invalid:", data?.user_details);
       }
-      console.log("userdetails", userDetails);
+
 
       const pd = data.property_details;
       setLatitude(pd.latitude);
@@ -456,6 +495,7 @@ const Detail = ({ propertyData }) => {
       console.error("Error fetching property details", err);
       setPropertyImages([]);
       setAllAmenities([]);
+      setTourSchedule([])
     }
   };
 
@@ -608,7 +648,7 @@ const Detail = ({ propertyData }) => {
     [
       "Area",
       propertyDetails?.area
-        ? `${propertyDetails.area} ${propertyDetails.area_in || ""}`
+        ? formatArea(propertyDetails.area, propertyDetails.area_in)
         : null,
     ],
     ["Status", propertyDetails?.available_status || null],
@@ -622,8 +662,13 @@ const Detail = ({ propertyData }) => {
         ? `${propertyDetails.property_floor} (Out of ${propertyDetails.total_floor} Floors)`
         : null,
     ],
+    ["Tower/Block", propertyDetails?.block || null],
     ["Lifts", propertyDetails?.lift_availability || null],
     ["Transaction Type", propertyDetails?.property_category_type || null],
+    ["Building Type", propertyDetails?.building_type || null],
+    ["Property Type", propertyDetails?.property_type || null],
+    ["Plot No.",propertyDetails?.plot_no || null],
+    ["Operating Since",propertyDetails?.operating_since || null],
   ].filter(([_, value]) => value);
 
   //more details
@@ -641,12 +686,12 @@ const Detail = ({ propertyData }) => {
         : null,
     ],
     [
-      "Booking Amount",
+      "Deposite",
       propertyDetails?.custom_deposit_amount
-        ? `₹${propertyDetails.custom_deposit_amount}`
+        ? `₹${formatPrice(propertyDetails.custom_deposit_amount)}`
         : null,
     ],
-    // ["RERA ID", propertyDetails?.property_no || null],
+    ["RERA ID", propertyDetails?.property_no || null],
     [
       "Address",
       propertyDetails?.address &&
@@ -722,9 +767,10 @@ const Detail = ({ propertyData }) => {
     ["Power Backup", propertyDetails?.power_backup || null],
     ["Facing", propertyDetails?.facing || null],
     ["View", propertyDetails?.view || null],
-    ["Area In", propertyDetails?.area_in || null],
+    ["Area In", "Sq Ft"],
     ["Area Type", propertyDetails?.area_type || null],
     ["Total Floor", propertyDetails?.total_floor || null],
+    
     ["Property Floor", propertyDetails?.property_floor || null],
     ["Available Status", propertyDetails?.available_status || null],
   ].filter(([_, value]) => value);
@@ -756,18 +802,18 @@ const Detail = ({ propertyData }) => {
 
   return (
     <>
-      <div className="max-w-full px-4 sm:px-16 mx-auto">
+      <div className="max-w-full px-4 mx-auto sm:px-16">
         {/* Property Details Section */}
-        <div className="bg-purple-50 shadow-sm rounded-lg p-2 mb-4 w-full h-auto relative">
-          {propertyDetails?.property_price && (
-            <div className="absolute top-4 right-4 flex items-center space-x-4">
-              <p className="text-3xl font-bold text-purple-600 flex mt-5 items-center">
+        <div className="relative w-full h-auto p-2 mb-4 rounded-lg shadow-sm bg-purple-50">
+          {(propertyDetails?.property_price || propertyDetails?.rent) && (
+            <div className="absolute flex items-center space-x-4 top-4 right-4">
+              <p className="flex items-center mt-5 text-3xl font-bold text-purple-600">
                 <FaRupeeSign className="mr-2" />
                 {propertyDetails?.property_category_type === "Rent" ? (
                   <>
                     {formatPrice(propertyDetails?.rent)}{" "}
-                    <span className="text-base ml-1 text-gray-700">
-                      ({propertyDetails?.rent_duration})
+                    <span className="ml-1 text-xl gray-700 text-">
+                      {propertyDetails?.rent_duration ? ` / ${propertyDetails.rent_duration}` : ""}
                     </span>
                   </>
                 ) : (
@@ -777,7 +823,7 @@ const Detail = ({ propertyData }) => {
             </div>
           )}
 
-          <h2 className="text-3xl font-normal ml-6 mt-2">
+          {/* <h2 className="mt-2 ml-6 text-3xl font-normal">
             {propertyDetails?.bhk_type ? `${propertyDetails.bhk_type} ` : ""}
             {propertyDetails?.area ? `${propertyDetails.area} Sq-ft ` : ""}
             {propertyDetails?.property_type
@@ -786,15 +832,31 @@ const Detail = ({ propertyData }) => {
             for {propertyDetails?.property_category_type
               ? `${propertyDetails.property_category_type}`
               : ""}
+          </h2> */}
+
+
+          <h2 className="mt-2 ml-6 text-3xl font-normal">
+            {propertyDetails?.property_name ? `${propertyDetails.property_name} ` : ""}
           </h2>
 
-          <p className="text-xl text-gray-700 font-bold ml-6">
-            {propertyDetails?.city_name || "City Name N/A"}
+
+
+
+
+
+
+          <p className="ml-6 text-xl font-bold text-gray-700 break-words whitespace-normal max-w-[80ch]">
+            <img
+              src="/image/address_icon.png"
+              alt="Address Icon"
+              className="inline-block w-5 h-5 mr-2"
+            />
+            {propertyDetails?.address || "Address N/A"}
           </p>
-          <div className="flex items-center space-x-8 mt-6 ml-5">
+          <div className="flex items-center mt-6 ml-5 space-x-8">
             {propertyDetails?.bhk_type && (
               <div className="flex items-center space-x-2">
-                <FaBed className="text-purple-600 text-2xl" />
+                <FaBed className="text-2xl text-purple-600" />
                 <span className="text-lg font-bold">
                   {propertyDetails.bhk_type}
                 </span>
@@ -803,16 +865,16 @@ const Detail = ({ propertyData }) => {
 
             {propertyDetails?.area && (
               <div className="flex items-center space-x-2">
-                <FaRulerCombined className="text-purple-600 text-2xl" />
+                <FaRulerCombined className="text-2xl text-purple-600" />
                 <span className="text-lg font-bold">
-                  {propertyDetails.area} sqft
+                  {formatArea(propertyDetails.area, propertyDetails.area_in)}
                 </span>
               </div>
             )}
 
             {propertyDetails?.bathroom && (
               <div className="flex items-center space-x-2">
-                <FaBath className="text-purple-600 text-2xl" />
+                <FaBath className="text-2xl text-purple-600" />
                 <span className="text-lg font-bold">
                   {propertyDetails.bathroom} Bathroom
                 </span>
@@ -824,9 +886,11 @@ const Detail = ({ propertyData }) => {
             {propertyDetails.virtual_tour_availability === "Yes" && (
               <button
                 className={`px-6 py-2 text-lg flex items-center gap-2 w-full sm:w-auto justify-center 
-      ${scheduledDateLabel === "Virtual Tour"
-                    ? "bg-white border text-purple-600 rounded-lg"
-                    : "bg-[#FFD700] text-black rounded-full"
+      ${tourSchedule?.[0]?.status === "Accepted"
+                    ? "bg-green-500 text-white rounded-full"
+                    : scheduledDateLabel === "Virtual Tour"
+                      ? "bg-white border text-purple-600 rounded-lg"
+                      : "bg-[#FFD700] text-black rounded-full"
                   }`}
                 onClick={() => {
                   const token = sessionStorage.getItem("accessToken");
@@ -863,7 +927,7 @@ const Detail = ({ propertyData }) => {
               />
             )}
             <div
-              className="bg-purple-600 text-white px-3 py-1 sm:px-4 sm:py-2 rounded-lg text-sm sm:text-lg w-full sm:w-auto cursor-pointer"
+              className="w-full px-3 py-1 text-sm text-white bg-purple-600 rounded-lg cursor-pointer sm:px-4 sm:py-2 sm:text-lg sm:w-auto"
               onClick={() => {
                 const token = sessionStorage.getItem("accessToken");
                 if (token) {
@@ -892,31 +956,31 @@ const Detail = ({ propertyData }) => {
             >
               Contact Details
             </div>
-            {isContactModalOpen && (
+            {isContactModalOpen && userDetails && !Array.isArray(userDetails) && userDetails.full_name && (
               <ContactDetails
                 onClose={() => setIsContactModalOpen(false)}
                 fullName={
                   freeViewCount <= 0 && paidViewCount <= 0
-                    ? `****${userDetails?.full_name?.slice(-1) || "N/A"}`
-                    : userDetails?.full_name || "N/A"
+                    ? `****${userDetails.full_name.slice(-1) || "N/A"}`
+                    : userDetails.full_name || "N/A"
                 }
                 mobile={
                   freeViewCount <= 0 && paidViewCount <= 0
-                    ? `********${userDetails?.mobile_number?.slice(-3) || "000"}`
-                    : userDetails?.mobile_number || "N/A"
+                    ? `********${userDetails.mobile_number?.slice(-3) || "000"}`
+                    : userDetails.mobile_number || "N/A"
                 }
                 userEmail={
                   freeViewCount <= 0 && paidViewCount <= 0
-                    ? userDetails?.email
-                      ? `*******${userDetails?.email?.slice(-3)}`
+                    ? userDetails.email
+                      ? `*******${userDetails.email.slice(-3)}`
                       : "N/A"
-                    : userDetails?.email || "N/A"
+                    : userDetails.email || "N/A"
                 }
                 showUpgradePrompt={freeViewCount <= 0 && paidViewCount <= 0}
               />
             )}
             <div
-              className="w-10 h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
+              className="flex items-center justify-center w-10 h-10 bg-white rounded-md cursor-pointer"
               onClick={() => {
                 if (propertyDetails.is_favorite) {
                   removeFromFavoritesRecommendedProperty(propertyDetails.favorite_id);
@@ -932,12 +996,12 @@ const Detail = ({ propertyData }) => {
             </div>
 
             <div
-              className="w-8 h-8 sm:w-10 sm:h-10 bg-white flex items-center justify-center rounded-md cursor-pointer"
+              className="flex items-center justify-center w-8 h-8 bg-white rounded-md cursor-pointer sm:w-10 sm:h-10"
               onClick={() => {
                 setIsShareModalOpen(true);
               }}
             >
-              <FiShare2 className="text-gray-600 text-xl sm:text-2xl" />
+              <FiShare2 className="text-xl text-gray-600 sm:text-2xl" />
 
             </div>
           </div>
@@ -946,84 +1010,114 @@ const Detail = ({ propertyData }) => {
         {/* Image Section & Contact Form */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2 h-auto md:h-[550px]">
           {/* Left Side Image Section */}
-          <div className="col-span-2 grid grid-cols-1 md:grid-cols-1 gap-1">
+          <div className="grid grid-cols-1 col-span-2 gap-1 md:grid-cols-1">
             {/* Image Section */}
-            <div className="flex flex-col md:flex-row gap-2 mt-6">
-              {/* Left Side - Main Image */}
-              <div className="md:basis-[60%]">
-                <img
-                  src={propertyDetails.cover_image}
-                  alt="Main"
-                  className="rounded-2xl w-full h-64 md:h-[400px] object-cover"
-                />
-              </div>
+            <div className="flex flex-col gap-2 mt-6 md:flex-row">
+              {propertyImages.length === 0 ? (
 
-              {/* Right Side - Video on Top + One Image Below */}
-              <div className="md:basis-[40%] flex flex-col justify-start gap-2 px-2">
-                {/* Video */}
-                {propertyDetails?.property_video ? (
-                  <video
-                    controls
-                    className="rounded-2xl w-full h-48 md:h-[195px] object-cover"
-                  >
-                    <source
-                      src={propertyDetails.property_video}
-                      type="video/mp4"
+                <div className="w-full">
+                  <img
+                    src={propertyDetails?.cover_image}
+                    alt="Main"
+                    className="rounded-2xl w-full h-64 md:h-[400px] object-cover"
+                  />
+                </div>
+              ) : (
+                <>
+
+                  {/* Left Side - Main Image */}
+                  <div className="md:basis-[60%]">
+                    <img
+                      src={propertyDetails.cover_image}
+                      alt="Main"
+                      className="rounded-2xl w-full h-64 md:h-[400px] object-cover"
                     />
-                    Your browser does not support the video tag.
-                  </video>
-                ) : (
-                  <p className="text-gray-500 text-lg text-center mt-2">
-                    No video available for this property.
-                  </p>
-                )}
+                  </div>
 
-                {/* One Image + View All Overlay */}
-                {(() => {
-                  const filteredImages = propertyImages.filter(
-                    (img) => img.image !== propertyDetails.cover_image
-                  );
-
-                  if (filteredImages.length === 0) {
-                    return (
-                      <p className="text-gray-500 text-lg text-center mt-4">
-                        No images available for this property.
-                      </p>
-                    );
-                  }
-
-                  return (
+                  {/* Right Side - Video on Top + One Image Below */}
+                  <div className="md:basis-[40%] flex flex-col justify-start gap-2 px-2">
+                    {/* Property Main Image Section */}
                     <div
                       className="relative cursor-pointer"
                       onClick={() => setShowAllImages(true)}
                     >
-                      <img
-                        src={filteredImages[0].image}
-                        alt="Preview"
-                        className="rounded-2xl w-full h-48 md:h-[190px] object-cover"
-                      />
-                      {filteredImages.length > 1 && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 text-white text-xl font-semibold rounded-2xl">
-                          +{filteredImages.length} View All
-                        </div>
+                      {propertyImages.length > 0 && (
+                        <img
+                          src={propertyImages[0].image}
+                          alt="Preview"
+                          className="rounded-2xl w-full h-48 md:h-[195px] object-cover"
+                        />
                       )}
                     </div>
-                  );
-                })()}
-              </div>
+
+                    {/* Property Additional Images Section */}
+                    {propertyImages.length > 1 && (
+                      <div className="grid grid-cols-1 gap-2 mt-2">
+                        {(() => {
+                          const filteredImages = propertyImages.filter(
+                            (img) => img.image !== propertyDetails.cover_image
+                          );
+
+                          // Case 1: No images after filtering → Don’t render
+                          if (filteredImages.length === 0) {
+                            return null;
+                          }
+
+                          // Case 2: Only one image → Don’t render second section
+                          if (filteredImages.length === 1) {
+                            return null;
+                          }
+
+                          // Case 3: More than one image → Render the 2nd preview + overlay
+                          return (
+                            <div
+                              className="relative cursor-pointer"
+                              onClick={() => setShowAllImages(true)}
+                            >
+                              <img
+                                src={filteredImages[1]?.image}
+                                alt="Preview"
+                                className="rounded-2xl w-full h-48 md:h-[190px] object-cover"
+                              />
+                              {filteredImages.length > 1 && (
+                                <div className="absolute inset-0 flex items-center justify-center text-xl font-semibold text-white bg-black bg-opacity-50 rounded-2xl">
+                                  {(() => {
+                                    const count =
+                                      (filteredImages.length - 1) +
+                                      (propertyDetails?.property_video ? 1 : 0);
+
+                                    return count > 0 ? (
+                                      <div className="absolute inset-0 flex items-center justify-center text-xl font-semibold text-white bg-black bg-opacity-50 rounded-2xl">
+                                        +{count} View All
+                                      </div>
+                                    ) : null;
+                                  })()}
+                                </div>
+                              )}
+
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    )}
+                  </div>
+
+
+                </>
+              )}
             </div>
 
             {/* Add the Overview Component Below */}
             {overviewFields.length > 0 && (
-              <div className="bg-white shadow-sm rounded-lg w-full p-4">
-                <h3 className="text-3xl font-semibold mb-4">Overview</h3>
+              <div className="w-full p-4 bg-white rounded-lg shadow-sm">
+                <h3 className="mb-4 text-3xl font-semibold">Overview</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 text-[18px]">
                   {overviewFields.map(([key, value], index) => (
                     <div
                       key={index}
                       className="flex justify-start p-2 border-gray-200"
                     >
-                      <span className="text-gray-500 w-1/2">{key}</span>
+                      <span className="w-1/2 text-gray-500">{key}</span>
                       <span>{value}</span>
                     </div>
                   ))}
@@ -1033,15 +1127,15 @@ const Detail = ({ propertyData }) => {
 
             {/* More Details Section */}
             {moreDetailsFields.length > 0 && (
-              <div className="bg-white shadow-sm mt-4 rounded-lg p-4 w-full">
-                <h3 className="text-3xl font-semibold mb-4 ml-2">
+              <div className="w-full p-4 mt-4 bg-white rounded-lg shadow-sm">
+                <h3 className="mb-4 ml-2 text-3xl font-semibold">
                   More Details
                 </h3>
                 <table className="min-w-full table-auto text-left text-[16px] text-black ml-2">
                   <tbody>
                     {moreDetailsFields.map(([label, value], index) => (
                       <tr key={index} className="align-top">
-                        <td className="py-1 pr-2 sm:pr-6 md:pr-12 lg:pr-20 text-gray-500 whitespace-nowrap">
+                        <td className="py-1 pr-2 text-gray-500 sm:pr-6 md:pr-12 lg:pr-20 whitespace-nowrap">
                           {label}:
                         </td>
                         <td className="py-1 pl-1 break-words">{value}</td>
@@ -1053,8 +1147,8 @@ const Detail = ({ propertyData }) => {
             )}
 
             {/* Amenities Section */}
-            <div className="bg-white shadow-sm mt-4 rounded-lg p-3 w-full">
-              <h3 className="text-lm font-semibold ml-4">Amenities</h3>
+            <div className="w-full p-3 mt-4 bg-white rounded-lg shadow-sm">
+              <h3 className="ml-4 font-semibold text-lm">Amenities</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1 mt-4 ml-4 text-[18px]">
                 {visibleAmenities.map((amenity, index) => (
                   <p key={index} className="flex items-center text-lg">
@@ -1065,7 +1159,7 @@ const Detail = ({ propertyData }) => {
                         className="w-10 h-10 mr-2"
                       />
                     ) : (
-                      <PiCricketThin className="text-black text-lg mr-2" />
+                      <PiCricketThin className="mr-2 text-lg text-black" />
                     )}
                     {amenity.name}
                   </p>
@@ -1073,7 +1167,7 @@ const Detail = ({ propertyData }) => {
               </div>
               {!showAll && allAmenities.length > 8 && (
                 <p
-                  className=" font-bold text-purple-500 ml-4 mt-2 cursor-pointer"
+                  className="mt-2 ml-4 font-bold text-purple-500 cursor-pointer "
                   onClick={() => setShowAll(true)}
                 >
                   +{allAmenities.length - 8} More
@@ -1083,7 +1177,7 @@ const Detail = ({ propertyData }) => {
 
             {/* About Property Section */}
             <div className="bg-white shadow-sm mt-4 rounded-2xl p-3 h-auto md:h-[250px] w-full">
-              <h2 className="text-ml font-bold text-gray-700 justify-center ml-4">
+              <h2 className="justify-center ml-4 font-bold text-gray-700 text-ml">
                 About property
               </h2>
               <p className="mt-3 text-gray-700 justify-center ml-4 text-[18px]">
@@ -1093,7 +1187,7 @@ const Detail = ({ propertyData }) => {
 
             {/* Location Section with Map */}
             <div className="bg-white shadow-sm mt-4 rounded-2xl p-3 h-auto md:h-[600px] w-full">
-              <h2 className="text-3xl font-bold text-gray-900 ml-4">
+              <h2 className="ml-4 text-3xl font-bold text-gray-900">
                 Location
               </h2>
               <div className="mt-4 overflow-hidden rounded-lg">
@@ -1107,17 +1201,17 @@ const Detail = ({ propertyData }) => {
             </div>
           </div>
           {/* Right Side Contact Form with Increased Height */}
-          <div className="flex flex-col pt-4 sticky top-0 max-h-screen overflow-auto">
+          <div className="sticky top-0 flex flex-col max-h-screen pt-4 overflow-auto">
             <div className="bg-white shadow-lg rounded-2xl p-4 min-h-[650px] flex flex-col justify-between">
               <div>
-                <h3 className="text-xl font-semibold mb-5">Contact Details</h3>
-                <div className="flex items-center space-x-6 mb-6 border-b-2 border-black pb-3">
+                <h3 className="mb-5 text-xl font-semibold">Make an Enquiry</h3>
+                <div className="flex items-center pb-3 mb-6 space-x-6 border-b-2 border-black">
                   <Link
                     to={`/agentdetail/${userDetails?._id}`}
                     onClick={() =>
                       window.scrollTo({ top: 0, behavior: "smooth" })
                     }
-                    className="shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline"
+                    className="block overflow-hidden no-underline shadow-md rounded-2xl hover:no-underline"
                   >
                     <img
                       src={
@@ -1126,7 +1220,7 @@ const Detail = ({ propertyData }) => {
                           : "/image/app.png"
                       }
                       alt="Agent"
-                      className="w-16 h-16 rounded-full object-contain"
+                      className="object-contain w-16 h-16 rounded-full"
                     />
                   </Link>
                   <div className="flex flex-col items-center">
@@ -1148,7 +1242,7 @@ const Detail = ({ propertyData }) => {
                       setName(e.target.value);
                       handleFieldChange();
                     }}
-                    className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md text-lg mb-4"
+                    className="w-full p-3 mb-4 text-lg border rounded-md outline-none focus:ring-2 focus:ring-purple-500"
                     required
                   />
                   <input
@@ -1156,7 +1250,7 @@ const Detail = ({ propertyData }) => {
                     placeholder="Phone Number"
                     value={contactNumber}
                     readOnly
-                    className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-3 rounded-md text-lg mb-4"
+                    className="w-full p-3 mb-4 text-lg border rounded-md outline-none focus:ring-2 focus:ring-purple-500"
                   />
                   <textarea
                     placeholder="Message"
@@ -1165,12 +1259,12 @@ const Detail = ({ propertyData }) => {
                       setMessage(e.target.value);
                       handleFieldChange();
                     }}
-                    className="w-full border focus:ring-2 focus:ring-purple-500 outline-none p-4 rounded-md text-lg mb-6"
+                    className="w-full p-4 mb-6 text-lg border rounded-md outline-none focus:ring-2 focus:ring-purple-500"
                     required
                   ></textarea>
                   <button
                     type="submit"
-                    className="w-full bg-purple-600 text-white py-4 rounded-lg text-lg"
+                    className="w-full py-4 text-lg text-white bg-purple-600 rounded-lg"
                   >
                     Send an Enquiry
                   </button>
@@ -1193,38 +1287,38 @@ const Detail = ({ propertyData }) => {
 
         {/* Modal for Viewing All Images */}
         {showAllImages && (
-          <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75">
             <div className="bg-white p-6 rounded-lg w-[80%] h-[80%] overflow-auto">
               <button
-                className="absolute top-4 right-4 text-white text-3xl"
+                className="absolute text-3xl text-white top-4 right-4"
                 onClick={() => setShowAllImages(false)}
               >
                 ×
               </button>
-              <h2 className="text-2xl font-semibold mb-4">Gallery</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+              <h2 className="mb-4 text-2xl font-semibold">Gallery</h2>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
                 {propertyImages.map((img, index) => (
                   <img
                     key={index}
                     src={img.image}
                     alt={`Room ${index + 1}`}
-                    className="w-full h-48 object-cover rounded-lg"
+                    className="object-cover w-full h-48 rounded-lg"
                   />
                 ))}
 
-                {/* Property images Video at the end */}
-                {/* {propertyDetails?.property_video && (
+                {/* Property  Video at the end */}
+                {propertyDetails?.property_video && (
                   <video
                     controls
-                    className="w-full h-48 object-cover rounded-lg"
+                    className="rounded-2xl w-full h-48 md:h-[195px] object-cover"
                   >
                     <source
-                      src={propertyDetails?.property_video}
+                      src={propertyDetails.property_video}
                       type="video/mp4"
                     />
                     Your browser does not support the video tag.
                   </video>
-                )} */}
+                )}
               </div>
             </div>
           </div>
@@ -1232,34 +1326,34 @@ const Detail = ({ propertyData }) => {
 
         {/* Exclusive Recommended Section */}
         <div className="w-full sm:px-6 lg:px-4">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-3 mb-3 px-4">
+          <div className="flex flex-col items-start justify-between px-4 pt-3 mb-3 sm:flex-row sm:items-center">
             <div className="flex flex-col">
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2 tracking-wide">
+              <h2 className="mb-2 text-2xl font-bold tracking-wide text-gray-800 sm:text-3xl">
                 Exclusive Recommended
               </h2>
               <p className="text-gray-500">Go from browsing to buying</p>
             </div>
 
-            <div className="flex items-center space-x-3 sm:space-x-5 mt-4 sm:mt-0">
+            <div className="flex items-center mt-4 space-x-3 sm:space-x-5 sm:mt-0">
               <button
-                className="bg-white text-purple-700 border-2 border-purple-700 py-2 px-4 sm:px-6 text-sm rounded-lg"
+                className="px-4 py-2 text-sm text-purple-700 bg-white border-2 border-purple-700 rounded-lg sm:px-6"
                 onClick={handleClick}
               >
                 View All Properties
               </button>
 
               <button
-                className="bg-white text-gray-700 rounded-full text-lg sm:text-2xl font-semibold p-2 shadow-md hover:shadow-lg"
+                className="p-2 text-lg font-semibold text-gray-700 bg-white rounded-full shadow-md sm:text-2xl hover:shadow-lg"
                 onClick={() => sliderRef.current.slickPrev()}
               >
-                <GoArrowLeft className="text-black text-3xl" />
+                <GoArrowLeft className="text-3xl text-black" />
               </button>
 
               <button
-                className="bg-white text-gray-700 rounded-full text-lg sm:text-2xl font-semibold p-2 shadow-md hover:shadow-lg"
+                className="p-2 text-lg font-semibold text-gray-700 bg-white rounded-full shadow-md sm:text-2xl hover:shadow-lg"
                 onClick={() => sliderRef.current.slickNext()}
               >
-                <GoArrowRight className="text-black text-3xl" />
+                <GoArrowRight className="text-3xl text-black" />
               </button>
             </div>
           </div>
@@ -1279,9 +1373,9 @@ const Detail = ({ propertyData }) => {
               const allImages = [...(coverImage ? [coverImage] : []), ...additionalImages];
 
               return (
-                <div key={property._id} className="p-4 box-border">
-                  <div className="rounded-2xl bg-slate-100 overflow-hidden shadow h-full">
-                    <div className="w-full rounded-xl overflow-hidden">
+                <div key={property._id} className="box-border p-4">
+                  <div className="h-full overflow-hidden shadow rounded-2xl bg-slate-100">
+                    <div className="w-full overflow-hidden rounded-xl">
                       <div className="relative">
                         <Link
                           to={`/propertydetails/${property._id}?property_owner_id=${property.user_id}`}
@@ -1341,7 +1435,7 @@ const Detail = ({ propertyData }) => {
                                   <img
                                     src={imgUrl}
                                     alt="Property"
-                                    className="w-full h-48 object-cover rounded-t-2xl"
+                                    className="object-cover w-full h-48 rounded-t-2xl"
                                   />
                                 </div>
                               ))}
@@ -1350,26 +1444,26 @@ const Detail = ({ propertyData }) => {
                             <img
                               src={allImages[0]}
                               alt="Property"
-                              className="w-full h-48 object-cover rounded-t-2xl"
+                              className="object-cover w-full h-48 rounded-t-2xl"
                             />
                           )}
                         </Link>
 
                         {/* 10 Days Houza Tag (Top Left) */}
-                        <span className="absolute top-2 left-2 bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full">
+                        <span className="absolute px-2 py-1 text-xs font-normal text-white rounded-full top-2 left-2 bg-gray-800/60 backdrop-blur-sm">
                           {property.days_since_created} days on Houzza
                         </span>
 
                         {/* Virtual Tour & Heart Icon (Top Right) */}
-                        <div className="absolute top-2 right-2 flex items-center space-x-2">
+                        <div className="absolute flex items-center space-x-2 top-2 right-2">
                           {property.virtual_tour_availability === "Yes" && (
-                            <span className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full flex items-center gap-1">
-                              <PiCubeFocus className="text-white text-sm" />
+                            <span className="flex items-center gap-1 px-2 py-1 text-xs font-normal text-white rounded-full bg-gray-800/60 backdrop-blur-sm">
+                              <PiCubeFocus className="text-sm text-white" />
                               Virtual Tour
                             </span>
                           )}
                           <button
-                            className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal bg-opacity-50 rounded-full p-2"
+                            className="p-2 text-xs font-normal text-white bg-opacity-50 rounded-full bg-gray-800/60 backdrop-blur-sm"
                             onClick={() => {
                               if (property.is_favorite) {
                                 removeFromFavoritesRecommendedProperty(property.favorite_id);
@@ -1405,7 +1499,7 @@ const Detail = ({ propertyData }) => {
                         </div>
                         <div className="absolute bottom-0 right-0">
                           {property.mark_as_featured === "Yes" && (
-                            <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
+                            <span className="px-3 py-1 text-xs text-white bg-yellow-500 rounded-ss-lg">
                               FEATURED
                             </span>
                           )}
@@ -1415,12 +1509,12 @@ const Detail = ({ propertyData }) => {
                       {/* Property Description */}
                       <div className="p-1">
                         {/* Property Name & Share Button */}
-                        <div className="flex justify-between items-center">
+                        <div className="flex items-center justify-between">
                           <h3 className="text-xl font-semibold text-gray-800 truncate">
                             {property.property_name}
                           </h3>
                           <PiShareNetworkLight
-                            className="text-gray-500 bg-white p-2 rounded shadow cursor-pointer"
+                            className="p-2 text-gray-500 bg-white rounded shadow cursor-pointer"
                             size={32}
                             onClick={() =>
                               openShareModal(
@@ -1431,12 +1525,12 @@ const Detail = ({ propertyData }) => {
                           />
                         </div>
 
-                        <div className="text-sm flex flex-wrap pt-1">
-                          <div className="flex flex-wrap items-center space-x-6 w-full">
+                        <div className="flex flex-wrap pt-1 text-sm">
+                          <div className="flex flex-wrap items-center w-full space-x-6">
                             {property.property_category_type === "Rent" ? (
                               property.rent ? (
                                 <p className="flex items-center text-base">
-                                  <FaRupeeSign className="mr-1 text-blue-600 text-base" />
+                                  <FaRupeeSign className="mr-1 text-base text-blue-600" />
                                   {formatPrice(property.rent)}
                                   {property.rent_duration && (
                                     <span className="ml-1 text-sm text-gray-500">
@@ -1449,7 +1543,7 @@ const Detail = ({ propertyData }) => {
                               )
                             ) : property.property_price ? (
                               <p className="flex items-center text-base">
-                                <FaRupeeSign className="mr-1 text-purple-600 text-base" />
+                                <FaRupeeSign className="mr-1 text-base text-purple-600" />
                                 {formatPrice(property.property_price)}
                               </p>
                             ) : (
@@ -1458,17 +1552,17 @@ const Detail = ({ propertyData }) => {
 
                             {property.bhk_type ? (
                               <p className="flex items-center text-base">
-                                <BsHouseDoorFill className="mr-1 text-purple-600 text-base" />
+                                <BsHouseDoorFill className="mr-1 text-base text-purple-600" />
                                 {property.bhk_type}
                               </p>
                             ) : (
                               <p className="flex items-center opacity-0">&nbsp;</p>
                             )}
 
-                            {property.area_sq ? (
+                            {property.area ? (
                               <p className="flex items-center text-base">
-                                <BiShapeSquare className="mr-1 text-purple-600 text-base" />
-                                {property.area_sq} sq.ft
+                                <BiShapeSquare className="mr-1 text-base text-purple-600" />
+                                {formatArea(property.area, property.area_in)}
                               </p>
                             ) : (
                               <p className="flex items-center opacity-0">&nbsp;</p>
@@ -1489,12 +1583,12 @@ const Detail = ({ propertyData }) => {
                           </div>
                         </div>
 
-                        <p className="text-base flex items-center truncate mt-2">
+                        <p className="flex items-center mt-2 text-base truncate">
                           {property.address}
                         </p>
-                        <div className="text-sm flex items-center truncate mt-1 mb-0">
-                          <div className="bg-slate-100 rounded-full p-2">
-                            <AiOutlineUser className="text-gray-600 text-xl" />
+                        <div className="flex items-center mt-1 mb-0 text-sm truncate">
+                          <div className="p-2 rounded-full bg-slate-100">
+                            <AiOutlineUser className="text-xl text-gray-600" />
                           </div>
                           <div className="flex flex-col ml-2">
                             <span className="text-sm font-semibold">
@@ -1532,7 +1626,7 @@ const Detail = ({ propertyData }) => {
               function fallbackCopyTextToClipboard(text) {
                 const textArea = document.createElement("textarea");
                 textArea.value = text;
-                textArea.style.position = "fixed"; 
+                textArea.style.position = "fixed";
                 textArea.style.left = "-9999px";
                 document.body.appendChild(textArea);
                 textArea.focus();
@@ -1553,7 +1647,7 @@ const Detail = ({ propertyData }) => {
         )}
 
         {isShareModalOpen && (
-          <div className="absolute z-50 right-0">
+          <div className="absolute right-0 z-50">
             <ShareModal
               currentShareUrl={currentShareUrl}
               closeShareModal={handleCloseShareModal}

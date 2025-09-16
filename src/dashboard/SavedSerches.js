@@ -35,6 +35,8 @@ const SavedSerches = () => {
   const [currentShareUrl, setCurrentShareUrl] = useState("");
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [activeShareId, setActiveShareId] = useState(null);
+  const [showModal, setShowModal] = useState(false);
+  const [selectedSearchId, setSelectedSearchId] = useState(null);
 
   const tabs = ["Buy", "Rent", "PG", "Commercial"];
 
@@ -121,10 +123,20 @@ const SavedSerches = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
+
+
+  const confirmDelete = () => {
+    if (selectedSearchId) {
+      handleDelete(selectedSearchId);
+      setShowModal(false);
+      setSelectedSearchId(null);
+    }
+  };
+
   return (
     <>
-      <div className="p-6 max-w-6xl mx-auto">
-        <h2 className="text-2xl font-semibold text-gray-900 mb-4">
+      <div className="max-w-6xl p-6 mx-auto">
+        <h2 className="mb-4 text-2xl font-semibold text-gray-900">
           Saved Searches
         </h2>
 
@@ -149,15 +161,17 @@ const SavedSerches = () => {
           {savedSearches.map((search) => (
             <div
               key={search._id}
-              className="flex justify-between items-center p-4 bg-white shadow-md rounded-lg"
+              className="flex items-center justify-between p-4 bg-white rounded-lg shadow-md"
             >
               <Link
                 to={`/propertydetails/${search.property_id}`}
-                className="no-underline flex-1 hover:no-underline"
+                className="flex-1 no-underline hover:no-underline"
               >
                 <div>
                   <p className="text-lg font-medium text-gray-800">
-                    {search.property_name}
+                    <p className="text-lg font-medium text-gray-800">
+                      {search.property_name} {search.address ? ` - ${search.address}` : ""}
+                    </p>
                   </p>
                   <p className="text-sm text-gray-500">
                     Saved on:{" "}
@@ -170,19 +184,19 @@ const SavedSerches = () => {
                 </div>
               </Link>
 
-              <div className="flex space-x-3 ml-4">
-                <button className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 relative">
+              <div className="flex ml-4 space-x-3">
+                <button className="relative p-2 bg-gray-100 rounded-lg hover:bg-gray-200">
                   <FaShareAlt
                     className="text-gray-600"
                     onClick={() =>
                       openShareModal1(
-                        `${window.location.origin}/propertydetails/${search._id}`,
-                        search._id
+                        `${window.location.origin}/propertydetails/${search.property_id}`,
+                        search.property_id
                       )
                     }
                   />
-                  {isShareModalOpen && activeShareId === search._id && (
-                    <div className="absolute z-50 right-0">
+                  {isShareModalOpen && activeShareId === search.property_id && (
+                    <div className="absolute right-0 z-50">
                       <ShareModal
                         currentShareUrl={currentShareUrl}
                         closeShareModal={handleCloseShareModal}
@@ -228,8 +242,11 @@ const SavedSerches = () => {
 
                 </button>
                 <button
-                  className="p-2 rounded-lg bg-red-100 hover:bg-red-200"
-                  onClick={() => handleDelete(search._id)}
+                  className="p-2 bg-red-100 rounded-lg hover:bg-red-200"
+                  onClick={() => {
+                    setSelectedSearchId(search._id);
+                    setShowModal(true);
+                  }}
                 >
                   <FaTrash className="text-red-600" />
                 </button>
@@ -240,7 +257,7 @@ const SavedSerches = () => {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex justify-center items-center space-x-3 mt-6">
+          <div className="flex items-center justify-center mt-6 space-x-3">
             <button
               className={`px-3 py-2 border rounded-full ${currentPage === 1
                 ? "text-gray-400 cursor-not-allowed"
@@ -281,6 +298,38 @@ const SavedSerches = () => {
         )}
 
       </div >
+
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="relative p-6 text-center bg-white shadow-lg rounded-2xl w-96">
+            {/* Close (X) Icon */}
+            <button
+              className="absolute text-2xl text-black top-2 right-2"
+              onClick={() => setShowModal(false)}
+            >
+              <IoCloseCircleOutline />
+            </button>
+
+            <h2 className="text-2xl font-semibold">Are you sure?</h2>
+            <p className="mt-2 text-gray-500">You want to delete this save search!</p>
+
+            <div className="flex justify-center gap-6 mt-4">
+              <button
+                className="px-8 py-2 text-white bg-purple-600 rounded-md hover:bg-purple-700"
+                onClick={confirmDelete}
+              >
+                Yes
+              </button>
+              <button
+                className="px-8 py-2 text-black bg-white border border-black rounded-md hover:bg-gray-100"
+                onClick={() => setShowModal(false)}
+              >
+                No
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

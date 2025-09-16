@@ -116,12 +116,22 @@ const Home = () => {
     return () => clearTimeout(debounceFetch);
   }, [cityName, fetchHomeData]);
 
+
   const openRecommendedShareModal = useCallback((propertyId) => {
     const baseUrl = window.location.origin;
     const fullUrl = `${baseUrl}/propertydetails/${propertyId}`;
     setCurrentShareUrl(fullUrl);
     setShowShareModal(true);
   }, []);
+
+  const openSpotlightShareModal = useCallback((projectId) => {
+    const baseUrl = window.location.origin;
+    const fullUrl = `${baseUrl}/projectdetail/${projectId}`;
+    setCurrentShareUrl(fullUrl);
+    setShowShareModal(true);
+  }, []);
+
+
 
   const closeShareModal = useCallback(() => {
     setShowShareModal(false);
@@ -143,7 +153,12 @@ const Home = () => {
         <Search />
         <div className="w-full mx-auto px-2 space-y-6 md:max-w-[97%]">
           <Cities data={homeData?.cities || []} />
-          <Spotlight data={homeData.spotlight} />
+          <Spotlight data={homeData.spotlight}
+            openSpotlightShareModal={openSpotlightShareModal}
+            closeShareModal={closeShareModal}
+            copyLink={copyLink}
+            currentShareUrl={currentShareUrl}
+            fetchHomeData={fetchHomeData} />
           <OffersForYou data={homeData.offersForYou} />
           <RecommendedProperties
             data={homeData.recommendedProperties}

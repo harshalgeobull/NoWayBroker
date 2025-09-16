@@ -5,7 +5,9 @@ import axios from "axios";
 import { connect } from "react-redux";
 import setAlert from "../store/actions/alert";
 import Loader from "react-loader-spinner";
-import { Email, LocationOn, Phone } from "@material-ui/icons";
+import Email from '@mui/icons-material/Email';
+import LocationOn from '@mui/icons-material/LocationOn';
+import Phone from '@mui/icons-material/Phone';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faStar } from "@fortawesome/free-solid-svg-icons";
 
@@ -109,14 +111,14 @@ const Contact = ({ setAlert }) => {
   };
 
   return (
-    <div className="feedback min-h-screen bg-gray-100 px-4">
+    <div className="min-h-screen px-4 bg-gray-100 feedback">
       <Helmet>
         <title>Real Estate - Feedback</title>
         <meta name="description" content="Feedback form" />
       </Helmet>
 
-      <div className="container mx-auto max-w-6xl bg-white rounded-lg shadow-lg p-8">
-        <h2 className="text-3xl font-bold text-black-500 text-center mb-3">
+      <div className="container max-w-6xl p-8 mx-auto bg-white rounded-lg shadow-lg">
+        <h2 className="mb-3 text-3xl font-bold text-center text-black-500">
           Feedback Form
         </h2>
 
@@ -125,23 +127,23 @@ const Contact = ({ setAlert }) => {
             {alert.msg}
           </div>
         )}
-<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div className="grid grid-cols-1 gap-8 md:grid-cols-2">
           <div>
-            <div className="address flex items-start mb-6">
+            <div className="flex items-start mb-6 address">
               <LocationOn className="text-purple-500" style={{ fontSize: 40 }} />
               <div className="ml-4">
                 <h4 className="text-xl font-semibold">Location:</h4>
                 <p className="text-gray-600">{contactInfo.address}</p> {/* Address is now updated from geocoding */}
               </div>
             </div>
-            <div className="email flex items-start mb-6">
+            <div className="flex items-start mb-6 email">
               <Email className="text-purple-500" style={{ fontSize: 40 }} />
               <div className="ml-4">
                 <h4 className="text-xl font-semibold">Email:</h4>
                 <p className="text-gray-600">{contactInfo.email}</p>
               </div>
             </div>
-            <div className="phone flex items-start mb-6">
+            <div className="flex items-start mb-6 phone">
               <Phone className="text-purple-500" style={{ fontSize: 40 }} />
               <div className="ml-4">
                 <h4 className="text-xl font-semibold">Phone:</h4>
@@ -168,12 +170,12 @@ const Contact = ({ setAlert }) => {
           </div>
           <div>
             <form className="form" onSubmit={(e) => onSubmit(e)}>
-              <div className="form-group mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="name">
+              <div className="mb-4 form-group">
+                <label className="block mb-2 text-sm font-bold text-gray-700" htmlFor="name">
                   Name <span className="text-red-500"> *</span>
                 </label>
                 <input
-                  className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                  className="w-full px-3 py-2 leading-tight text-gray-700 border rounded shadow appearance-none focus:outline-none focus:shadow-outline"
                   name="name"
                   type="text"
                   placeholder="Full Name"
@@ -182,12 +184,12 @@ const Contact = ({ setAlert }) => {
                   required
                 />
               </div>
-              <div className="form-group mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="phone">
+              <div className="mb-4 form-group">
+                <label className="block mb-2 text-sm font-bold text-gray-700" htmlFor="phone">
                   Phone Number <span className="text-red-500"> *</span>
                 </label>
                 <input
-                  className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                  className="w-full px-3 py-2 leading-tight text-gray-700 border rounded shadow appearance-none focus:outline-none focus:shadow-outline"
                   name="contact_number"
                   type="tel"
                   placeholder="+91 1234567890"
@@ -216,12 +218,12 @@ const Contact = ({ setAlert }) => {
                 />
               </div>
 
-              <div className="form-group mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="email">
+              <div className="mb-4 form-group">
+                <label className="block mb-2 text-sm font-bold text-gray-700" htmlFor="email">
                   Email <span className="text-red-500"> *</span>
                 </label>
                 <input
-                  className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                  className="w-full px-3 py-2 leading-tight text-gray-700 border rounded shadow appearance-none focus:outline-none focus:shadow-outline"
                   name="email"
                   type="email"
                   placeholder="example@gmail.com"
@@ -231,12 +233,12 @@ const Contact = ({ setAlert }) => {
                 />
               </div>
 
-              <div className="form-group mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="feedback_msg">
+              <div className="mb-4 form-group">
+                <label className="block mb-2 text-sm font-bold text-gray-700" htmlFor="feedback_msg">
                   Feedback <span className="text-red-500"> *</span>
                 </label>
                 <textarea
-                  className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                  className="w-full px-3 py-2 leading-tight text-gray-700 border rounded shadow appearance-none focus:outline-none focus:shadow-outline"
                   name="feedback_msg"
                   placeholder="Your feedback here..."
                   onChange={(e) => onChange(e)}
@@ -245,8 +247,8 @@ const Contact = ({ setAlert }) => {
                 ></textarea>
               </div>
 
-              <div className="form-group mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="rating">
+              <div className="mb-4 form-group">
+                <label className="block mb-2 text-sm font-bold text-gray-700" htmlFor="rating">
                   Rating <span className="text-red-500"> *</span>
                 </label>
                 <div className="flex mb-4">{renderStars()}</div>
@@ -394,31 +396,31 @@ export default connect(null, { setAlert })(Contact);
 //   };
 
 //   return (
-//     <div className="contact min-h-screen bg-gray-100 px-4">
+//     <div className="min-h-screen px-4 bg-gray-100 contact">
 //       <Helmet>
 //         <title>Real Estate - Contact</title>
 //         <meta name="description" content="Contact us" />
 //       </Helmet>
      
-//       <div className="container mx-auto max-w-6xl bg-white rounded-lg shadow-lg p-8">
-//       <h2 className="text-3xl font-bold text-black-500 text-center mb-3">Contact Us</h2>
-//         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+//       <div className="container max-w-6xl p-8 mx-auto bg-white rounded-lg shadow-lg">
+//       <h2 className="mb-3 text-3xl font-bold text-center text-black-500">Contact Us</h2>
+//         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
 //           <div>
-//             <div className="address flex items-start mb-6">
+//             <div className="flex items-start mb-6 address">
 //               <LocationOn className="text-purple-500" style={{ fontSize: 40 }} />
 //               <div className="ml-4">
 //                 <h4 className="text-xl font-semibold">Location:</h4>
 //                 <p className="text-gray-600">B2-710, Balewadi High Street, PN, Pune, 123456, Maharashtra</p>
 //               </div>
 //             </div>
-//             <div className="email flex items-start mb-6">
+//             <div className="flex items-start mb-6 email">
 //               <Email className="text-purple-500" style={{ fontSize: 40 }} />
 //               <div className="ml-4">
 //                 <h4 className="text-xl font-semibold">Email:</h4>
 //                 <p className="text-gray-600">example@gmail.com</p>
 //               </div>
 //             </div>
-//             <div className="phone flex items-start mb-6">
+//             <div className="flex items-start mb-6 phone">
 //               <Phone className="text-purple-500" style={{ fontSize: 40 }} />
 //               <div className="ml-4">
 //                 <h4 className="text-xl font-semibold">Phone:</h4>
@@ -440,12 +442,12 @@ export default connect(null, { setAlert })(Contact);
 //           </div>
 //           <div>
 //             <form className="form" onSubmit={(e) => onSubmit(e)}>
-//               <div className="form-group mb-4">
-//                 <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="name">
+//               <div className="mb-4 form-group">
+//                 <label className="block mb-2 text-sm font-bold text-gray-700" htmlFor="name">
 //                   Name <span className="text-red-500"> *</span>
 //                 </label>
 //                 <input
-//                   className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+//                   className="w-full px-3 py-2 leading-tight text-gray-700 border rounded shadow appearance-none focus:outline-none focus:shadow-outline"
 //                   name="name"
 //                   type="text"
 //                   placeholder="Full Name"
@@ -454,12 +456,12 @@ export default connect(null, { setAlert })(Contact);
 //                   required
 //                 />
 //               </div>
-//               <div className="form-group mb-4">
-//                 <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="email">
+//               <div className="mb-4 form-group">
+//                 <label className="block mb-2 text-sm font-bold text-gray-700" htmlFor="email">
 //                   Email <span className="text-red-500"> *</span>
 //                 </label>
 //                 <input
-//                   className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+//                   className="w-full px-3 py-2 leading-tight text-gray-700 border rounded shadow appearance-none focus:outline-none focus:shadow-outline"
 //                   name="email"
 //                   type="email"
 //                   placeholder="example@gmail.com"
@@ -468,12 +470,12 @@ export default connect(null, { setAlert })(Contact);
 //                   required
 //                 />
 //               </div>
-//               <div className="form-group mb-4">
-//                 <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="subject">
+//               <div className="mb-4 form-group">
+//                 <label className="block mb-2 text-sm font-bold text-gray-700" htmlFor="subject">
 //                   Subject <span className="text-red-500"> *</span>
 //                 </label>
 //                 <input
-//                   className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+//                   className="w-full px-3 py-2 leading-tight text-gray-700 border rounded shadow appearance-none focus:outline-none focus:shadow-outline"
 //                   name="subject"
 //                   type="text"
 //                   placeholder="Buying Home"
@@ -482,12 +484,12 @@ export default connect(null, { setAlert })(Contact);
 //                   required
 //                 />
 //               </div>
-//               <div className="form-group mb-4">
-//                 <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="message">
+//               <div className="mb-4 form-group">
+//                 <label className="block mb-2 text-sm font-bold text-gray-700" htmlFor="message">
 //                   Message <span className="text-red-500"> *</span>
 //                 </label>
 //                 <textarea
-//                   className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+//                   className="w-full px-3 py-2 leading-tight text-gray-700 border rounded shadow appearance-none focus:outline-none focus:shadow-outline"
 //                   name="message"
 //                   cols="30"
 //                   rows="5"
@@ -498,13 +500,13 @@ export default connect(null, { setAlert })(Contact);
 //                 />
 //               </div>
 //               {loading ? (
-//                 <div className="my-3 flex justify-center">
+//                 <div className="flex justify-center my-3">
 //                   <Loader type="Oval" color="#424242" height={50} width={50} />
 //                 </div>
 //               ) : (
-//                 <div className="send-btn flex justify-center">
+//                 <div className="flex justify-center send-btn">
 //                   <button
-//                     className="bg-purple-500 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+//                     className="px-4 py-2 font-bold text-white bg-purple-500 rounded hover:bg-purple-700 focus:outline-none focus:shadow-outline"
 //                     type="submit"
 //                   >
 //                     Send

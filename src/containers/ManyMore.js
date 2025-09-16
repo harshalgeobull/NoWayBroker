@@ -1,9 +1,11 @@
+
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Slider from "react-slick";
+import { Ruler } from "lucide-react";
 
 import { faVideo } from "@fortawesome/free-solid-svg-icons";
 import { CiHeart } from "react-icons/ci";
@@ -118,10 +120,10 @@ const ManyMore = ({ openRecommendedShareModal,
         `${process.env.REACT_APP_API_URL}/cust_api/add_to_favorite`,
         data
       );
-      toast.success("Property has been saved to your favorites!");
+
       fetchHomeData();
     } catch (error) {
-      toast.error("Failed to save the property. Please try again.");
+      console.log("Failed to save the property. Please try again.");
       fetchHomeData();
     }
   };
@@ -138,14 +140,30 @@ const ManyMore = ({ openRecommendedShareModal,
         `${process.env.REACT_APP_API_URL}/cust_api/remove_from_favorite`,
         { data: { favorite_id: FavoriteId } }
       );
-      toast.success("Property has been removed from your favorites.");
+
       fetchHomeData();
     } catch (error) {
-      toast.error("Failed to remove the property. Please try again.");
+      console.log("Failed to remove the property. Please try again.");
       fetchHomeData();
     }
   };
 
+  const convertToSqFt = (area, unit) => {
+    if (!area || !unit) return null;
+
+    switch (unit.toLowerCase()) {
+      case "sq ft":
+        return area; // already in sq ft
+      case "sq yard":
+        return area * 9; // 1 sq yard = 9 sq ft
+      case "sq mt":
+        return area * 10.7639; // 1 sq mt = 10.7639 sq ft
+      case "acre":
+        return area * 43560; // 1 acre = 43,560 sq ft
+      default:
+        return area; // fallback if unit is unknown
+    }
+  };
 
   // Slider settings
   const [activeIndexes, setActiveIndexes] = useState({});
@@ -182,17 +200,20 @@ const ManyMore = ({ openRecommendedShareModal,
   const formatPrice = (price) => {
     if (!price) return "";
 
+    const formatNumber = (value, unit) => {
+      return (value % 1 === 0 ? parseInt(value) : value.toFixed(1)) + unit;
+    };
+
     if (price >= 10000000) {
-      return (price / 10000000).toFixed(1) + " Cr";
+      return formatNumber(price / 10000000, " Cr");
     } else if (price >= 100000) {
-      return (price / 100000).toFixed(1) + " L";
+      return formatNumber(price / 100000, " L");
     } else if (price >= 1000) {
-      return (price / 1000).toFixed(1) + " K";
+      return formatNumber(price / 1000, " K");
     } else {
-      return price;
+      return price.toString();
     }
   };
-
 
   // Auto-slide effect
   useEffect(() => {
@@ -330,7 +351,7 @@ const ManyMore = ({ openRecommendedShareModal,
                             </Slider>
                           ) : (
                             <img
-                              src={allImages[0]}
+                              src={allImages[0] || "/image/app.png"}
                               alt="Property"
                               className="w-full h-48 object-cover rounded-t-2xl"
                             />
@@ -404,6 +425,7 @@ const ManyMore = ({ openRecommendedShareModal,
                           <h3 className="text-lg font-semibold truncate">
                             {property.property_name}
                           </h3>
+
                           <FontAwesomeIcon
                             icon={faShareNodes}
                             className="text-gray-500 bg-white p-2 rounded shadow cursor-pointer"
@@ -413,6 +435,9 @@ const ManyMore = ({ openRecommendedShareModal,
                             }}
                           />
                         </div>
+                        <p className="text-sm text-gray-500">
+                          {property.building_type} : {property.property_type}
+                        </p>
                         <div className="text-sm flex flex-wrap pt-1">
                           <div className="flex flex-wrap items-center space-x-6 w-full">
                             {property.property_category_type === "Rent" ? (
@@ -447,16 +472,18 @@ const ManyMore = ({ openRecommendedShareModal,
                               <p className="flex items-center opacity-0">&nbsp;</p>
                             )}
 
-                            {property.area_sq ? (
+                            {property.area ? (
                               <p className="flex items-center text-base">
-                                <BiShapeSquare className="mr-1 text-purple-600 text-base" />
-                                {property.area_sq} sq.ft
+                                {/* <BiShapeSquare className="mr-1 text-purple-600 text-base" />
+                                {property.area} sq.ft */}
+                                <Ruler size={16} className="text-purple-600" />
+                                {Math.round(convertToSqFt(property.area, property.area_in))} sq ft
                               </p>
                             ) : (
                               <p className="flex items-center opacity-0">&nbsp;</p>
                             )}
                           </div>
-                          <div className="flex items-center w-full mt-2">
+                          <div className="flex items-center w-full">
                             {property.furnished_type ? (
                               <p className="flex items-center text-base">
                                 <FontAwesomeIcon
@@ -471,12 +498,31 @@ const ManyMore = ({ openRecommendedShareModal,
                           </div>
                         </div>
 
-                        <p className="text-base flex items-center truncate mt-2">
-                          {property.address}
+                        {/* <p className="text-base flex items-center truncate mt-2">
+                          {property.address_area}
+                        </p> */}
+                        <p className="text-sm font-bold text-gray-500 mt-1 flex items-center gap-2 truncate" >
+                          <img
+                            src="/image/address_icon.png"   // replace with your actual icon path
+                            alt="Location Icon"
+                            className="w-4 h-4 object-contain"
+                          />
+                          {property.address_area || "No Address Provided"}
                         </p>
                         <div className="text-sm flex items-center truncate mt-1 mb-0">
-                          <div className="bg-slate-100 rounded-full p-2">
+                          {/* <div className="bg-slate-100 rounded-full p-2">
                             <AiOutlineUser className="text-gray-600 text-xl" />
+                          </div> */}
+                          <div className="bg-slate-100 rounded-full p-2">
+                            {property.property_owner_image ? (
+                              <img
+                                src={`http://13.127.244.70:4444/media/${property.property_owner_image}`}
+                                alt="Owner"
+                                className="w-6 h-6 rounded-full object-cover"
+                              />
+                            ) : (
+                              <AiOutlineUser className="text-gray-600 text-xl" size={25} />
+                            )}
                           </div>
                           <div className="flex flex-col ml-2">
                             <span className="text-sm font-semibold">
@@ -557,7 +603,7 @@ const ManyMore = ({ openRecommendedShareModal,
           </div>
         </div>
       </div>
-      
+
       <Login1
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}

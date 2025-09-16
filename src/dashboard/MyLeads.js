@@ -1,10 +1,12 @@
+
 import React, { useEffect, useState } from "react";
 import { FaSearch, FaSort } from "react-icons/fa";
 import { FiSmartphone } from "react-icons/fi";
 import { User } from "@phosphor-icons/react";
 import axios from "axios";
 import { Link } from "react-router-dom";
-
+import { IoMdClose } from "react-icons/io";
+import { FaRupeeSign } from "react-icons/fa";
 
 const MyLeads = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -14,9 +16,89 @@ const MyLeads = () => {
   const [leads, setLeads] = useState([]);
   const [activeTab, setActiveTab] = useState("property");
   const user_id = sessionStorage.getItem("accessToken");
-
   const itemsPerPage = 10;
   const totalPages = Math.ceil(totalCount / itemsPerPage);
+
+  const formatPrice = (price) => {
+    if (!price) return "";
+    price = parseInt(price);
+
+    if (price >= 10000000) {
+      return parseFloat((price / 10000000).toFixed(1)) + " Cr";
+    } else if (price >= 100000) {
+      return parseFloat((price / 100000).toFixed(1)) + " L";
+    } else if (price >= 1000) {
+      return parseFloat((price / 1000).toFixed(1)) + " K";
+    } else {
+      return price.toString();
+    }
+  };
+
+  const formatAverageProjectPrice = (price) => {
+    if (!price) return "";
+
+    // If it's a range (contains "-"), split and format both
+    if (typeof price === "string" && price.includes("-")) {
+      const parts = price.split("-").map((p) => p.trim());
+      return (
+        <>
+          {parts.map((p, idx) => (
+            <span key={idx} className="inline-flex items-center">
+              <FaRupeeSign className="inline-block mr-1" />
+              {formatPrice(p)}
+              {idx === 0 && " - "}
+            </span>
+          ))}
+        </>
+      );
+    }
+
+    // Normal number formatting
+    price = parseInt(price);
+    if (isNaN(price)) return "";
+
+    let formatted;
+    if (price >= 10000000) {
+      formatted = parseFloat((price / 10000000).toFixed(1)) + " Cr";
+    } else if (price >= 100000) {
+      formatted = parseFloat((price / 100000).toFixed(1)) + " L";
+    } else if (price >= 1000) {
+      formatted = parseFloat((price / 1000).toFixed(1)) + " K";
+    } else {
+      formatted = price.toString();
+    }
+
+    return (
+      <span className="inline-flex items-center">
+        <FaRupeeSign className="inline-block mr-1" />
+        {formatted}
+      </span>
+    );
+  };
+
+  const getFinalPrice = (project) => {
+    if (!project.project_properties || project.project_properties.length === 0) {
+      return "";
+    }
+
+    // collect property prices
+    const prices = project.project_properties
+      .map((p) => parseInt(p.price))
+      .filter((p) => !isNaN(p));
+
+    if (prices.length === 0) return "";
+
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+
+    // Single price
+    if (min === max) {
+      return formatAverageProjectPrice(min.toString());
+    }
+
+    // Price range
+    return formatAverageProjectPrice(`${min} - ${max}`);
+  };
 
   useEffect(() => {
     const fetchLeads = async () => {
@@ -52,7 +134,10 @@ const MyLeads = () => {
               phone: item.contact_number,
               status: item.enquiry_property_category_type,
               title: item.enquiry_property_name || item.project_name,
-              location: item.enquiry_address || item.enquiry_address || "Not provided",
+              // location: item.enquiry_address || "Not provided",
+              location: item?.property_details?.address_area
+                || item?.project_details?.address_area
+                || "Not provided",
               price: isProperty
                 ? `₹${Number(item.enquiry_property_price) >= 10000000
                   ? (Number(item.enquiry_property_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
@@ -72,15 +157,17 @@ const MyLeads = () => {
                         : item.enquiry_average_project_price
                   }`
                   : "N/A",
+              rent: item.rent,
+              rent_duration: item.rent_duration,
               receivedOn: new Date(item.created_at).toLocaleDateString("en-GB", {
                 day: "2-digit",
                 month: "short",
                 year: "numeric",
-                rent: item.enquiry_property_rent,
-                rent_duration: item.enquiry_property_rent_duration
+
               }),
               message: item.message || "",
-              image: item.enquiry_cover_image
+              image: item.enquiry_cover_image,
+              profile_image: item.property_owner_image || item.project_owner_image || null
             };
           });
           setLeads(formattedLeads);
@@ -116,34 +203,55 @@ const MyLeads = () => {
           >
             Leads on Property
           </button>
-          <button
-            className={`px-4 py-2 font-semibold border-b-2 ${activeTab === "project"
-              ? "border-purple-600 text-purple-600"
-              : "border-transparent text-gray-500"
-              }`}
-            onClick={() => {
-              setActiveTab("project");
-              setCurrentPage(1);
-            }}
-          >
-            Leads on Project
-          </button>
+          {!["buyer", "owner"].includes(
+            (sessionStorage.getItem("user_type") || "").toLowerCase()
+          ) && (
+              <button
+                className={`px-4 py-2 font-semibold border-b-2 ${activeTab === "project"
+                  ? "border-purple-600 text-purple-600"
+                  : "border-transparent text-gray-500"
+                  }`}
+                onClick={() => {
+                  setActiveTab("project");
+                  setCurrentPage(1);
+                }}
+              >
+                Leads on Project
+              </button>
+            )}
+
         </div>
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-6">
           <h2 className="text-2xl font-semibold">View Leads</h2>
-          <div className="flex items-center gap-4 mt-3 md:mt-0">
+          <div className="flex flex-col md:flex-row items-center gap-4 mt-3 md:mt-0">
             <div className="relative">
-              <input
-                type="text"
-                placeholder="Search listing"
-                className="border rounded-lg pl-10 pr-4 py-2 w-72 outline-none"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setCurrentPage(1);
-                }}
-              />
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Search listing"
+                  className="border rounded-lg pl-10 pr-10 py-2 w-72 outline-none"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                />
+
+                {/* Clear (cross) button */}
+                {search && (
+                  <button
+                    onClick={() => {
+                      setSearch("");
+                      setCurrentPage(1);
+                    }}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-900 text-lg"
+                  >
+                    <IoMdClose />
+                  </button>
+                )}
+              </div>
+
               <FaSearch className="absolute left-3 top-3 text-gray-500" />
             </div>
             <button
@@ -160,94 +268,131 @@ const MyLeads = () => {
         </div>
 
         {/* Leads List */}
-        {leads.map((lead) => (
-          <div key={lead.id} className="bg-white rounded-lg p-3 mb-4 border">
-            <div className="flex justify-between items-center">
-              <div className="flex items-center gap-4">
-                <div className="bg-purple-100 p-2 rounded-full">
-                  <User className="text-purple-500 text-4xl" />
-                </div>
-                <div className="mt-3">
-                  <p className="font-semibold mb-0">{lead.name}</p>
-                  <p className="text-gray-500 text-sm">{lead.type}</p>
-                </div>
-              </div>
-              <a
-                href={`tel:${lead.phone}`}
-                className="flex items-center gap-1 mr-20 text-purple-500"
-              >
-                <FiSmartphone /> {lead.phone}
-              </a>
-            </div>
+        {console.log(leads)}
+        {leads.length === 0 ? (
+          <p className="text-center text-gray-500 mt-10">
+            {search.trim() !== ""
+              ? "No results found for your search."
+              : "No Data Found"}
+          </p>
+        ) : (
+          leads.map((lead) => (
+            <div key={lead.id} className="bg-white rounded-lg p-3 mb-4 border">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-4">
+                  <div className="bg-purple-100  rounded-full">
+                    {console.log(lead)}
+                    {lead?.profile_image ? (
+                      <img
+                        src={`${process.env.REACT_APP_API_URL}/media/${lead.profile_image}`}
+                        alt={sessionStorage.getItem("user_type") || "User"}
+                        className="w-10 h-10 rounded-full object-cover"
+                      />
+                    ) : (
+                      <User className="text-purple-500 text-4xl" />
 
-            <hr className="my-4" />
+                    )}
+                  </div>
 
-            <div className="flex gap-4 relative">
-              <div className="relative w-36 h-24">
-                <Link
-                  to={
-                    activeTab === "property"
-                      ? `/propertydetails/${lead.property_id}`
-                      : activeTab === "project"
-                        ? `/projectdetail/${lead.project_id}`
-                        : "#"
-                  }
+                  <div className="mt-3">
+                    <p className="font-semibold mb-0">{lead.name}</p>
+                    <p className="text-gray-500 text-sm">{lead.type}</p>
+                  </div>
+                </div>
+                <a
+                  href={`tel:${lead.phone}`}
+                  className="flex items-center gap-1 mr-20 text-purple-500"
                 >
-                  <img
-                    src={
-                      lead?.image
-                        ? `${process.env.REACT_APP_API_URL}/media/${lead.image}`
-                        : "https://via.placeholder.com/400x300?text=No+Image"
-                    }
-                    alt={lead?.title || "Image"}
-                    className="w-full h-full object-cover rounded-md cursor-pointer"
-                  />
-                </Link>
-                {activeTab === "property"
-                  && (
-                    <span
-                      className={`absolute top-0 left-0 text-white text-xs font-semibold px-2 py-1 rounded-md ${lead.status === "Buy"
-                        ? "bg-green-600"
-                        : lead.status === "Rent"
-                          ? "bg-blue-600"
-                          : lead.status === "Residential"
-                            ? "bg-purple-600"
-                            : "bg-yellow-600"
-                        }`}
-                    >
-                      {lead.status === "Buy"
-                        ? "For Buy"
-                        : lead.status === "Rent"
-                          ? "For Rent"
-                          : lead.status === "Residential"
-                            ? "Residential"
-                            : "Commercial"}
-                    </span>
-                  )}
+                  <FiSmartphone /> {lead.phone}
+                </a>
               </div>
-              <div className="flex-1">
-                <p className="font-semibold mb-0">{lead.title}</p>
-                <p className="text-gray-500 text-sm">{lead.location}</p>
-                {lead.status === "Rent" ? (
-                  <p className="text-black font-semibold">
-                    ₹{lead.rent} / {lead.rent_duration}
-                  </p>
-                ) : (
-                  <p className="text-black font-semibold">{lead.price}</p>
-                )}
-              </div>
-              <div className="text-right text-gray-500">
-                <p className="text-sm">Received On</p>
-                <p className="font-semibold">{lead.receivedOn}</p>
-              </div>
-            </div>
 
-            <div className="mt-3">
-              <p className="text-gray-500 text-sm">Message</p>
-              <p className="text-gray-700">{lead.message}</p>
+              <hr className="my-4" />
+
+              <div className="flex gap-4 relative">
+                <div className="relative w-36 h-24">
+                  <Link
+                    to={
+                      activeTab === "property"
+                        ? `/propertydetails/${lead.property_id}`
+                        : activeTab === "project"
+                          ? `/projectdetail/${lead.project_id}`
+                          : "#"
+                    }
+                  >
+                    <img
+                      src={
+                        lead?.image
+                          ? `${process.env.REACT_APP_API_URL}/media/${lead.image}`
+                          : "https://via.placeholder.com/400x300?text=No+Image"
+                      }
+                      alt={lead?.title || "Image"}
+                      className="w-full h-full object-cover rounded-md cursor-pointer"
+                    />
+                  </Link>
+                  {activeTab === "property"
+                    && (
+                      <span
+                        className={`absolute top-0 left-0 text-white text-xs font-semibold px-2 py-1 rounded-md ${lead.status === "Buy"
+                          ? "bg-green-600"
+                          : lead.status === "Rent"
+                            ? "bg-blue-600"
+                            : lead.status === "Residential"
+                              ? "bg-purple-600"
+                              : "bg-yellow-600"
+                          }`}
+                      >
+                        {lead.status === "Buy"
+                          ? "For Buy"
+                          : lead.status === "Rent"
+                            ? "For Rent"
+                            : lead.status === "Residential"
+                              ? "Residential"
+                              : "Commercial"}
+                      </span>
+                    )}
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold mb-0">{lead.title}</p>
+                  <p className="text-gray-500 text-sm">{lead.location}</p>
+                  {lead.status === "Rent" ? (
+                    <p className="text-black font-semibold">
+                      {formatPrice(lead.rent)}/ {lead.rent_duration}
+                    </p>
+
+                  ) : (
+                    lead.project_properties &&
+                    lead.project_properties.length > 0 && (() => {
+                      const prices = lead.project_properties.map(p => Number(p.price));
+                      const minPrice = Math.min(...prices);
+                      const maxPrice = Math.max(...prices);
+
+                      return (
+                        <p className="flex items-center text-xl font-bold text-purple-600 mb-0 sm:text-2xl">
+                          {minPrice === maxPrice ? (
+                            <>{formatAverageProjectPrice(minPrice)}</>
+                          ) : (
+                            <>{formatAverageProjectPrice(`${minPrice} - ${maxPrice}`)}</>
+                          )}
+                        </p>
+                      );
+                    })()
+                  )}
+                  {/* )} */}
+                </div>
+                <div className="text-right text-gray-500">
+                  <p className="text-sm">Received On</p>
+                  <p className="font-semibold">{lead.receivedOn}</p>
+                </div>
+              </div>
+
+              <div className="mt-3">
+                <p className="text-gray-500 text-sm">Message</p>
+                <p className="text-gray-700">{lead.message}</p>
+              </div>
             </div>
-          </div>
-        ))}
+          ))
+        )}
 
         {/* Pagination */}
         {totalPages > 1 && (

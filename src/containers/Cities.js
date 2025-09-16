@@ -26,16 +26,19 @@ const Cities = React.memo(({ data }) => {
   ], []);
 
   const updatedCities = useMemo(() => {
-    return cities.map((city) => {
+  return cities
+    .map((city) => {
       const cityData = citiesData.find(
         (apiCity) => apiCity.city_name === city.name
       );
       return {
         ...city,
+        propertyCount: cityData ? cityData.property_count : 0, // keep raw number
         properties: cityData ? `${cityData.property_count}+` : city.properties,
       };
-    });
-  }, [cities, citiesData]);
+    })
+    .sort((a, b) => b.propertyCount - a.propertyCount); // sort descending
+}, [cities, citiesData]);
 
   const handleCityClick = useCallback((cityName) => {
     history.push({
@@ -62,32 +65,32 @@ const Cities = React.memo(({ data }) => {
   };
 
   return (
-    <section className="py-8 lg:max-w-full mx-auto px-10 bg-white pt-20">
-      <div className="rounded-2xl bg-slate-100 p-6">
-        <h1 className="text-2xl lg:text-3xl text-gray-800 font-bold">
+    <section className="px-10 py-8 pt-20 mx-auto bg-white lg:max-w-full">
+      <div className="p-6 rounded-2xl bg-slate-100">
+        <h1 className="text-2xl font-bold text-gray-800 lg:text-3xl">
           Explore Real Estate in Popular Indian Cities
         </h1>
-        <p className="text-gray-500 pb-3">Go from browsing to buying</p>
+        <p className="pb-3 text-gray-500">Go from browsing to buying</p>
 
         {/* Desktop Grid */}
-        <div className="hidden lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="hidden grid-cols-1 gap-6 lg:grid sm:grid-cols-2 lg:grid-cols-4">
           {updatedCities.map((city) => (
             <div
               key={city.name}
-              className="flex items-center bg-white rounded-2xl p-3 cursor-pointer hover:shadow-lg transition-shadow"
+              className="flex items-center p-3 transition-shadow bg-white cursor-pointer rounded-2xl hover:shadow-lg"
               onClick={() => handleCityClick(city.name)}
             >
-              <div className="w-36 h-28 flex-shrink-0">
+              <div className="flex-shrink-0 w-36 h-28">
                 <img
                   src={city.imageUrl}
                   alt={city.name}
-                  className="w-full h-full object-cover rounded-xl"
+                  className="object-cover w-full h-full rounded-xl"
                   loading="lazy"
                 />
               </div>
               <div className="ml-4">
-                <h3 className="text-xl text-gray-800 mb-0">{city.name}</h3>
-                <p className="text-gray-600 text-sm">
+                <h3 className="mb-0 text-xl text-gray-800">{city.name}</h3>
+                <p className="text-sm text-gray-600">
                   {city.properties} properties
                 </p>
               </div>
@@ -101,14 +104,14 @@ const Cities = React.memo(({ data }) => {
             {updatedCities.map((city) => (
               <div
                 key={city.name}
-                className="flex flex-col items-center bg-white rounded-lg p-4 cursor-pointer hover:shadow-lg transition-shadow"
+                className="flex flex-col items-center p-4 transition-shadow bg-white rounded-lg cursor-pointer hover:shadow-lg"
                 onClick={() => handleCityClick(city.name)}
               >
-                <div className="w-full h-40 overflow-hidden mb-4">
+                <div className="w-full h-40 mb-4 overflow-hidden">
                   <img
                     src={city.imageUrl}
                     alt={city.name}
-                    className="w-full h-full object-cover rounded-t-lg"
+                    className="object-cover w-full h-full rounded-t-lg"
                     loading="lazy"
                   />
                 </div>
@@ -116,7 +119,7 @@ const Cities = React.memo(({ data }) => {
                   <h3 className="text-lg font-semibold text-gray-800">
                     {city.name}
                   </h3>
-                  <p className="text-gray-600 text-sm">
+                  <p className="text-sm text-gray-600">
                     {city.properties} properties
                   </p>
                 </div>

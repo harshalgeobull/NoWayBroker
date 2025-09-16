@@ -7,6 +7,7 @@ import { IoCloseCircleOutline } from "react-icons/io5";
 import DeleteModal from "./DeleteModal";
 import { useHistory } from "react-router-dom";
 import { toast } from 'react-toastify';
+import { IoMdClose } from "react-icons/io";
 
 const MyProperties = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -26,7 +27,36 @@ const MyProperties = () => {
   const [showModal, setShowModal] = useState(false);
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [selectedPropertyId, setSelectedPropertyId] = useState(null);
+  const [priceError, setPriceError] = useState("");
+  const [showOfferCountModal, setShowOfferCountModal] = useState(false);
+  const [offerCount, setOfferCount] = useState(0);
 
+  const priceOptions = [
+    { label: "₹ 5 Lakhs", value: 500000 },
+    { label: "₹ 10 Lakhs", value: 1000000 },
+    { label: "₹ 15 Lakhs", value: 1500000 },
+    { label: "₹ 20 Lakhs", value: 2000000 },
+    { label: "₹ 25 Lakhs", value: 2500000 },
+    { label: "₹ 30 Lakhs", value: 3000000 },
+    { label: "₹ 40 Lakhs", value: 4000000 },
+    { label: "₹ 50 Lakhs", value: 5000000 },
+    { label: "₹ 60 Lakhs", value: 6000000 },
+    { label: "₹ 75 Lakhs", value: 7500000 },
+    { label: "₹ 90 Lakhs", value: 9000000 },
+    { label: "₹ 1 Crore", value: 10000000 },
+    { label: "₹ 1.25 Crore", value: 12500000 },
+    { label: "₹ 1.5 Crore", value: 15000000 },
+    { label: "₹ 1.75 Crore", value: 17500000 },
+    { label: "₹ 2 Crore", value: 20000000 },
+    { label: "₹ 3 Crore", value: 30000000 },
+    { label: "₹ 4 Crore", value: 40000000 },
+    { label: "₹ 5 Crore", value: 50000000 },
+    { label: "₹ 10 Crore", value: 100000000 },
+    { label: "₹ 20 Crore", value: 200000000 },
+    { label: "₹ 30 Crore", value: 300000000 },
+    { label: "₹ 50 Crore", value: 500000000 },
+    { label: "₹ 75 Crore", value: 750000000 },
+  ];
 
   // Define state variables using useState
   // State Setup
@@ -60,6 +90,8 @@ const MyProperties = () => {
 
         if (countData) {
           setFreePostCount(countData.free_post_count || 0);
+          setOfferCount(countData.offer_count || 0);
+
         }
       } catch (error) {
         console.error("Error checking post limits:", error);
@@ -113,7 +145,7 @@ const MyProperties = () => {
             id: item._id,
             type,
             title: item.property_name,
-            location: item.address,
+            location: item.address_area,
             price: item.property_price,
             date: item.created_at
               ? new Date(item.created_at).toLocaleDateString("en-GB", {
@@ -159,6 +191,27 @@ const MyProperties = () => {
     setIsModalOpen(true);
   };
 
+  const handleMinChange = (e) => {
+    const value = Number(e.target.value);
+    setMinPrice(value);
+
+    if (maxPrice && value > maxPrice) {
+      setPriceError("Min price should not be greater than Max price");
+    } else {
+      setPriceError("");
+    }
+  };
+
+  const handleMaxChange = (e) => {
+    const value = Number(e.target.value);
+    setMaxPrice(value);
+
+    if (minPrice && value < minPrice) {
+      setPriceError("Max price should not be less than Min price");
+    } else {
+      setPriceError("");
+    }
+  };
 
   const handleConfirmDelete = async (property_id) => {
     setIsModalOpen(false);
@@ -239,7 +292,7 @@ const MyProperties = () => {
             id: item._id,
             type,
             title: item.property_name,
-            location: item.address,
+            location: item.address_area,
             price: item.property_price,
             date: item.created_at
               ? new Date(item.created_at).toLocaleDateString("en-GB", {
@@ -297,7 +350,7 @@ const MyProperties = () => {
         if (category) formData.append("property_category_type", category);
         if (city) formData.append("city_name", city);
         if (propertyType) formData.append("property_type", propertyType);
-        if (locality) formData.append("address", locality);
+        if (locality) formData.append("area", locality);
         if (minPrice) formData.append("min_price", minPrice);
         if (maxPrice) formData.append("max_price", maxPrice);
 
@@ -337,7 +390,7 @@ const MyProperties = () => {
               id: item._id,
               type,
               title: item.property_name,
-              location: item.address,
+              location: item.address_area,
               price: item.property_price,
               date: item.created_at
                 ? new Date(item.created_at).toLocaleDateString("en-GB", {
@@ -425,8 +478,13 @@ const MyProperties = () => {
 
   // Handle property click
   const handlePropertyClick = (property) => {
-    setSelectedProperty(property);
-    setShowNextModal(true);
+
+    if (offerCount <= 0) {
+      setShowOfferCountModal(true);
+    } else {
+      setSelectedProperty(property);
+      setShowNextModal(true);
+    }
   };
 
   // Handle Add Offer
@@ -457,17 +515,34 @@ const MyProperties = () => {
         body: formData,
       });
 
+      // if (response.ok) {
+      //   toast.success("Offer created successfully!");
+      //   setShowNextModal(false);
+      //   setOfferName('');
+      //   setOfferTime('');
+      //   setOfferDescription('');
+      //   setOfferPhoto('');
+      //   setOfferPhotoPreview('')
+      // } else {
+      //   toast.error("Failed to create offer.");
+      // }
       if (response.ok) {
-        toast.success("Offer created successfully!");
-        setShowNextModal(false);
-        setOfferName('');
-        setOfferTime('');
-        setOfferDescription('');
-        setOfferPhoto('');
-        setOfferPhotoPreview('')
+        const data = await response.json();
+        if (data.status === 1) {
+          toast.success("Offer created successfully!");
+          setShowNextModal(false);
+          setOfferName('');
+          setOfferTime('');
+          setOfferDescription('');
+          setOfferPhoto('');
+          setOfferPhotoPreview('');
+        } else if (data.status === 0) {
+          toast.error("Offer already exist!");
+        }
       } else {
-        toast.error("Failed to create offer.");
+        toast.error("Something went wrong. Please try again.");
       }
+
     } catch (error) {
       console.error("Error creating offer:", error);
       toast.error("An error occurred while creating the offer.");
@@ -479,6 +554,11 @@ const MyProperties = () => {
     setOfferPhotoPreview(null)
   };
 
+  useEffect(() => {
+    if (searchKeyword.trim() !== "") {
+      handleSearch(searchKeyword);
+    }
+  }, [searchKeyword]);
 
   return (
     <>
@@ -488,17 +568,36 @@ const MyProperties = () => {
           <h2 className="text-2xl font-semibold">My Properties</h2>
           <div className="relative md:mt-0">
             <IoIosSearch
-              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"
+              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 cursor-pointer"
               onClick={handleSearch}
             />
+
             <input
               type="text"
               placeholder="Search"
               value={searchKeyword}
-              onChange={(e) => setSearchKeyword(e.target.value)}
-              className="border rounded-lg px-10 py-2 w-72 outline-none focus:ring-2 focus:ring-purple-400"
+              onChange={(e) => {
+                const value = e.target.value;
+                setSearchKeyword(value);
+                handleSearch(); // Trigger search as user types
+              }}
+              className="border rounded-lg px-10 py-2 w-72 outline-none focus:ring-2 focus:ring-purple-400 pr-10"
             />
+
+            {searchKeyword && (
+              <button
+                onClick={() => {
+                  setSearchKeyword("")
+                  fetchProperties()
+                }}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-900 text-lg"
+              >
+                <IoMdClose />
+              </button>
+            )}
           </div>
+
+
           <Link
             to="/add_new_property"
             className="bg-purple-600 text-white font-medium px-4 py-2 rounded border border-gray-300 hover:bg-purple-700 no-underline hover:no-underline text-base text-center"
@@ -513,9 +612,9 @@ const MyProperties = () => {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap gap-9 mt-6 justify-center">
+        <div className="flex flex-wrap gap-9 mt-6 justify-around">
           <select
-            className="border px-4 py-2 rounded-lg outline-none w-28"
+            className="border px-2 py-2 rounded-lg outline-none w-32"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           >
@@ -525,7 +624,7 @@ const MyProperties = () => {
             <option value="Rent">Rent</option>
           </select>
           <select
-            className="border px-4 py-2 rounded-lg outline-none w-28"
+            className="border px-2 py-2 rounded-lg outline-none w-32"
             value={city}
             onChange={(e) => setCity(e.target.value)}
           >
@@ -539,14 +638,28 @@ const MyProperties = () => {
             <option value="Kolkata">Kolkata</option>
             <option value="Ahmedabad">Ahmedabad</option>
           </select>
-          <input
-            type="text"
-            placeholder="Enter locality or projects"
-            value={locality}
-            onChange={(e) => setLocality(e.target.value)}
-            className="border px-4 py-2 rounded-lg w-64 outline-none"
-          />
-          <select className="border px-4 py-2 rounded-lg outline-none w-36 "
+          <div className="w-0 md:w-40">  </div>
+          {/* <div className="relative md:mt-0">
+            <input
+              type="text"
+              placeholder="Enter locality or projects"
+              value={locality}
+              onChange={(e) => setLocality(e.target.value)}
+
+              className="border px-4 py-2 rounded-lg w-64 outline-none"
+            />
+            {locality && (
+              <button
+                onClick={() => {
+                  setLocality("");
+                }}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-900 text-lg"
+              >
+                <IoMdClose />
+              </button>
+            )}
+          </div> */}
+          <select className="border px-2 py-2 rounded-lg outline-none w-40 "
             value={propertyType}
             onChange={(e) => setPropertyType(e.target.value)}
           >
@@ -568,182 +681,205 @@ const MyProperties = () => {
             <option value="Working Space">Co-Working Space</option>
             <option value="PG">PG</option>
           </select>
-          <input
-            type="number"
-            placeholder="₹ Min"
-            value={minPrice}
-            onChange={(e) => setMinPrice(e.target.value)}
-            className="border px-4 py-2 rounded-lg w-28 outline-none"
-          />
-          <input
-            type="number"
-            placeholder="₹ Max"
-            value={maxPrice}
-            onChange={(e) => setMaxPrice(e.target.value)}
-            className="border px-4 py-2 rounded-lg w-28 outline-none"
-          />
+          <div>
+            <select
+              value={minPrice}
+              onChange={handleMinChange}
+              className="border px-2 py-2 rounded-lg w-28 outline-none"
+            >
+              <option value="">₹ Min</option>
+              {priceOptions.map((option, index) => (
+                <option key={index} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            &nbsp;&nbsp;&nbsp;
+            <select
+              value={maxPrice}
+              onChange={handleMaxChange}
+              className="border px-2 py-2 rounded-lg w-28 outline-none"
+            >
+              <option value="">₹ Max</option>
+              {priceOptions.map((option, index) => (
+                <option key={index} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+
+            {priceError && (
+              <p className="text-red-500 text-sm mt-1">{priceError}</p>
+            )}
+
+          </div>
         </div>
 
         {/* Property Listings */}
         <div className="mt-6 space-y-4">
-          {properties.map((property) => (
-            <div
-              key={property.id}
-              className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative
-                  ${property.published === "Approved"
-                  ? "border-2 border-green-500"
-                  : property.published === "Rejected"
-                    ? "border-2 border-red-500"
-                    : property.published === "Pending"
-                      ? "border-2 border-yellow-500"
-                      : "border border-gray-300"
-                }`}
-            >
-              {/* Published Badge (Top Left Corner) */}
+          {(!properties || properties.length === 0) ? (
+            <p className="text-center text-gray-500 text-lg mt-10">
+              No properties found.
+            </p>
+          ) : (
+            properties.map((property) => (
               <div
-                className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md 
-                    ${property.published === "Approved"
-                    ? "bg-green-200 text-green-700 border border-green-700"
+                key={property.id}
+                className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative
+                  ${property.published === "Approved"
+                    ? "border-2 border-green-500"
                     : property.published === "Rejected"
-                      ? "bg-red-200 text-red-700 border border-red-700"
+                      ? "border-2 border-red-500"
                       : property.published === "Pending"
-                        ? "bg-yellow-200 text-yellow-700 border border-yellow-700"
-                        : "bg-gray-300 text-gray-600 border border-gray-600"
+                        ? "border-2 border-yellow-500"
+                        : "border border-gray-300"
                   }`}
               >
-                {property.published === "Approved"
-                  ? "Approved"
-                  : property.published === "Rejected"
-                    ? "Rejected"
-                    : property.published === "Pending"
-                      ? "Pending"
-                      : "Not Published"}
-              </div>
-              <hr className="border-t border-red-800 my-4" />
-
-
-              {/* Left Section (Image + Badge) */}
-              <div className="relative w-40 h-28">
-                {/* Property Image */}
-                <Link
-                  to={`/propertydetails/${property.id}`}
-                  key={property.id}
-                  className="block"
-                >
-                  <img
-                    src={property.image}
-                    alt={property.title}
-                    className="w-full h-full object-cover rounded-md"
-                  />
-                </Link>
-                {/* Type Badge (Absolute Positioned) */}
+                {/* Published Badge (Top Left Corner) */}
                 <div
-                  className={`absolute top-1 left-1 text-white ${property.badgeColor} text-xs px-2 py-1 rounded-md`}
+                  className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md 
+                    ${property.published === "Approved"
+                      ? "bg-green-200 text-green-700 border border-green-700"
+                      : property.published === "Rejected"
+                        ? "bg-red-200 text-red-700 border border-red-700"
+                        : property.published === "Pending"
+                          ? "bg-yellow-200 text-yellow-700 border border-yellow-700"
+                          : "bg-gray-300 text-gray-600 border border-gray-600"
+                    }`}
                 >
-                  {property.type}
+                  {property.published === "Approved"
+                    ? "Approved"
+                    : property.published === "Rejected"
+                      ? "Rejected"
+                      : property.published === "Pending"
+                        ? "Pending"
+                        : "Not Published"}
                 </div>
-              </div>
+                <hr className="border-t border-red-800 my-4" />
 
-              {/* Middle Section (Details) */}
-              <div className="ml-4 flex-1 mt-3">
-                <h3 className="text-lg font-semibold mb-0">{property.title}</h3>
-                <p className="text-gray-500 text-sm mb-0">
-                  {property.location}
-                </p>
-                {property.type === "FOR RENT" ? (
-                  <p className="text-black font-bold mt-1">
-                    ₹ {
-                      property.rent >= 10000000
-                        ? `${(property.rent / 10000000).toFixed(1).replace(/\.0$/, "")} Cr`
-                        : property.rent >= 100000
-                          ? `${(property.rent / 100000).toFixed(1).replace(/\.0$/, "")} L`
-                          : property.rent >= 1000
-                            ? `${(property.rent / 1000).toFixed(1).replace(/\.0$/, "")} K`
-                            : property.rent
-                    }
-                    {property.rent_duration && property.rent_duration !== "N/A"
-                      ? ` / ${property.rent_duration}`
-                      : ""}
+
+                {/* Left Section (Image + Badge) */}
+                <div className="relative w-40 h-28">
+                  {/* Property Image */}
+                  <Link
+                    to={`/propertydetails/${property.id}`}
+                    key={property.id}
+                    className="block"
+                  >
+                    <img
+                      src={property.image}
+                      alt={property.title}
+                      className="w-64 h-24 object-cover rounded-md"
+                    />
+                  </Link>
+                  {/* Type Badge (Absolute Positioned) */}
+                  <div
+                    className={`absolute top-1 left-1 text-white ${property.badgeColor} text-xs px-2 py-1 rounded-md`}
+                  >
+                    {property.type}
+                  </div>
+                </div>
+
+                {/* Middle Section (Details) */}
+                <div className="ml-4 flex-1 mt-3">
+                  <h3 className="text-lg font-semibold mb-0">{property.title}</h3>
+                  <p className="text-gray-500 text-sm mb-0">
+                    {property.location}
                   </p>
-                ) : (
-                  property.price &&
-                  property.price !== "N/A" && (
+                  {property.type === "FOR RENT" ? (
                     <p className="text-black font-bold mt-1">
                       ₹ {
-                        Number(property.price) >= 10000000
-                          ? `${(Number(property.price) / 10000000).toFixed(1).replace(/\.0$/, "")} Cr`
-                          : Number(property.price) >= 100000
-                            ? `${(Number(property.price) / 100000).toFixed(1).replace(/\.0$/, "")} L`
-                            : Number(property.price) >= 1000
-                              ? `${(Number(property.price) / 1000).toFixed(1).replace(/\.0$/, "")} K`
-                              : property.price
+                        property.rent >= 10000000
+                          ? `${(property.rent / 10000000).toFixed(1).replace(/\.0$/, "")} Cr`
+                          : property.rent >= 100000
+                            ? `${(property.rent / 100000).toFixed(1).replace(/\.0$/, "")} L`
+                            : property.rent >= 1000
+                              ? `${(property.rent / 1000).toFixed(1).replace(/\.0$/, "")} K`
+                              : property.rent
                       }
+                      {property.rent_duration && property.rent_duration !== "N/A"
+                        ? ` / ${property.rent_duration}`
+                        : ""}
                     </p>
-                  )
-                )}
-                <p className="text-gray-400 text-sm mt-1">
-                  Posted on: {property.date}
-                </p>
-              </div>
-
-              {/* Right Section (Stats & Actions) */}
-              <div className="flex flex-col items-center gap-4 mt-4 md:mt-0">
-                {/* Views and Leads - Now stacked */}
-                <div className="flex gap-20 mt-3">
-                  <div className="text-center">
-                    <p className="text-gray-500 text-sm">Views</p>
-                    <p className="text-black font-semibold">{property.view_count || "0"}</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-gray-500 text-sm">Leads</p>
-                    <p className="text-black font-semibold">{property.leads_count || "0"}</p>
-                  </div>
-                </div>
-
-                {/* Buttons - Now positioned below Views & Leads */}
-                <div className="flex gap-4">
-                  {property.status === "Sold Property" && (
-                    <>
-                      <button
-                        onClick={() => handlePropertyClick(property)}
-                        className="bg-purple-500 text-white px-4 py-1 rounded-lg"
-                      >
-                        Create Offer
-                      </button>
-                      <button
-                        className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          history.push(`/edit_property/${property.id}`);
-                        }}
-                      >
-                        Edit Property
-                      </button>
-                      <button className="text-red-500 p-2 rounded-lg hover:bg-red-100 transition border-1 border-red-500"
-                        onClick={() => handleDeleteClick(property)}>
-                        <Trash />
-                      </button>
-                    </>
+                  ) : (
+                    property.price &&
+                    property.price !== "N/A" && (
+                      <p className="text-black font-bold mt-1">
+                        ₹ {
+                          Number(property.price) >= 10000000
+                            ? `${(Number(property.price) / 10000000).toFixed(1).replace(/\.0$/, "")} Cr`
+                            : Number(property.price) >= 100000
+                              ? `${(Number(property.price) / 100000).toFixed(1).replace(/\.0$/, "")} L`
+                              : Number(property.price) >= 1000
+                                ? `${(Number(property.price) / 1000).toFixed(1).replace(/\.0$/, "")} K`
+                                : property.price
+                        }
+                      </p>
+                    )
                   )}
+                  <p className="text-gray-400 text-sm mt-1">
+                    Posted on: {property.date}
+                  </p>
+                </div>
+
+                {/* Right Section (Stats & Actions) */}
+                <div className="flex flex-col items-center gap-4 mt-4 md:mt-0">
+                  {/* Views and Leads - Now stacked */}
+                  <div className="flex gap-20 mt-3">
+                    <div className="text-center">
+                      <p className="text-gray-500 text-sm">Views</p>
+                      <p className="text-black font-semibold">{property.view_count || "0"}</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-gray-500 text-sm">Leads</p>
+                      <p className="text-black font-semibold">{property.leads_count || "0"}</p>
+                    </div>
+                  </div>
+
+                  {/* Buttons - Now positioned below Views & Leads */}
+                  <div className="flex gap-4">
+                    {property.status === "Sold Property" && (
+                      <>
+                        <button
+                          onClick={() => handlePropertyClick(property)}
+                          className="bg-purple-500 text-white px-4 py-1 rounded-lg"
+                        >
+                          Create Offer
+                        </button>
+                        <button
+                          className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            history.push(`/edit_property/${property.id}`);
+                          }}
+                        >
+                          Edit Property
+                        </button>
+                        <button className="text-red-500 p-2 rounded-lg hover:bg-red-100 transition border-1 border-red-500"
+                          onClick={() => handleDeleteClick(property)}>
+                          <Trash />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* Status Badge */}
+                <div
+                  className={`absolute top-2 right-2 px-3 py-2 text-sm rounded-lg cursor-pointer ${property.status === "Property Sold out"
+                    ? "bg-gray-300 text-gray-600"
+                    : "border border-black"
+                    }`}
+                  onClick={() => {
+                    handleStatusClick(property);
+                    setSelectedPropertyId(property.id);
+                    setShowModal(true);
+                  }}
+                >
+                  {property.status}
                 </div>
               </div>
-
-              {/* Status Badge */}
-              <div
-                className={`absolute top-2 right-2 px-3 py-2 text-sm rounded-lg cursor-pointer ${property.status === "Property Sold out"
-                  ? "bg-gray-300 text-gray-600"
-                  : "border border-black"
-                  }`}
-                onClick={() => {
-                  handleStatusClick(property);
-                  setSelectedPropertyId(property.id);
-                  setShowModal(true);
-                }}
-              >
-                {property.status}
-              </div>
-            </div>
-          ))}
+            )))}
         </div>
 
         {/* Pagination */}
@@ -850,7 +986,7 @@ const MyProperties = () => {
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
           <div className="bg-gray-100 rounded-lg w-full max-w-md md:max-w-3xl relative max-h-[90vh] overflow-y-auto">
             <div className="bg-white p-4 flex justify-center items-center border-b">
-              <h2 className="text-xl font-semibold">Create A Offer</h2>
+              <h2 className="text-xl font-semibold">Offer Details</h2>
               <button
                 className="absolute top-2 right-2 text-black hover:text-black text-2xl"
                 onClick={() => setShowNextModal(false)}
@@ -879,9 +1015,21 @@ const MyProperties = () => {
                 <p className="text-gray-500 text-sm">
                   {selectedProperty.location}
                 </p>
-                <p className="text-black font-bold">
-                  {selectedProperty.price}  <span className="text-gray-500">/month</span>
+                <p className="text-black font-bold mt-1">
+                  ₹ {
+                    Number(selectedProperty.price) >= 10000000
+                      ? `${(Number(selectedProperty.price) / 10000000).toFixed(1).replace(/\.0$/, "")} Cr`
+                      : Number(selectedProperty.price) >= 100000
+                        ? `${(Number(selectedProperty.price) / 100000).toFixed(1).replace(/\.0$/, "")} L`
+                        : Number(selectedProperty.price) >= 1000
+                          ? `${(Number(selectedProperty.price) / 1000).toFixed(1).replace(/\.0$/, "")} K`
+                          : selectedProperty.price
+                  }
+                  {selectedProperty.type?.toLowerCase() === "for rent" && (
+                    <span className="text-gray-500"> /month</span>
+                  )}
                 </p>
+
               </div>
             </div>
 
@@ -907,7 +1055,7 @@ const MyProperties = () => {
                     </div>
                   ) : (
                     <>
-                      <p className="text-gray-500 mb-2">Upload Image</p>
+                      <p className="text-gray-500 mb-2">Upload Offer</p>
                       <button
                         type="button"
                         className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm"
@@ -937,7 +1085,7 @@ const MyProperties = () => {
 
 
               {/* Right Section - Form Fields */}
-              <div className="md:w-1/2">
+              <div className="md:w-1/2 my-auto">
                 <input
                   type="text"
                   placeholder="Offer Name"
@@ -945,13 +1093,7 @@ const MyProperties = () => {
                   onChange={(e) => setOfferName(e.target.value)}
                   className="w-full border rounded-lg p-2 mb-3"
                 />
-                <input
-                  type="text"
-                  placeholder="Offer Time"
-                  value={offerTime}
-                  onChange={(e) => setOfferTime(e.target.value)}
-                  className="w-full border rounded-lg p-2 mb-3"
-                />
+
                 <textarea
                   placeholder="Offer Description"
                   value={offerDescription}
@@ -964,7 +1106,7 @@ const MyProperties = () => {
             {/* Footer */}
             {/* Footer */}
             <div className="bg-white flex justify-between items-center p-4 border-t">
-              <p className="text-gray-500 text-sm"></p>
+              <p className="text-gray-500 font-bold flex items-center">1 Property Selected</p>
               <button
                 className="bg-purple-500 text-white px-4 py-2 rounded-lg"
                 onClick={() => {
@@ -973,6 +1115,42 @@ const MyProperties = () => {
                 }}
               >
                 Create Offer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {showOfferCountModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+          <div className="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md">
+            <h2 className="text-xl font-semibold mb-4 text-red-600">
+              Offer Posting Limit Reached
+            </h2>
+            <p className="mb-6 text-gray-700">
+              You have reached your maximum limit for posting offers. Please purchase a plan to continue creating new offers.
+            </p>
+            {/* Align buttons side by side on the right */}
+            <div className="flex justify-between items-center px-1">
+              <button
+                className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-green-700"
+                onClick={() => {
+                  setShowModal(false);
+                  history.push({
+                    pathname: "/dashboard",
+                    state: { page: "mySubscriptions" },
+                  });
+                }}
+              >
+                Purchase Plan
+              </button>
+              <button
+                className="bg-gray-300 text-black px-4 py-2 rounded hover:bg-gray-400"
+                onClick={() => {
+                  setShowOfferCountModal(false); // FIXED
+
+                }}
+              >
+                Cancel
               </button>
             </div>
           </div>

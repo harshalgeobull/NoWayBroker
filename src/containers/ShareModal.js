@@ -11,10 +11,10 @@ import {
 
 const ShareModal = ({ currentShareUrl, closeShareModal, copyLink }) => {
   return (
-    <div className="fixed inset-0 flex items-end md:items-center justify-center bg-black bg-opacity-50 z-50 p-4">
-      <div className="bg-white rounded-lg shadow-lg p-4 w-full max-w-lg">
+    <div className="fixed inset-0 z-50 flex items-end justify-center p-4 bg-black bg-opacity-50 md:items-center">
+      <div className="w-full max-w-lg p-4 bg-white rounded-lg shadow-lg">
         {/* Header */}
-        <div className="flex justify-between items-center mb-4 border-b pb-2">
+        <div className="flex items-center justify-between pb-2 mb-4 border-b">
           <h5 className="text-lg font-bold">Share this link</h5>
           <button onClick={closeShareModal} className="text-2xl">
             &times;
@@ -25,11 +25,11 @@ const ShareModal = ({ currentShareUrl, closeShareModal, copyLink }) => {
         <div className="flex items-center mb-4">
           <input
             type="text"
-            className="border p-2 rounded flex-grow"
+            className="flex-grow p-2 border rounded"
             value={currentShareUrl}
             readOnly
           />
-          <button className="ml-2 p-2 bg-gray-200 rounded" onClick={copyLink}>
+          <button className="p-2 ml-2 bg-gray-200 rounded" onClick={copyLink}>
             Copy Link
           </button>
         </div>
@@ -53,7 +53,7 @@ const ShareModal = ({ currentShareUrl, closeShareModal, copyLink }) => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <img src="image/Facebook.svg.png" alt="Facebook" className="w-9 h-9" />
+            <img src="/image/Facebook.svg.png" alt="Facebook" className="w-9 h-9" />
           </a>
 
           <a
@@ -63,7 +63,7 @@ const ShareModal = ({ currentShareUrl, closeShareModal, copyLink }) => {
             rel="noopener noreferrer"
           >
             <img
-              src="image/Instagram.svg.png"
+              src="/image/Instagram.svg.png"
               alt="Instagram"
               className="w-8 h-8"
             />
@@ -77,7 +77,7 @@ const ShareModal = ({ currentShareUrl, closeShareModal, copyLink }) => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <img src="image/Twitter.svg.png" alt="Twitter" className="w-8 h-8" />
+            <img src="/image/Twitter.svg.png" alt="Twitter" className="w-8 h-8" />
           </a>
 
           <a

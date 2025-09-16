@@ -9,28 +9,15 @@ const DownloadHouzzaShots = () => {
 
   return (
     <div className="flex flex-col min-h-screen">
-      {/* Navbar */}
-      <nav className="hidden md:flex w-full bg-gray-100 text-black p-4 justify-between items-center px-20">
-        <h1 className="text-xl font-semibold">Privacy Policy</h1>
-        <div className="flex items-center gap-4">
-          <div className="text-gray-500 text-sm">
-            <Link to="/" className="text-gray-500 no-underline hover:text-gray-700">Home</Link>
-            <span className="mx-1">›</span>
-            <span className="text-purple-600 font-medium">Download App</span>
-          </div>
-        </div>
-      </nav>
-
       {/* Main Content */}
       <div className="flex flex-col-reverse lg:flex-row items-center justify-between p-8 lg:p-20 gap-12">
         {/* Left Section - Text and Input */}
         <div className="lg:w-1/2 text-start">
           <h1 className="text-3xl lg:text-5xl font-bold text-gray-900 leading-snug">
-            Download Houzza Shot's
+            Download Houzza Shorts
           </h1>
           <p className="text-gray-600 mt-4 text-lg">
-            Download our top-rated shot's, made just for you! <br />
-            It’s free, easy, and smart.
+            Get the buzz, the trends, and the talk—jump into the Houzza Shorts and vibe with the real estate tribe!
           </p>
           <div className="flex flex-col sm:flex-row items-center mt-6 gap-4">
             {/* Label + Input stacked together */}

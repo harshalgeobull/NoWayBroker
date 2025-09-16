@@ -1,60 +1,44 @@
+
 import { Link } from "react-router-dom";
 import React, { useState } from "react";
 
 const ExploreServices = () => {
   const [type, setType] = useState("");
 
- const services = [
-  {
-    image: "/image/commercial.jpg",
-    title: "Buying property",
-    description: "Shops, offices, land, factories, warehouses, and more",
-    link: "/property",
-    propertyType: "Buy",
-    payloadKey: "property_category_type",
-  },
-  {
-    image: "/image/leasing.jpg",
-    title: "Leasing property",
-    description: "Shops, offices, land, factories, warehouses, and more",
-    link: "/property",
-    propertyType: "Commercial",
-    payloadKey: "building_type",
-  },
-  {
-    image: "/image/plots.jpg",
-    title: "Buy Plots/Land",
-    description: "Residential Plots, Agricultural Farm lands, and more",
-    link: "/property",
-    propertyType: "Residential",
-    payloadKey: "building_type",
-  },
-  {
-    image: "/image/renting.jpg",
-    title: "Renting a home",
-    description: "Apartments, builder floors, villas, and more",
-    link: "/property",
-    propertyType: "Rent",
-    payloadKey: "property_category_type",
-  },
-  {
-    image: "/image/pgpg.jpg",
-    title: "PG and co-living",
-    description: "Organized, owner and broker-listed PGs",
-    link: "/property",
-    propertyType: "PG",
-    payloadKey: "property_type",
-  },
-  {
-    image: "/image/studio.jpg",
-    title: "Studio",
-    description: "Organized, owner and broker-listed PGs",
-    link: "/property",
-    propertyType: "Studio",
-    payloadKey: "property_type",
-  },
-];
-
+  const services = [
+    {
+      image: "/image/plots.jpg",
+      title: "Modern Residences",
+      description: "Residential Plots, Agricultural Farm lands, and more",
+      link: "/property",
+      propertyType: "Residential",
+      payloadKey: "building_type",
+    },
+    {
+      image: "/image/leasing.jpg",
+      title: "Smart Spaces for Business",
+      description: "Shops, offices, land, factories, warehouses, and more",
+      link: "/property",
+      propertyType: "Commercial",
+      payloadKey: "building_type",
+    },
+    {
+      image: "/image/commercial.jpg",
+      title: "Industrial and Investment Land",
+      description: "Shops, offices, land, factories, warehouses, and more",
+      link: "/property",
+      propertyType: "Buy",
+      payloadKey: "property_category_type",
+    },
+    {
+      image: "/image/pgpg.jpg",
+      title: "PG and co-living",
+      description: "Organized, owner and broker-listed PGs",
+      link: "/property",
+      propertyType: "PG",
+      payloadKey: "property_type",
+    }
+  ];
 
   return (
     <div className="bg-white py-8">
@@ -65,7 +49,7 @@ const ExploreServices = () => {
         <p className="text-gray-500 text-[18px]">Go from browsing to buying</p>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 ">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-8 ">
           {services.map((service, index) => (
             <Link
               key={index}

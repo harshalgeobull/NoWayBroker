@@ -145,12 +145,25 @@ const ProjectDetail = () => {
       };
 
       if (result && result.data) {
+        let minMaxPrice = "N/A";
+        if (result.data.project_properties && result.data.project_properties.length > 0) {
+          const prices = result.data.project_properties.map(p => parseFloat(p.price));
+
+          if (prices.length === 1) {
+            //  Only one property → show single value
+            minMaxPrice = prices[0];
+          } else {
+            //  Multiple properties → show min - max
+            const minPrice = Math.min(...prices);
+            const maxPrice = Math.max(...prices);
+            minMaxPrice = `${minPrice} - ${maxPrice}`;
+          }
+        }
         const overviewData = {
           project_size:
             result.data?.project_details?.total_project_size || "N/A",
           launch_date: formatDate(result.data?.project_details?.launch_date),
-          avg_price:
-            result.data?.project_details?.average_project_price || "N/A",
+          avg_price: minMaxPrice,
           possession_starts: formatDate(
             result.data?.project_details?.possession_start
           ),
@@ -167,6 +180,12 @@ const ProjectDetail = () => {
           setImages(result.data.project_images);
         } else {
           setImages([]);
+        }
+
+        if (result.data.project_properties && result.data.project_properties.length > 0) {
+          const firstProperty = result.data.project_properties[0];
+          setSelectedBHK(firstProperty.bhk);
+          setSelectedFloorPlan(firstProperty.area);
         }
 
         const pd = result.data.project_details;
@@ -212,7 +231,7 @@ const ProjectDetail = () => {
         result.data.overview = overviewData;
         result.data.finishingData = finishingData;
 
-        if (result.data?.tour_schedule?.length > 0) {
+        if (result.data?.tour_schedule?.length > 0 && result.data.tour_schedule[0].status !== "Rejected" && result.data.tour_schedule[0].status !== "Expired") {
           const dateParts =
             result.data.tour_schedule[0].schedule_date.split("-");
           const year = dateParts[0].slice(-2);
@@ -468,16 +487,60 @@ const ProjectDetail = () => {
   const formatPrice = (price) => {
     if (!price) return "";
     price = parseInt(price);
+
     if (price >= 10000000) {
-      return (price / 10000000).toFixed(1) + " Cr";
+      return parseFloat((price / 10000000).toFixed(1)) + " Cr";
     } else if (price >= 100000) {
-      return (price / 100000).toFixed(1) + " L";
+      return parseFloat((price / 100000).toFixed(1)) + " L";
     } else if (price >= 1000) {
-      return (price / 1000).toFixed(1) + " K";
+      return parseFloat((price / 1000).toFixed(1)) + " K";
     } else {
       return price.toString();
     }
   };
+
+  const formatAverageProjectPrice = (price) => {
+    if (!price) return "";
+
+    // If it's a range (contains "-"), split and format both
+    if (typeof price === "string" && price.includes("-")) {
+      const parts = price.split("-").map((p) => p.trim());
+      return (
+        <>
+          {parts.map((p, idx) => (
+            <span key={idx} className="inline-flex items-center">
+              <FaRupeeSign className="inline-block mr-1" />
+              {formatPrice(p)}
+              {idx === 0 && " - "}
+            </span>
+          ))}
+        </>
+      );
+    }
+
+    // Normal number formatting
+    price = parseInt(price);
+    if (isNaN(price)) return "";
+
+    let formatted;
+    if (price >= 10000000) {
+      formatted = parseFloat((price / 10000000).toFixed(1)) + " Cr";
+    } else if (price >= 100000) {
+      formatted = parseFloat((price / 100000).toFixed(1)) + " L";
+    } else if (price >= 1000) {
+      formatted = parseFloat((price / 1000).toFixed(1)) + " K";
+    } else {
+      formatted = price.toString();
+    }
+
+    return (
+      <span className="inline-flex items-center">
+        <FaRupeeSign className="inline-block mr-1" />
+        {formatted}
+      </span>
+    );
+  };
+
 
   //  Add to favorites
   const addToFavoritesRecommendedProperty = async (PrjectId) => {
@@ -495,7 +558,6 @@ const ProjectDetail = () => {
         `${process.env.REACT_APP_API_URL}/cust_api/add_favorite_project`,
         formData
       );
-      toast.success("Project has been saved to your favorites!");
       fetchProjectDetails();
     } catch (error) {
       toast.error("Failed to save the Project. Please try again.");
@@ -512,7 +574,6 @@ const ProjectDetail = () => {
       await axios.delete(`${process.env.REACT_APP_API_URL}/cust_api/remove_favorite_project`, {
         data: formData,
       });
-      toast.success("Project removed from your favorites.");
       fetchProjectDetails();
     } catch (error) {
       toast.error("Failed to remove the Project. Please try again.");
@@ -534,6 +595,9 @@ const ProjectDetail = () => {
   }, [isModalOpen]);
 
 
+
+
+
   return (
     <div className="max-w-full px-4 mx-auto md:px-16">
       {/* Property Details Section */}
@@ -552,30 +616,62 @@ const ProjectDetail = () => {
                 const maxPrice = Math.max(...prices);
 
                 return (
-                  <p className="flex items-center text-xl font-bold text-purple-600 sm:text-2xl">
-                    <FaRupeeSign className="mr-2" />
-                    {formatPrice(minPrice)} - {formatPrice(maxPrice)}
+                  <p className="flex items-center mb-0 text-xl font-bold text-purple-600 sm:text-2xl">
+                    {minPrice === maxPrice ? (
+                      <>
+                        <FaRupeeSign className="mr-1" />
+                        {formatPrice(minPrice)}
+                      </>
+                    ) : (
+                      <>
+                        <FaRupeeSign className="mr-1" />
+                        {formatPrice(minPrice)}
+                        {" - "}
+                        <FaRupeeSign className="mx-1" />
+                        {formatPrice(maxPrice)}
+                      </>
+                    )}
                   </p>
                 );
               })()}
 
-              {projects[0]?.project_details?.average_project_price &&
-                projects[0]?.project_details?.total_project_size && (
-                  <p className="flex items-center text-base font-bold text-black sm:text-lg sm:-mt-2">
-                    ₹
-                    {formatPrice(
-                      Math.round(
-                        parseInt(
-                          projects[0].project_details.average_project_price
-                        ) /
-                        parseInt(
-                          projects[0].project_details.total_project_size
-                        )
-                      )
-                    )}{" "}
-                    per sqft
+
+
+              {projects[0]?.project_properties?.length > 0 && (() => {
+                // Calculate price per sqft for each property
+                const pricePerSqftList = projects[0].project_properties
+                  .map(p => {
+                    const price = Number(p.price);
+                    const area = Number(p.area);
+                    return area > 0 ? price / area : null;
+                  })
+                  .filter(v => v !== null);
+
+                if (pricePerSqftList.length === 0) return null;
+
+                const minPrice = Math.min(...pricePerSqftList);
+                const maxPrice = Math.max(...pricePerSqftList);
+
+                return (
+                  <p className="flex items-center text-base font-bold text-black sm:text-xs sm:-mt-2">
+                    {minPrice === maxPrice ? (
+                      <>
+                        <FaRupeeSign className="mr-1" />
+                        {formatPrice(Math.round(minPrice))} per sqft
+                      </>
+                    ) : (
+                      <>
+                        <FaRupeeSign className="mr-1" />
+                        {formatPrice(Math.round(minPrice))}
+                        {" - "}
+                        <FaRupeeSign className="mx-1" />
+                        {formatPrice(Math.round(maxPrice))} per sqft
+                      </>
+                    )}
                   </p>
-                )}
+                );
+              })()}
+
             </>
           )}
         </div>
@@ -588,25 +684,28 @@ const ProjectDetail = () => {
             </h2>
 
             {/* RERA badge  */}
-            <div className="flex items-center gap-1 px-2 py-1 bg-white shadow-sm">
-              <div className="flex items-center justify-center w-6 h-6 bg-green-400 rounded-full">
-                <svg
-                  className="w-4 h-4 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
+            {projects[0]?.project_details?.rera_id && projects[0]?.project_details?.rera_id !== "" && (
+              <div className="flex items-center gap-1 px-2 py-1 bg-white shadow-sm">
+                <div className="flex items-center justify-center w-6 h-6 bg-green-400 rounded-full">
+                  <svg
+                    className="w-4 h-4 text-white"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2.5}
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M5 13l4 4L19 7"
+                    />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-gray-700">RERA</span>
               </div>
-              <span className="text-sm font-medium text-gray-700">RERA</span>
-            </div>
+            )}
           </div>
+
 
           {(projects[0]?.project_details?.address ||
             projects[0]?.project_details?.city_name ||
@@ -619,6 +718,11 @@ const ProjectDetail = () => {
                 <p className="mt-1 text-base text-gray-600 sm:text-lg">
                   {projects[0]?.project_details?.address && (
                     <>
+                      <img
+                        src="/image/address_icon.png"
+                        alt="Address Icon"
+                        className="inline-block w-5 h-5 mr-2"
+                      />
                       {projects[0].project_details.address}
                       <br className="hidden sm:block" />
                     </>
@@ -645,55 +749,96 @@ const ProjectDetail = () => {
           <div className="flex flex-wrap justify-between w-full gap-2 sm:gap-4 sm:w-auto sm:justify-start">
             <div className="flex flex-col items-start pr-2 border-r-2 border-purple-100 sm:pr-4 sm:items-center">
               <p className="flex items-centertext-base sm:text-lg">
-                <AiFillHome className="text-lg text-purple-700 sm:text-xl" />
+                <AiFillHome className="mt-1 mr-1 text-lg text-purple-700 sm:text-xl" />
                 {projects[0]?.project_details?.congfigurations || "2, 3, 4 BHK"}
               </p>
               <span className="text-base leading-none text-gray-600 sm:text-lg">
-                {projects[0]?.project_details?.project_type} Conf
+                Configuration
               </span>
             </div>
 
             <div className="flex flex-col items-start px-2 border-r-2 border-purple-100 sm:px-4 sm:items-center">
-              <p className="flex items-center text-base sm:text-lg">
-                <BiShapeSquare className="text-lg text-purple-700 sm:text-xl" />
-                <span className="ml-1">
-                  {projects[0]?.project_details?.total_project_size
-                    ? `${projects[0].project_details.total_project_size} sq.ft`
-                    : "635 - 1835 sq.ft"}
-                </span>
-              </p>
+              {projects[0]?.project_properties?.length > 0 && (() => {
+                const AREA_CONVERSIONS = {
+                  "Sq Ft": 1,
+                  "Sq Yd": 9,
+                  "Sq Mt": 10.764,
+                  "Acre": 43560,
+                };
+
+                // Convert all property areas to sq.ft
+                const areas = projects[0].project_properties
+                  .map(p => {
+                    const area = Number(p.area);
+                    const unit = p.area_in || "Sq Ft";
+                    const factor = AREA_CONVERSIONS[unit] || 1;
+                    return area > 0 ? area * factor : null;
+                  })
+                  .filter(v => v !== null);
+
+                if (areas.length === 0) return null;
+
+                const minArea = Math.min(...areas);
+                const maxArea = Math.max(...areas);
+
+                // Get area_type (just take first property's area_type if same for all)
+                const areaType = projects[0].project_properties[0]?.area_type || "Area";
+
+                return (
+                  <p className="flex items-center text-base sm:text-lg">
+                    <BiShapeSquare className="text-lg text-purple-700 sm:text-xl" />
+                    <span className="ml-1">
+                      {minArea === maxArea
+                        ? `${Math.round(minArea)} sq.ft`
+                        : `${Math.round(minArea)} - ${Math.round(maxArea)} sq.ft`}
+                    </span>
+                  </p>
+                );
+              })()}
+
               <span className="text-base leading-none text-gray-600 sm:text-lg">
-                Carpet Area
+                {projects[0]?.project_properties?.[0]?.area_type || "Area"}
               </span>
             </div>
 
-            <div className="flex flex-col items-start pl-2 sm:pl-3 sm:items-center">
-              <p className="flex items-center text-base sm:text-lg">
-                <MdDateRange className="text-lg text-purple-700 sm:text-xl" />
-                <span className="ml-1">
-                  {projects[0]?.project_details?.possession_start
-                    ? new Date(
-                      projects[0].project_details.possession_start
-                    ).toLocaleString("default", {
-                      month: "short",
-                      year: "numeric",
-                    })
-                    : "Jun, 2030"}
+            {projects[0]?.project_details?.construction_status === "Ongoing" && (
+              <div className="flex flex-col items-start pl-2 sm:pl-3 sm:items-center">
+                <p className="flex items-center text-base sm:text-lg">
+                  <MdDateRange className="text-lg text-purple-700 sm:text-xl" />
+                  <span className="ml-1">
+                    {projects[0]?.project_details?.possession_start ? (
+                      <span>
+                        {new Date(
+                          projects[0].project_details.possession_start
+                        ).toLocaleString("default", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </span>
+                    ) : (
+                      <span>26 Jun, 2030</span>
+                    )}
+                  </span>
+                </p>
+                <span className="text-base leading-none text-gray-600 sm:text-lg">
+                  Possession Starts
                 </span>
-              </p>
-              <span className="text-base leading-none text-gray-600 sm:text-lg">
-                Possession Starts
-              </span>
-            </div>
+              </div>
+            )}
+
           </div>
 
           {/* Action Buttons - Stacked on mobile 'virtual tour */}
           <div className="flex flex-wrap w-full gap-2 mt-4 sm:gap-4 md:mt-0 sm:w-auto">
+              {projects[0]?.project_details?.virtual_tour_availability === "Yes" && (
             <button
               className={`px-6 py-2 text-lg flex items-center gap-2 w-full sm:w-auto justify-center 
     ${scheduledDateLabel === "Virtual Tour"
                   ? "bg-white border text-purple-600 rounded-lg"
-                  : "bg-[#FFD700] text-black rounded-full"
+                  : projects[0]?.tour_schedule?.[0]?.status === "Accepted"
+                    ? "bg-green-500 text-white rounded-full"
+                    : "bg-[#FFD700] text-black rounded-full"
                 }`}
               onClick={() => {
                 const token = sessionStorage.getItem("accessToken");
@@ -721,6 +866,7 @@ const ProjectDetail = () => {
                 <HiOutlineArrowRight size={16} />
               )}
             </button>
+              )}
 
             {isModalOpen && (
               <GetScheduleModal
@@ -755,6 +901,14 @@ const ProjectDetail = () => {
             <button
               className="w-full px-3 py-1 text-sm text-black bg-white border rounded-lg sm:px-4 sm:py-2 sm:text-lg sm:w-auto"
               onClick={() => {
+
+                if (!userId) {
+                  // If no accessToken, open the login modal
+                  setIsLoginModalOpen(true);
+                  return;
+                }
+
+
                 const filePath = projects[0]?.project_details?.brochure_doc;
 
                 if (filePath) {
@@ -818,13 +972,13 @@ const ProjectDetail = () => {
                     ? `********${userDetails.mobile_number.slice(-3)}`
                     : userDetails.mobile_number
                 }
-                userEmail={
-                  freeViewCount <= 0 && paidViewCount <= 0
-                    ? userDetails?.email
-                      ? `*******${userDetails.email.slice(-3)}`
-                      : ""
-                    : userDetails?.email || ""
-                }
+                // userEmail={
+                //   freeViewCount <= 0 && paidViewCount <= 0
+                //     ? userDetails?.email
+                //       ? `*******${userDetails.email.slice(-3)}`
+                //       : ""
+                //     : userDetails?.email || ""
+                // }
                 showUpgradePrompt={freeViewCount <= 0 && paidViewCount <= 0}
               />
             )}
@@ -909,68 +1063,102 @@ const ProjectDetail = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 h-auto md:h-[550px]">
         <div className="grid grid-cols-1 col-span-2 gap-1 md:grid-cols-1">
           <div className="flex flex-col gap-2 mt-6 md:flex-row">
-            {/* Left Side - Main Image (Always shown) */}
-            <div className="md:basis-[60%]">
-              <img
-                src={projects[0]?.project_details?.cover_image}
-                alt="Main"
-                className="rounded-2xl w-full h-64 md:h-[400px] object-cover"
-              />
-            </div>
 
-            {/* Right Side - Video and Other Images */}
-            <div className="md:basis-[40%] flex flex-col justify-start gap-2 px-2">
-              {/* Property Video Section (if available) */}
-              {projects[0]?.project_details?.property_video ? (
-                <div className="relative cursor-pointer">
-                  <video
-                    src={projects[0]?.project_details?.property_video}
-                    controls
-                    className="rounded-2xl w-full h-48 md:h-[195px] object-cover"
+            {images.length === 0 ? (
+              // Case: No images → Cover takes full width
+              <div className="w-full">
+                <img
+                  src={projects[0]?.project_details?.cover_image}
+                  alt="Main"
+                  className="rounded-2xl w-full h-64 md:h-[400px] object-cover"
+                />
+              </div>
+            ) : (
+              <>
+
+                {/* Left Side - Main Image (Always shown) */}
+                <div className="md:basis-[60%]">
+                  <img
+                    src={projects[0]?.project_details?.cover_image}
+                    alt="Main"
+                    className="rounded-2xl w-full h-64 md:h-[400px] object-cover"
                   />
                 </div>
-              ) : (
-                <p className="mt-2 text-lg text-center text-gray-500">
-                  No video available for this project.
-                </p>
-              )}
 
-              {/* Property Images Section */}
-              <div className="grid grid-cols-1 gap-2 mt-2">
-                {(() => {
-                  const filteredImages = images.filter(
-                    (img) =>
-                      img.image !== projects[0]?.project_details?.cover_image
-                  );
-
-                  if (filteredImages.length === 0) {
-                    return (
-                      <p className="mt-4 text-lg text-center text-gray-500">
+                {/* Right Side - Video and Other Images */}
+                <div className="md:basis-[40%] flex flex-col justify-start gap-2 px-2">
+                  {/* Property Video Section (if available) */}
+                  <div className="relative cursor-pointer" onClick={() => setShowAllImages(true)}>
+                    {images.length > 0 ? (
+                      <img
+                        src={images[0].image}
+                        alt="Preview"
+                        className="rounded-2xl w-full h-48 md:h-[195px] object-cover"
+                      />
+                    ) : (
+                      <p className="mt-2 text-lg text-center text-gray-500">
                         No images available for this project.
                       </p>
-                    );
-                  }
+                    )}
+                  </div>
 
-                  return (
-                    <div
-                      className="relative cursor-pointer"
-                      onClick={() => setShowAllImages(true)}
-                    >
-                      <img
-                        src={filteredImages[0].image}
-                        alt="Preview"
-                        className="rounded-2xl w-full h-48 md:h-[190px] object-cover"
-                      />
-                      {filteredImages.length > 1 && (
-                        <div className="absolute inset-0 flex items-center justify-center text-xl font-semibold text-white bg-black bg-opacity-50 rounded-2xl">
-                          +{filteredImages.length - 1} View All
+                  {/* Property Images Section */}
+                  <div className="grid grid-cols-1 gap-2 mt-2">
+                    {(() => {
+                      const filteredImages = images.filter(
+                        (img) => img.image !== projects[0]?.project_details?.cover_image
+                      ); 
+
+                      
+                      
+                      // Case 1: No images
+                      if (filteredImages.length === 0) {
+                        return (
+                          <p className="mt-4 text-lg text-center text-gray-500">
+                            No images available for this project.
+                          </p>
+                        );
+                      }
+
+                      //  Case 2: Only one image → Don't render anything
+                      if (filteredImages.length === 1) {
+                        return null;
+                      }
+
+                      // Case 3: More than one image → Render as usual
+                      return (
+                        <div
+                          className="relative cursor-pointer"
+                          onClick={() => setShowAllImages(true)}
+                        >
+                          <img
+                            src={filteredImages[1]?.image}
+                            alt="Preview"
+                            className="rounded-2xl w-full h-48 md:h-[190px] object-cover"
+                          />
+                          {filteredImages.length > 1 && (
+                            <div className="absolute inset-0 flex items-center justify-center text-xl font-semibold text-white bg-black bg-opacity-50 rounded-2xl">
+                              {(() => {
+                                const count =
+                                  filteredImages.length - 1 +
+                                  (projects[0]?.project_details?.property_video ? 1 : 0);
+
+                                return count > 0 ? (
+                                  <div className="absolute inset-0 flex items-center justify-center text-xl font-semibold text-white bg-black bg-opacity-50 rounded-2xl">
+                                    +{count} View All
+                                  </div>
+                                ) : null;
+                              })()}
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                  );
-                })()}
-              </div>
-            </div>
+                      );
+                    })()}
+                  </div>
+
+                </div>
+              </>
+            )}
           </div>
 
           {showAllImages && (
@@ -993,28 +1181,44 @@ const ProjectDetail = () => {
                       className="object-cover w-full h-48 rounded-lg"
                     />
                   ))}
+
+                  {/* Video inside gallery if available */}
+                  {projects[0]?.project_details?.property_video && (
+                    <video
+                      src={projects[0].project_details.property_video}
+                      controls
+                      className="object-cover w-full h-48 rounded-lg"
+                    />
+                  )}
                 </div>
               </div>
             </div>
           )}
 
           {/* About Property Section */}
-          <div className="p-4 mt-4 bg-white shadow-md rounded-2xl">
-            <h3 className="text-xl font-bold text-gray-700">
-              About{" "}
-              {projects[0]?.project_details?.project_name || "the Property"}
-            </h3>
-            <p className="mt-2 text-lg text-gray-600">
-              {projects[0]?.project_details?.project_description ||
-                "No description available."}
-            </p>
-          </div>
+          {projects[0]?.project_details?.project_description && (
+            <div className="p-4 mt-4 bg-white shadow-md rounded-2xl">
+              <h3 className="text-xl font-bold text-gray-700">
+                About{" "}
+                {projects[0]?.project_details?.project_name || "the Property"}
+              </h3>
+              <p className="mt-2 text-lg text-gray-600">
+                {projects[0]?.project_details?.project_description ||
+                  "No description available."}
+              </p>
+            </div>
+          )}
 
           {/* Property Location Section */}
           {projects[0]?.project_details?.address && (
             <div className="p-3 mt-6 bg-white rounded-lg shadow-sm">
-              <h3 className="text-xl font-bold">Property Location</h3>
+              <h3 className="text-xl font-bold">Project Location</h3>
               <p className="mt-1 text-lg text-black">
+                <img
+                  src="/image/address_icon.png"
+                  alt="Address Icon"
+                  className="inline-block w-5 h-5 mr-2"
+                />
                 {projects[0].project_details.address}
               </p>
             </div>
@@ -1029,7 +1233,7 @@ const ProjectDetail = () => {
                 ["Sizes", projects[0]?.overview?.sizes],
                 ["Project Size", projects[0]?.overview?.project_size],
                 ["Launch Date", projects[0]?.overview?.launch_date],
-                ["Avg Price", projects[0]?.overview?.avg_price],
+                ["Avg Price", formatAverageProjectPrice(projects[0]?.overview?.avg_price)],
                 [
                   "Possessions Starts",
                   projects[0]?.overview?.possession_starts,
@@ -1080,11 +1284,11 @@ const ProjectDetail = () => {
                     : "bg-gray-100"
                     } border px-4 py-2 rounded-lg`}
                 >
-                  {bhk} BHK
+                  {bhk}
                   <br />₹{" "}
                   {projects[0]?.project_properties
                     ?.filter((item) => item.bhk === bhk)
-                    .map((item) => parseFloat(item.price))
+                    .map((item) => formatPrice(parseFloat(item.price)))
                     .sort((a, b) => a - b)
                     .slice(0, 2)
                     .join(" - ₹")}
@@ -1094,7 +1298,7 @@ const ProjectDetail = () => {
 
             {/* Floor Plan Details */}
             <div className="flex flex-col gap-0 mt-4 lg:flex-row">
-              {filteredProperties.length > 0 ? (
+              {filteredProperties.length > 0 && (
                 <>
                   {/* Area list */}
                   <div className="w-fit lg:w-1/5 pr-1 mr-[1px] space-y-1">
@@ -1122,7 +1326,7 @@ const ProjectDetail = () => {
                         )?.image || filteredProperties[0].image
                       }
                       alt="Floor Plan"
-                      className="object-cover w-full cursor-pointer sm:w-1/2 lg:w-96 rounded-xl"
+                      className="object-cover w-full cursor-pointer h-72 sm:w-1/2 lg:w-96 rounded-xl"
                       onClick={() => setIsOpen(true)}
                     />
 
@@ -1131,11 +1335,15 @@ const ProjectDetail = () => {
                       <p className="text-gray-400">Price</p>
                       <p className="text-xl font-bold">
                         ₹{" "}
-                        {filteredProperties.find(
-                          (item) => item.area === selectedFloorPlan
-                        )?.price || filteredProperties[0].price}
+                        {formatPrice(
+                          filteredProperties.find(
+                            (item) => item.area === selectedFloorPlan
+                          )?.price || filteredProperties[0].price
+                        )}
                       </p>
-                      <p className="mt-4 text-gray-400">Carpet Area</p>
+                      <p className="mt-4 text-gray-400">{filteredProperties.find(
+                        (item) => item.area === selectedFloorPlan
+                      )?.area_type || filteredProperties[0]?.area_type || "Area"}</p>
                       <p className="font-semibold">
                         {filteredProperties
                           .map((item) => `${item.area} ${item.area_in}`)
@@ -1144,46 +1352,44 @@ const ProjectDetail = () => {
                     </div>
                   </div>
                 </>
-              ) : (
-                <p className="text-gray-500">
-                  No data available for {selectedBHK} BHK
-                </p>
-              )}
+              ) }
             </div>
           </div>
 
           {/* Amenities Section */}
-          <div className="p-4 mt-4 bg-white rounded-lg shadow-sm">
-            <h3 className="text-xl font-bold">Amenities</h3>
-            <div className="grid grid-cols-1 gap-4 mt-4 text-lg md:grid-cols-2 lg:grid-cols-4">
-              {displayedAmenities.map((amenity, index) => (
-                // <p key={index} className="flex items-center text-lg">
-                //   <PiCricketThin className="mr-2 text-lg text-black" />{" "}
-                //   {amenity.name}
-                // </p>
-                <p key={index} className="flex items-center text-lg">
-                  {amenity.icon ? (
-                    <img
-                      src={`${process.env.REACT_APP_API_URL}/media/${amenity.icon}`}
-                      alt={amenity.name}
-                      className="w-10 h-10 mr-2"
-                    />
-                  ) : (
-                    <PiCricketThin className="mr-2 text-lg text-black" />
-                  )}
-                  {amenity.name}
+          {amenitiesList.length > 0 && (
+            <div className="p-4 mt-4 bg-white rounded-lg shadow-sm">
+              <h3 className="text-xl font-bold">Amenities</h3>
+              <div className="grid grid-cols-1 gap-4 mt-4 text-lg md:grid-cols-2 lg:grid-cols-4">
+                {displayedAmenities.map((amenity, index) => (
+                  // <p key={index} className="flex items-center text-lg">
+                  //   <PiCricketThin className="mr-2 text-lg text-black" />{" "}
+                  //   {amenity.name}
+                  // </p>
+                  <p key={index} className="flex items-center text-lg">
+                    {amenity.icon ? (
+                      <img
+                        src={`${process.env.REACT_APP_API_URL}/media/${amenity.icon}`}
+                        alt={amenity.name}
+                        className="w-10 h-10 mr-2"
+                      />
+                    ) : (
+                      <PiCricketThin className="mr-2 text-lg text-black" />
+                    )}
+                    {amenity.name}
+                  </p>
+                ))}
+              </div>
+              {amenitiesList.length > 8 && !showAllAmenities && (
+                <p
+                  className="mt-2 ml-4 text-lg font-bold text-purple-500 cursor-pointer"
+                  onClick={toggleAmenities}
+                >
+                  +{amenitiesList.length - 8} More
                 </p>
-              ))}
+              )}
             </div>
-            {amenitiesList.length > 8 && !showAllAmenities && (
-              <p
-                className="mt-2 ml-4 text-lg font-bold text-purple-500 cursor-pointer"
-                onClick={toggleAmenities}
-              >
-                +{amenitiesList.length - 8} More
-              </p>
-            )}
-          </div>
+          )}
 
           {/* Floors, Walls, Ceilings, Counters, Fittings/Fixtures, Door and Window, Electrical, Security System Sections */}
           {[
@@ -1241,7 +1447,7 @@ const ProjectDetail = () => {
         <div className="sticky top-0 flex flex-col max-h-screen pt-4 overflow-auto">
           <div className="bg-white shadow-lg rounded-2xl p-4 min-h-[650px] flex flex-col justify-between">
             <div>
-              <h3 className="mb-5 text-xl font-semibold">Contact Details</h3>
+              <h3 className="mb-5 text-xl font-semibold">Make an Enquiry</h3>
               <div className="flex items-center pb-3 mb-6 space-x-6 border-b-2 border-black">
                 <Link
                   to={`/projectbuilder/${userDetails?._id}`}
@@ -1426,7 +1632,7 @@ const ProjectDetail = () => {
                         {project.project_description || "No description"}
                       </p>
                       <h4 className="mt-2 text-lg font-bold text-gray-800 sm:text-md">
-                        {project.average_project_price}
+                        {formatAverageProjectPrice(project.average_project_price)}
                       </h4>
                     </div>
                   </div>

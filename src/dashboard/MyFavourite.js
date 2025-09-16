@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Heart, Camera, Home, Ruler } from "lucide-react";
 import { PiShareNetworkLight } from "react-icons/pi";
@@ -6,6 +7,8 @@ import ShareModal from "../containers/ShareModal";
 import { Link } from "react-router-dom";
 import { User } from "@phosphor-icons/react";
 import Slider from "react-slick";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faChair } from "@fortawesome/free-solid-svg-icons";
 
 const MyFavourite = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -118,6 +121,26 @@ const MyFavourite = () => {
     }
   };
 
+  const handleUnfavoriteProject = async (favoriteId) => {
+    const formData = new FormData();
+    formData.append("favorite_id", favoriteId);
+
+    try {
+      const response = await axios.delete(
+        `${process.env.REACT_APP_API_URL}/cust_api/remove_favorite_project`,
+        { data: formData }
+      );
+
+      if (response.data.status === 1) {
+        fetchData();
+      } else {
+        console.error("Failed to remove:", response.data.message);
+      }
+    } catch (error) {
+      console.error("Error unfavoriting:", error);
+    }
+  };
+
   const openShareModal1 = (url, propertyId) => {
     setCurrentShareUrl(url);
     setActiveShareId(propertyId);
@@ -144,6 +167,22 @@ const MyFavourite = () => {
     window.scrollTo(0, 0);
   }, [currentPage, activeTab]);
 
+  const convertToSqFt = (area, unit) => {
+    if (!area || !unit) return null;
+
+    switch (unit.toLowerCase()) {
+      case "sq ft":
+        return area; // already in sq ft
+      case "sq yard":
+        return area * 9; // 1 sq yard = 9 sq ft
+      case "sq mt":
+        return area * 10.7639; // 1 sq mt = 10.7639 sq ft
+      case "acre":
+        return area * 43560; // 1 acre = 43,560 sq ft
+      default:
+        return area; // fallback if unit is unknown
+    }
+  };
 
   return (
     <div className="py-8 px-4 max-w-7xl mx-auto">
@@ -274,7 +313,7 @@ const MyFavourite = () => {
                         // Just one image — no slider
                         <div>
                           <img
-                            src={property.cover_image}
+                            src={property.cover_image || "/image/app.png"}
                             alt="Cover"
                             className="w-full h-48 object-cover rounded-t-2xl"
                           />
@@ -286,14 +325,15 @@ const MyFavourite = () => {
                       <span className="bg-black/50 text-white text-xs px-2 py-1 rounded-full">
                         {property?.days_since_created ?? 0} days on Houzza
                       </span>
+
+                    </div>
+
+                    <div className="absolute top-2 right-2 flex space-x-2">
                       {property?.virtual_tour_availability === "Yes" && (
                         <span className="bg-black/50 text-white text-xs px-2 py-1 rounded-full flex items-center">
                           <Camera size={14} className="mr-1" /> Virtual Tour
                         </span>
                       )}
-                    </div>
-
-                    <div className="absolute top-2 right-2 flex space-x-2">
                       <button
                         className="bg-white p-2 rounded-full shadow"
                         onClick={() => handleUnfavorite(property.favorite_id)}
@@ -335,9 +375,14 @@ const MyFavourite = () => {
 
                   <div className="p-4">
                     <div className="flex justify-between items-start mb-2">
-                      <h3 className="text-lg font-semibold">
-                        {property.property_name}
-                      </h3>
+                      <div>
+                        <h3 className="text-lg font-semibold">
+                          {property.property_name}
+                        </h3>
+                        <p className="text-sm text-gray-500">
+                          {property.building_type} : {property.property_type}
+                        </p>
+                      </div>
                       <PiShareNetworkLight
                         className="text-gray-600 bg-white p-2 rounded shadow cursor-pointer"
                         size={32}
@@ -349,6 +394,7 @@ const MyFavourite = () => {
                         }
                       />
                     </div>
+
 
                     {isShareModalOpen && activeShareId === property._id && (
                       <div className="absolute z-50 right-0">
@@ -399,19 +445,37 @@ const MyFavourite = () => {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1">
-                        <Home size={16} className="text-purple-600" />
-                        {property.bhk_type}
-                      </div>
+                      {property.bhk_type && (
+                        <div className="flex items-center gap-1">
+                          <Home size={16} className="text-purple-600" />
+                          {property.bhk_type}
+                        </div>
+                      )}
 
-                      <div className="flex items-center gap-1">
-                        <Ruler size={16} className="text-purple-600" />
-                        {property.area} {property.area_in}
-                      </div>
+                      {property.area && property.area_in && (
+                        <div className="flex items-center gap-1">
+                          <Ruler size={16} className="text-purple-600" />
+                          {Math.round(convertToSqFt(property.area, property.area_in))} sq ft
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center w-full mt-2">
+                      {property.furnished_type ? (
+                        <p className="flex items-center text-base">
+                          <FontAwesomeIcon
+                            icon={faChair}
+                            className="mr-1 text-purple-600"
+                          />
+                          {property.furnished_type}
+                        </p>
+                      ) : (
+                        <p className="flex items-center opacity-0">&nbsp;</p>
+                      )}
                     </div>
 
                     <p className="text-gray-500 text-sm">{property.furnishing}</p>
-                    <p className="text-gray-500 text-sm">{property.address}</p>
+                    <p className="text-gray-500 text-sm">{property.address_area}</p>
 
                     <div className="flex items-center gap-3 mt-4">
                       <div className="w-10 h-10 rounded-full overflow-hidden">
@@ -435,111 +499,44 @@ const MyFavourite = () => {
         {activeTab === "project" && (
           <>
             {projects.map((project) => {
-              const projectImages = project.project_images || [];
-              const currentIndex = imageIndexes[project._id] || 0;
-              const currentImage =
-                projectImages[currentIndex]?.image || project.project_cover_image;
-
               return (
-                <div key={project._id} className="bg-white rounded-2xl shadow-md overflow-hidden border relative">
+                <div
+                  key={project._id}
+                  className="max-w-[500px] w-full bg-transparent relative overflow-hidden"
+                >
                   <div className="relative">
-                    <Link
-                      to={`/projectdetail/${project._id}`}
-                      className="block rounded-lg overflow-hidden border-2 bg-white no-underline hover:no-underline"
-                    >
-                      {1 + (project?.project_images?.length || 0) > 1 ? (
-                        <Slider
-                          dots
-                          infinite
-                          speed={500}
-                          slidesToShow={1}
-                          slidesToScroll={1}
-                          arrows
-                          autoplay
-                          autoplaySpeed={2000}
-                          beforeChange={(current, next) =>
-                            setActiveIndexes((prev) => ({
-                              ...prev,
-                              [project._id]: next,
-                            }))
-                          }
-                          initialSlide={activeIndexes[project._id] || 0}
-                          customPaging={(i) => {
-                            const activeSlide = activeIndexes[project._id] || 0;
-                            const totalImages =
-                              1 + (project?.project_images?.length || 0);
-                            const isActive = i === activeSlide % totalImages;
-                            return (
-                              <div
-                                style={{
-                                  width: "10px",
-                                  height: "10px",
-                                  borderRadius: "50%",
-                                  background: isActive ? "#fff" : "#888",
-                                  margin: "0 5px",
-                                  cursor: "pointer",
-                                }}
-                              />
-                            );
-                          }}
-                          appendDots={(dots) => {
-                            const totalImages =
-                              1 + (project?.project_images?.length || 0);
-                            const visibleDots = dots.slice(0, totalImages);
-                            return (
-                              <div
-                                style={{
-                                  position: "absolute",
-                                  bottom: "10px",
-                                  left: "50%",
-                                  transform: "translateX(-50%)",
-                                  display: "flex",
-                                  justifyContent: "center",
-                                  width: "100%",
-                                }}
-                              >
-                                {visibleDots}
-                              </div>
-                            );
-                          }}
-                          className="rounded-t-2xl"
-                        >
-                          {/* First slide: cover image */}
-                          <div key={`cover-${project._id}`}>
-                            <img
-                              src={project.cover_image}
-                              alt="Cover"
-                              className="w-full h-48 object-cover rounded-t-2xl"
-                            />
-                          </div>
+                    {/* Only Cover Image */}
+                    <img
+                      src={project.cover_image || "/image/app.png"}
+                      alt="Cover"
+                      className="w-full h-[400px] object-cover rounded-3xl"
+                    />
 
-                          {/* Other property images */}
-                          {(project?.project_images || []).map((imgObj) => (
-                            <div key={imgObj._id}>
-                              <img
-                                src={imgObj.image}
-                                alt="Property"
-                                className="w-full h-48 object-cover rounded-t-2xl"
-                              />
-                            </div>
-                          ))}
-                        </Slider>
-                      ) : (
-                        // Just one image — no slider
-                        <div>
-                          <img
-                            src={project.cover_image}
-                            alt="Cover"
-                            className="w-full h-48 object-cover rounded-t-2xl"
-                          />
-                        </div>
-                      )}
-                    </Link>
+                    {/* Overlay with Logo + Name */}
+                    <div className="absolute left-1/2 transform -translate-x-1/2 bottom-0 w-[90%] sm:w-90 h-[130px] bg-gray-800/60 backdrop-blur-md flex flex-col justify-end p-4 rounded-t-3xl">
+                      {/* Project Logo */}
+                      <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-white border-2 border-gray-200 w-[100px] h-[100px] rounded-full flex justify-center items-center shadow-lg overflow-hidden">
+                        <img
+                          src={project.cover_image || "/image/app.png"}
+                          alt="Project Logo"
+                          className="object-cover w-full h-full"
+                        />
+                      </div>
 
+                      {/* Project Name */}
+                      <h3 className="text-center text-white text-lg font-semibold min-h-[14px]">
+                        {project.project_name || "No Project Name Available"}
+                      </h3>
+                    </div>
+
+                    {/* Favorite Button */}
                     <div className="absolute top-2 right-2 flex space-x-2">
                       <button
                         className="bg-white p-2 rounded-full shadow"
-                        onClick={() => handleUnfavorite(project.favorite_id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleUnfavoriteProject(project.favorite_id);
+                        }}
                       >
                         <Heart
                           size={18}
@@ -549,6 +546,8 @@ const MyFavourite = () => {
                         />
                       </button>
                     </div>
+
+                    {/* Featured Badge */}
                     <div className="absolute bottom-0 right-0">
                       {project.mark_as_featured === "Yes" && (
                         <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
@@ -558,99 +557,43 @@ const MyFavourite = () => {
                     </div>
                   </div>
 
-                  <div className="p-4">
-                    <div className="flex justify-between items-start mb-2">
-                      <h3 className="text-lg font-semibold">
-                        {project.project_name}
-                      </h3>
-                      <PiShareNetworkLight
-                        className="text-gray-600 bg-white p-2 rounded shadow cursor-pointer"
-                        size={32}
-                        onClick={() =>
-                          openShareModal1(
-                            `${window.location.origin}/projectdetails/${project._id}`,
-                            project._id
-                          )
-                        }
+                  {/* Details Block */}
+                  <div className="p-3 text-center shadow-sm rounded-b-3xl relative bg-white w-[90%] sm:w-90 m-auto border">
+                    <p className="text-lg p-0 text-gray-600 mt-1"> {project.congfigurations || "No Configurations"} </p>
+
+                    {/* Address */}
+                    <p className="text-sm font-bold text-gray-500 mt-1 flex items-center gap-2 justify-center">
+                      <img
+                        src="/image/address_icon.png"   // replace with your actual icon path
+                        alt="Location Icon"
+                        className="w-4 h-4 object-contain"
                       />
-                    </div>
+                      {project.address_area || "No Address Provided"}
+                    </p>
+                    {/* Price & Configurations */}
+                    {project.average_project_price &&
+                      project.average_project_price !== "N/A" && (
+                        <span className="font-bold pt-2">
+                          ₹ {
+                            Number(project.average_project_price) >= 10000000
+                              ? (Number(project.average_project_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                              : Number(project.average_project_price) >= 100000
+                                ? (Number(project.average_project_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                                : Number(project.average_project_price) >= 1000
+                                  ? (Number(project.average_project_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                                  : project.average_project_price
+                          }
 
-                    {isShareModalOpen && activeShareId === project._id && (
-                      <div className="absolute z-50 right-0">
-                        <ShareModal
-                          currentShareUrl={currentShareUrl}
-                          closeShareModal={handleCloseShareModal}
-                          copyLink={() => {
-                            const url = currentShareUrl;
+                        </span>
+                      )
+                    }
 
-                            if (navigator.clipboard && window.isSecureContext) {
-                              navigator.clipboard.writeText(url)
-                                .then(() => {
-                                  alert("Link copied!");
-                                })
-                                .catch((err) => {
-                                  console.error("Clipboard API failed:", err);
-                                  fallbackCopyTextToClipboard(url);
-                                });
-                            } else {
-                              fallbackCopyTextToClipboard(url);
-                            }
-
-                            function fallbackCopyTextToClipboard(text) {
-                              const textArea = document.createElement("textarea");
-                              textArea.value = text;
-                              textArea.style.position = "fixed"; // Prevent scroll jump
-                              textArea.style.left = "-9999px";
-                              document.body.appendChild(textArea);
-                              textArea.focus();
-                              textArea.select();
-
-                              try {
-                                const successful = document.execCommand("copy");
-                                alert(successful ? "Link copied!" : "Copy failed");
-                              } catch (err) {
-                                console.error("Fallback copy failed:", err);
-                                alert("Copy failed");
-                              }
-
-                              document.body.removeChild(textArea);
-                            }
-                          }}
-                        />
-                      </div>
-                    )}
-
-
-                    <div className="flex items-center text-gray-700 text-sm space-x-4 mb-1">
-                      <div className="flex items-center gap-1">
-                        <Home size={16} className="text-purple-600" />
-                        ₹ {project.average_project_price}
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        <Home size={16} className="text-purple-600" />
-                        {project.congfigurations} BHK
-                      </div>
-                    </div>
-                    <p className="text-gray-500 text-sm">{project.address}</p>
-                    <div className="flex items-center gap-3 mt-4">
-                      <div className="w-10 h-10 rounded-full overflow-hidden">
-                        <User className="text-purple-500 text-4xl" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium leading-tight mb-1">
-                          {project.connect_to_name}
-                        </p>
-                        <p className="text-xs text-gray-500">{project.user_type}</p>
-                      </div>
-                    </div>
                   </div>
                 </div>
               );
             })}
           </>
         )}
-
       </div>
 
       {/* Pagination */}

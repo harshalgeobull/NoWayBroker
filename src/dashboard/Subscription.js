@@ -1,3 +1,4 @@
+
 import { IoCloseCircleOutline } from "react-icons/io5";
 import React, { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
@@ -227,7 +228,7 @@ const Subscription = () => {
                         {plan.plan_status}
                       </span>
                     )}
-                    <span className="text-gray-500 text-sm">Plan ID: {plan._id || plan.id}</span>
+                    {/* <span className="text-gray-500 text-sm">Plan ID: {plan._id || plan.id}</span> */}
                   </div>
 
                   <div className="mt-4">
@@ -258,7 +259,7 @@ const Subscription = () => {
                           className="bg-green-400 text-white py-2 px-4 sm:px-6 text-sm rounded-lg mt-3 mr-2"
                           onClick={() => checkPlanAndPurchase(plan, user_id)}
                         >
-                          Start Now
+                          Pay Now
                         </button>
 
                         {/* Custom Modal Block */}
@@ -370,16 +371,16 @@ const Subscription = () => {
             />
 
             <div className="space-y-2 text-sm">
-              <p><strong>Plan Name:</strong> {selectedPlan.plan_name}</p>
-              <p><strong>Category Type:</strong> {selectedPlan.category_type}</p>
-              <p><strong>Features:</strong> {selectedPlan.features}</p>
+              <p className="mb-0"><strong>Plan Name:</strong> {selectedPlan.plan_name}</p>
               <p><strong>Price:</strong> ₹{selectedPlan.plan_price}</p>
+              <p><strong>Offer:</strong> {selectedPlan.offer_percentage}%</p>
               <p><strong>Final Price:</strong> ₹{selectedPlan.final_price}</p>
               <p><strong>Validity:</strong> {selectedPlan.validity} {selectedPlan.category_type}</p>
-              <p><strong>Offer:</strong> {selectedPlan.offer_percentage}%</p>
+              <p><strong>Category Type:</strong> {selectedPlan.category_type}</p>
               <p><strong>No. of Units:</strong> {selectedPlan.no_of_units}</p>
-              <p><strong>Status:</strong> {selectedPlan.plan_status}</p>
+              <p><strong>Features:</strong> {selectedPlan.features}</p>
               <p><strong>Description:</strong> {selectedPlan.description}</p>
+              <p><strong>Status:</strong> {selectedPlan.plan_status}</p>
             </div>
 
             <button
@@ -403,14 +404,14 @@ const Subscription = () => {
             />
 
             <div className="space-y-2 text-sm">
-              <p><strong>Plan Name:</strong> {selectedPlan.plan_name}</p>
-              <p><strong>Category Type:</strong> {selectedPlan.category_type}</p>
-              <p><strong>Features:</strong> {selectedPlan.features}</p>
+              <p className="mb-0"><strong>Plan Name:</strong> {selectedPlan.plan_name}</p>
               <p><strong>Price:</strong> ₹{selectedPlan.plan_price}</p>
+              <p><strong>Offer:</strong> {selectedPlan.offer_percentage}%</p>
               <p><strong>Final Price:</strong> ₹{selectedPlan.final_price}</p>
               <p><strong>Validity:</strong> {selectedPlan.validity} {selectedPlan.validity_unit}</p>
-              <p><strong>Offer:</strong> {selectedPlan.offer_percentage}%</p>
+              <p><strong>Category Type:</strong> {selectedPlan.category_type}</p>
               <p><strong>No. of Units:</strong> {selectedPlan.no_of_units}</p>
+              <p><strong>Features:</strong> {selectedPlan.features}</p>
               <p><strong>Description:</strong> {selectedPlan.description}</p>
             </div>
 

@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState, useRef } from "react";
 import { useHistory, Link } from "react-router-dom";
 import Slider from "react-slick";
@@ -123,10 +124,10 @@ const OffersForYou = ({ data }) => {
                 <h3 className="text-xl font-semibold no-underline hover:no-underline">
                   {offer?.offer_name || "Hot Deals, Discount & Offers"}
                 </h3>
-                <p className="text-md no-underline hover:no-underline">
+                {/* <p className="text-md no-underline hover:no-underline">
                   {offer?.offer_description ||
                     "Offers on exclusive properties, Warehouses, Villas, and Independent Houses."}
-                </p>
+                </p> */}
               </div>
             </Link>
           ))}

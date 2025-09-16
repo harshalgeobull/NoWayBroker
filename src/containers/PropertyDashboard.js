@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -658,7 +659,13 @@ const PropertyDashboard = () => {
               {/* Right: Properties */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
                 {properties.length > 0 ? (
-                  properties.map((property) => (
+                  properties.filter(
+                    (property) =>
+                      property.latitude !== null &&
+                      property.longitude !== null &&
+                      !isNaN(property.latitude) &&
+                      !isNaN(property.longitude)
+                  ).map((property) => (
                     <div
                       key={property._id}
                       className={`shadow-md rounded-2xl overflow-hidden block no-underline hover:no-underline ${hoveredPropertyId === property._id ? 'bg-green-200' : ''
@@ -975,10 +982,16 @@ const PropertyDashboard = () => {
                   style={{ width: "100%", height: "100%" }}
                 >
                   <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}" />
-                  {properties.map((property, index) => (
+                  {properties.filter(
+                    (property) =>
+                      property.latitude !== null &&
+                      property.longitude !== null &&
+                      !isNaN(property.latitude) &&
+                      !isNaN(property.longitude)
+                  ).map((property, index) => (
                     <Marker
                       key={property._id}
-                      position={[property.latitude, property.longitude]}
+                      position={[parseFloat(property.latitude), parseFloat(property.longitude)]}
                       icon={createCustomIcon(property.property_price, property._id === activePropertyId || property._id === hoveredPropertyId)}
                       eventHandlers={{
                         mouseover: () => setHoveredPropertyId(property._id),

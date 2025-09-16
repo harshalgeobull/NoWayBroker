@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 
@@ -96,7 +97,7 @@ const Adviser = ({ data }) => {
                 {ownerPropertyCount}
               </h3>
               <p className="text-md text-gray-600 font-bold">
-                Owner Properties
+                Owner
               </p>
               <p className="text-lg text-purple-600 flex items-center">
                 Explore{" "}
@@ -109,7 +110,7 @@ const Adviser = ({ data }) => {
 
           {/* adviser 2 */}
           <Link
-            to={`/advisordashboard?label=Broker`}
+            to={`/advisordashboard?label=Agent`}
             className="flex items-center bg-slate-100 rounded-2xl  transform hover:scale-105 p-3 no-underline text-gray-800 hover:no-underline"
           >
             <div className="w-1/3">
@@ -142,7 +143,7 @@ const Adviser = ({ data }) => {
                 {agentPropertyCount}
               </h3>
               <p className="text-md text-gray-600 font-bold">
-                Agent Properties
+                Agent
               </p>
               <p className="text-lg text-purple-600 flex items-center">
                 Explore{" "}
@@ -188,7 +189,7 @@ const Adviser = ({ data }) => {
                 {builderPropertyCount}
               </h3>
               <p className="text-md text-gray-600 font-bold">
-                Builders  Properties
+                Builders
                 </p>
               <p className="text-lg text-purple-600 flex items-center">
                 Explore{" "}

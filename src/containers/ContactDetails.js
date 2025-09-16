@@ -50,12 +50,12 @@ const ContactDetails = ({ fullName, mobile, userEmail, onClose, onContinue, show
             readOnly
             className="w-full p-3 border border-gray-300 rounded-lg text-gray-700 bg-gray-100 focus:outline-none"
           />
-          <input
+          {/* <input
             type="text"
             value={userEmail}
             readOnly
             className="w-full p-3 border border-gray-300 rounded-lg text-gray-700 bg-gray-100 focus:outline-none"
-          />
+          /> */}
         </div>
 
         {/* Always Show Button on Bottom-Right */}

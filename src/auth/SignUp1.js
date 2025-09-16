@@ -134,9 +134,9 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
           defaultMobile={mobile}
         />
       ) : (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 px-4 z-50">
-          <div className="bg-white rounded-2xl shadow-lg p-4 md:p-8 w-full max-w-sm">
-            <div className="flex justify-between items-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black bg-opacity-50">
+          <div className="w-full max-w-sm p-4 bg-white shadow-lg rounded-2xl md:p-8">
+            <div className="flex items-center justify-between">
               {/* Back Arrow */}
               <button onClick={() => setShowLoginModal(true)} className="text-black hover:text-black">
                 <IoArrowBackCircleOutline size={20} />
@@ -148,12 +148,12 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
               </button>
             </div>
 
-            <h2 className="text-center text-2xl font-semibold text-gray-900 mb-4">Sign Up</h2>
+            <h2 className="mb-4 text-2xl font-semibold text-center text-gray-900">Sign Up</h2>
 
-            <label className="text-gray-700 mb-2 block text-sm font-medium">
-              I am <span className="text-red-500 text-xl font-bold">*</span>
+            <label className="block mb-2 text-sm font-medium text-gray-700">
+              I am <span className="text-xl font-bold text-red-500">*</span>
             </label>
-            <div className="flex space-x-4 mb-4">
+            <div className="flex mb-4 space-x-4">
               {["Buyer/Owner", "Agent", "Builder"].map((type, index) => (
                 <label key={index} className="flex items-center space-x-2 cursor-pointer">
                   <input
@@ -170,8 +170,8 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
             </div>
 
             {/* Name */}
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Name <span className="text-red-500 text-xl font-bold">*</span>
+            <label className="block mb-1 text-sm font-medium text-gray-700">
+              Name <span className="text-xl font-bold text-red-500">*</span>
             </label>
             <div className="mb-1">
               <input
@@ -189,20 +189,20 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
               />
             </div>
             {errors.name && (
-              <p className="text-sm text-red-500 mb-3 flex items-center gap-1">
+              <p className="flex items-center gap-1 mb-3 text-sm text-red-500">
                 <IoAlertCircleOutline size={16} className="text-red-500" />
                 {errors.name}
               </p>
             )}
 
             {/* Mobile Number */}
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Mobile Number <span className="text-red-500 text-xl font-bold">*</span>
+            <label className="block mb-1 text-sm font-medium text-gray-700">
+              Mobile Number <span className="text-xl font-bold text-red-500">*</span>
             </label>
             <>
               <div className="flex gap-2">
                 <select
-                  className="w-1/3 p-3 border border-gray-300 rounded-lg text-gray-700 bg-white focus:outline-none"
+                  className="w-1/3 p-3 text-gray-700 bg-white border border-gray-300 rounded-lg focus:outline-none"
                   value={countryCode}
                   onChange={(e) => setCountryCode(e.target.value)}
                 >
@@ -235,14 +235,14 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
                 </div>
               </div>
               {errors.mobile && (
-                <p className="text-sm text-red-500 mt-1 flex items-center gap-1">
+                <p className="flex items-center gap-1 mt-1 text-sm text-red-500">
                   <IoAlertCircleOutline size={16} className="text-red-500" />
                   {errors.mobile}
                 </p>
               )}
             </>
 
-            <label className="flex items-center space-x-2 text-gray-600 text-sm mb-4 cursor-pointer">
+            <label className="flex items-center mb-4 space-x-2 text-sm text-gray-600 cursor-pointer">
               <input
                 type="checkbox"
                 checked={agreed}
@@ -250,17 +250,22 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
                 className="accent-purple-600"
               />
               <span>
-                <span className="text-red-500 text-xl font-bold mr-1">*</span>
+                <span className="mr-1 text-xl font-bold text-red-500">*</span>
                 I agree to  Houzza {" "}
                 <span
                   onClick={goToTermsAndConditions}
-                  className="text-purple-600 font-medium cursor-pointer hover:underline mr-2"
+                  className="mr-2 font-medium text-purple-600 cursor-pointer hover:underline"
                 >
-                  T&C{" ,"}
+                  T&C
+                </span>
+                  <span
+                  className="mr-2 font-medium text-gray-600 cursor-pointer "
+                >
+                  and
                 </span>
                 <span
                   onClick={goToPrivacyPolicy}
-                  className="text-purple-600 font-medium cursor-pointer hover:underline"
+                  className="font-medium text-purple-600 cursor-pointer hover:underline"
                 >
                   Privacy Policy
                 </span>
@@ -278,11 +283,11 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
               {isSubmitting ? "Sending OTP..." : "Sign Up"}
             </button>
 
-            <p className="text-center text-gray-500 text-sm mt-4">
+            <p className="mt-4 text-sm text-center text-gray-500">
               Already have an account?{" "}
               <button
                 onClick={() => setShowLoginModal(true)}
-                className="text-purple-600 font-semibold hover:underline"
+                className="font-semibold text-purple-600 hover:underline"
               >
                 Login
               </button>

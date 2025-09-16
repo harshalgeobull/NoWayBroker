@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
@@ -8,14 +9,14 @@ const AllOffers = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState();
   const itemsPerPage = 3;
-  const userId = sessionStorage.getItem("accessToken");
+  // const userId = sessionStorage.getItem("accessToken");
 
   // Fetch offers from API
   useEffect(() => {
     const fetchOffers = async () => {
       try {
         const formData = new FormData();
-        formData.append("user_id", userId);
+        // formData.append("user_id", userId);
         formData.append("page", currentPage);
         formData.append("page_size", itemsPerPage);
 
@@ -33,7 +34,7 @@ const AllOffers = () => {
     };
 
     fetchOffers();
-  }, [userId, currentPage]);
+  }, [currentPage]);
 
   // Handle page change
   const handlePageChange = (page) => {
@@ -76,9 +77,10 @@ const AllOffers = () => {
 
       {/* Offers List */}
       <div className="grid grid-cols-1 gap-6 pt-6 px-2">
+      
         {offers.map((offer) => (
           <Link
-            to={{ pathname: `/Propertydetails/${offer?.property_id}`, state: { offer } }}
+            to={{ pathname: `/offerdetail/${offer?.property_id}`, state: { offer } }}
             key={offer?._id}
             className="w-full no-underline hover:no-underline"
           >
@@ -96,9 +98,9 @@ const AllOffers = () => {
                 <h3 className="text-xl font-semibold text-gray-800">
                   {offer?.offer_name || "Hot Deals, Discount & Offers"}
                 </h3>
-                <p className="text-gray-600 text-sm">
+                {/* <p className="text-gray-600 text-sm">
                   {offer?.offer_description || "Exclusive discounts on premium properties."}
-                </p>
+                </p> */}
               </div>
             </div>
           </Link>

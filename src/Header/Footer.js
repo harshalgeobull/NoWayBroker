@@ -29,6 +29,8 @@ const Footer = () => {
     youtube: "#",
     linkedin: "#",
     instagram: "#",
+    appstore:"#",
+    playstore:"#",
   });
 
   useEffect(() => {
@@ -44,6 +46,8 @@ const Footer = () => {
             youtube: data.youtube || "#",
             linkedin: data.linkedin || "#",
             instagram: data.instagram || "#",
+            appstore:data.appstore || "#",
+            playstore:data.playstore || "#",
           });
         }
       } catch (error) {
@@ -63,19 +67,19 @@ const Footer = () => {
 
   return (
     <footer
-      className="bg-white py-6 shadow-sm"
+      className="py-6 bg-white shadow-sm"
       style={{ boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)" }}
     >
       <div className="max-w-[1450px] mx-auto px-4">
         {/* Top Section */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 border-b border-gray-300 pb-8">
-          <div className="md:col-span-12 grid grid-cols-1 md:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 gap-8 pb-8 border-b border-gray-300 md:grid-cols-12">
+          <div className="grid grid-cols-1 gap-8 md:col-span-12 md:grid-cols-12">
             {/* Company Info */}
-            <div className="md:col-span-5 flex flex-col items-start">
+            <div className="flex flex-col items-start md:col-span-5">
               <img
                 src="/image/app.png"
                 alt="Houzza Logo"
-                className="h-20 w-24 mb-4 object-cover"
+                className="object-cover w-24 h-20 mb-4"
               />
               <p className="text-gray-500 text-[17px] leading-relaxed">
                 We offer full-stack services for all real estate needs,
@@ -122,7 +126,7 @@ const Footer = () => {
               <h3 className="text-gray-700 text-[18px] font-semibold mb-4">
                 PROPERTIES IN INDIA
               </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {[
                   "Delhi",
                   "Mumbai",
@@ -145,28 +149,40 @@ const Footer = () => {
         </div>
 
         {/* Middle Section */}
-        <div className="flex flex-col md:flex-row justify-between items-center border-b border-gray-300 py-8">
-          <div className="flex flex-col items-center md:items-start mb-6 md:mb-0">
+        <div className="flex flex-col items-center justify-between py-8 border-b border-gray-300 md:flex-row">
+          <div className="flex flex-col items-center mb-6 md:items-start md:mb-0">
             <h4 className="text-gray-700 text-[18px] font-semibold mb-4">
               DOWNLOAD MOBILE APP
             </h4>
             <div className="flex space-x-4">
+              <a
+              href={socialLinks.playstore}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <img
                 src="/image/abc.jpg"
                 alt="Google Play"
-                className="h-12 object-cover rounded-lg"
+                className="object-cover h-12 rounded-lg"
               />
+              </a>
+                <a
+              href={socialLinks.appstore}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <img
                 src="/image/apl.png"
                 alt="App Store"
-                className="h-12 object-cover rounded-lg"
+                className="object-cover h-12 rounded-lg"
               />
+              </a>
             </div>
             <div className="flex items-center mb-6 md:mb-0">
               <img
                 src="/image/qrbar.jpg"
                 alt="QR Code"
-                className="h-24 object-cover"
+                className="object-cover h-24"
               />
               <p className="text-[17px] text-gray-600 ml-4 break-words">
                 Scan the QR code to download the app.
@@ -186,7 +202,7 @@ const Footer = () => {
                   href={link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 bg-white text-gray-600 rounded-lg border border-gray-300 hover:bg-gray-100 hover:text-gray-700"
+                  className="p-2 text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-gray-700"
                 >
                   <Icon size={20} />
                 </a>
@@ -196,23 +212,23 @@ const Footer = () => {
         </div>
 
         {/* Bottom Section */}
-        <div className="flex flex-col md:flex-row justify-between items-center py-4">
+        <div className="flex flex-col items-center justify-between py-4 md:flex-row">
           <div className="flex items-center space-x-2">
             <img src="/image/app.png" alt="Houzza Logo" className="w-11" />
             <span className="text-sm text-gray-500">
               2024 HOUZZA © ALL RIGHTS RESERVED
             </span>
           </div>
-          <div className="flex space-x-8 mt-4 md:mt-0">
+          <div className="flex mt-4 space-x-8 md:mt-0">
             <Link
               to="/privacy-policy"
-              className="text-xs text-gray-500 hover:text-gray-700 hover:no-underline no-underline"
+              className="text-xs text-gray-500 no-underline hover:text-gray-700 hover:no-underline"
             >
               PRIVACY POLICY
             </Link>
             <Link
               to="/terms-conditions"
-              className="text-xs text-gray-500 hover:text-gray-700 hover:no-underline no-underline"
+              className="text-xs text-gray-500 no-underline hover:text-gray-700 hover:no-underline"
             >
               TERMS OF SERVICE
             </Link>

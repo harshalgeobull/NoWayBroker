@@ -1,13 +1,13 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Button } from "@material-ui/core";
+import { Button } from "@mui/material";
 
 const Card = (props) => {
     const address = `${props.address}, ${props.city}, ${props.state}, ${props.country}`;
 
     return (
-        <div className="card m-2">
-            <h3 className="card-title text-center pt-2">{props.title}</h3>
+        <div className="m-2 card">
+            <h3 className="pt-2 text-center card-title">{props.title}</h3>
             <div className="card-image">
                 <img
                     height="250"

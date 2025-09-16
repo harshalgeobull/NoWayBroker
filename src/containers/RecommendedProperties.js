@@ -1,10 +1,10 @@
+
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Slider from "react-slick";
-
 import { Heart, Camera, Home, Ruler } from "lucide-react";
 import { toast } from "react-toastify";
 
@@ -42,7 +42,7 @@ const RecommendedProperties = ({
   const [openContactModalAfterLogin] = useState(false);
   const accessToken = sessionStorage.getItem("accessToken");
 
-    // Modal open states
+  // Modal open states
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
 
@@ -81,6 +81,7 @@ const RecommendedProperties = ({
   // Fetch recommended properties
   const fetchRecommendedProperties = async () => {
     try {
+      // {console.log(data)}
       if (data && data.status === 1 && Array.isArray(data.data)) {
         setProperties(data.data);
       } else {
@@ -92,6 +93,7 @@ const RecommendedProperties = ({
     }
   };
 
+  // {console.log(properties)}
 
   useEffect(() => {
     fetchRecommendedProperties();
@@ -129,7 +131,7 @@ const RecommendedProperties = ({
         }
       );
       fetchHomeData();
-      toast.success("Property added to favorites successfuly!");
+      // toast.success("Property added to favorites successfuly!");
     } catch (error) {
       console.error("Error adding property to favorites:", error);
     }
@@ -149,7 +151,7 @@ const RecommendedProperties = ({
 
       if (response.data.status === 1) {
         fetchHomeData();
-        toast.success("Property removed to favorites successfuly!");
+        // toast.success("Property removed to favorites successfuly!");
       } else {
         fetchHomeData();
         console.error("Failed to remove:", response.data.message);
@@ -194,14 +196,35 @@ const RecommendedProperties = ({
   const formatPrice = (price) => {
     if (!price) return "";
 
+    const formatNumber = (value, unit) => {
+      return (value % 1 === 0 ? parseInt(value) : value.toFixed(1)) + unit;
+    };
+
     if (price >= 10000000) {
-      return (price / 10000000).toFixed(1) + " Cr";
+      return formatNumber(price / 10000000, " Cr");
     } else if (price >= 100000) {
-      return (price / 100000).toFixed(1) + " L";
+      return formatNumber(price / 100000, " L");
     } else if (price >= 1000) {
-      return (price / 1000).toFixed(1) + " K";
+      return formatNumber(price / 1000, " K");
     } else {
-      return price;
+      return price.toString();
+    }
+  };
+
+  const convertToSqFt = (area, unit) => {
+    if (!area || !unit) return null;
+
+    switch (unit.toLowerCase()) {
+      case "sq ft":
+        return area; // already in sq ft
+      case "sq yard":
+        return area * 9; // 1 sq yard = 9 sq ft
+      case "sq mt":
+        return area * 10.7639; // 1 sq mt = 10.7639 sq ft
+      case "acre":
+        return area * 43560; // 1 acre = 43,560 sq ft
+      default:
+        return area; // fallback if unit is unknown
     }
   };
 
@@ -257,249 +280,265 @@ const RecommendedProperties = ({
 
           <Slider {...settings} className="slider-container" ref={sliderRef}>
             {properties
-            ?.map((property) => {
-              const getValidImageUrl = (img) => {
-                if (typeof img !== "string" || !img.trim()) return null;
-                return img.startsWith("http") ? img : BASE_URL + img;
-              };
+              ?.map((property) => {
+                const getValidImageUrl = (img) => {
+                  if (typeof img !== "string" || !img.trim()) return null;
+                  return img.startsWith("http") ? img : BASE_URL + img;
+                };
 
-              const coverImage = getValidImageUrl(property.cover_image);
-              const additionalImages = (property.property_images || [])
-                .map((imgObj) => getValidImageUrl(imgObj?.image))
-                .filter(Boolean);
-              const allImages = [...(coverImage ? [coverImage] : []), ...additionalImages];
+                const coverImage = getValidImageUrl(property.cover_image);
+                const additionalImages = (property.property_images || [])
+                  .map((imgObj) => getValidImageUrl(imgObj?.image))
+                  .filter(Boolean);
+                const allImages = [...(coverImage ? [coverImage] : []), ...additionalImages];
 
-              return (
-                <div key={property._id} className="p-4 box-border">
-                  <div className="rounded-2xl bg-slate-100 overflow-hidden shadow h-full">
-                    <div className="w-full rounded-xl overflow-hidden">
-                      <div className="relative">
-                        <Link
-                          to={`/propertydetails/${property._id}`}
-                          className="block"
-                        >
-                          {allImages.length > 1 ? (
-                            <Slider
-                              key={`${property._id}-${activeIndexes[property._id] || 0}`}
-                              dots
-                              infinite
-                              speed={500}
-                              slidesToShow={1}
-                              slidesToScroll={1}
-                              arrows
-                              autoplay
-                              autoplaySpeed={2000}
-                              beforeChange={(current, next) =>
-                                setActiveIndexes((prev) => ({ ...prev, [property._id]: next }))
-                              }
-                              initialSlide={activeIndexes[property._id] || 0}
-                              customPaging={(i) => {
-                                const activeSlide = activeIndexes[property._id] || 0;
-                                const isActive = i === activeSlide % allImages.length;
-                                return (
+                return (
+                  <div key={property._id} className="p-4 box-border">
+                    <div className="rounded-2xl bg-slate-100 overflow-hidden shadow h-full">
+                      <div className="w-full rounded-xl overflow-hidden">
+                        <div className="relative">
+                          <Link
+                            to={`/propertydetails/${property._id}`}
+                            className="block"
+                          >
+                            {allImages.length > 1 ? (
+                              <Slider
+                                key={`${property._id}-${activeIndexes[property._id] || 0}`}
+                                dots
+                                infinite
+                                speed={500}
+                                slidesToShow={1}
+                                slidesToScroll={1}
+                                arrows
+                                autoplay
+                                autoplaySpeed={2000}
+                                beforeChange={(current, next) =>
+                                  setActiveIndexes((prev) => ({ ...prev, [property._id]: next }))
+                                }
+                                initialSlide={activeIndexes[property._id] || 0}
+                                customPaging={(i) => {
+                                  const activeSlide = activeIndexes[property._id] || 0;
+                                  const isActive = i === activeSlide % allImages.length;
+                                  return (
+                                    <div
+                                      style={{
+                                        width: "10px",
+                                        height: "10px",
+                                        borderRadius: "50%",
+                                        background: isActive ? "#fff" : "#888",
+                                        margin: "0 5px",
+                                        cursor: "pointer",
+                                      }}
+                                    />
+                                  );
+                                }}
+                                appendDots={(dots) => (
                                   <div
                                     style={{
-                                      width: "10px",
-                                      height: "10px",
-                                      borderRadius: "50%",
-                                      background: isActive ? "#fff" : "#888",
-                                      margin: "0 5px",
-                                      cursor: "pointer",
+                                      position: "absolute",
+                                      bottom: "10px",
+                                      left: "50%",
+                                      transform: "translateX(-50%)",
+                                      display: "flex",
+                                      justifyContent: "center",
+                                      width: "100%",
                                     }}
-                                  />
-                                );
-                              }}
-                              appendDots={(dots) => (
-                                <div
-                                  style={{
-                                    position: "absolute",
-                                    bottom: "10px",
-                                    left: "50%",
-                                    transform: "translateX(-50%)",
-                                    display: "flex",
-                                    justifyContent: "center",
-                                    width: "100%",
-                                  }}
-                                >
-                                  {dots}
-                                </div>
-                              )}
-                              className="rounded-t-2xl"
-                            >
-                              {allImages.map((imgUrl, idx) => (
-                                <div key={`${property._id}-${idx}`}>
-                                  <img
-                                    src={imgUrl}
-                                    alt="Property"
-                                    className="w-full h-48 object-cover rounded-t-2xl"
-                                  />
-                                </div>
-                              ))}
-                            </Slider>
-                          ) : (
-                            <img
-                              src={allImages[0]}
-                              alt="Property"
-                              className="w-full h-48 object-cover rounded-t-2xl"
-                              loading="lazy"
-                              onError={(e) => (e.target.style.display = "none")}
-                            />
-                          )}
-                        </Link>
-                        {/* Days on Houzza */}
-                        <span className="absolute top-2 left-2 bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full">
-                          {property.days_since_created} days on Houzza
-                        </span>
-
-                        {/* Virtual Tour & Favorite Button */}
-                        <div className="absolute top-2 right-2 flex items-center space-x-2">
-                          {property.virtual_tour_availability === "Yes" && (
-                            <span className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full flex items-center gap-1">
-                              <PiCubeFocus className="text-white text-sm" />
-                              Virtual Tour
-                            </span>
-                          )}
-                          <button
-                            className="bg-gray-800/60 backdrop-blur-sm p-2 rounded-full shadow"
-                            onClick={() => {
-                              if (!accessToken) {
-                                setIsLoginModalOpen(true);
-                                return;
-                              }
-                              if (property.is_favorite) {
-                                removeFromFavorites(property.favorite_id);
-                              } else {
-                                addToFavorites(property._id);
-                              }
-                            }}
-                          >
-                            <Heart
-                              size={18}
-                              color={property.is_favorite ? "red" : "white"}
-                              fill={property.is_favorite ? "red" : "white"}
-                            />
-                          </button>
-                        </div>
-
-                        {/* FOR BUY / RENT & FEATURED tags */}
-                        <div className="absolute bottom-0 left-0">
-                          <span
-                            className={`text-white text-xs px-3 py-1 rounded-se-lg ${property.property_category_type === "Buy"
-                              ? "bg-green-500"
-                              : property.property_category_type === "Rent"
-                                ? "bg-blue-500"
-                                : "bg-gray-500"
-                              }`}
-                          >
-                            {property.property_category_type === "Buy"
-                              ? "FOR BUY"
-                              : property.property_category_type === "Rent"
-                                ? "FOR RENT"
-                                : "UNKNOWN"}
+                                  >
+                                    {dots}
+                                  </div>
+                                )}
+                                className="rounded-t-2xl"
+                              >
+                                {allImages.map((imgUrl, idx) => (
+                                  <div key={`${property._id}-${idx}`}>
+                                    <img
+                                      src={imgUrl}
+                                      alt="Property"
+                                      className="w-full h-48 object-cover rounded-t-2xl"
+                                    />
+                                  </div>
+                                ))}
+                              </Slider>
+                            ) : (
+                              <img
+                                src={allImages[0] || "/image/app.png"}
+                                alt="Property"
+                                className="w-full h-48 object-cover rounded-t-2xl"
+                                loading="lazy"
+                                onError={(e) => (e.target.style.display = "none")}
+                              />
+                            )}
+                          </Link>
+                          {/* Days on Houzza */}
+                          <span className="absolute top-2 left-2 bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full">
+                            {property.days_since_created} days on Houzza
                           </span>
-                        </div>
-                        <div className="absolute bottom-0 right-0">
-                          {property.mark_as_featured === "Yes" && (
-                            <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
-                              FEATURED
-                            </span>
-                          )}
-                        </div>
-                      </div>
 
-                      {/* Property Details */}
-                      <div className="p-4 bg-white text-black">
-                        <div className="flex items-center justify-between">
-                          <h3 className="text-lg font-semibold truncate">
-                            {property.property_name}
-                          </h3>
-                          <FontAwesomeIcon
-                            icon={faShareNodes}
-                            className="text-gray-500 bg-white p-2 rounded shadow cursor-pointer"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              openRecommendedShareModal(property._id);
-                            }}
-                          />
+                          {/* Virtual Tour & Favorite Button */}
+                          <div className="absolute top-2 right-2 flex items-center space-x-2">
+                            {property.virtual_tour_availability === "Yes" && (
+                              <span className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full flex items-center gap-1">
+                                <PiCubeFocus className="text-white text-sm" />
+                                Virtual Tour
+                              </span>
+                            )}
+                            <button
+                              className="bg-gray-800/60 backdrop-blur-sm p-2 rounded-full shadow"
+                              onClick={() => {
+                                if (!accessToken) {
+                                  setIsLoginModalOpen(true);
+                                  return;
+                                }
+                                if (property.is_favorite) {
+                                  removeFromFavorites(property.favorite_id);
+                                } else {
+                                  addToFavorites(property._id);
+                                }
+                              }}
+                            >
+                              <Heart
+                                size={18}
+                                color={property.is_favorite ? "red" : "white"}
+                                fill={property.is_favorite ? "red" : "white"}
+                              />
+                            </button>
+                          </div>
+
+                          {/* FOR BUY / RENT & FEATURED tags */}
+                          <div className="absolute bottom-0 left-0">
+                            <span
+                              className={`text-white text-xs px-3 py-1 rounded-se-lg ${property.property_category_type === "Buy"
+                                ? "bg-green-500"
+                                : property.property_category_type === "Rent"
+                                  ? "bg-blue-500"
+                                  : "bg-gray-500"
+                                }`}
+                            >
+                              {property.property_category_type === "Buy"
+                                ? "FOR BUY"
+                                : property.property_category_type === "Rent"
+                                  ? "FOR RENT"
+                                  : "UNKNOWN"}
+                            </span>
+                          </div>
+                          <div className="absolute bottom-0 right-0">
+                            {property.mark_as_featured === "Yes" && (
+                              <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
+                                FEATURED
+                              </span>
+                            )}
+                          </div>
                         </div>
-                        <div className="text-sm flex flex-wrap pt-1">
-                          <div className="flex flex-wrap items-center space-x-6 w-full">
-                            {property.property_category_type === "Rent" ? (
-                              property.rent ? (
+
+                        {/* Property Details */}
+                        <div className="p-4 bg-white text-black">
+                          <div className="flex items-center justify-between">
+                            <h3 className="text-lg font-semibold truncate">
+                              {property.property_name}
+                            </h3>
+                            <FontAwesomeIcon
+                              icon={faShareNodes}
+                              className="text-gray-500 bg-white p-2 rounded shadow cursor-pointer"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                openRecommendedShareModal(property._id);
+                              }}
+                            />
+                          </div>
+                          <p className="text-sm text-gray-500">
+                            {property.building_type} : {property.property_type}
+                          </p>
+                          <div className="text-sm flex flex-wrap pt-1">
+                            <div className="flex flex-wrap items-center space-x-6 w-full">
+                              {property.property_category_type === "Rent" ? (
+                                property.rent ? (
+                                  <p className="flex items-center text-base">
+                                    <FaRupeeSign className="mr-1 text-blue-600 text-base" />
+                                    {formatPrice(property.rent)}
+                                    {property.rent_duration && (
+                                      <span className="ml-1 text-sm text-gray-500">
+                                        / {property.rent_duration}
+                                      </span>
+                                    )}
+                                  </p>
+                                ) : (
+                                  <p className="flex items-center opacity-0">&nbsp;</p>
+                                )
+                              ) : property.property_price ? (
                                 <p className="flex items-center text-base">
-                                  <FaRupeeSign className="mr-1 text-blue-600 text-base" />
-                                  {formatPrice(property.rent)}
-                                  {property.rent_duration && (
-                                    <span className="ml-1 text-sm text-gray-500">
-                                      / {property.rent_duration}
-                                    </span>
-                                  )}
+                                  <FaRupeeSign className="mr-1 text-purple-600 text-base" />
+                                  {formatPrice(property.property_price)}
                                 </p>
                               ) : (
                                 <p className="flex items-center opacity-0">&nbsp;</p>
-                              )
-                            ) : property.property_price ? (
-                              <p className="flex items-center text-base">
-                                <FaRupeeSign className="mr-1 text-purple-600 text-base" />
-                                {formatPrice(property.property_price)}
-                              </p>
-                            ) : (
-                              <p className="flex items-center opacity-0">&nbsp;</p>
-                            )}
+                              )}
 
-                            {property.bhk_type ? (
-                              <p className="flex items-center text-base">
-                                <BsHouseDoorFill className="mr-1 text-purple-600 text-base" />
-                                {property.bhk_type}
-                              </p>
-                            ) : (
-                              <p className="flex items-center opacity-0">&nbsp;</p>
-                            )}
+                              {property.bhk_type ? (
+                                <p className="flex items-center text-base">
+                                  <BsHouseDoorFill className="mr-1 text-purple-600 text-base" />
+                                  {property.bhk_type}
+                                </p>
+                              ) : (
+                                <p className="flex items-center opacity-0">&nbsp;</p>
+                              )}
 
-                            {property.area_sq ? (
-                              <p className="flex items-center text-base">
-                                <BiShapeSquare className="mr-1 text-purple-600 text-base" />
-                                {property.area_sq} sq.ft
-                              </p>
-                            ) : (
-                              <p className="flex items-center opacity-0">&nbsp;</p>
-                            )}
+                              {property.area ? (
+                                <p className="flex items-center text-base">
+                                  <Ruler size={16} className="text-purple-600" />
+                                  {Math.round(convertToSqFt(property.area, property.area_in))} sq ft
+                                </p>
+                              ) : (
+                                <p className="flex items-center opacity-0">&nbsp;</p>
+                              )}
+                            </div>
+                            <div className="flex items-center w-full mt-2">
+                              {property.furnished_type ? (
+                                <p className="flex items-center text-base">
+                                  <FontAwesomeIcon
+                                    icon={faChair}
+                                    className="mr-1 text-purple-600"
+                                  />
+                                  {property.furnished_type}
+                                </p>
+                              ) : (
+                                <p className="flex items-center opacity-0">&nbsp;</p>
+                              )}
+                            </div>
                           </div>
-                          <div className="flex items-center w-full mt-2">
-                            {property.furnished_type ? (
-                              <p className="flex items-center text-base">
-                                <FontAwesomeIcon
-                                  icon={faChair}
-                                  className="mr-1 text-purple-600"
+
+                          <p className="text-sm font-bold text-gray-500 mt-1 flex items-center gap-2 truncate">
+                            <img
+                              src="/image/address_icon.png"   // replace with your actual icon path
+                              alt="Location Icon"
+                              className="w-4 h-4 object-contain"
+                            />
+                            {property.address_area || "No Address Provided"}
+                          </p>
+                          <div className="text-sm flex items-center truncate mt-1 mb-0">
+                            <div className="bg-slate-100 rounded-full p-2">
+                              {property.property_owner_image ? (
+                                <img
+                                  src={`http://13.127.244.70:4444/media/${property.property_owner_image}`}
+                                  alt="Owner"
+                                  className="w-6 h-6 rounded-full object-cover"
                                 />
-                                {property.furnished_type}
-                              </p>
-                            ) : (
-                              <p className="flex items-center opacity-0">&nbsp;</p>
-                            )}
-                          </div>
-                        </div>
-
-                        <p className="text-base flex items-center truncate mt-2">
-                          {property.address}
-                        </p>
-                        <div className="text-sm flex items-center truncate mt-1 mb-0">
-                          <div className="bg-slate-100 rounded-full p-2">
-                            <AiOutlineUser className="text-gray-600 text-xl" />
-                          </div>
-                          <div className="flex flex-col ml-2">
-                            <span className="text-sm font-semibold">
-                              {property.connect_to_name}
-                            </span>
-                            <span>{property.property_owner_type}</span>
+                              ) : (
+                                <AiOutlineUser className="text-gray-600 text-xl" size={25} />
+                              )}
+                            </div>
+                            <div className="flex flex-col ml-2">
+                              <span className="text-sm font-semibold">
+                                {property.connect_to_name}
+                              </span>
+                              <span>{property.property_owner_type}</span>
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
           </Slider>
 
         </div>
@@ -580,7 +619,7 @@ const RecommendedProperties = ({
         onClose={() => setIsSignUpModalOpen(false)}
         onSwitchToLogin={() => {
           setIsSignUpModalOpen(false);
-          setIsLoginModalOpen(true); 
+          setIsLoginModalOpen(true);
           fetchHomeData();
         }}
       />

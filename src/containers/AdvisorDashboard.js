@@ -57,7 +57,7 @@ const AdvisorDashboard = () => {
   const [activeIndexes, setActiveIndexes] = useState({});
   const { searchCity, setSearchCity } = useCity();
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState();
+  const [totalPages, setTotalPages] = useState(1);
   const itemsPerPage = 10;
   const [priceDropdownOpen, setPriceDropdownOpen] = useState(false);
   const [minPrice, setMinPrice] = useState("");
@@ -69,6 +69,61 @@ const AdvisorDashboard = () => {
   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
   const toggleSquareFtDropdown = () => {
     setSquareFtDropdownOpen((prev) => !prev);
+  };
+
+  const DEFAULT_CENTER = [18.5204, 73.8567];
+  const getMapCenter = () => {
+    if (properties.length > 0 && properties[0].latitude && properties[0].longitude) {
+      return [properties[0].latitude, properties[0].longitude];
+    }
+    return DEFAULT_CENTER;
+  };
+
+  const priceOptions = [
+    500000,    // 5 Lakh
+    1000000,   // 10 Lakh
+    1500000,   // 15 Lakh
+    2000000,   // 20 Lakh
+    2500000,   // 25 Lakh
+    3000000,   // 30 Lakh
+    3500000,   // 35 Lakh
+    4000000,   // 40 Lakh
+    4500000,   // 45 Lakh
+    5000000,   // 50 Lakh
+    5500000,   // 55 Lakh
+    6000000,   // 60 Lakh
+    6500000,   // 65 Lakh
+    7000000,   // 70 Lakh
+    7500000,   // 75 Lakh
+    8000000,   // 80 Lakh
+    8500000,   // 85 Lakh
+    9000000,   // 90 Lakh
+    9500000,   // 95 Lakh
+    10000000,  // 1 Crore
+    12500000,  // 1.25 Crore
+    15000000,  // 1.5 Crore
+    17500000,  // 1.75 Crore
+    20000000,  // 2 Crore
+    30000000,  // 3 Crore
+    40000000,  // 4 Crore
+    50000000,  // 5 Crore
+    100000000, // 10 Crore
+    200000000, // 20 Crore
+    300000000, // 30 Crore
+    400000000, // 40 Crore
+    500000000, // 50 Crore
+    600000000, // 60 Crore
+    700000000, // 70 Crore
+    750000000, // 75 Crore
+  ];
+
+
+  const formatPriceMinMax = (value) => {
+    const num = Number(value);
+    if (num >= 10000000) return (num / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr";
+    if (num >= 100000) return (num / 100000).toFixed(1).replace(/\.0$/, "") + " L";
+    if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, "") + " K";
+    return num;
   };
 
   //  Add to favorites
@@ -86,9 +141,9 @@ const AdvisorDashboard = () => {
           property_id: PropertyId,
         }
       );
-      fetchProperties(label);
+      loadProperties();
     } catch (error) {
-      fetchProperties(label);
+      loadProperties();
       console.error("Error adding property to favorites:", error);
     }
   };
@@ -105,9 +160,9 @@ const AdvisorDashboard = () => {
       );
 
       if (response.data.status === 1) {
-        fetchProperties(label);
+        loadProperties();
       } else {
-        fetchProperties(label);
+        loadProperties();
         console.error("Failed to remove:", response.data.message);
       }
     } catch (error) {
@@ -266,121 +321,120 @@ const AdvisorDashboard = () => {
     `;
     document.head.appendChild(style);
 
-    fetchProperties(label);
-  }, [label, currentPage, searchCity]);
+  }, []);
 
-  const fetchProperties = async (label) => {
+  const loadProperties = async () => {
     try {
       const formData = new FormData();
       formData.append("property_listed_by", label);
       formData.append("page", currentPage);
       formData.append("page_size", itemsPerPage);
-      formData.append("city_name", searchCity);
+     
       formData.append("customer_id", accessToken);
+
+      // Determine city to use: prefer searchCity, fallback to sessionStorage city_name
+      const cityFromSession = sessionStorage.getItem("cityName");
+      const cityToUse = searchCity || cityFromSession;
+
+      // Only append city_name if it exists
+      if (cityToUse) {
+        formData.append("city_name", cityToUse);
+      }
+
+      if (filtersApplied) {
+        if (search) formData.append("area", search);
+        if (propertyType === "Commercial" || propertyType === "Residential") {
+          formData.append("building_type", propertyType);
+        } else {
+          formData.append("property_category_type", propertyType);
+        }
+        if (bhkType) formData.append("bhk_type", bhkType);
+        if (furnishedStatus) formData.append("furnished_type", furnishedStatus);
+        if (minPrice) formData.append("min_price", minPrice);
+        if (maxPrice) formData.append("max_price", maxPrice);
+        if (minSquareFt) formData.append("min_area", minSquareFt);
+        if (maxSquareFt) formData.append("max_area", maxSquareFt);
+      }
 
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
         formData,
         {
           headers: {
-            "Content-Type": "application/json",
+            "Content-Type": "multipart/form-data",
           },
         },
       );
 
       if (response.status === 200 && response.data.status === 1) {
         setProperties(response.data.data);
-        setTotalPages(response.data.total_pages || 1)
+        setTotalPages(response.data.total_pages || 1);
       } else {
         setError("No properties available");
         setProperties([]);
-        setTotalPages(0);
+        setTotalPages(1);
       }
     } catch (error) {
       setError("Failed to load properties.");
       setProperties([]);
-      setTotalPages(0);
+      setTotalPages(1);
     } finally {
       setLoading(false);
     }
   };
 
-  // const userIds = [...new Set(properties.map(p => p.user_id).filter(Boolean))];
-
-  // const fetchPropertiesAgain = async (label) => {
-  //   try {
-  //     const formData = new FormData();
-  //     formData.append("property_listed_by", label);
-
-  //     formData.append("page", currentPage);
-  //     formData.append("page_size", itemsPerPage);
-  //     formData.append("city_name", searchCity);
-  //     formData.append("customer_id", userIds);
-
-  //     const response = await axios.post(
-  //       `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
-  //       formData,
-  //       {
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //         },
-  //       },
-  //     );
-
-  //     if (response.status === 200 && response.data.status === 1) {
-  //       setProperties(response.data.data);
-  //       setTotalPages(response.data.total_pages || 1)
-  //     } else {
-  //       setError("No properties available");
-  //       setProperties([]);
-  //       setTotalPages(0);
-  //     }
-  //   } catch (error) {
-  //     setError("Failed to load properties.");
-  //     setProperties([]);
-  //     setTotalPages(0);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   fetchPropertiesAgain(label);
-  // }, [currentPage]);
+  useEffect(() => {
+    loadProperties();
+  }, [label, currentPage, searchCity, filtersApplied]);
 
   const formatPrice = (price) => {
+    if (!price) return "";
+
+    price = parseInt(price);
+
+    const formatNumber = (num) => {
+      return num % 1 === 0 ? num.toFixed(0) : num.toFixed(2); // no decimals if whole number
+    };
+
     if (price >= 10000000) {
-      return `&#8377; ${(price / 10000000).toFixed(2)} Cr`;
+      return `₹ ${formatNumber(price / 10000000)} Cr`; // Crores
     } else if (price >= 100000) {
-      return `&#8377; ${(price / 100000).toFixed(2)} L`;
+      return `₹ ${formatNumber(price / 100000)} L`; // Lakhs
     } else if (price >= 1000) {
-      return `&#8377; ${(price / 1000).toFixed(2)} K`;
+      return `₹ ${formatNumber(price / 1000)} K`; // Thousands
     } else {
-      return `&#8377; ${price}`;
+      return `₹ ${price}`;
     }
   };
 
-  const createCustomIcon = (price, isActive = false) =>
-    L.divIcon({
+  const createCustomIcon = (property, isActive = false) => {
+    // Decide what to display
+    let displayValue = "";
+    if (property.property_category_type === "Buy" && property.property_price) {
+      displayValue = formatPrice(property.property_price);
+    } else if (property.property_category_type === "Rent" && property.rent) {
+      displayValue = formatPrice(property.rent);
+    }
+
+    return L.divIcon({
       className: `custom-marker ${isActive ? "active" : ""}`,
       html: `
-            <div class="marker-wrapper">
-              <div class="price-tooltip">
-                ${formatPrice(price)} <!-- Formatted Price -->
-                <div class="pointer"></div>
-              </div>
-            </div>
-          `,
+        <div class="marker-wrapper">
+          <div class="price-tooltip">
+            ${displayValue}
+            <div class="pointer"></div>
+          </div>
+        </div>
+      `,
       iconSize: [50, 60],
       iconAnchor: [25, 60],
     });
+  };
 
   // Handle button click
-  const handleButtonClick = async () => {
-
+  const handleButtonClick = () => {
     setError(null);
     setProperties([]);
-    // Add async here
     if (filtersApplied) {
       setSearch("");
       setPropertyType("");
@@ -390,47 +444,12 @@ const AdvisorDashboard = () => {
       setMaxPrice("");
       setMinSquareFt("");
       setMaxSquareFt("");
-
-      fetchProperties(label);
+      setFiltersApplied(false);
+      setCurrentPage(1);
     } else {
-      const filters = {
-        area: search,
-        property_category_type: propertyType,
-        bhk_type: bhkType,
-        furnished_type: furnishedStatus,
-        property_listed_by: label,
-        min_price: minPrice,
-        max_price: maxPrice,
-        min_area: minSquareFt,
-        max_area: maxSquareFt,
-      };
-
-      try {
-        const formData = new FormData();
-        Object.entries(filters).forEach(([key, value]) => {
-          if (value) formData.append(key, value);
-        });
-
-        const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
-          formData,
-          {
-            headers: { "Content-Type": "multipart/form-data" },
-          }
-        );
-
-        if (response.status === 200 && response.data.status === 1) {
-          setProperties(response.data.data);
-        } else {
-          setProperties([]);
-        }
-      } catch (error) {
-        // console.error("Error applying filters:", error);
-        setError("Failed to apply filters.");
-      }
+      setFiltersApplied(true);
+      setCurrentPage(1);
     }
-
-    setFiltersApplied(!filtersApplied);
   };
 
   const toggleFavorite = async (propertyId) => {
@@ -519,6 +538,25 @@ const AdvisorDashboard = () => {
     }
   };
 
+  const getPaginationRange = () => {
+    const range = [];
+    const groupSize = 3;
+
+    const groupStart = Math.floor((currentPage - 1) / groupSize) * groupSize + 1;
+    const groupEnd = Math.min(groupStart + groupSize - 1, totalPages);
+
+    for (let i = groupStart; i <= groupEnd; i++) {
+      range.push(i);
+    }
+
+    if (groupEnd < totalPages) {
+      range.push("...");
+      range.push(totalPages);
+    }
+
+    return range;
+  };
+
   return (
     <>
       <div className="flex flex-col p-1 sm:p-6 bg-purple-50 rounded-xl space-y-4">
@@ -537,8 +575,8 @@ const AdvisorDashboard = () => {
                 className="w-full h-16 p-2 border-2 border-gray-300 rounded-md focus:outline-none hover:bg-gray-300"
               >
                 <option value="">Property Type</option>
-                <option value="Apartment">Apartment</option>
-                <option value="Villa">Villa</option>
+                <option value="Buy">Buy</option>
+                <option value="Rent">Rent</option>
                 <option value="Commercial">Commercial</option>
                 <option value="Residential">Residential</option>
               </select>
@@ -548,9 +586,18 @@ const AdvisorDashboard = () => {
             <div className="relative w-full sm:w-48 md:w-60">
               <button
                 onClick={togglePriceDropdown}
-                className="w-full h-16 flex items-center justify-between px-4 border-2 bg-white border-gray-300 rounded-md focus:outline-none hover:bg-gray-300"
+                className="flex items-center justify-between w-full h-16 px-4 bg-white border-2 border-gray-300 rounded-md focus:outline-none hover:bg-gray-300"
               >
-                <span>Budget</span>
+                <span>
+                  {minPrice && maxPrice
+                    ? `${formatPriceMinMax(minPrice)} - ${formatPriceMinMax(maxPrice)}`
+                    : minPrice
+                      ? `Above ${formatPriceMinMax(minPrice)}`
+                      : maxPrice
+                        ? `Below ${formatPriceMinMax(maxPrice)}`
+                        : "Budget"}
+                </span>
+
                 <RiArrowDropDownLine className="text-2xl" />
               </button>
 
@@ -558,21 +605,36 @@ const AdvisorDashboard = () => {
                 <div className="absolute left-0 mt-2 w-full p-4 bg-white border-2 border-gray-300 rounded-md shadow-lg z-[20]">
                   <div className="flex flex-col gap-2">
                     <label className="text-sm text-gray-600">Min Price</label>
-                    <input
-                      type="number"
+                    <select
                       value={minPrice}
                       onChange={(e) => setMinPrice(e.target.value)}
                       className="p-2 border-2 border-gray-300 rounded-md focus:outline-none"
-                      placeholder="Min"
-                    />
+                    >
+                      <option value="">Min</option>
+                      {priceOptions
+                        .filter((price) => !maxPrice || price < maxPrice) // enforce < Max
+                        .map((price) => (
+                          <option key={price} value={price}>
+                            {formatPriceMinMax(price)}
+                          </option>
+                        ))}
+                    </select>
+
                     <label className="text-sm text-gray-600">Max Price</label>
-                    <input
-                      type="number"
+                    <select
                       value={maxPrice}
                       onChange={(e) => setMaxPrice(e.target.value)}
                       className="p-2 border-2 border-gray-300 rounded-md focus:outline-none"
-                      placeholder="Max"
-                    />
+                    >
+                      <option value="">Max</option>
+                      {priceOptions
+                        .filter((price) => !minPrice || price > minPrice) // enforce > Min
+                        .map((price) => (
+                          <option key={price} value={price}>
+                            {formatPriceMinMax(price)}
+                          </option>
+                        ))}
+                    </select>
                   </div>
                 </div>
               )}
@@ -600,12 +662,17 @@ const AdvisorDashboard = () => {
                 className="w-full h-16 p-2 border-2 border-gray-300 rounded-md focus:outline-none hover:bg-gray-300"
               >
                 <option value="">Select BHK</option>
-                <option value="Single Room">Single Room</option>
+                <option value="Studio">Studio</option>
                 <option value="1 RK">1 RK</option>
                 <option value="1 BHK">1 BHK</option>
+                <option value="1.5 BHK">1.5 BHK</option>
                 <option value="2 BHK">2 BHK</option>
+                <option value="2.5 BHK">2.5 BHK</option>
                 <option value="3 BHK">3 BHK</option>
-                <option value="4+ BHK">4+ BHK</option>
+                <option value="3.5 BHK">3.5 BHK</option>
+                <option value="4 BHK">4 BHK</option>
+                <option value="5 BHK">5 BHK</option>
+                <option value="6+ BHK">6+ BHK</option>
               </select>
             </div>
 
@@ -958,15 +1025,15 @@ const AdvisorDashboard = () => {
                     <MdOutlineNavigateBefore className="text-xl text-gray-700" />
                   </button>
 
-                  {Array.from({ length: totalPages }, (_, i) => (
+                  {getPaginationRange().map((page, index) => (
                     <button
-                      key={i}
-                      onClick={() => setCurrentPage(i + 1)}
+                      key={index}
+                      onClick={() => typeof page === 'number' && setCurrentPage(page)}
                       className={`px-3 py-1 text-sm transition-colors 
-                         ${currentPage === i + 1 ? "rounded-full border-2 border-purple-600 w-8 h-8 flex items-center justify-center font-normal" : "text-gray-700"}
+                         ${currentPage === page ? "rounded-full border-2 border-purple-600 w-8 h-8 flex items-center justify-center font-normal" : "text-gray-700"}
                        `}
                     >
-                      {i + 1}
+                      {page}
                     </button>
                   ))}
 
@@ -989,9 +1056,7 @@ const AdvisorDashboard = () => {
               ) : (
                 <MapContainer
                   center={
-                    properties.length > 0
-                      ? [properties[0].latitude, properties[0].longitude] // Center the map on the first property
-                      : [18.5204, 73.8567] // Default map center (Pune)
+                   getMapCenter()
                   }
                   zoom={12}
                   scrollWheelZoom={false}
@@ -1002,7 +1067,7 @@ const AdvisorDashboard = () => {
                     <Marker
                       key={property._id}
                       position={[property.latitude, property.longitude]}
-                      icon={createCustomIcon(property.property_price, property._id === activePropertyId || property._id === hoveredPropertyId)}
+                      icon={createCustomIcon(property, property._id === activePropertyId || property._id === hoveredPropertyId)}
                       eventHandlers={{
                         mouseover: () => setHoveredPropertyId(property._id),
                         mouseout: () => setHoveredPropertyId(null),
@@ -1057,7 +1122,11 @@ const AdvisorDashboard = () => {
                             <div className="flex items-center justify-between text-lg font-semibold text-black">
                               <div className="flex items-center">
                                 <BiRupee className="text-black mr-1 bg-white" />
-                                <span>{property.property_price}</span>
+                                <span>
+                                  {property.property_category_type === "Rent"
+                                    ? formatPrice(property.rent)
+                                    : formatPrice(property.property_price)}
+                                </span>
                               </div>
                               <Link
                                 key={property._id}
