@@ -403,28 +403,30 @@ const AgentDetail = () => {
                             Virtual Tour
                           </span>
                         )}
-                        <div className="absolute top-0 right-0 flex space-x-2">
-                          <button
-                            className="bg-gray-800/60 backdrop-blur-sm p-2 rounded-full shadow"
-                            onClick={() => {
-                              if (!accessToken) {
-                                setIsLoginModalOpen(true);
-                                return;
-                              }
-                              if (property.is_favorite) {
-                                removeFromFavorites(property.favorite_id);
-                              } else {
-                                addToFavorites(property._id);
-                              }
-                            }}
-                          >
-                            <Heart
-                              size={18}
-                              color={property.is_favorite ? "red" : "white"}
-                              fill={property.is_favorite ? "red" : "white"}
-                            />
-                          </button>
-                        </div>
+                        {/* <div className="absolute top-0 right-0 flex space-x-2"> */}
+                        <button
+                          className="bg-gray-800/60 backdrop-blur-sm p-2 rounded-full shadow"
+                          onClick={() => {
+                            if (!accessToken) {
+                              setIsLoginModalOpen(true);
+                              return;
+                            }
+                            if (property.is_favorite) {
+                              removeFromFavorites(property.favorite_id);
+                            } else {
+                              addToFavorites(property._id);
+                            }
+                          }}
+                        >
+                          <Heart
+                            size={22}
+                            stroke={property.is_favorite ? "none" : "white"}
+                            color={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                            fill={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                            strokeWidth={2}
+                          />
+                        </button>
+                        {/* </div> */}
                       </div>
 
                       {/* FOR BUY & FEATURED Tags (Bottom of the Image) */}
@@ -570,19 +572,25 @@ const AgentDetail = () => {
 
                       {/* Owner Section */}
                       <div className="flex items-center text-gray-700">
-                        {/* User Icon */}
-                        <div className="bg-blue-100 rounded-full p-1 ml-2">
-                          <AiOutlineUser className="text-gray-600 text-xl" />
-                        </div>
-
                         {/* Owner Info */}
-                        <div className="flex flex-col ml-3">
-                          <span className="text-sm font-semibold">
-                            {property.connect_to_name}
-                          </span>
-                          <span className="text-sm text-gray-600">
-                            {property.property_owner_type}
-                          </span>
+                        <div className="text-sm flex items-center truncate mt-1 mb-0">
+                          <div className="bg-slate-100 rounded-full p-2">
+                            {property.property_owner_image ? (
+                              <img
+                                src={`http://13.127.244.70:4444/media/${property.property_owner_image}`}
+                                alt="Owner"
+                                className="w-6 h-6 rounded-full object-cover"
+                              />
+                            ) : (
+                              <AiOutlineUser className="text-gray-600 text-xl" size={25} />
+                            )}
+                          </div>
+                          <div className="flex flex-col ml-2">
+                            <span className="text-sm font-semibold">
+                              {property.connect_to_name}
+                            </span>
+                            <span>{property.user_type}</span>
+                          </div>
                         </div>
                       </div>
                     </div>

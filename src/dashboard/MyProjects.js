@@ -312,62 +312,61 @@ const MyProjects = () => {
   };
 
   const firstLoad = useRef(true);
-  useEffect(() => {
-    const fetchFilteredProject = async () => {
-      if (!userId) {
-        console.warn("No userId found in session storage.");
+  const fetchFilteredProject = async () => {
+    if (!userId) {
+      console.warn("No userId found in session storage.");
+      setProjects([]);
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append("user_id", userId);
+      if (city) formData.append("city_name", city);
+      if (locality) formData.append("search_keyword", locality);
+      if (minPrice) formData.append("min_price", minPrice);
+      if (maxPrice) formData.append("max_price", maxPrice);
+
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/my_project_search_filter`,
+        formData
+      );
+
+      console.log("Search API Response:", response.data);
+
+      if (response.data.status === 1) {
+        const transformed = response.data.data.map((item) => ({
+          id: item._id,
+          title: item.project_name,
+          location: item.address_area,
+          date: item.created_at
+            ? new Date(item.created_at).toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "long",
+              year: "numeric",
+            })
+            : "N/A",
+          status: "Project Sold Out",
+          soldOut: false,
+          image: item.cover_image
+            || `${process.env.REACT_APP_API_URL}/${item.cover_image}`,
+          admin_approval: item.admin_approval,
+          bhk_type: item.congfigurations ? `${item.congfigurations}` : "BHK Not Mentioned",
+          view_count: item.view_count,
+          leads_count: item.leads_count,
+        }));
+
+        setProjects(transformed);
+        setTotalCount(response.data.total_count || 0);
+
+      } else {
         setProjects([]);
-        return;
       }
-
-      try {
-        const formData = new FormData();
-        formData.append("user_id", userId);
-        if (city) formData.append("city_name", city);
-        if (locality) formData.append("search_keyword", locality);
-        if (minPrice) formData.append("min_price", minPrice);
-        if (maxPrice) formData.append("max_price", maxPrice);
-
-        const response = await axios.post(
-          `${process.env.REACT_APP_API_URL}/cust_api/my_project_search_filter`,
-          formData
-        );
-
-        console.log("Search API Response:", response.data);
-
-        if (response.data.status === 1) {
-          const transformed = response.data.data.map((item) => ({
-            id: item._id,
-            title: item.project_name,
-            location: item.address_area,
-            date: item.created_at
-              ? new Date(item.created_at).toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "long",
-                year: "numeric",
-              })
-              : "N/A",
-            status: "Project Sold Out",
-            soldOut: false,
-            image: item.cover_image
-              || `${process.env.REACT_APP_API_URL}/${item.cover_image}`,
-            admin_approval: item.admin_approval,
-            bhk_type: item.congfigurations ? `${item.congfigurations}` : "BHK Not Mentioned",
-            view_count: item.view_count,
-            leads_count: item.leads_count,
-          }));
-
-          setProjects(transformed);
-          setTotalCount(response.data.total_count || 0);
-
-        } else {
-          setProjects([]);
-        }
-      } catch (error) {
-        console.error("Error fetching filtered properties:", error);
-      }
-    };
-
+    } catch (error) {
+      console.error("Error fetching filtered properties:", error);
+    }
+  };
+  useEffect(() => {
     if (firstLoad.current) {
       firstLoad.current = false;
     } else if (userId) {
@@ -394,13 +393,13 @@ const MyProjects = () => {
 
   return (
     <>
-      <div className="p-6 max-w-6xl mx-auto">
+      <div className="max-w-6xl p-6 mx-auto">
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between">
+        <div className="flex flex-col justify-between md:flex-row md:items-center">
           <h2 className="text-2xl font-semibold">My Projects</h2>
           <div className="relative md:mt-0">
             <IoIosSearch
-              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 cursor-pointer"
+              className="absolute text-gray-500 transform -translate-y-1/2 cursor-pointer left-3 top-1/2"
               onClick={handleSearch}
             />
 
@@ -409,19 +408,19 @@ const MyProjects = () => {
               placeholder="Search"
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
-              className="border rounded-lg px-10 py-2 w-72 outline-none focus:ring-2 focus:ring-purple-400 pr-10"
+              className="px-10 py-2 pr-10 border rounded-lg outline-none w-72 focus:ring-2 focus:ring-purple-400"
             />
 
             {searchKeyword && (
               <button
                 onClick={() => setSearchKeyword("")}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-900 text-lg"
+                className="absolute text-lg text-gray-500 transform -translate-y-1/2 right-3 top-1/2 hover:text-gray-900"
               >
                 <IoMdClose />
               </button>
             )}
           </div>
-          <Link to="/add_new_project" className="bg-purple-600 text-white font-medium px-4 py-2 rounded border border-gray-300 hover:bg-purple-700 no-underline hover:no-underline text-base text-center">
+          <Link to="/add_new_project" className="px-4 py-2 text-base font-medium text-center text-white no-underline bg-purple-600 border border-gray-300 rounded hover:bg-purple-700 hover:no-underline">
             <button className="">
               Add New Project{" "}
             </button>
@@ -433,7 +432,7 @@ const MyProjects = () => {
           {/* Left Side Fields */}
           <div className="flex gap-4">
             <select
-              className="border px-4 py-2 rounded-lg outline-none w-24 md:w-40"
+              className="w-24 px-4 py-2 border rounded-lg outline-none md:w-40"
               value={city}
               onChange={(e) => setCity(e.target.value)}
             >
@@ -454,13 +453,13 @@ const MyProjects = () => {
                 placeholder="Enter locality or projects"
                 value={locality}
                 onChange={(e) => setLocality(e.target.value)}
-                className="border px-4 py-2 rounded-lg w-56 md:w-64 outline-none pr-10"
+                className="w-56 px-4 py-2 pr-10 border rounded-lg outline-none md:w-64"
               />
 
               {locality && (
                 <button
                   onClick={() => setLocality("")}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-900 text-lg"
+                  className="absolute text-lg text-gray-500 transform -translate-y-1/2 right-3 top-1/2 hover:text-gray-900"
                 >
                   <IoMdClose />
                 </button>
@@ -476,7 +475,7 @@ const MyProjects = () => {
               <select
                 value={minPrice}
                 onChange={handleMinChange}
-                className="border px-4 py-2 rounded-lg w-28 outline-none"
+                className="px-4 py-2 border rounded-lg outline-none w-28"
               >
                 <option value="">₹ Min</option>
                 {priceOptions.map((option, index) => (
@@ -490,7 +489,7 @@ const MyProjects = () => {
               <select
                 value={maxPrice}
                 onChange={handleMaxChange}
-                className="border px-4 py-2 rounded-lg w-28 outline-none"
+                className="px-4 py-2 border rounded-lg outline-none w-28"
               >
                 <option value="">₹ Max</option>
                 {priceOptions.map((option, index) => (
@@ -503,7 +502,7 @@ const MyProjects = () => {
 
             {/* Error Message */}
             {priceError && (
-              <p className="text-red-500 text-sm mt-1 text-center">{priceError}</p>
+              <p className="mt-1 text-sm text-center text-red-500">{priceError}</p>
             )}
           </div>
 
@@ -512,7 +511,7 @@ const MyProjects = () => {
         {/* Property Listings */}
         <div className="mt-6 space-y-4">
           {(!currentItems || currentItems.length === 0) ? (
-            <p className="text-center text-gray-500 text-lg mt-10">
+            <p className="mt-10 text-lg text-center text-gray-500">
               No project found.
             </p>
           ) : (
@@ -552,7 +551,7 @@ const MyProjects = () => {
                 </div>
 
                 {/* Left Section (Image + Badge) */}
-                <div className="relative w-40 h-28 mt-3">
+                <div className="relative w-40 mt-3 h-28">
                   {/* Property Image */}
                   <Link to={`/projectdetail/${project.id}`} key={project.id} className="block">
                     <img
@@ -562,18 +561,18 @@ const MyProjects = () => {
                         e.target.onerror = null;
                         e.target.src = "https://via.placeholder.com/150";
                       }}
-                      className="w-64 h-24 object-cover rounded-md"
+                      className="object-cover w-64 h-24 rounded-md"
                     />
                   </Link>
                 </div>
 
                 {/* Middle Section (Details) */}
                 {/* Middle Section (Details) */}
-                <div className="ml-4 flex-1 mt-3">
-                  <h3 className="text-lg font-semibold mb-0">{project.title}</h3>
-                  <p className="text-gray-500 text-sm mb-0">{project.location}</p>
+                <div className="flex-1 mt-3 ml-4">
+                  <h3 className="mb-0 text-lg font-semibold">{project.title}</h3>
+                  <p className="mb-0 text-sm text-gray-500">{project.location}</p>
 
-                  <p className="text-black font-bold">{project.bhk_type}</p>
+                  <p className="font-bold text-black">{project.bhk_type}</p>
 
                   {/* Price Range / Average Price */}
                   {project.project_properties && project.project_properties.length > 0 && (() => {
@@ -582,7 +581,7 @@ const MyProjects = () => {
                     const maxPrice = Math.max(...prices);
 
                     return (
-                      <p className="flex items-center text-xl font-bold text-purple-600 mb-0 sm:text-2xl">
+                      <p className="flex items-center mb-0 text-xl font-bold text-purple-600 sm:text-2xl">
                         {minPrice === maxPrice ? (
                           <>{formatAverageProjectPrice(minPrice)}</>
                         ) : (
@@ -592,7 +591,7 @@ const MyProjects = () => {
                     );
                   })}
 
-                  <p className="text-gray-400 text-sm">
+                  <p className="text-sm text-gray-400">
                     Posted on: {project.date}
                   </p>
                 </div>
@@ -603,22 +602,22 @@ const MyProjects = () => {
                   {/* Views and Leads - Now stacked */}
                   <div className="flex gap-20 mt-3">
                     <div className="text-center">
-                      <p className="text-gray-500 text-sm">Views</p>
-                      <p className="text-black font-semibold">{project.view_count || "0"}</p>
+                      <p className="text-sm text-gray-500">Views</p>
+                      <p className="font-semibold text-black">{project.view_count || "0"}</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-gray-500 text-sm">Leads</p>
-                      <p className="text-black font-semibold">{project.leads_count || "0"}</p>
+                      <p className="text-sm text-gray-500">Leads</p>
+                      <p className="font-semibold text-black">{project.leads_count || "0"}</p>
                     </div>
                   </div>
 
                   {/* Buttons - Now positioned below Views & Leads */}
                   <div className="flex gap-4">
-                    {/* <button className="border-1 bg-purple-500 text-white px-4 py-1 rounded-lg">
+                    {/* <button className="px-4 py-1 text-white bg-purple-500 rounded-lg border-1">
                     Create Offers
                   </button> */}
                     <button
-                      className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg"
+                      className="px-4 py-1 text-purple-500 border-purple-500 rounded-lg border-1"
                       onClick={(e) => {
                         e.preventDefault();
                         history.push(`/Editproject/${project.id}`);
@@ -626,7 +625,7 @@ const MyProjects = () => {
                     >
                       Edit Project
                     </button>
-                    <button className="text-red-500 p-2 rounded-lg hover:bg-red-100 transition border-1 border-red-500"
+                    <button className="p-2 text-red-500 transition border-red-500 rounded-lg hover:bg-red-100 border-1"
                       onClick={() => handleDeleteClick(project)}>
                       <Trash />
                     </button>
@@ -638,7 +637,7 @@ const MyProjects = () => {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex justify-center items-center space-x-3 mt-6">
+          <div className="flex items-center justify-center mt-6 space-x-3">
             <button
               className={`px-3 py-2 border rounded-full ${currentPage === 1
                 ? "text-gray-400 cursor-not-allowed"
@@ -684,29 +683,29 @@ const MyProjects = () => {
       {
         showModal && (
           <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-            <div className="bg-white rounded-2xl p-6 w-96 text-center shadow-lg relative">
+            <div className="relative p-6 text-center bg-white shadow-lg rounded-2xl w-96">
               {/* Close (X) Icon */}
               <button
-                className="absolute top-2 right-2 text-black hover:text-black text-2xl"
+                className="absolute text-2xl text-black top-2 right-2 hover:text-black"
                 onClick={() => setShowModal(false)}
               >
                 <IoCloseCircleOutline />
               </button>
 
               <h2 className="text-2xl font-semibold"> Project Sold Out </h2>
-              <p className="text-gray-500 mt-2">
+              <p className="mt-2 text-gray-500">
                 Are you sure your project is Sold?
               </p>
 
               <div className="flex justify-center gap-8 mt-4">
                 <button
-                  className="bg-purple-600 text-white px-16 py-2 rounded-md"
+                  className="px-16 py-2 text-white bg-purple-600 rounded-md"
                   onClick={() => setShowModal(false)}
                 >
                   Yes
                 </button>
                 <button
-                  className="bg-white text-black border-1 border-black px-16 py-2 rounded-md"
+                  className="px-16 py-2 text-black bg-white border-black rounded-md border-1"
                   onClick={() => setShowModal(false)}
                 >
                   No

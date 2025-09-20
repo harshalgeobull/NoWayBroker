@@ -37,67 +37,38 @@ const MyLeads = () => {
   const formatAverageProjectPrice = (price) => {
     if (!price) return "";
 
-    // If it's a range (contains "-"), split and format both
-    if (typeof price === "string" && price.includes("-")) {
-      const parts = price.split("-").map((p) => p.trim());
-      return (
-        <>
-          {parts.map((p, idx) => (
-            <span key={idx} className="inline-flex items-center">
-              <FaRupeeSign className="inline-block mr-1" />
-              {formatPrice(p)}
-              {idx === 0 && " - "}
-            </span>
-          ))}
-        </>
-      );
-    }
+    const formatValue = (val) => {
+      if (val === null || val === undefined) return "";
+      const numericStr = String(val).replace(/[^\d.-]/g, "");
+      const n = parseFloat(numericStr);
+      if (Number.isNaN(n)) return "";
 
-    // Normal number formatting
-    price = parseInt(price);
-    if (isNaN(price)) return "";
+      if (n >= 10000000) return (n / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr";
+      if (n >= 100000) return (n / 100000).toFixed(1).replace(/\.0$/, "") + " L";
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + " K";
 
-    let formatted;
-    if (price >= 10000000) {
-      formatted = parseFloat((price / 10000000).toFixed(1)) + " Cr";
-    } else if (price >= 100000) {
-      formatted = parseFloat((price / 100000).toFixed(1)) + " L";
-    } else if (price >= 1000) {
-      formatted = parseFloat((price / 1000).toFixed(1)) + " K";
+      // 👇 NEW: treat any value below 1000 as K
+      return n.toFixed(1).replace(/\.0$/, "") + " K";
+    };
+
+    let values;
+    if (typeof price === "string" && /[-–—]/.test(price)) {
+      values = price.split(/[-–—]/).map((p) => p.trim()).filter(Boolean);
     } else {
-      formatted = price.toString();
+      values = [price];
     }
 
     return (
-      <span className="inline-flex items-center">
-        <FaRupeeSign className="inline-block mr-1" />
-        {formatted}
-      </span>
+      <>
+        {values.map((v, idx) => (
+          <span key={idx} className="inline-flex items-center">
+            <FaRupeeSign className="inline-block mr-1" />
+            {formatValue(v)}
+            {idx === 0 && values.length > 1 && " - "}
+          </span>
+        ))}
+      </>
     );
-  };
-
-  const getFinalPrice = (project) => {
-    if (!project.project_properties || project.project_properties.length === 0) {
-      return "";
-    }
-
-    // collect property prices
-    const prices = project.project_properties
-      .map((p) => parseInt(p.price))
-      .filter((p) => !isNaN(p));
-
-    if (prices.length === 0) return "";
-
-    const min = Math.min(...prices);
-    const max = Math.max(...prices);
-
-    // Single price
-    if (min === max) {
-      return formatAverageProjectPrice(min.toString());
-    }
-
-    // Price range
-    return formatAverageProjectPrice(`${min} - ${max}`);
   };
 
   useEffect(() => {
@@ -267,8 +238,6 @@ const MyLeads = () => {
           </div>
         </div>
 
-        {/* Leads List */}
-        {console.log(leads)}
         {leads.length === 0 ? (
           <p className="text-center text-gray-500 mt-10">
             {search.trim() !== ""
@@ -355,30 +324,18 @@ const MyLeads = () => {
                 <div className="flex-1">
                   <p className="font-semibold mb-0">{lead.title}</p>
                   <p className="text-gray-500 text-sm">{lead.location}</p>
-                  {lead.status === "Rent" ? (
-                    <p className="text-black font-semibold">
-                      {formatPrice(lead.rent)}/ {lead.rent_duration}
-                    </p>
-
-                  ) : (
-                    lead.project_properties &&
-                    lead.project_properties.length > 0 && (() => {
-                      const prices = lead.project_properties.map(p => Number(p.price));
-                      const minPrice = Math.min(...prices);
-                      const maxPrice = Math.max(...prices);
-
-                      return (
-                        <p className="flex items-center text-xl font-bold text-purple-600 mb-0 sm:text-2xl">
-                          {minPrice === maxPrice ? (
-                            <>{formatAverageProjectPrice(minPrice)}</>
-                          ) : (
-                            <>{formatAverageProjectPrice(`${minPrice} - ${maxPrice}`)}</>
-                          )}
-                        </p>
-                      );
-                    })()
-                  )}
-                  {/* )} */}
+                  {
+                    lead.status === "Rent" ? (
+                      <p className="text-black font-semibold">
+                        {formatPrice(lead.rent)} / {lead.rent_duration}
+                      </p>
+                    ) : (
+                      <p className="text-black font-semibold">
+                        {/* {lead.price} */}
+                        {formatAverageProjectPrice(lead.price)}
+                      </p>
+                    )
+                  }
                 </div>
                 <div className="text-right text-gray-500">
                   <p className="text-sm">Received On</p>

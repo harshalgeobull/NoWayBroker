@@ -11,11 +11,16 @@ import { toast } from "react-toastify";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faShareNodes } from "@fortawesome/free-solid-svg-icons";
 import { FaRupeeSign } from "react-icons/fa";
+import Login1 from "../auth/Login1";
+import SignUp1 from "../auth/SignUp1";
 
 const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, currentShareUrl, fetchHomeData }) => {
   const sliderRef = useRef(null);
   const history = useHistory();
   const [projectList, setProjectList] = useState([]);
+
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
 
   useEffect(() => {
     if (data && data.status === 1 && Array.isArray(data.data)) {
@@ -111,6 +116,12 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
     } else {
       formatted = price.toString();
     }
+    return (
+      <span className="inline-flex items-center">
+        <FaRupeeSign className="inline-block mr-1" />
+        {formatted}
+      </span>
+    );
   }
 
   // Add to favorites
@@ -218,7 +229,7 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
                     className="bg-gray-800/60 backdrop-blur-sm p-2 rounded-full shadow"
                     onClick={() => {
                       if (!sessionStorage.getItem("accessToken")) {
-                        toast.error("Please login to add to favorites");
+                        setIsLoginModalOpen(true);
                         return;
                       }
                       if (project.is_favorite) {
@@ -230,9 +241,11 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
                     }}
                   >
                     <Heart
-                      size={18}
-                      color={project.is_favorite ? "red" : "white"}
-                      fill={project.is_favorite ? "red" : "white"}
+                      size={22}
+                      stroke={project.is_favorite ? "none" : "white"}
+                      color={project.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                      fill={project.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                      strokeWidth={2}
                     />
                   </button>
 
@@ -279,7 +292,7 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
                   </p>
                   <p className="text-sm font-bold text-gray-500 mt-1 flex items-center gap-2 truncate">
                     <img
-                      src="/image/address_icon.png" 
+                      src="/image/address_icon.png"
                       alt="Location Icon"
                       className="w-4 h-4 object-contain"
                     />
@@ -295,9 +308,15 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
 
                         return (
                           <h4 className="flex items-center text-xl font-bold text-purple-600 mb-0 sm:text-2xl">
-                            {minPrice === maxPrice
-                              ? formatAverageProjectPrice(minPrice)
-                              : `${formatAverageProjectPrice(minPrice)} - ${formatAverageProjectPrice(maxPrice)}`}
+                            {minPrice === maxPrice ? (
+                              formatAverageProjectPrice(minPrice)
+                            ) : (
+                              <>
+                                {formatAverageProjectPrice(minPrice)}
+                                <span className="mx-1">-</span>
+                                {formatAverageProjectPrice(maxPrice)}
+                              </>
+                            )}
                           </h4>
                         );
                       })()}
@@ -372,6 +391,22 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
           </div>
         </div>
       </div>
+      <Login1
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+        onSwitchToSignUp={() => {
+          setIsLoginModalOpen(false);
+          setIsSignUpModalOpen(true);
+        }}
+      />
+      <SignUp1
+        isOpen={isSignUpModalOpen}
+        onClose={() => setIsSignUpModalOpen(false)}
+        onSwitchToLogin={() => {
+          setIsSignUpModalOpen(false);
+          setIsLoginModalOpen(true);
+        }}
+      />
     </div>
 
   );

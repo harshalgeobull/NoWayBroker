@@ -1,3 +1,4 @@
+
 import { React, useState, useRef, useEffect } from "react";
 import { FaBed, FaBath, FaRupeeSign } from "react-icons/fa";
 import { MdLocationOn } from "react-icons/md";
@@ -654,7 +655,7 @@ const Detail = ({ propertyData }) => {
     ["Status", propertyDetails?.available_status || null],
     ["Developer", propertyDetails?.developer || null],
     ["Additional Rooms", propertyDetails?.additional_rooms || null],
-    ["Project", propertyDetails?.property_name || null],
+    ["Property Name", propertyDetails?.property_name || null],
     ["Facing", propertyDetails?.facing || null],
     [
       "Floor",
@@ -667,8 +668,8 @@ const Detail = ({ propertyData }) => {
     ["Transaction Type", propertyDetails?.property_category_type || null],
     ["Building Type", propertyDetails?.building_type || null],
     ["Property Type", propertyDetails?.property_type || null],
-    ["Plot No.",propertyDetails?.plot_no || null],
-    ["Operating Since",propertyDetails?.operating_since || null],
+    ["Plot No.", propertyDetails?.plot_no || null],
+    ["Operating Since", propertyDetails?.operating_since || null],
   ].filter(([_, value]) => value);
 
   //more details
@@ -676,14 +677,21 @@ const Detail = ({ propertyData }) => {
   const moreDetailsFields = [
     [
       "Price",
-      propertyDetails?.property_price
-        ? `₹${formatPrice(propertyDetails.property_price)}` +
-        (propertyDetails?.maintenance_cost
-          ? ` | ₹${formatPrice(
-            propertyDetails.maintenance_cost
-          )} | Maintenance Cost ₹${propertyDetails.maintenance_cost}`
-          : "")
-        : null,
+      propertyDetails?.property_category_type === "Rent"
+        ? propertyDetails?.rent
+          ? `₹${formatPrice(propertyDetails.rent)}`
+          : null
+        : propertyDetails?.property_price
+          ? `₹${formatPrice(propertyDetails.property_price)}`
+          : null,
+      // propertyDetails?.property_price
+      //   ? `₹${formatPrice(propertyDetails.property_price)}` +
+      //   (propertyDetails?.maintenance_cost
+      //     ? ` | ₹${formatPrice(
+      //       propertyDetails.maintenance_cost
+      //     )} | Maintenance Cost ₹${propertyDetails.maintenance_cost}`
+      //     : "")
+      //   : null,
     ],
     [
       "Deposite",
@@ -770,7 +778,7 @@ const Detail = ({ propertyData }) => {
     ["Area In", "Sq Ft"],
     ["Area Type", propertyDetails?.area_type || null],
     ["Total Floor", propertyDetails?.total_floor || null],
-    
+
     ["Property Floor", propertyDetails?.property_floor || null],
     ["Available Status", propertyDetails?.available_status || null],
   ].filter(([_, value]) => value);
@@ -1463,7 +1471,7 @@ const Detail = ({ propertyData }) => {
                             </span>
                           )}
                           <button
-                            className="p-2 text-xs font-normal text-white bg-opacity-50 rounded-full bg-gray-800/60 backdrop-blur-sm"
+                            className="p-1.5 text-xs font-normal text-white bg-opacity-50 rounded-full bg-gray-800/60 backdrop-blur-sm"
                             onClick={() => {
                               if (property.is_favorite) {
                                 removeFromFavoritesRecommendedProperty(property.favorite_id);
@@ -1473,9 +1481,11 @@ const Detail = ({ propertyData }) => {
                             }}
                           >
                             <Heart
-                              size={18}
-                              color={property.is_favorite ? "red" : "white"}
-                              fill={property.is_favorite ? "red" : "white"}
+                              size={20}
+                              stroke={property.is_favorite ? "none" : "white"}
+                              color={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                              fill={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                              strokeWidth={2}
                             />
                           </button>
                         </div>
@@ -1583,18 +1593,31 @@ const Detail = ({ propertyData }) => {
                           </div>
                         </div>
 
-                        <p className="flex items-center mt-2 text-base truncate">
-                          {property.address}
+                        <p className="flex items-center gap-2 mt-1 text-sm font-bold text-gray-500 truncate" >
+                          <img
+                            src="/image/address_icon.png"   // replace with your actual icon path
+                            alt="Location Icon"
+                            className="object-contain w-4 h-4"
+                          />
+                          {property.address_area || "No Address Provided"}
                         </p>
                         <div className="flex items-center mt-1 mb-0 text-sm truncate">
                           <div className="p-2 rounded-full bg-slate-100">
-                            <AiOutlineUser className="text-xl text-gray-600" />
+                            {property.property_owner_image ? (
+                              <img
+                                src={`http://13.127.244.70:4444/media/${property.property_owner_image}`}
+                                alt="Owner"
+                                className="object-cover w-6 h-6 rounded-full"
+                              />
+                            ) : (
+                              <AiOutlineUser className="text-xl text-gray-600" size={25} />
+                            )}
                           </div>
                           <div className="flex flex-col ml-2">
                             <span className="text-sm font-semibold">
                               {property.connect_to_name}
                             </span>
-                            <span>{property.property_owner_type}</span>
+                            <span>{property.user_type}</span>
                           </div>
                         </div>
                       </div>

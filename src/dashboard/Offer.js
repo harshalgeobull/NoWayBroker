@@ -437,7 +437,7 @@ const Offer = () => {
                     >
                       <img
                         src={
-                          OfferProject.offer_img
+                          OfferProject.property_data?.cover_image
                             // ? `${process.env.REACT_APP_API_URL}${OfferProject.offer_img}`
                             ? `${process.env.REACT_APP_API_URL}${OfferProject.property_data?.cover_image}`
                             : "/image/app.png"
@@ -466,6 +466,37 @@ const Offer = () => {
                   <div className="ml-4 flex-1 mt-3">
                     <h3 className="text-lg font-semibold mb-0">{OfferProject.property_data?.property_name}</h3>
                     <p className="text-gray-500 text-sm mb-0">{OfferProject.property_data?.address_area}</p>
+                    {OfferProject.property_data?.property_category_type === "Rent" ? (
+                      <p className="text-black font-bold mt-1">
+                        ₹ {
+                          Number(OfferProject.property_data?.rent) >= 10000000
+                            ? (Number(OfferProject.property_data?.rent) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                            : Number(OfferProject.property_data?.rent) >= 100000
+                              ? (Number(OfferProject.property_data?.rent) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                              : Number(OfferProject.property_data?.rent) >= 1000
+                                ? (Number(OfferProject.property_data?.rent) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                                : OfferProject.property_data?.rent
+                        }
+                        {OfferProject.property_data?.rent_duration && OfferProject.property_data?.rent_duration !== "N/A"
+                          ? ` / ${OfferProject.property_data?.rent_duration}`
+                          : ""}
+                      </p>
+                    ) : (
+                      OfferProject.property_data?.property_price && OfferProject.property_data?.property_price !== "N/A" && (
+                        <p className="text-black font-bold mt-1">
+                          ₹ {
+                            Number(OfferProject.property_data?.property_price) >= 10000000
+                              ? (Number(OfferProject.property_data?.property_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
+                              : Number(OfferProject.property_data?.property_price) >= 100000
+                                ? (Number(OfferProject.property_data?.property_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
+                                : Number(OfferProject.property_data?.property_price) >= 1000
+                                  ? (Number(OfferProject.property_data?.property_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
+                                  : OfferProject.property_data?.property_price
+                          }
+                        </p>
+                      )
+                    )}
+
                     <p className="text-gray-400 text-sm ">
                       Posted on: {new Date(OfferProject.created_at).toLocaleDateString('en-GB', {
                         day: '2-digit',
@@ -644,6 +675,7 @@ const Offer = () => {
                   <div className="flex-1">
                     <h3 className="text-lg font-medium">{project.property_name}</h3>
                     <p className="text-gray-500 text-sm">{project.address_area}</p>
+
                     {project.property_category_type === "Rent" ? (
                       <p className="text-black font-bold mt-1">
                         ₹ {

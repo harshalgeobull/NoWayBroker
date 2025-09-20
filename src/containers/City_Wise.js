@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
 import { useLocation, useHistory, Link } from "react-router-dom";
@@ -286,11 +287,11 @@ const City_Wise = () => {
     document.head.appendChild(style);
 
     if (mode === "search") {
-    fetchProperties(city_name, currentPage); // search_property
-  } else if (mode === "filter") {
-    fetchFilteredProperties(currentPage); // filter_property
-  }
-  }, [city_name, currentPage, accessToken,mode]);
+      fetchProperties(city_name, currentPage); // search_property
+    } else if (mode === "filter") {
+      fetchFilteredProperties(currentPage); // filter_property
+    }
+  }, [city_name, currentPage, accessToken, mode]);
 
   const DEFAULT_CENTER = [18.5204, 73.8567];
 
@@ -356,25 +357,25 @@ const City_Wise = () => {
     }
   }, [searchCity]);
 
- const formatPrice = (price) => {
-  if (!price) return "";
+  const formatPrice = (price) => {
+    if (!price) return "";
 
-  price = parseInt(price);
+    price = parseInt(price);
 
-  const formatNumber = (num) => {
-    return num % 1 === 0 ? num.toFixed(0) : num.toFixed(2); // no decimals if whole number
+    const formatNumber = (num) => {
+      return num % 1 === 0 ? num.toFixed(0) : num.toFixed(2); // no decimals if whole number
+    };
+
+    if (price >= 10000000) {
+      return `₹ ${formatNumber(price / 10000000)} Cr`; // Crores
+    } else if (price >= 100000) {
+      return `₹ ${formatNumber(price / 100000)} L`; // Lakhs
+    } else if (price >= 1000) {
+      return `₹ ${formatNumber(price / 1000)} K`; // Thousands
+    } else {
+      return `₹ ${price}`;
+    }
   };
-
-  if (price >= 10000000) {
-    return `₹ ${formatNumber(price / 10000000)} Cr`; // Crores
-  } else if (price >= 100000) {
-    return `₹ ${formatNumber(price / 100000)} L`; // Lakhs
-  } else if (price >= 1000) {
-    return `₹ ${formatNumber(price / 1000)} K`; // Thousands
-  } else {
-    return `₹ ${price}`;
-  }
-};
 
   const createCustomIcon = (property, isActive = false) => {
     // Decide what to display
@@ -403,52 +404,52 @@ const City_Wise = () => {
 
 
   const fetchFilteredProperties = async (page) => {
-  try {
-    const formData = new FormData();
+    try {
+      const formData = new FormData();
 
-    formData.append("customer_id", accessToken);
-    formData.append("city_name", searchCity);
-    formData.append("page", page);
-    formData.append("page_size", itemsPerPage);
-    formData.append("search_keyword", searchQuery);
+      formData.append("customer_id", accessToken);
+      formData.append("city_name", searchCity);
+      formData.append("page", page);
+      formData.append("page_size", itemsPerPage);
+      formData.append("search_keyword", searchQuery);
 
-    if (propertyType === "Commercial" || propertyType === "Residential") {
-      formData.append("building_type", propertyType);
-    } else {
-      formData.append("property_category_type", propertyType);
-    }
-
-    if (bhkType) formData.append("bhk_type", bhkType);
-    if (furnishedStatus) formData.append("furnished_type", furnishedStatus);
-    if (minPrice) formData.append("min_price", minPrice);
-    if (maxPrice) formData.append("max_price", maxPrice);
-    if (minSquareFt) formData.append("min_area", minSquareFt);
-    if (maxSquareFt) formData.append("max_area", maxSquareFt);
-
-    const response = await axios.post(
-      `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
-      formData,
-      {
-        headers: { "Content-Type": "multipart/form-data" },
+      if (propertyType === "Commercial" || propertyType === "Residential") {
+        formData.append("building_type", propertyType);
+      } else {
+        formData.append("property_category_type", propertyType);
       }
-    );
 
-    if (response.status === 200 && response.data.status === 1) {
-      setProperties(response.data.data);
-      setTotalPages(response.data.total_pages || 1);
-    } else {
+      if (bhkType) formData.append("bhk_type", bhkType);
+      if (furnishedStatus) formData.append("furnished_type", furnishedStatus);
+      if (minPrice) formData.append("min_price", minPrice);
+      if (maxPrice) formData.append("max_price", maxPrice);
+      if (minSquareFt) formData.append("min_area", minSquareFt);
+      if (maxSquareFt) formData.append("max_area", maxSquareFt);
+
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      if (response.status === 200 && response.data.status === 1) {
+        setProperties(response.data.data);
+        setTotalPages(response.data.total_pages || 1);
+      } else {
+        setProperties([]);
+        setTotalPages(0);
+        setError("No properties available");
+      }
+    } catch (error) {
       setProperties([]);
       setTotalPages(0);
-      setError("No properties available");
+      setError("Failed to load properties.");
+    } finally {
+      setLoading(false);
     }
-  } catch (error) {
-    setProperties([]);
-    setTotalPages(0);
-    setError("Failed to load properties.");
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
 
 
@@ -837,7 +838,7 @@ const City_Wise = () => {
                             </span>
                           )}
                           <button
-                            className="p-2 rounded-full shadow bg-gray-800/60 backdrop-blur-sm"
+                            className="p-1.5 rounded-full shadow bg-gray-800/60 backdrop-blur-sm"
                             onClick={(e) => {
                               e.preventDefault();
                               if (!accessToken) {
@@ -852,9 +853,11 @@ const City_Wise = () => {
                             }}
                           >
                             <Heart
-                              size={18}
-                              color={property.is_favorite ? "red" : "white"}
-                              fill={property.is_favorite ? "red" : "white"}
+                              size={20}
+                              stroke={property.is_favorite ? "none" : "white"}
+                              color={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                              fill={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                              strokeWidth={2}
                             />
                           </button>
                         </div>
@@ -899,7 +902,7 @@ const City_Wise = () => {
                             icon={faShareNodes}
                             className="p-2 text-gray-500 bg-white rounded shadow cursor-pointer"
                             onClick={() =>
-                              openShareModal1(`${window.location.origin}/propertydetails/${property._id}`, property._id)
+                              openShareModal1(`${window.location.origin}/property/${property._id}`, property._id)
                             }
                           />
                         </div>
@@ -967,18 +970,33 @@ const City_Wise = () => {
                         )}
 
                         {/* Address */}
-                        <p className="mt-2 text-sm text-gray-400 truncate">
-                          <b>{property.address}</b>
+                        <p className="flex items-center gap-2 mt-1 text-sm font-bold text-gray-500 truncate" >
+                          <img
+                            src="/image/address_icon.png"   // replace with your actual icon path
+                            alt="Location Icon"
+                            className="object-contain w-4 h-4"
+                          />
+                          {property.address_area || "No Address Provided"}
                         </p>
 
                         {/* Owner Info */}
-                        <div className="flex items-center mt-2 text-gray-700">
-                          <div className="p-1 ml-2 bg-blue-100 rounded-full">
-                            <AiOutlineUser className="text-xl text-gray-600" />
+                        <div className="flex items-center mt-1 mb-0 text-sm truncate">
+                          <div className="p-2 rounded-full bg-slate-100">
+                            {property.property_owner_image ? (
+                              <img
+                                src={`http://13.127.244.70:4444/media/${property.property_owner_image}`}
+                                alt="Owner"
+                                className="object-cover w-6 h-6 rounded-full"
+                              />
+                            ) : (
+                              <AiOutlineUser className="text-xl text-gray-600" size={25} />
+                            )}
                           </div>
-                          <div className="flex flex-col ml-3">
-                            <span className="text-sm font-semibold">{property.connect_to_name}</span>
-                            <span className="text-sm text-gray-600">{property.property_owner_type}</span>
+                          <div className="flex flex-col ml-2">
+                            <span className="text-sm font-semibold">
+                              {property.connect_to_name}
+                            </span>
+                            <span>{property.user_type}</span>
                           </div>
                         </div>
                       </div>

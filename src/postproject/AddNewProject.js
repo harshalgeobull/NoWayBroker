@@ -28,6 +28,7 @@ const AddNewProject = () => {
   const [allCountries, setAllCountries] = useState([]);
   const [allStates, setAllStates] = useState([]);
   const [address, setAddress] = useState('');
+  const [addressArea, setAddressArea] = useState("");
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
   const [country, setCountry] = useState('');
@@ -590,6 +591,9 @@ const AddNewProject = () => {
     if (companyLogo instanceof File) {
       formData.append("logo", companyLogo);
     }
+    if(addressArea){
+      formData.append("address_area",addressArea)
+    }
 
     try {
       const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/post_project`, {
@@ -681,6 +685,7 @@ const AddNewProject = () => {
     let extractedState = "";
     let extractedCity = "";
     let extractedZip = "";
+    let extractedArea = "";
 
     place.address_components.forEach((component) => {
       const types = component.types;
@@ -700,11 +705,20 @@ const AddNewProject = () => {
       if (types.includes("postal_code")) {
         extractedZip = component.long_name;
       }
+      
+      if (types.includes("sublocality") || types.includes("sublocality_level_1") || types.includes("neighborhood")) {
+        extractedArea = component.long_name; // Extract area (e.g., neighborhood or sublocality)
+      }
     });
 
     // Set address fields
     setCity(extractedCity);
     setZipCode(extractedZip);
+
+    const addressArea = extractedArea && extractedCity
+      ? `${extractedArea}, ${extractedCity}`
+      : extractedCity || extractedArea || "";
+    setAddressArea(addressArea);
 
     // Match the country from allCountries by ISO code
     const matchedCountry = allCountries.find(c => c.isoCode === extractedCountry);
@@ -925,13 +939,13 @@ const AddNewProject = () => {
       if (!coverImage) {
         newErrors.coverImage = "Please upload a cover image";
       } else {
-        delete newErrors.coverImage; // Clear error if coverImage is present
+        delete newErrors.coverImage;
       }
 
       if (!companyLogo) {
         newErrors.companyLogo = "Please upload a company logo";
       } else {
-        delete newErrors.companyLogo; // Clear error if companyLogo is present
+        delete newErrors.companyLogo;
       }
     }
 
@@ -3004,7 +3018,7 @@ export default AddNewProject;
 //     },
 //   ]);
 
-//   // 2. Handle Add New Empty Property  
+//   // 2. Handle Add New Empty Property
 //   const handleAdd = () => {
 //     const currentErrors = [];
 
@@ -3301,7 +3315,7 @@ export default AddNewProject;
 //     };
 //   }, [showUpcomingProjectCount]);
 
-//   // Inline Error - 
+//   // Inline Error -
 //   const validateStepFields = () => {
 //     const newErrors = {};
 

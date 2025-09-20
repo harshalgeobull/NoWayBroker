@@ -153,15 +153,15 @@ const ManyMore = ({ openRecommendedShareModal,
 
     switch (unit.toLowerCase()) {
       case "sq ft":
-        return area; // already in sq ft
+        return area; 
       case "sq yard":
-        return area * 9; // 1 sq yard = 9 sq ft
+        return area * 9;
       case "sq mt":
-        return area * 10.7639; // 1 sq mt = 10.7639 sq ft
+        return area * 10.7639;
       case "acre":
-        return area * 43560; // 1 acre = 43,560 sq ft
+        return area * 43560;
       default:
-        return area; // fallback if unit is unknown
+        return area;
     }
   };
 
@@ -230,39 +230,39 @@ const ManyMore = ({ openRecommendedShareModal,
 
 
   return (
-    <div className="bg-white py-4 px-10 ">
+    <div className="px-10 py-4 bg-white ">
       <div className="bg-slate-50 rounded-2xl">
         <div className="w-full sm:px-6 lg:px-4">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-3 mb-3 px-4">
+          <div className="flex flex-col items-start justify-between px-4 pt-3 mb-3 sm:flex-row sm:items-center">
             <div className="flex flex-col">
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2 tracking-wide">
+              <h2 className="mb-2 text-2xl font-bold tracking-wide text-gray-800 sm:text-3xl">
                 Exclusive Recommended Properties
               </h2>
-              <p className="text-gray-500 text-lg">
+              <p className="text-lg text-gray-500">
                 Go from browsing to buying
               </p>
             </div>
 
-            <div className="flex items-center space-x-3 sm:space-x-5 mt-4 sm:mt-0">
+            <div className="flex items-center mt-4 space-x-3 sm:space-x-5 sm:mt-0">
               <button
-                className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg"
+                className="px-4 py-2 text-sm text-purple-500 bg-white border-2 border-purple-500 rounded-lg sm:px-6"
                 onClick={handleClick}
               >
                 View All Properties
               </button>
 
               <button
-                className="bg-white text-gray-700 rounded-full text-lg sm:text-2xl font-semibold p-2 shadow-md hover:shadow-lg"
+                className="p-2 text-lg font-semibold text-gray-700 bg-white rounded-full shadow-md sm:text-2xl hover:shadow-lg"
                 onClick={() => sliderRef.current.slickPrev()}
               >
-                <GoArrowLeft className="text-black text-3xl" />
+                <GoArrowLeft className="text-3xl text-black" />
               </button>
 
               <button
-                className="bg-white text-gray-700 rounded-full text-lg sm:text-2xl font-semibold p-2  shadow-md hover:shadow-lg "
+                className="p-2 text-lg font-semibold text-gray-700 bg-white rounded-full shadow-md sm:text-2xl hover:shadow-lg "
                 onClick={() => sliderRef.current.slickNext()}
               >
-                <GoArrowRight className="text-black text-3xl" />
+                <GoArrowRight className="text-3xl text-black" />
               </button>
             </div>
           </div>
@@ -282,9 +282,9 @@ const ManyMore = ({ openRecommendedShareModal,
               const allImages = [...(coverImage ? [coverImage] : []), ...additionalImages];
 
               return (
-                <div key={property._id} className="p-4 box-border">
-                  <div className="rounded-2xl bg-slate-100 overflow-hidden shadow h-full">
-                    <div className="w-full rounded-xl overflow-hidden">
+                <div key={property._id} className="box-border p-4">
+                  <div className="h-full overflow-hidden shadow rounded-2xl bg-slate-100">
+                    <div className="w-full overflow-hidden rounded-xl">
                       <div className="relative">
                         <Link
                           to={`/propertydetails/${property._id}`}
@@ -344,7 +344,7 @@ const ManyMore = ({ openRecommendedShareModal,
                                   <img
                                     src={imgUrl}
                                     alt="Property"
-                                    className="w-full h-48 object-cover rounded-t-2xl"
+                                    className="object-cover w-full h-48 rounded-t-2xl"
                                   />
                                 </div>
                               ))}
@@ -353,26 +353,26 @@ const ManyMore = ({ openRecommendedShareModal,
                             <img
                               src={allImages[0] || "/image/app.png"}
                               alt="Property"
-                              className="w-full h-48 object-cover rounded-t-2xl"
+                              className="object-cover w-full h-48 rounded-t-2xl"
                             />
                           )}
                         </Link>
 
                         {/* Days on Houzza */}
-                        <span className="absolute top-2 left-2 bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full">
+                        <span className="absolute px-2 py-1 text-xs font-normal text-white rounded-full top-2 left-2 bg-gray-800/60 backdrop-blur-sm">
                           {property.days_since_created} days on Houzza
                         </span>
 
                         {/* Virtual Tour & Favorite Button */}
-                        <div className="absolute top-2 right-2 flex items-center space-x-2">
+                        <div className="absolute flex items-center space-x-2 top-2 right-2">
                           {property.virtual_tour_availability === "Yes" && (
-                            <span className="bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full flex items-center gap-1">
-                              <PiCubeFocus className="text-white text-sm" />
+                            <span className="flex items-center gap-1 px-2 py-1 text-xs font-normal text-white rounded-full bg-gray-800/60 backdrop-blur-sm">
+                              <PiCubeFocus className="text-sm text-white" />
                               Virtual Tour
                             </span>
                           )}
                           <button
-                            className="bg-gray-800/60 backdrop-blur-sm p-2 rounded-full shadow"
+                            className="p-2 rounded-full shadow bg-gray-800/60 backdrop-blur-sm"
                             onClick={() => {
                               if (!userId) {
                                 setIsLoginModalOpen(true);
@@ -386,9 +386,11 @@ const ManyMore = ({ openRecommendedShareModal,
                             }}
                           >
                             <Heart
-                              size={18}
-                              color={property.is_favorite ? "red" : "white"}
-                              fill={property.is_favorite ? "red" : "white"}
+                              size={22}
+                              stroke={property.is_favorite ? "none" : "white"}
+                              color={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                              fill={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                              strokeWidth={2}
                             />
                           </button>
                         </div>
@@ -412,7 +414,7 @@ const ManyMore = ({ openRecommendedShareModal,
                         </div>
                         <div className="absolute bottom-0 right-0">
                           {property.mark_as_featured === "Yes" && (
-                            <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
+                            <span className="px-3 py-1 text-xs text-white bg-yellow-500 rounded-ss-lg">
                               FEATURED
                             </span>
                           )}
@@ -420,7 +422,7 @@ const ManyMore = ({ openRecommendedShareModal,
                       </div>
 
                       {/* Property Details */}
-                      <div className="p-4 bg-white text-black">
+                      <div className="p-4 text-black bg-white">
                         <div className="flex items-center justify-between">
                           <h3 className="text-lg font-semibold truncate">
                             {property.property_name}
@@ -428,7 +430,7 @@ const ManyMore = ({ openRecommendedShareModal,
 
                           <FontAwesomeIcon
                             icon={faShareNodes}
-                            className="text-gray-500 bg-white p-2 rounded shadow cursor-pointer"
+                            className="p-2 text-gray-500 bg-white rounded shadow cursor-pointer"
                             onClick={(e) => {
                               e.preventDefault();
                               openRecommendedShareModal(property._id);
@@ -438,12 +440,12 @@ const ManyMore = ({ openRecommendedShareModal,
                         <p className="text-sm text-gray-500">
                           {property.building_type} : {property.property_type}
                         </p>
-                        <div className="text-sm flex flex-wrap pt-1">
-                          <div className="flex flex-wrap items-center space-x-6 w-full">
+                        <div className="flex flex-wrap pt-1 text-sm">
+                          <div className="flex flex-wrap items-center w-full space-x-6">
                             {property.property_category_type === "Rent" ? (
                               property.rent ? (
                                 <p className="flex items-center text-base">
-                                  <FaRupeeSign className="mr-1 text-blue-600 text-base" />
+                                  <FaRupeeSign className="mr-1 text-base text-blue-600" />
                                   {formatPrice(property.rent)}
                                   {property.rent_duration && (
                                     <span className="ml-1 text-sm text-gray-500">
@@ -456,7 +458,7 @@ const ManyMore = ({ openRecommendedShareModal,
                               )
                             ) : property.property_price ? (
                               <p className="flex items-center text-base">
-                                <FaRupeeSign className="mr-1 text-purple-600 text-base" />
+                                <FaRupeeSign className="mr-1 text-base text-purple-600" />
                                 {formatPrice(property.property_price)}
                               </p>
                             ) : (
@@ -465,7 +467,7 @@ const ManyMore = ({ openRecommendedShareModal,
 
                             {property.bhk_type ? (
                               <p className="flex items-center text-base">
-                                <BsHouseDoorFill className="mr-1 text-purple-600 text-base" />
+                                <BsHouseDoorFill className="mr-1 text-base text-purple-600" />
                                 {property.bhk_type}
                               </p>
                             ) : (
@@ -474,7 +476,7 @@ const ManyMore = ({ openRecommendedShareModal,
 
                             {property.area ? (
                               <p className="flex items-center text-base">
-                                {/* <BiShapeSquare className="mr-1 text-purple-600 text-base" />
+                                {/* <BiShapeSquare className="mr-1 text-base text-purple-600" />
                                 {property.area} sq.ft */}
                                 <Ruler size={16} className="text-purple-600" />
                                 {Math.round(convertToSqFt(property.area, property.area_in))} sq ft
@@ -498,37 +500,37 @@ const ManyMore = ({ openRecommendedShareModal,
                           </div>
                         </div>
 
-                        {/* <p className="text-base flex items-center truncate mt-2">
+                        {/* <p className="flex items-center mt-2 text-base truncate">
                           {property.address_area}
                         </p> */}
-                        <p className="text-sm font-bold text-gray-500 mt-1 flex items-center gap-2 truncate" >
+                        <p className="flex items-center gap-2 mt-1 text-sm font-bold text-gray-500 truncate" >
                           <img
-                            src="/image/address_icon.png"   // replace with your actual icon path
+                            src="/image/address_icon.png" 
                             alt="Location Icon"
-                            className="w-4 h-4 object-contain"
+                            className="object-contain w-4 h-4"
                           />
                           {property.address_area || "No Address Provided"}
                         </p>
-                        <div className="text-sm flex items-center truncate mt-1 mb-0">
-                          {/* <div className="bg-slate-100 rounded-full p-2">
-                            <AiOutlineUser className="text-gray-600 text-xl" />
+                        <div className="flex items-center mt-1 mb-0 text-sm truncate">
+                          {/* <div className="p-2 rounded-full bg-slate-100">
+                            <AiOutlineUser className="text-xl text-gray-600" />
                           </div> */}
-                          <div className="bg-slate-100 rounded-full p-2">
+                          <div className="p-2 rounded-full bg-slate-100">
                             {property.property_owner_image ? (
                               <img
                                 src={`http://13.127.244.70:4444/media/${property.property_owner_image}`}
                                 alt="Owner"
-                                className="w-6 h-6 rounded-full object-cover"
+                                className="object-cover w-6 h-6 rounded-full"
                               />
                             ) : (
-                              <AiOutlineUser className="text-gray-600 text-xl" size={25} />
+                              <AiOutlineUser className="text-xl text-gray-600" size={25} />
                             )}
                           </div>
                           <div className="flex flex-col ml-2">
                             <span className="text-sm font-semibold">
                               {property.connect_to_name}
                             </span>
-                            <span>{property.property_owner_type}</span>
+                            <span>{property.user_type}</span>
                           </div>
                         </div>
                       </div>
@@ -543,22 +545,22 @@ const ManyMore = ({ openRecommendedShareModal,
       </div>
       <div
         id="shareModal"
-        className="fixed bottom-0 right-0 items-center justify-center bg-black bg-opacity-50 z-50 hidden"
+        className="fixed bottom-0 right-0 z-50 items-center justify-center hidden bg-black bg-opacity-50"
       >
-        <div className="bg-white rounded-lg shadow-lg p-4 w-full max-w-lg">
-          <div className="flex justify-between items-center mb-4">
+        <div className="w-full max-w-lg p-4 bg-white rounded-lg shadow-lg">
+          <div className="flex items-center justify-between mb-4">
             <h5 className="text-lg font-bold">Share this link</h5>
             <button onClick={closeShareModal}>&times;</button>
           </div>
           <div className="flex items-center mb-4">
             <input
               type="text"
-              className="form-control border p-2 rounded flex-grow"
+              className="flex-grow p-2 border rounded form-control"
               value={currentShareUrl}
               readOnly
             />
             <button
-              className="ml-2 p-2 bg-gray-200 rounded"
+              className="p-2 ml-2 bg-gray-200 rounded"
               onClick={(e) => copyLink(e)}
             >
               Copy Link

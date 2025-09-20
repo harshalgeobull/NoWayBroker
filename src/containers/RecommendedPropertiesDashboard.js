@@ -67,7 +67,7 @@ const FeaturedDashboard = () => {
   const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
 
 
-    const DEFAULT_CENTER = [18.5204, 73.8567];
+  const DEFAULT_CENTER = [18.5204, 73.8567];
   const getMapCenter = () => {
     if (properties.length > 0 && properties[0].latitude && properties[0].longitude) {
       return [properties[0].latitude, properties[0].longitude];
@@ -436,25 +436,25 @@ const FeaturedDashboard = () => {
     setCurrentPage(pageNumber);
   };
 
- const formatPrice = (price) => {
-  if (!price) return "";
+  const formatPrice = (price) => {
+    if (!price) return "";
 
-  price = parseInt(price);
+    price = parseInt(price);
 
-  const formatNumber = (num) => {
-    return num % 1 === 0 ? num.toFixed(0) : num.toFixed(2); // no decimals if whole number
+    const formatNumber = (num) => {
+      return num % 1 === 0 ? num.toFixed(0) : num.toFixed(2); // no decimals if whole number
+    };
+
+    if (price >= 10000000) {
+      return `₹ ${formatNumber(price / 10000000)} Cr`; // Crores
+    } else if (price >= 100000) {
+      return `₹ ${formatNumber(price / 100000)} L`; // Lakhs
+    } else if (price >= 1000) {
+      return `₹ ${formatNumber(price / 1000)} K`; // Thousands
+    } else {
+      return `₹ ${price}`;
+    }
   };
-
-  if (price >= 10000000) {
-    return `₹ ${formatNumber(price / 10000000)} Cr`; // Crores
-  } else if (price >= 100000) {
-    return `₹ ${formatNumber(price / 100000)} L`; // Lakhs
-  } else if (price >= 1000) {
-    return `₹ ${formatNumber(price / 1000)} K`; // Thousands
-  } else {
-    return `₹ ${price}`;
-  }
-};
 
   const createCustomIcon = (property, isActive = false) => {
     // Decide what to display
@@ -907,7 +907,7 @@ const FeaturedDashboard = () => {
                             </span>
                           )}
                           <button
-                            className="p-2 text-xs font-normal text-white bg-opacity-50 rounded-full bg-gray-800/60 backdrop-blur-sm"
+                            className="p-1.5 text-xs font-normal text-white bg-opacity-50 rounded-full bg-gray-800/60 backdrop-blur-sm"
                             onClick={() => {
                               if (!accessToken) {
                                 setIsLoginModalOpen(true);
@@ -920,10 +920,12 @@ const FeaturedDashboard = () => {
                               }
                             }}
                           >
-                            <Heart
-                              size={18}
-                              color={property.is_favorite ? "red" : "white"}
-                              fill={property.is_favorite ? "red" : "white"}
+                             <Heart
+                              size={20}
+                              stroke={property.is_favorite ? "none" : "white"}
+                              color={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                              fill={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                              strokeWidth={2}
                             />
                           </button>
                         </div>
@@ -1095,7 +1097,7 @@ const FeaturedDashboard = () => {
               ) : (
                 <MapContainer
                   center={
-                      getMapCenter()
+                    getMapCenter()
                   }
                   zoom={12}
                   scrollWheelZoom={false}

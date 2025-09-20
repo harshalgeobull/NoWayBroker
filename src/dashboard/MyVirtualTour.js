@@ -31,6 +31,8 @@ const MyVirtualTour = () => {
   const [pendingAction, setPendingAction] = useState(null);
   const [freeViewCount, setFreeViewCount] = useState(0);
   const [paidViewCount, setPaidViewCount] = useState(0);
+  const [visiblePhoneId, setVisiblePhoneId] = useState(null);
+
   const history = useHistory();
 
   const checkPostLimits = async () => {
@@ -47,7 +49,7 @@ const MyVirtualTour = () => {
           },
         }
       );
-      const countData = profileResponse?.data?.count_data;  
+      const countData = profileResponse?.data?.count_data;
 
       if (countData) {
         setFreeViewCount(countData.free_view_count || 0);
@@ -157,7 +159,8 @@ const MyVirtualTour = () => {
               type: item.property_details.property_category_type,
               image: item.property_details?.cover_image,
               rent: item.property_details.rent,
-              rent_duration: item.property_details.rent_duration
+              rent_duration: item.property_details.rent_duration,
+              property_owner_image: item.property_owner_details.profile_image
             };
           }
           // If the tour type is Project, set the project details
@@ -167,8 +170,8 @@ const MyVirtualTour = () => {
               property_name: item.project_details.project_name,
               price: item.project_details.average_project_price,
               location: item.project_details.address_area,
-              image: item.project_details.cover_image
-
+              image: item.project_details.cover_image,
+              property_owner_image: item.property_owner_details.profile_image
             };
           }
           return appointmentData;
@@ -361,10 +364,18 @@ const MyVirtualTour = () => {
                   {/* Top Section: Name, Role, Phone, Email in a Row */}
                   <div className="flex flex-wrap justify-between items-center border-b pb-3">
                     {/* Name & Role with User Icon */}
-                    <div className="flex items-start gap-3">
-                      <div className="bg-purple-100 p-2 rounded-full">
-                        <User className="text-purple-500 text-4xl" />
-                      </div>
+                    <div className="flex items-center gap-3">
+                      {appointment.property_owner_image ? (
+                        <img
+                          src={`http://13.127.244.70:4444/media/${appointment.property_owner_image}`}
+                          alt="Owner"
+                          className="w-10 h-10 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="bg-purple-100 p-2 rounded-full">
+                          <User className="text-purple-500 text-4xl" />
+                        </div>
+                      )}
                       <div>
                         <span className="text-lg font-semibold block mb-0">
                           {appointment.name}
@@ -380,7 +391,8 @@ const MyVirtualTour = () => {
                       {/* Phone */}
                       <div className="flex items-center gap-2">
                         <FiSmartphone className="text-lg text-purple-600" />
-                        {showPhone ? (
+                        {/* {showPhone ? ( */}
+                        {visiblePhoneId === appointment.id ? (
                           <span className="text-black">{appointment.phone}</span>
                         ) : (
                           <button
@@ -397,7 +409,8 @@ const MyVirtualTour = () => {
                                     setPaidViewCount(updatedCount);
                                     handleAddCount(updatedCount);
                                   }
-                                  setShowPhone(true)
+                                  setVisiblePhoneId(appointment.id);
+                                  // setShowPhone(true)
                                 }
                                 else {
                                   setShowModal(true);
@@ -574,7 +587,8 @@ const MyVirtualTour = () => {
                           This feature works only in the Housezo App.
                         </p>
 
-                        <button className="bg-purple-500 text-white w-full py-2 rounded-lg mt-4">
+                        <button className="bg-purple-500 text-white w-full py-2 rounded-lg mt-4"
+                          onClick={() => history.push("/download")}>
                           Download
                         </button>
 
@@ -656,9 +670,23 @@ const MyVirtualTour = () => {
                   <div className="flex flex-wrap justify-between items-center border-b pb-3">
                     {/* Name & Role */}
                     <div className="flex items-start gap-3">
-                      <div className="bg-purple-100 p-2 rounded-full">
+                      {/* <div className="bg-purple-100 p-2 rounded-full">
                         <User className="text-purple-500 text-4xl" />
+                      </div> */}
+                      <div className="bg-slate-100 rounded-full">
+                        {appointment.property_owner_image ? (
+                          <img
+                            src={`http://13.127.244.70:4444/media/${appointment.property_owner_image}`}
+                            alt="Owner"
+                            className="w-10 h-10 rounded-full object-cover"
+                          />
+                        ) : (
+                          <div className="bg-purple-100 p-2 rounded-full">
+                            <User className="text-purple-500 text-4xl" />
+                          </div>
+                        )}
                       </div>
+
                       <div>
                         <span className="text-lg font-semibold block">
                           {appointment.name}
@@ -672,7 +700,7 @@ const MyVirtualTour = () => {
                     {/* Contact Details */}
                     <div className="flex items-center gap-20 text-sm">
                       {/* Phone */}
-                      <div className="flex items-center gap-2">
+                      {/* <div className="flex items-center gap-2">
                         <FiSmartphone className="text-lg text-purple-600" />
                         {showPhone ? (
                           <span className="text-black">{appointment.phone}</span>
@@ -685,6 +713,44 @@ const MyVirtualTour = () => {
                           </button>
                         )}
 
+                      </div> */}
+                      <div className="flex items-center gap-2">
+                        <FiSmartphone className="text-lg text-purple-600" />
+                        {/* {showPhone ? ( */}
+                        {visiblePhoneId === appointment.id ? (
+                          <span className="text-black">{appointment.phone}</span>
+                        ) : (
+                          <button
+                            // onClick={() => setShowPhone(true)}
+                            onClick={() => {
+                              if (user_id) {
+                                if (freeViewCount || paidViewCount) {
+                                  if (freeViewCount > 0) {
+                                    const updatedCount = -1;
+                                    setFreeViewCount(updatedCount);
+                                    handleAddCount(updatedCount);
+                                  } else if (paidViewCount > 0) {
+                                    const updatedCount = -1;
+                                    setPaidViewCount(updatedCount);
+                                    handleAddCount(updatedCount);
+                                  }
+                                  setVisiblePhoneId(appointment.id);
+                                  // setShowPhone(true)
+                                }
+                                else {
+                                  setShowModal(true);
+                                }
+                              }
+                              else {
+                                toast.success("Plzz Log In To Continue...");
+                              }
+                            }
+                            }
+                            className="bg-purple-600 text-white px-3 py-1 rounded-md text-sm"
+                          >
+                            Contact
+                          </button>
+                        )}
                       </div>
 
                       {/* Email */}
@@ -979,7 +1045,6 @@ const MyVirtualTour = () => {
               >
                 Cancel
               </button>
-
             </div>
           </div>
         </div>

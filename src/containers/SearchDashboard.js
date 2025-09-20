@@ -371,25 +371,25 @@ export default function SearchDashboard() {
   }, [searchCity, type, searchQuery, currentPage, accessToken]);
 
 
- const formatPrice = (price) => {
-  if (!price) return "";
+  const formatPrice = (price) => {
+    if (!price) return "";
 
-  price = parseInt(price);
+    price = parseInt(price);
 
-  const formatNumber = (num) => {
-    return num % 1 === 0 ? num.toFixed(0) : num.toFixed(2); // no decimals if whole number
+    const formatNumber = (num) => {
+      return num % 1 === 0 ? num.toFixed(0) : num.toFixed(2); // no decimals if whole number
+    };
+
+    if (price >= 10000000) {
+      return `₹ ${formatNumber(price / 10000000)} Cr`; // Crores
+    } else if (price >= 100000) {
+      return `₹ ${formatNumber(price / 100000)} L`; // Lakhs
+    } else if (price >= 1000) {
+      return `₹ ${formatNumber(price / 1000)} K`; // Thousands
+    } else {
+      return `₹ ${price}`;
+    }
   };
-
-  if (price >= 10000000) {
-    return `₹ ${formatNumber(price / 10000000)} Cr`; // Crores
-  } else if (price >= 100000) {
-    return `₹ ${formatNumber(price / 100000)} L`; // Lakhs
-  } else if (price >= 1000) {
-    return `₹ ${formatNumber(price / 1000)} K`; // Thousands
-  } else {
-    return `₹ ${price}`;
-  }
-};
 
   // Generate price options: 5L to 75Cr
   // Define only the required price options
@@ -443,18 +443,18 @@ export default function SearchDashboard() {
 
 
 
-const createCustomIcon = (property, isActive = false) => {
-  // Decide what to display
-  let displayValue = "";
-  if (property.property_category_type === "Buy" && property.property_price) {
-    displayValue = formatPrice(property.property_price);
-  } else if (property.property_category_type === "Rent" && property.rent) {
-    displayValue = formatPrice(property.rent);
-  }
+  const createCustomIcon = (property, isActive = false) => {
+    // Decide what to display
+    let displayValue = "";
+    if (property.property_category_type === "Buy" && property.property_price) {
+      displayValue = formatPrice(property.property_price);
+    } else if (property.property_category_type === "Rent" && property.rent) {
+      displayValue = formatPrice(property.rent);
+    }
 
-  return L.divIcon({
-    className: `custom-marker ${isActive ? "active" : ""}`,
-    html: `
+    return L.divIcon({
+      className: `custom-marker ${isActive ? "active" : ""}`,
+      html: `
       <div class="marker-wrapper">
         <div class="price-tooltip">
           ${displayValue}
@@ -462,10 +462,10 @@ const createCustomIcon = (property, isActive = false) => {
         </div>
       </div>
     `,
-    iconSize: [50, 60],
-    iconAnchor: [25, 60],
-  });
-};
+      iconSize: [50, 60],
+      iconAnchor: [25, 60],
+    });
+  };
 
 
   // Handle button click
@@ -904,7 +904,7 @@ const createCustomIcon = (property, isActive = false) => {
                             </span>
                           )}
                           <button
-                            className="p-2 rounded-full shadow bg-gray-800/60 backdrop-blur-sm"
+                            className="p-1.5 rounded-full shadow bg-gray-800/60 backdrop-blur-sm"
                             onClick={(e) => {
                               e.preventDefault();
                               if (!accessToken) {
@@ -919,9 +919,11 @@ const createCustomIcon = (property, isActive = false) => {
                             }}
                           >
                             <Heart
-                              size={18}
-                              color={property.is_favorite ? "red" : "white"}
-                              fill={property.is_favorite ? "red" : "white"}
+                              size={20}
+                              stroke={property.is_favorite ? "none" : "white"}
+                              color={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                              fill={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                              strokeWidth={2}
                             />
                           </button>
                         </div>
@@ -1037,13 +1039,23 @@ const createCustomIcon = (property, isActive = false) => {
                         </p>
 
                         {/* Owner Info */}
-                        <div className="flex items-center mt-2 text-gray-700">
-                          <div className="p-1 ml-2 bg-blue-100 rounded-full">
-                            <AiOutlineUser className="text-xl text-gray-600" />
+                        <div className="text-sm flex items-center truncate mt-1 mb-0">
+                          <div className="bg-slate-100 rounded-full p-2">
+                            {property.property_owner_image ? (
+                              <img
+                                src={`http://13.127.244.70:4444/media/${property.property_owner_image}`}
+                                alt="Owner"
+                                className="w-6 h-6 rounded-full object-cover"
+                              />
+                            ) : (
+                              <AiOutlineUser className="text-gray-600 text-xl" size={25} />
+                            )}
                           </div>
-                          <div className="flex flex-col ml-3">
-                            <span className="text-sm font-semibold">{property.connect_to_name}</span>
-                            <span className="text-sm text-gray-600">{property.property_owner_type}</span>
+                          <div className="flex flex-col ml-2">
+                            <span className="text-sm font-semibold">
+                              {property.connect_to_name}
+                            </span>
+                            <span>{property.user_type}</span>
                           </div>
                         </div>
                       </div>

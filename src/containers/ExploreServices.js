@@ -9,7 +9,7 @@ const ExploreServices = () => {
     {
       image: "/image/plots.jpg",
       title: "Modern Residences",
-      description: "Residential Plots, Agricultural Farm lands, and more",
+      description: "Beautifully curated residential properties perfect for individuals and families from apartments to villas",
       link: "/property",
       propertyType: "Residential",
       payloadKey: "building_type",
@@ -17,7 +17,7 @@ const ExploreServices = () => {
     {
       image: "/image/leasing.jpg",
       title: "Smart Spaces for Business",
-      description: "Shops, offices, land, factories, warehouses, and more",
+      description: "Top commercial spaces for offices, retail, and startups.",
       link: "/property",
       propertyType: "Commercial",
       payloadKey: "building_type",
@@ -25,7 +25,7 @@ const ExploreServices = () => {
     {
       image: "/image/commercial.jpg",
       title: "Industrial and Investment Land",
-      description: "Shops, offices, land, factories, warehouses, and more",
+      description: "Warehouses, industrial plots, and raw land - perfect for factories, logistics, or future projects.",
       link: "/property",
       propertyType: "Buy",
       payloadKey: "property_category_type",
@@ -33,7 +33,7 @@ const ExploreServices = () => {
     {
       image: "/image/pgpg.jpg",
       title: "PG and co-living",
-      description: "Organized, owner and broker-listed PGs",
+      description: "Affordable and community-style living for students and working professionals with shared amenities.",
       link: "/property",
       propertyType: "PG",
       payloadKey: "property_type",

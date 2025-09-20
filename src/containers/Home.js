@@ -168,7 +168,7 @@ const Home = () => {
             currentShareUrl={currentShareUrl}
             fetchHomeData={fetchHomeData}
           />
-          <Shots />
+          {/* <Shots /> */}
           <ManyMore
             data={homeData.manyMore}
             openRecommendedShareModal={openRecommendedShareModal}

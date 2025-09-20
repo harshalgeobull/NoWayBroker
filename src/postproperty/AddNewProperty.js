@@ -633,23 +633,23 @@ const AddNewProperty = () => {
   });
 
   useEffect(() => {
-  if (
-    propertyCategory === "Rent" &&
-    buildingType === "Residential" &&
-    ["Apartment","Villa","Builder Floor","Penthouse","Independent House","Plot","PG"].includes(propertyType)
-  ) {
-    setRentDuration("Per Month"); // keep state in sync
-    setFormData((prev) => ({
-      ...prev,
-      rent_duration: "Per Month",
-    }));
-  } else {
-    setFormData((prev) => ({
-      ...prev,
-      rent_duration: rentDuration,
-    }));
-  }
-}, [propertyCategory, buildingType, propertyType]);
+    if (
+      propertyCategory === "Rent" &&
+      buildingType === "Residential" &&
+      ["Apartment", "Villa", "Builder Floor", "Penthouse", "Independent House", "Plot", "PG"].includes(propertyType)
+    ) {
+      setRentDuration("Per Month"); // keep state in sync
+      setFormData((prev) => ({
+        ...prev,
+        rent_duration: "Per Month",
+      }));
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        rent_duration: rentDuration,
+      }));
+    }
+  }, [propertyCategory, buildingType, propertyType]);
 
 
   // Inside your component
@@ -1682,15 +1682,15 @@ const AddNewProperty = () => {
                           buildingType === "Commercial" &&
                           propertyType === "Co-Working Space") ||
 
-                          (propertyCategory === "Rent" &&
-                            buildingType === "Residential" &&
-                            (propertyType === "Apartment" ||
-                              propertyType === "Villa" ||
-                              propertyType === "Builder Floor" ||
-                              propertyType === "Penthouse" ||
-                              propertyType === "Independent House" ||
-                              propertyType === "Plot" ||
-                              propertyType === "PG"))
+                        (propertyCategory === "Rent" &&
+                          buildingType === "Residential" &&
+                          (propertyType === "Apartment" ||
+                            propertyType === "Villa" ||
+                            propertyType === "Builder Floor" ||
+                            propertyType === "Penthouse" ||
+                            propertyType === "Independent House" ||
+                            propertyType === "Plot" ||
+                            propertyType === "PG"))
                       ) && (
                           <div>
                             <label className="font-medium text-gray-700">Rent Duration <span className="text-xl font-bold text-red-500">*</span></label>
@@ -3901,6 +3901,12 @@ const AddNewProperty = () => {
                             }
                           }}
                         />
+                        {formErrors.rent && (
+                          <p className="flex items-center gap-1 mt-1 text-sm text-red-500">
+                            <MdErrorOutline className="text-lg" />
+                            {formErrors.rent}
+                          </p>
+                        )}
                       </div>
                     )}
 

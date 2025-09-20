@@ -863,7 +863,7 @@ const FeaturedDashboard = () => {
                             </span>
                           )}
                           <button
-                            className="p-2 text-xs font-normal text-white bg-opacity-50 rounded-full bg-gray-800/60 backdrop-blur-sm"
+                            className="p-1.5 text-xs font-normal text-white bg-opacity-50 rounded-full bg-gray-800/60 backdrop-blur-sm"
                             onClick={() => {
                               if (!userId) {
                                 setIsLoginModalOpen(true);
@@ -877,9 +877,11 @@ const FeaturedDashboard = () => {
                             }}
                           >
                             <Heart
-                              size={18}
-                              color={property.is_favorite ? "red" : "white"}
-                              fill={property.is_favorite ? "red" : "white"}
+                              size={20}
+                              stroke={property.is_favorite ? "none" : "white"}
+                              color={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                              fill={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                              strokeWidth={2}
                             />
                           </button>
                         </div>

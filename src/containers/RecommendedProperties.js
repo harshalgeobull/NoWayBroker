@@ -397,9 +397,11 @@ const RecommendedProperties = ({
                               }}
                             >
                               <Heart
-                                size={18}
-                                color={property.is_favorite ? "red" : "white"}
-                                fill={property.is_favorite ? "red" : "white"}
+                                size={22}
+                                stroke={property.is_favorite ? "none" : "white"}
+                                color={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                                fill={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                                strokeWidth={2}
                               />
                             </button>
                           </div>
@@ -530,7 +532,7 @@ const RecommendedProperties = ({
                               <span className="text-sm font-semibold">
                                 {property.connect_to_name}
                               </span>
-                              <span>{property.property_owner_type}</span>
+                              <span>{property.user_type}</span>
                             </div>
                           </div>
                         </div>

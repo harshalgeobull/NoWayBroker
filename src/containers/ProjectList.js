@@ -36,31 +36,31 @@ const ProjectList = () => {
     alert("Link copied: " + currentShareUrl);
   }, [currentShareUrl]);
 
-const fetchProjects = async () => {
-  try {
-    const token = sessionStorage.getItem("accessToken");
-    const formData = new FormData();
-    if (token) {
-      formData.append("user_id", token);
-    }
-
-    const response = await axios.post(
-      `${process.env.REACT_APP_API_URL}/cust_api/all_project_list`,
-      formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+  const fetchProjects = async () => {
+    try {
+      const token = sessionStorage.getItem("accessToken");
+      const formData = new FormData();
+      if (token) {
+        formData.append("user_id", token);
       }
-    );
 
-    // ✅ Safe assignment
-    setProjects(Array.isArray(response.data.data) ? response.data.data : []);
-  } catch (error) {
-    console.error("Error fetching projects:", error);
-    setProjects([]); // fallback
-  }
-};
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/all_project_list`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      // ✅ Safe assignment
+      setProjects(Array.isArray(response.data.data) ? response.data.data : []);
+    } catch (error) {
+      console.error("Error fetching projects:", error);
+      setProjects([]); // fallback
+    }
+  };
 
   useEffect(() => {
 
@@ -125,6 +125,13 @@ const fetchProjects = async () => {
     } else {
       formatted = price.toString();
     }
+
+    return (
+      <span className="inline-flex items-center">
+        <FaRupeeSign className="inline-block mr-1" />
+        {formatted}
+      </span>
+    );
   }
 
 
@@ -194,8 +201,7 @@ const fetchProjects = async () => {
               {visibleProjects.map((project) => (
                 <div
                   key={project._id}
-                  className="bg-transparent rounded-3xl shadow-md cursor-pointer"
-
+                  className="!bg-transparent rounded-3xl cursor-pointer"
                 >
                   {/* Image Section */}
                   <div className="relative">
@@ -221,9 +227,11 @@ const fetchProjects = async () => {
                         }}
                       >
                         <Heart
-                          size={18}
-                          color={project.is_favorite ? "red" : "white"}
-                          fill={project.is_favorite ? "red" : "white"}
+                          size={22}
+                          stroke={project.is_favorite ? "none" : "white"}
+                          color={project.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                          fill={project.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                          strokeWidth={2}
                         />
                       </button>
 
@@ -286,9 +294,14 @@ const fetchProjects = async () => {
 
                             return (
                               <h4 className="flex items-center text-xl font-bold text-purple-600 mb-0 sm:text-2xl">
-                                {minPrice === maxPrice
-                                  ? formatAverageProjectPrice(minPrice)
-                                  : `${formatAverageProjectPrice(minPrice)} - ${formatAverageProjectPrice(maxPrice)}`}
+                                {minPrice === maxPrice ? (
+                                  formatAverageProjectPrice(minPrice)
+                                ) : (
+                                  <>
+                                    {formatAverageProjectPrice(minPrice)} <span className="mx-1">-</span> {formatAverageProjectPrice(maxPrice)}
+                                  </>
+                                )}
+
                               </h4>
                             );
                           })()}
@@ -338,10 +351,10 @@ const fetchProjects = async () => {
       </div>
       {showShareModal && (
         <ShareModal
-                   currentShareUrl={currentShareUrl}
-                   closeShareModal={closeShareModal}
-                   copyLink={copyLink}
-                 />
+          currentShareUrl={currentShareUrl}
+          closeShareModal={closeShareModal}
+          copyLink={copyLink}
+        />
       )}
 
     </>

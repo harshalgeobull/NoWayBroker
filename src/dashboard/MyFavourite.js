@@ -9,6 +9,8 @@ import { User } from "@phosphor-icons/react";
 import Slider from "react-slick";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChair } from "@fortawesome/free-solid-svg-icons";
+import { AiOutlineUser } from "react-icons/ai";
+import { FaRupeeSign } from "react-icons/fa";
 
 const MyFavourite = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -184,10 +186,67 @@ const MyFavourite = () => {
     }
   };
 
+  const formatAverageProjectPrice = (price) => {
+    if (!price) return "";
+
+    // If it's a range (contains "-"), split and format both
+    if (typeof price === "string" && price.includes("-")) {
+      const parts = price.split("-").map((p) => p.trim());
+      return (
+        <>
+          {parts.map((p, idx) => (
+            <span key={idx} className="inline-flex items-center">
+              <FaRupeeSign className="inline-block mr-1" />
+              {formatPrice(p)}
+              {idx === 0 && " - "}
+            </span>
+          ))}
+        </>
+      );
+    }
+
+    // Normal number formatting
+    price = parseInt(price);
+    if (isNaN(price)) return "";
+
+    let formatted;
+    if (price >= 10000000) {
+      formatted = parseFloat((price / 10000000).toFixed(1)) + " Cr";
+    } else if (price >= 100000) {
+      formatted = parseFloat((price / 100000).toFixed(1)) + " L";
+    } else if (price >= 1000) {
+      formatted = parseFloat((price / 1000).toFixed(1)) + " K";
+    } else {
+      formatted = price.toString();
+    }
+    return (
+      <span className="inline-flex items-center">
+        <FaRupeeSign className="inline-block mr-1" />
+        {formatted}
+      </span>
+    );
+  }
+
+  const formatPrice = (price) => {
+    if (!price) return "";
+    price = parseInt(price);
+
+    if (price >= 10000000) {
+      return parseFloat((price / 10000000).toFixed(1)) + " Cr";
+    } else if (price >= 100000) {
+      return parseFloat((price / 100000).toFixed(1)) + " L";
+    } else if (price >= 1000) {
+      return parseFloat((price / 1000).toFixed(1)) + " K";
+    } else {
+      return price.toString();
+    }
+  };
+
+
   return (
-    <div className="py-8 px-4 max-w-7xl mx-auto">
-      <h2 className="text-3xl font-bold mb-6">My Favourites</h2>
-      {errorMsg && <p className="text-red-500 mb-4">{errorMsg}</p>}
+    <div className="px-4 py-8 mx-auto max-w-7xl">
+      <h2 className="mb-6 text-3xl font-bold">My Favourites</h2>
+      {errorMsg && <p className="mb-4 text-red-500">{errorMsg}</p>}
       {/* Tabs */}
       <div className="flex gap-4 mb-6 border-b">
         <button
@@ -215,7 +274,7 @@ const MyFavourite = () => {
           Favorite Project
         </button>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
         {/* For Propertis */}
         {activeTab === "property" && (
           <>
@@ -226,11 +285,11 @@ const MyFavourite = () => {
                 propertyImages[currentIndex]?.image || property.cover_image;
 
               return (
-                <div key={property._id} className="bg-white rounded-2xl shadow-md overflow-hidden border relative">
+                <div key={property._id} className="relative overflow-hidden bg-white border shadow-md rounded-2xl">
                   <div className="relative">
                     <Link
                       to={`/propertydetails/${property._id}`}
-                      className="block rounded-lg overflow-hidden border-2 bg-white no-underline hover:no-underline"
+                      className="block overflow-hidden no-underline bg-white border-2 rounded-lg hover:no-underline"
                     >
                       {1 + (property?.property_images?.length || 0) > 1 ? (
                         <Slider
@@ -294,7 +353,7 @@ const MyFavourite = () => {
                             <img
                               src={property.cover_image}
                               alt="Cover"
-                              className="w-full h-48 object-cover rounded-t-2xl"
+                              className="object-cover w-full h-48 rounded-t-2xl"
                             />
                           </div>
 
@@ -304,7 +363,7 @@ const MyFavourite = () => {
                               <img
                                 src={imgObj.image}
                                 alt="Property"
-                                className="w-full h-48 object-cover rounded-t-2xl"
+                                className="object-cover w-full h-48 rounded-t-2xl"
                               />
                             </div>
                           ))}
@@ -315,34 +374,35 @@ const MyFavourite = () => {
                           <img
                             src={property.cover_image || "/image/app.png"}
                             alt="Cover"
-                            className="w-full h-48 object-cover rounded-t-2xl"
+                            className="object-cover w-full h-48 rounded-t-2xl"
                           />
                         </div>
                       )}
                     </Link>
 
-                    <div className="absolute top-3 left-3 space-x-2 flex">
-                      <span className="bg-black/50 text-white text-xs px-2 py-1 rounded-full">
+                    <div className="absolute flex space-x-2 top-3 left-3">
+                      <span className="px-2 py-1 text-xs text-white rounded-full bg-black/50">
                         {property?.days_since_created ?? 0} days on Houzza
                       </span>
 
                     </div>
 
-                    <div className="absolute top-2 right-2 flex space-x-2">
+                    <div className="absolute flex space-x-2 top-2 right-2">
                       {property?.virtual_tour_availability === "Yes" && (
-                        <span className="bg-black/50 text-white text-xs px-2 py-1 rounded-full flex items-center">
+                        <span className="flex items-center px-2 py-1 text-xs text-white rounded-full bg-black/50">
                           <Camera size={14} className="mr-1" /> Virtual Tour
                         </span>
                       )}
                       <button
-                        className="bg-white p-2 rounded-full shadow"
+                        className="p-2 bg-white rounded-full shadow"
                         onClick={() => handleUnfavorite(property.favorite_id)}
                       >
                         <Heart
-                          size={18}
-                          color={property.is_favorite ? "red" : "gray"}
-                          fill={property.is_favorite ? "red" : "transparent"}
-                          stroke={property.is_favorite ? "red" : "gray"}
+                          size={22}
+                          stroke={property.is_favorite ? "none" : "white"}
+                          color={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                          fill={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                          strokeWidth={2}
                         />
                       </button>
                     </div>
@@ -366,7 +426,7 @@ const MyFavourite = () => {
 
                     <div className="absolute bottom-0 right-0">
                       {property.mark_as_featured === "Yes" && (
-                        <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
+                        <span className="px-3 py-1 text-xs text-white bg-yellow-500 rounded-ss-lg">
                           FEATURED
                         </span>
                       )}
@@ -374,7 +434,7 @@ const MyFavourite = () => {
                   </div>
 
                   <div className="p-4">
-                    <div className="flex justify-between items-start mb-2">
+                    <div className="flex items-start justify-between mb-2">
                       <div>
                         <h3 className="text-lg font-semibold">
                           {property.property_name}
@@ -384,7 +444,7 @@ const MyFavourite = () => {
                         </p>
                       </div>
                       <PiShareNetworkLight
-                        className="text-gray-600 bg-white p-2 rounded shadow cursor-pointer"
+                        className="p-2 text-gray-600 bg-white rounded shadow cursor-pointer"
                         size={32}
                         onClick={() =>
                           openShareModal1(
@@ -397,7 +457,7 @@ const MyFavourite = () => {
 
 
                     {isShareModalOpen && activeShareId === property._id && (
-                      <div className="absolute z-50 right-0">
+                      <div className="absolute right-0 z-50">
                         <ShareModal
                           currentShareUrl={currentShareUrl}
                           closeShareModal={handleCloseShareModal}
@@ -409,7 +469,7 @@ const MyFavourite = () => {
                       </div>
                     )}
 
-                    <div className="flex items-center text-gray-700 text-sm space-x-4 mb-1">
+                    <div className="flex items-center mb-1 space-x-4 text-sm text-gray-700">
                       <div className="flex items-center gap-1">
                         <Home size={16} className="text-purple-600" />
                         {property.property_category_type === "Rent" ? (
@@ -474,15 +534,24 @@ const MyFavourite = () => {
                       )}
                     </div>
 
-                    <p className="text-gray-500 text-sm">{property.furnishing}</p>
-                    <p className="text-gray-500 text-sm">{property.address_area}</p>
+                    <p className="text-sm text-gray-500">{property.furnishing}</p>
+                    <p className="text-sm text-gray-500">{property.address_area}</p>
 
                     <div className="flex items-center gap-3 mt-4">
-                      <div className="w-10 h-10 rounded-full overflow-hidden">
-                        <User className="text-purple-500 text-4xl" />
+
+                      <div className="w-10 h-10 p-2 rounded-full bg-slate-100 ">
+                        {property.property_owner_image ? (
+                          <img
+                            src={`http://13.127.244.70:4444/media/${property.property_owner_image}`}
+                            alt="Owner"
+                            className="object-cover w-6 h-6 rounded-full"
+                          />
+                        ) : (
+                          <AiOutlineUser className="text-xl text-gray-600" size={25} />
+                        )}
                       </div>
                       <div>
-                        <p className="text-sm font-medium leading-tight mb-1">
+                        <p className="mb-1 text-sm font-medium leading-tight">
                           {property.connect_to_name}
                         </p>
                         <p className="text-xs text-gray-500">{property.user_type}</p>
@@ -513,7 +582,7 @@ const MyFavourite = () => {
                     />
 
                     {/* Overlay with Logo + Name */}
-                    <div className="absolute left-1/2 transform -translate-x-1/2 bottom-0 w-[90%] sm:w-90 h-[130px] bg-gray-800/60 backdrop-blur-md flex flex-col justify-end p-4 rounded-t-3xl">
+                    <div className="absolute left-1/2 transform -translate-x-1/2 bottom-0 w-[90%] sm:w-80 h-[130px] bg-gray-800/60 backdrop-blur-md flex flex-col justify-end p-4 rounded-t-3xl">
                       {/* Project Logo */}
                       <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-white border-2 border-gray-200 w-[100px] h-[100px] rounded-full flex justify-center items-center shadow-lg overflow-hidden">
                         <img
@@ -530,19 +599,20 @@ const MyFavourite = () => {
                     </div>
 
                     {/* Favorite Button */}
-                    <div className="absolute top-2 right-2 flex space-x-2">
+                    <div className="absolute flex space-x-2 top-2 right-2">
                       <button
-                        className="bg-white p-2 rounded-full shadow"
+                        className="p-2 bg-white rounded-full shadow"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleUnfavoriteProject(project.favorite_id);
                         }}
                       >
                         <Heart
-                          size={18}
-                          color={project.is_favorite ? "red" : "gray"}
-                          fill={project.is_favorite ? "red" : "transparent"}
-                          stroke={project.is_favorite ? "red" : "gray"}
+                          size={22}
+                          stroke={project.is_favorite ? "none" : "white"}
+                          color={project.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                          fill={project.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                          strokeWidth={2}
                         />
                       </button>
                     </div>
@@ -550,7 +620,7 @@ const MyFavourite = () => {
                     {/* Featured Badge */}
                     <div className="absolute bottom-0 right-0">
                       {project.mark_as_featured === "Yes" && (
-                        <span className="bg-yellow-500 text-white text-xs px-3 py-1 rounded-ss-lg">
+                        <span className="px-3 py-1 text-xs text-white bg-yellow-500 rounded-ss-lg">
                           FEATURED
                         </span>
                       )}
@@ -558,35 +628,38 @@ const MyFavourite = () => {
                   </div>
 
                   {/* Details Block */}
-                  <div className="p-3 text-center shadow-sm rounded-b-3xl relative bg-white w-[90%] sm:w-90 m-auto border">
-                    <p className="text-lg p-0 text-gray-600 mt-1"> {project.congfigurations || "No Configurations"} </p>
+                  <div className="p-3 text-start shadow-sm rounded-b-3xl relative bg-white w-[90%] sm:w-80 m-auto border">
+                    <p className="p-0 mt-1 text-lg text-gray-600"> {project.congfigurations || "No Configurations"} </p>
 
                     {/* Address */}
-                    <p className="text-sm font-bold text-gray-500 mt-1 flex items-center gap-2 justify-center">
+                    <p className="flex items-start justify-start gap-2 mt-1 text-sm font-bold text-gray-500 truncate">
                       <img
                         src="/image/address_icon.png"   // replace with your actual icon path
                         alt="Location Icon"
-                        className="w-4 h-4 object-contain"
+                        className="object-contain w-4 h-4"
                       />
                       {project.address_area || "No Address Provided"}
                     </p>
-                    {/* Price & Configurations */}
-                    {project.average_project_price &&
-                      project.average_project_price !== "N/A" && (
-                        <span className="font-bold pt-2">
-                          ₹ {
-                            Number(project.average_project_price) >= 10000000
-                              ? (Number(project.average_project_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
-                              : Number(project.average_project_price) >= 100000
-                                ? (Number(project.average_project_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
-                                : Number(project.average_project_price) >= 1000
-                                  ? (Number(project.average_project_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
-                                  : project.average_project_price
-                          }
+                    {project.project_properties &&
+                      project.project_properties.length > 0 && (() => {
+                        const prices = project.project_properties.map((p) => Number(p.price));
+                        const minPrice = Math.min(...prices);
+                        const maxPrice = Math.max(...prices);
 
-                        </span>
-                      )
-                    }
+                        return (
+                          <h4 className="flex items-center mb-0 text-xl font-bold text-purple-600 sm:text-2xl">
+                            {minPrice === maxPrice ? (
+                              formatAverageProjectPrice(minPrice)
+                            ) : (
+                              <>
+                                {formatAverageProjectPrice(minPrice)}
+                                <span className="mx-1">-</span>
+                                {formatAverageProjectPrice(maxPrice)}
+                              </>
+                            )}
+                          </h4>
+                        );
+                      })()}
 
                   </div>
                 </div>
@@ -598,11 +671,11 @@ const MyFavourite = () => {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex justify-center items-center mt-8 space-x-2">
+        <div className="flex items-center justify-center mt-8 space-x-2">
           <button
             onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
-            className="w-10 h-10 flex items-center justify-center rounded-full border border-gray-400 text-gray-600 disabled:opacity-50"
+            className="flex items-center justify-center w-10 h-10 text-gray-600 border border-gray-400 rounded-full disabled:opacity-50"
           >
             {"<"}
           </button>
@@ -621,7 +694,7 @@ const MyFavourite = () => {
           <button
             onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
             disabled={currentPage === totalPages}
-            className="w-10 h-10 flex items-center justify-center rounded-full border border-gray-400 text-gray-600 disabled:opacity-50"
+            className="flex items-center justify-center w-10 h-10 text-gray-600 border border-gray-400 rounded-full disabled:opacity-50"
           >
             {">"}
           </button>
