@@ -50,7 +50,7 @@ const Advertisement = () => {
 
   const currentItems = projects.slice(
     (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
+    currentPage * itemsPerPage,
   );
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedProperty, setSelectedProperty] = useState(null);
@@ -61,7 +61,7 @@ const Advertisement = () => {
   const [selectedProperties, setSelectedProperties] = useState([]);
   const toggleSelect = (id) => {
     setSelectedProperties((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   };
 
@@ -80,13 +80,12 @@ const Advertisement = () => {
               placeholder="Search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="border rounded-lg px-10 py-2 w-72 outline-none focus:ring-2 focus:ring-purple-400"
+              className="border rounded-lg px-10 py-2 w-72 outline-none focus:ring-2 focus:ring-rose-400"
             />
           </div>
 
-
           <button
-            className="bg-purple-500 text-white px-4 py-2 rounded-lg  flex items-center"
+            className="my-bg text-white px-4 py-2 rounded-lg  flex items-center"
             onClick={() => setShowModal(true)}
           >
             Create New Ads{" "}
@@ -103,10 +102,11 @@ const Advertisement = () => {
             >
               {/* Published Badge (Top Left Corner) */}
               <div
-                className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md ${project.published
-                  ? "bg-green-200 text-green-700"
-                  : "bg-red-200 text-red-700"
-                  }`}
+                className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md ${
+                  project.published
+                    ? "bg-green-200 text-green-700"
+                    : "bg-red-200 text-red-700"
+                }`}
               >
                 {project.published ? "Published" : "Rejected"}
               </div>
@@ -146,7 +146,7 @@ const Advertisement = () => {
 
                 {/* Buttons - Now positioned below Views & Leads */}
                 <div className="flex gap-4">
-                  <button className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg">
+                  <button className="border-1 border-rose-500 my-text px-4 py-1 rounded-lg">
                     Edit Project
                   </button>
                   {project.published ? (
@@ -170,10 +170,11 @@ const Advertisement = () => {
         {/* Pagination */}
         <div className="flex justify-center items-center space-x-3 mt-6">
           <button
-            className={`px-3 py-2 border rounded-full ${currentPage === 1
-              ? "text-gray-400 cursor-not-allowed"
-              : "hover:bg-gray-100"
-              }`}
+            className={`px-3 py-2 border rounded-full ${
+              currentPage === 1
+                ? "text-gray-400 cursor-not-allowed"
+                : "hover:bg-gray-100"
+            }`}
             onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
           >
@@ -183,10 +184,11 @@ const Advertisement = () => {
           {[...Array(totalPages)].map((_, index) => (
             <button
               key={index}
-              className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
-                ? "border-2 border-purple-600 text-purple-600"
-                : "text-gray-500 hover:bg-gray-100"
-                }`}
+              className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${
+                currentPage === index + 1
+                  ? "my-border my-text"
+                  : "text-gray-500 hover:bg-gray-100"
+              }`}
               onClick={() => setCurrentPage(index + 1)}
             >
               {index + 1}
@@ -194,10 +196,11 @@ const Advertisement = () => {
           ))}
 
           <button
-            className={`px-3 py-2 border rounded-full ${currentPage === totalPages
-              ? "text-gray-400 cursor-not-allowed"
-              : "hover:bg-gray-100"
-              }`}
+            className={`px-3 py-2 border rounded-full ${
+              currentPage === totalPages
+                ? "text-gray-400 cursor-not-allowed"
+                : "hover:bg-gray-100"
+            }`}
             onClick={() =>
               setCurrentPage((prev) => Math.min(prev + 1, totalPages))
             }
@@ -228,13 +231,12 @@ const Advertisement = () => {
                 <input
                   type="text"
                   placeholder="Search properties..."
-                  className="border rounded-lg px-10 py-2 w-full outline-none focus:ring-2 focus:ring-purple-400"
+                  className="border rounded-lg px-10 py-2 w-full outline-none focus:ring-2 focus:ring-rose-400"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
             </div>
-
 
             {/* Property List */}
             <div className="max-h-80 overflow-y-auto">
@@ -247,7 +249,7 @@ const Advertisement = () => {
                     type="checkbox"
                     checked={selectedProperties.includes(project.id)}
                     onChange={() => toggleSelect(project.id)}
-                    className="h-5 w-5 accent-purple-600"
+                    className="h-5 w-5 accent-rose-600"
                   />
 
                   {/* Image Container with Relative Position */}
@@ -259,7 +261,7 @@ const Advertisement = () => {
                     />
 
                     {/* Tag Positioned at Top Right */}
-                    <span className="absolute top-1 left-1 bg-purple-600 text-white text-xs px-2 rounded-md">
+                    <span className="absolute top-1 left-1 my-bg text-white text-xs px-2 rounded-md">
                       FOR RENT
                     </span>
                   </div>
@@ -281,7 +283,7 @@ const Advertisement = () => {
                 {selectedProperties.length} Property Selected
               </p>
               <button
-                className="bg-purple-600 text-white px-6 py-2 rounded-lg font-semibold disabled:opacity-50"
+                className="my-bg text-white px-6 py-2 rounded-lg font-semibold disabled:opacity-50"
                 disabled={selectedProperties.length === 0}
                 onClick={() => {
                   setShowModal(false);
@@ -341,8 +343,8 @@ const Advertisement = () => {
               {/* Left Section - Upload Images */}
               <div className="md:w-1/2 flex flex-col items-center justify-center bg-gray-100 p-2 border-dashed border-2 border-gray-300 rounded-xl">
                 <div className="   p-6 text-center w-full">
-                  <p className="text-gray-500 mb-2">Upload  Large Images</p>
-                  <button className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm">
+                  <p className="text-gray-500 mb-2">Upload Large Images</p>
+                  <button className="my-bg text-white px-4 py-2 rounded-lg text-sm">
                     + Add Photos
                   </button>
                 </div>
@@ -351,28 +353,26 @@ const Advertisement = () => {
               <div className="md:w-1/2 flex flex-col items-center justify-center bg-gray-100 p-2 border-dashed border-2 border-gray-300 rounded-xl">
                 <div className="   p-6 text-center w-full">
                   <p className="text-gray-500 mb-2">Upload Mobile Images</p>
-                  <button className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm">
+                  <button className="my-bg text-white px-4 py-2 rounded-lg text-sm">
                     + Add Photos
                   </button>
-
-
                 </div>
               </div>
-              </div>
-              <div className="px-3 py-2 bg-white"><input
+            </div>
+            <div className="px-3 py-2 bg-white">
+              <input
                 type="text"
                 value={Advertisement}
                 placeholder="Ads Time"
-               className="flex justify-center w-full h-12 px-4  border border-gray-300 rounded-md text-sm "
-              /></div>
-              
-
+                className="flex justify-center w-full h-12 px-4  border border-gray-300 rounded-md text-sm "
+              />
+            </div>
 
             {/* Footer */}
             <div className="bg-white flex justify-between items-center p-4 border-t">
               <p className="text-gray-500 text-sm">1 Property Selected</p>
               <button
-                className="bg-purple-500 text-white px-4 py-2 rounded-lg"
+                className="my-bg text-white px-4 py-2 rounded-lg"
                 onClick={() => setShowNextModal(false)}
               >
                 Create Project

@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { FaSearch, FaSort } from "react-icons/fa";
 import { FiSmartphone } from "react-icons/fi";
@@ -43,8 +42,10 @@ const MyLeads = () => {
       const n = parseFloat(numericStr);
       if (Number.isNaN(n)) return "";
 
-      if (n >= 10000000) return (n / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr";
-      if (n >= 100000) return (n / 100000).toFixed(1).replace(/\.0$/, "") + " L";
+      if (n >= 10000000)
+        return (n / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr";
+      if (n >= 100000)
+        return (n / 100000).toFixed(1).replace(/\.0$/, "") + " L";
       if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + " K";
 
       // 👇 NEW: treat any value below 1000 as K
@@ -53,7 +54,10 @@ const MyLeads = () => {
 
     let values;
     if (typeof price === "string" && /[-–—]/.test(price)) {
-      values = price.split(/[-–—]/).map((p) => p.trim()).filter(Boolean);
+      values = price
+        .split(/[-–—]/)
+        .map((p) => p.trim())
+        .filter(Boolean);
     } else {
       values = [price];
     }
@@ -88,13 +92,19 @@ const MyLeads = () => {
       try {
         const response = await axios.post(
           `${process.env.REACT_APP_API_URL}${endpoint}`,
-          formData
+          formData,
         );
 
         if (response.data.status === 1) {
           const formattedLeads = response.data.data.map((item, index) => {
-            const isProperty = !!item.enquiry_property_name || !!item.enquiry_property_price || !!item.property_id;
-            const isProject = !!item.enquiry_average_project_price || !!item.enquiry_project_name || !!item.project_id;
+            const isProperty =
+              !!item.enquiry_property_name ||
+              !!item.enquiry_property_price ||
+              !!item.property_id;
+            const isProject =
+              !!item.enquiry_average_project_price ||
+              !!item.enquiry_project_name ||
+              !!item.project_id;
 
             return {
               id: index + 1,
@@ -106,39 +116,66 @@ const MyLeads = () => {
               status: item.enquiry_property_category_type,
               title: item.enquiry_property_name || item.project_name,
               // location: item.enquiry_address || "Not provided",
-              location: item?.property_details?.address_area
-                || item?.project_details?.address_area
-                || "Not provided",
+              location:
+                item?.property_details?.address_area ||
+                item?.project_details?.address_area ||
+                "Not provided",
               price: isProperty
-                ? `₹${Number(item.enquiry_property_price) >= 10000000
-                  ? (Number(item.enquiry_property_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
-                  : Number(item.enquiry_property_price) >= 100000
-                    ? (Number(item.enquiry_property_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
-                    : Number(item.enquiry_property_price) >= 1000
-                      ? (Number(item.enquiry_property_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
-                      : item.enquiry_property_price
-                }`
-                : isProject
-                  ? `₹${Number(item.enquiry_average_project_price) >= 10000000
-                    ? (Number(item.enquiry_average_project_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
-                    : Number(item.enquiry_average_project_price) >= 100000
-                      ? (Number(item.enquiry_average_project_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
-                      : Number(item.enquiry_average_project_price) >= 1000
-                        ? (Number(item.enquiry_average_project_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
-                        : item.enquiry_average_project_price
+                ? `₹${
+                    Number(item.enquiry_property_price) >= 10000000
+                      ? (Number(item.enquiry_property_price) / 10000000)
+                          .toFixed(1)
+                          .replace(/\.0$/, "") + " Cr"
+                      : Number(item.enquiry_property_price) >= 100000
+                        ? (Number(item.enquiry_property_price) / 100000)
+                            .toFixed(1)
+                            .replace(/\.0$/, "") + " L"
+                        : Number(item.enquiry_property_price) >= 1000
+                          ? (Number(item.enquiry_property_price) / 1000)
+                              .toFixed(1)
+                              .replace(/\.0$/, "") + " K"
+                          : item.enquiry_property_price
                   }`
+                : isProject
+                  ? `₹${
+                      Number(item.enquiry_average_project_price) >= 10000000
+                        ? (
+                            Number(item.enquiry_average_project_price) /
+                            10000000
+                          )
+                            .toFixed(1)
+                            .replace(/\.0$/, "") + " Cr"
+                        : Number(item.enquiry_average_project_price) >= 100000
+                          ? (
+                              Number(item.enquiry_average_project_price) /
+                              100000
+                            )
+                              .toFixed(1)
+                              .replace(/\.0$/, "") + " L"
+                          : Number(item.enquiry_average_project_price) >= 1000
+                            ? (
+                                Number(item.enquiry_average_project_price) /
+                                1000
+                              )
+                                .toFixed(1)
+                                .replace(/\.0$/, "") + " K"
+                            : item.enquiry_average_project_price
+                    }`
                   : "N/A",
               rent: item.rent,
               rent_duration: item.rent_duration,
-              receivedOn: new Date(item.created_at).toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-
-              }),
+              receivedOn: new Date(item.created_at).toLocaleDateString(
+                "en-GB",
+                {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                },
+              ),
               message: item.message || "",
               image: item.enquiry_cover_image,
-              profile_image: item.property_owner_image || item.project_owner_image || null
+              profile_image:
+                item.property_owner_image || item.project_owner_image || null,
             };
           });
           setLeads(formattedLeads);
@@ -153,9 +190,8 @@ const MyLeads = () => {
   }, [currentPage, search, sortBy, activeTab]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentPage]);
-
 
   return (
     <>
@@ -163,10 +199,11 @@ const MyLeads = () => {
         {/* Tabs */}
         <div className="flex gap-4 mb-6 border-b">
           <button
-            className={`px-4 py-2 font-semibold border-b-2 ${activeTab === "property"
-              ? "border-purple-600 text-purple-600"
-              : "border-transparent text-gray-500"
-              }`}
+            className={`px-4 py-2 font-semibold border-b-2 ${
+              activeTab === "property"
+                ? "border-rose-600 my-text"
+                : "border-transparent text-gray-500"
+            }`}
             onClick={() => {
               setActiveTab("property");
               setCurrentPage(1);
@@ -175,22 +212,22 @@ const MyLeads = () => {
             Leads on Property
           </button>
           {!["buyer", "owner"].includes(
-            (sessionStorage.getItem("user_type") || "").toLowerCase()
+            (sessionStorage.getItem("user_type") || "").toLowerCase(),
           ) && (
-              <button
-                className={`px-4 py-2 font-semibold border-b-2 ${activeTab === "project"
-                  ? "border-purple-600 text-purple-600"
+            <button
+              className={`px-4 py-2 font-semibold border-b-2 ${
+                activeTab === "project"
+                  ? "border-rose-600 my-text"
                   : "border-transparent text-gray-500"
-                  }`}
-                onClick={() => {
-                  setActiveTab("project");
-                  setCurrentPage(1);
-                }}
-              >
-                Leads on Project
-              </button>
-            )}
-
+              }`}
+              onClick={() => {
+                setActiveTab("project");
+                setCurrentPage(1);
+              }}
+            >
+              Leads on Project
+            </button>
+          )}
         </div>
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-6">
@@ -249,7 +286,7 @@ const MyLeads = () => {
             <div key={lead.id} className="bg-white rounded-lg p-3 mb-4 border">
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-4">
-                  <div className="bg-purple-100  rounded-full">
+                  <div className="bg-rose-100  rounded-full">
                     {console.log(lead)}
                     {lead?.profile_image ? (
                       <img
@@ -258,8 +295,7 @@ const MyLeads = () => {
                         className="w-10 h-10 rounded-full object-cover"
                       />
                     ) : (
-                      <User className="text-purple-500 text-4xl" />
-
+                      <User className="my-text text-4xl" />
                     )}
                   </div>
 
@@ -270,7 +306,7 @@ const MyLeads = () => {
                 </div>
                 <a
                   href={`tel:${lead.phone}`}
-                  className="flex items-center gap-1 mr-20 text-purple-500"
+                  className="flex items-center gap-1 mr-20 my-text"
                 >
                   <FiSmartphone /> {lead.phone}
                 </a>
@@ -299,43 +335,41 @@ const MyLeads = () => {
                       className="w-full h-full object-cover rounded-md cursor-pointer"
                     />
                   </Link>
-                  {activeTab === "property"
-                    && (
-                      <span
-                        className={`absolute top-0 left-0 text-white text-xs font-semibold px-2 py-1 rounded-md ${lead.status === "Buy"
+                  {activeTab === "property" && (
+                    <span
+                      className={`absolute top-0 left-0 text-white text-xs font-semibold px-2 py-1 rounded-md ${
+                        lead.status === "Buy"
                           ? "bg-green-600"
                           : lead.status === "Rent"
                             ? "bg-blue-600"
                             : lead.status === "Residential"
-                              ? "bg-purple-600"
+                              ? "my-bg"
                               : "bg-yellow-600"
-                          }`}
-                      >
-                        {lead.status === "Buy"
-                          ? "For Buy"
-                          : lead.status === "Rent"
-                            ? "For Rent"
-                            : lead.status === "Residential"
-                              ? "Residential"
-                              : "Commercial"}
-                      </span>
-                    )}
+                      }`}
+                    >
+                      {lead.status === "Buy"
+                        ? "For Buy"
+                        : lead.status === "Rent"
+                          ? "For Rent"
+                          : lead.status === "Residential"
+                            ? "Residential"
+                            : "Commercial"}
+                    </span>
+                  )}
                 </div>
                 <div className="flex-1">
                   <p className="font-semibold mb-0">{lead.title}</p>
                   <p className="text-gray-500 text-sm">{lead.location}</p>
-                  {
-                    lead.status === "Rent" ? (
-                      <p className="text-black font-semibold">
-                        {formatPrice(lead.rent)} / {lead.rent_duration}
-                      </p>
-                    ) : (
-                      <p className="text-black font-semibold">
-                        {/* {lead.price} */}
-                        {formatAverageProjectPrice(lead.price)}
-                      </p>
-                    )
-                  }
+                  {lead.status === "Rent" ? (
+                    <p className="text-black font-semibold">
+                      {formatPrice(lead.rent)} / {lead.rent_duration}
+                    </p>
+                  ) : (
+                    <p className="text-black font-semibold">
+                      {/* {lead.price} */}
+                      {formatAverageProjectPrice(lead.price)}
+                    </p>
+                  )}
                 </div>
                 <div className="text-right text-gray-500">
                   <p className="text-sm">Received On</p>
@@ -355,10 +389,11 @@ const MyLeads = () => {
         {totalPages > 1 && (
           <div className="flex justify-center items-center space-x-3 mt-6">
             <button
-              className={`px-3 py-2 border rounded-full ${currentPage === 1
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
-                }`}
+              className={`px-3 py-2 border rounded-full ${
+                currentPage === 1
+                  ? "text-gray-400 cursor-not-allowed"
+                  : "hover:bg-gray-100"
+              }`}
               onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
             >
@@ -368,10 +403,11 @@ const MyLeads = () => {
             {[...Array(totalPages)].map((_, index) => (
               <button
                 key={index}
-                className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
-                  ? "border-2 border-purple-600 text-purple-600"
-                  : "text-gray-500 hover:bg-gray-100"
-                  }`}
+                className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${
+                  currentPage === index + 1
+                    ? "my-border my-text"
+                    : "text-gray-500 hover:bg-gray-100"
+                }`}
                 onClick={() => setCurrentPage(index + 1)}
               >
                 {index + 1}
@@ -379,10 +415,11 @@ const MyLeads = () => {
             ))}
 
             <button
-              className={`px-3 py-2 border rounded-full ${currentPage === totalPages
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
-                }`}
+              className={`px-3 py-2 border rounded-full ${
+                currentPage === totalPages
+                  ? "text-gray-400 cursor-not-allowed"
+                  : "hover:bg-gray-100"
+              }`}
               onClick={() =>
                 setCurrentPage((prev) => Math.min(prev + 1, totalPages))
               }
@@ -392,7 +429,6 @@ const MyLeads = () => {
             </button>
           </div>
         )}
-
       </div>
     </>
   );

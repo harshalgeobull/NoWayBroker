@@ -12,7 +12,7 @@ import { FaRupeeSign } from "react-icons/fa"; // Icon for price
 import { GoLocation } from "react-icons/go"; // Icon for address
 import { BsHouseDoorFill } from "react-icons/bs"; // Icon for property type
 
-const REACT_APP_API_URL = "http://13.127.244.70:4444";
+const REACT_APP_API_URL = process.env.REACT_APP_API_URL;
 
 const NearByProperties = () => {
   const [savedProperties, setSavedProperties] = useState([]); // Store saved properties
@@ -166,25 +166,25 @@ const NearByProperties = () => {
   };
 
   return (
-    <div className="bg-white pt-5">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-3xl  text-gray-700 tracking-wide">
+    <div className="pt-5 bg-white">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-3xl tracking-wide text-gray-700">
           Recommended Properties
         </h2>
         <Link
           to="/allproperties"
-          className="bg-gray-300 text-black px-4 py-2 rounded-full hover:bg-gray-500 transition duration-300 no-underline"
+          className="px-4 py-2 text-black no-underline transition duration-300 bg-gray-300 rounded-full hover:bg-gray-500"
         >
           See All
         </Link>
       </div>
-      <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 p-5">
+      <div className="p-5 mx-auto max-w-7xl sm:px-6 lg:px-8">
         {properties.length > 0 ? (
           <Slider {...settings} className="slider-container">
             {properties.map((property) => (
               <div
                 key={property._id}
-                className="relative mx-2 p-2 hover:shadow-lg transition-shadow duration-300 rounded-lg bg-white"
+                className="relative p-2 mx-2 transition-shadow duration-300 bg-white rounded-lg hover:shadow-lg"
               >
                 <Link
                   to={`/propertydetails/${property._id}`}
@@ -192,19 +192,19 @@ const NearByProperties = () => {
                   onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                 >
 
-                  <div className="relative rounded-lg overflow-hidden">
+                  <div className="relative overflow-hidden rounded-lg">
                     {/* Image with fixed height */}
                     <div className="relative w-full h-56">
                       {/* Cover Image */}
                       <img
                         src={property.cover_image}
                         alt={property.property_name}
-                        className="w-full h-full object-cover rounded-t-lg"
+                        className="object-cover w-full h-full rounded-t-lg"
                       />
 
                       {/* Category Price Type Badge */}
                       <span
-                        className="absolute top-2 left-2 bg-blue-500 text-white text-xs font-bold py-1 px-2 rounded-full"
+                        className="absolute px-2 py-1 text-xs font-bold text-white bg-blue-500 rounded-full top-2 left-2"
                       >
                         For {property.category_price_type}
                       </span>
@@ -212,7 +212,7 @@ const NearByProperties = () => {
                       {/* Featured Badge */}
                       {property.mark_as_featured === "Yes" && (
                         <span
-                          className="absolute bottom-2 right-2 bg-gradient-to-r from-yellow-500 to-yellow-300 text-white text-xs font-bold py-1 px-3 rounded-lg shadow-md"
+                          className="absolute px-3 py-1 text-xs font-bold text-white rounded-lg shadow-md bottom-2 right-2 bg-gradient-to-r from-yellow-500 to-yellow-300"
                         >
                           FEATURED
                         </span>
@@ -220,13 +220,13 @@ const NearByProperties = () => {
                     </div>
                     {/* Text container */}
                     <div
-                      className="bottom-0 left-0 right-0 px-2 bg-gray-100 text-black"
+                      className="bottom-0 left-0 right-0 px-2 text-black bg-gray-100"
                       style={{ height: "120px" }}
                     >
                       <h3 className="text-lg font-semibold truncate">
                         {property.property_name}
                       </h3>
-                      <div className="text-sm flex items-center space-x-4">
+                      <div className="flex items-center space-x-4 text-sm">
                         <p className="flex items-center truncate">
                           <FaRupeeSign className="mr-2 text-gray-600" />
                           {property.property_price}
@@ -239,7 +239,7 @@ const NearByProperties = () => {
                         <p className="flex items-center truncate">|</p>
                         <p className="flex items-center truncate">Area</p>
                       </div>
-                      <p className="text-sm flex items-center truncate">
+                      <p className="flex items-center text-sm truncate">
                         <GoLocation className="mr-2 text-gray-600" />
                         {property.address}
                       </p>
@@ -248,7 +248,7 @@ const NearByProperties = () => {
                 </Link>
                 {/* Bookmark button */}
                 < button
-                  className="absolute top-4 right-4 bg-gray-300 hover:bg-gray-200 text-gray-600 font-bold py-2 px-2 rounded-full shadow-md"
+                  className="absolute px-2 py-2 font-bold text-gray-600 bg-gray-300 rounded-full shadow-md top-4 right-4 hover:bg-gray-200"
                   onClick={(e) => {
                     e.preventDefault(); // Prevent navigating when clicking the bookmark
                     handleBookmarkClick(property._id); // Call function to handle click
@@ -260,7 +260,7 @@ const NearByProperties = () => {
                         ? solidBookmark
                         : regularBookmark
                     }
-                    className="text-gray-500 hover:text-gray-600 cursor-pointer text-xl"
+                    className="text-xl text-gray-500 cursor-pointer hover:text-gray-600"
                   />
                 </button>
               </div>

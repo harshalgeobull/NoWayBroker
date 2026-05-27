@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { IoCloseCircleOutline } from "react-icons/io5";
@@ -8,12 +7,12 @@ import axios from "axios";
 import { Trash } from "lucide-react";
 import { Toast } from "bootstrap";
 import { toast } from "react-toastify";
-import { useHistory } from 'react-router-dom'
+import { useHistory } from "react-router-dom";
 import { IoMdClose } from "react-icons/io";
 
 const Offer = () => {
-  const [projects, setProjects] = useState([])
-  const [offerProjects, setOfferProjects] = useState([])
+  const [projects, setProjects] = useState([]);
+  const [offerProjects, setOfferProjects] = useState([]);
   const [filteredOffers, setFilteredOffers] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -43,7 +42,7 @@ const Offer = () => {
   const [offerPhoto, setOfferPhoto] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
 
-  // For cretae a new Offer - 
+  // For cretae a new Offer -
   const [createOfferName, setCreateOfferName] = useState("");
   const [createOfferDescription, setCreateOfferDescription] = useState("");
   const [createOfferPhoto, setCreateOfferPhoto] = useState(null);
@@ -64,7 +63,7 @@ const Offer = () => {
             headers: {
               "Content-Type": "multipart/form-data",
             },
-          }
+          },
         );
 
         const countData = profileResponse?.data?.count_data;
@@ -90,7 +89,7 @@ const Offer = () => {
 
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get-listing-properties`,
-        formData2
+        formData2,
       );
 
       if (response.data?.data) {
@@ -110,10 +109,9 @@ const Offer = () => {
       formData.append("page", currentPage);
       formData.append("page_size", itemsPerPage);
 
-
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_offer`,
-        formData
+        formData,
       );
 
       if (response.data && response.data.data) {
@@ -151,7 +149,7 @@ const Offer = () => {
   // Paginate filtered results
   const paginatedOffers = filteredOffers.slice(
     (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
+    currentPage * itemsPerPage,
   );
 
   const toggleSelect = (propertyId) => {
@@ -165,7 +163,7 @@ const Offer = () => {
     }
   };
 
-  //  Here is for offfer cards - 
+  //  Here is for offfer cards -
   const filteredProjects = (projects || []).filter((project) => {
     if (!project || typeof project !== "object") return false;
 
@@ -177,13 +175,12 @@ const Offer = () => {
   });
 
   const handlePropertyClick = (project) => {
-
     setSelectedProperty(project);
     setOfferName(project.offer_name || "");
     setOfferDescription(project.offer_description || "");
     setOfferPhoto(`${process.env.REACT_APP_API_URL}/` + project.offer_img);
     setShowEditModal(true);
-    console.log("Project: ", offerPhoto)
+    console.log("Project: ", offerPhoto);
   };
 
   const handleOfferSubmit = async () => {
@@ -208,10 +205,13 @@ const Offer = () => {
     }
 
     try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/update_offer`, {
-        method: "POST",
-        body: formData,
-      });
+      const res = await fetch(
+        `${process.env.REACT_APP_API_URL}/cust_api/update_offer`,
+        {
+          method: "POST",
+          body: formData,
+        },
+      );
 
       const data = await res.json();
       if (res.ok) {
@@ -269,7 +269,6 @@ const Offer = () => {
   }, [showEditModal, selectedProperty]);
 
   const handleAddOffer = async () => {
-
     if (!userId) {
       toast.error("You must be logged in to create an offer.");
       return;
@@ -287,10 +286,13 @@ const Offer = () => {
     formData4.append("offer_description", createOfferDescription);
     formData4.append("offer_img", createOfferPhoto);
 
-    const res = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_offer`, {
-      method: "POST",
-      body: formData4,
-    });
+    const res = await fetch(
+      `${process.env.REACT_APP_API_URL}/cust_api/add_offer`,
+      {
+        method: "POST",
+        body: formData4,
+      },
+    );
 
     const data = await res.json();
     if (res.ok && data.status === 1) {
@@ -304,7 +306,6 @@ const Offer = () => {
       setCreateOfferName("");
       setCreateOfferDescription("");
       setCreateOfferPhoto(null);
-
     } else {
       setTotalCount(0);
       toast.error(data?.message || "Something went wrong");
@@ -324,7 +325,7 @@ const Offer = () => {
   }, [showModal, showEditModal, showNextModal]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentPage]);
 
   const resetOfferFormFields = () => {
@@ -338,7 +339,6 @@ const Offer = () => {
 
   return (
     <>
-
       <div className="p-6 max-w-6xl mx-auto">
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -347,15 +347,13 @@ const Offer = () => {
           {/* Search Box in the middle */}
           <div className="relative">
             {/* Search Icon (no onClick) */}
-            <IoIosSearch
-              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"
-            />
+            <IoIosSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
 
             {/* Input */}
             <input
               type="text"
               placeholder="Search properties..."
-              className="border rounded-lg px-10 py-2 w-full outline-none focus:ring-2 focus:ring-purple-400 pr-10"
+              className="border rounded-lg px-10 py-2 w-full outline-none focus:ring-2 focus:ring-rose-400 pr-10"
               value={searchOfferTerm}
               onChange={(e) => setSearchOfferTerm(e.target.value)}
             />
@@ -372,18 +370,17 @@ const Offer = () => {
           </div>
 
           <button
-            className="bg-purple-500 text-white px-4 py-2 rounded-lg flex items-center"
+            className="my-bg text-white px-4 py-2 rounded-lg flex items-center"
             onClick={() => {
               if (offerCount <= 0) {
                 setShowOfferCountModal(true);
               } else {
                 resetOfferFormFields();
                 // Then show modal and fetch projects
-                setShowModal(true)
+                setShowModal(true);
                 fetchProjects();
               }
-            }
-            }
+            }}
           >
             Create New Offer
           </button>
@@ -391,182 +388,232 @@ const Offer = () => {
 
         {/* Property Listings */}
         <div className="mt-6 space-y-4">
-          {
-            paginatedOffers.length === 0 ? (
-              <p className="text-center text-gray-500 mt-4">
-                {searchOfferTerm.trim() !== ""
-                  ? "No results found for your search."
-                  : "No data available."}
-              </p>
-            ) : (
-              paginatedOffers.map((OfferProject) => (
-                <div
-                  key={OfferProject._id}
-                  className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative 
-                  ${OfferProject.status === "Approved"
+          {paginatedOffers.length === 0 ? (
+            <p className="text-center text-gray-500 mt-4">
+              {searchOfferTerm.trim() !== ""
+                ? "No results found for your search."
+                : "No data available."}
+            </p>
+          ) : (
+            paginatedOffers.map((OfferProject) => (
+              <div
+                key={OfferProject._id}
+                className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative 
+                  ${
+                    OfferProject.status === "Approved"
                       ? "border-1 border-green-500"
-                      : OfferProject.status === "Rejected" || OfferProject.status === "Disapproved"
+                      : OfferProject.status === "Rejected" ||
+                          OfferProject.status === "Disapproved"
                         ? "border-1 border-red-500"
                         : OfferProject.status === "Pending"
                           ? "border-1 border-yellow-500"
                           : ""
-                    }`}
-                >
-
-                  {/* Published Badge (Top Left Corner) */}
-                  <div
-                    className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md ${OfferProject.status === "Approved"
+                  }`}
+              >
+                {/* Published Badge (Top Left Corner) */}
+                <div
+                  className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md ${
+                    OfferProject.status === "Approved"
                       ? "bg-green-200 text-green-700"
-                      : OfferProject.status === "Rejected" || OfferProject.status === "Disapproved"
+                      : OfferProject.status === "Rejected" ||
+                          OfferProject.status === "Disapproved"
                         ? "bg-red-200 text-red-700"
                         : "bg-yellow-200 text-yellow-700"
-                      }`}
+                  }`}
+                >
+                  {OfferProject.status}
+                </div>
+
+                {/* Left Section (Image + Badge) */}
+                <div className="relative w-40 h-28 mt-3">
+                  {/* Property Image */}
+                  <Link
+                    to={{
+                      pathname: `/offerdetail/${OfferProject?.property_id}`,
+                      state: { offer: OfferProject },
+                    }}
                   >
-                    {OfferProject.status}
-
-                  </ div>
-
-                  {/* Left Section (Image + Badge) */}
-                  <div className="relative w-40 h-28 mt-3">
-                    {/* Property Image */}
-                    <Link
-                      to={{
-                        pathname: `/offerdetail/${OfferProject?.property_id}`,
-                        state: { offer: OfferProject }
-                      }}
-                    >
-                      <img
-                        src={
-                          OfferProject.property_data?.cover_image
-                            // ? `${process.env.REACT_APP_API_URL}${OfferProject.offer_img}`
-                            ? `${process.env.REACT_APP_API_URL}${OfferProject.property_data?.cover_image}`
-                            : "/image/app.png"
-                        }
-                        alt="Property Image"
-                        className="w-full h-full object-cover rounded-md"
-                      />
-                    </Link>
-                    <span
-                      className={`absolute top-1 left-1 text-xs px-2 rounded-md ${OfferProject.property_data?.property_category_type === "Buy"
-                        ? "bg-purple-600 text-white"
-                        : OfferProject.property_data?.property_category_type === "Rent"
+                    <img
+                      src={
+                        OfferProject.property_data?.cover_image
+                          ? // ? `${process.env.REACT_APP_API_URL}${OfferProject.offer_img}`
+                            `${process.env.REACT_APP_API_URL}${OfferProject.property_data?.cover_image}`
+                          : "/image/app.png"
+                      }
+                      alt="Property Image"
+                      className="w-full h-full object-cover rounded-md"
+                    />
+                  </Link>
+                  <span
+                    className={`absolute top-1 left-1 text-xs px-2 rounded-md ${
+                      OfferProject.property_data?.property_category_type ===
+                      "Buy"
+                        ? "my-bg text-white"
+                        : OfferProject.property_data?.property_category_type ===
+                            "Rent"
                           ? "bg-green-600 text-white"
                           : "bg-gray-400 text-white"
-                        }`}
-                    >
-                      {OfferProject.property_data?.property_category_type === "Buy"
-                        ? "FOR BUY"
-                        : OfferProject.property_data?.property_category_type === "Rent"
-                          ? "FOR RENT"
-                          : "UNKNOWN"}
-                    </span>
-                  </div>
+                    }`}
+                  >
+                    {OfferProject.property_data?.property_category_type ===
+                    "Buy"
+                      ? "FOR BUY"
+                      : OfferProject.property_data?.property_category_type ===
+                          "Rent"
+                        ? "FOR RENT"
+                        : "UNKNOWN"}
+                  </span>
+                </div>
 
-                  {/* Middle Section (Details) */}
-                  <div className="ml-4 flex-1 mt-3">
-                    <h3 className="text-lg font-semibold mb-0">{OfferProject.property_data?.property_name}</h3>
-                    <p className="text-gray-500 text-sm mb-0">{OfferProject.property_data?.address_area}</p>
-                    {OfferProject.property_data?.property_category_type === "Rent" ? (
-                      <p className="text-black font-bold mt-1">
-                        ₹ {
-                          Number(OfferProject.property_data?.rent) >= 10000000
-                            ? (Number(OfferProject.property_data?.rent) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
-                            : Number(OfferProject.property_data?.rent) >= 100000
-                              ? (Number(OfferProject.property_data?.rent) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
-                              : Number(OfferProject.property_data?.rent) >= 1000
-                                ? (Number(OfferProject.property_data?.rent) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
-                                : OfferProject.property_data?.rent
-                        }
-                        {OfferProject.property_data?.rent_duration && OfferProject.property_data?.rent_duration !== "N/A"
-                          ? ` / ${OfferProject.property_data?.rent_duration}`
-                          : ""}
-                      </p>
-                    ) : (
-                      OfferProject.property_data?.property_price && OfferProject.property_data?.property_price !== "N/A" && (
-                        <p className="text-black font-bold mt-1">
-                          ₹ {
-                            Number(OfferProject.property_data?.property_price) >= 10000000
-                              ? (Number(OfferProject.property_data?.property_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
-                              : Number(OfferProject.property_data?.property_price) >= 100000
-                                ? (Number(OfferProject.property_data?.property_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
-                                : Number(OfferProject.property_data?.property_price) >= 1000
-                                  ? (Number(OfferProject.property_data?.property_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
-                                  : OfferProject.property_data?.property_price
-                          }
-                        </p>
-                      )
-                    )}
-
-                    <p className="text-gray-400 text-sm ">
-                      Posted on: {new Date(OfferProject.created_at).toLocaleDateString('en-GB', {
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric',
-                      })}
+                {/* Middle Section (Details) */}
+                <div className="ml-4 flex-1 mt-3">
+                  <h3 className="text-lg font-semibold mb-0">
+                    {OfferProject.property_data?.property_name}
+                  </h3>
+                  <p className="text-gray-500 text-sm mb-0">
+                    {OfferProject.property_data?.address_area}
+                  </p>
+                  {OfferProject.property_data?.property_category_type ===
+                  "Rent" ? (
+                    <p className="text-black font-bold mt-1">
+                      ₹{" "}
+                      {Number(OfferProject.property_data?.rent) >= 10000000
+                        ? (Number(OfferProject.property_data?.rent) / 10000000)
+                            .toFixed(1)
+                            .replace(/\.0$/, "") + " Cr"
+                        : Number(OfferProject.property_data?.rent) >= 100000
+                          ? (Number(OfferProject.property_data?.rent) / 100000)
+                              .toFixed(1)
+                              .replace(/\.0$/, "") + " L"
+                          : Number(OfferProject.property_data?.rent) >= 1000
+                            ? (Number(OfferProject.property_data?.rent) / 1000)
+                                .toFixed(1)
+                                .replace(/\.0$/, "") + " K"
+                            : OfferProject.property_data?.rent}
+                      {OfferProject.property_data?.rent_duration &&
+                      OfferProject.property_data?.rent_duration !== "N/A"
+                        ? ` / ${OfferProject.property_data?.rent_duration}`
+                        : ""}
                     </p>
+                  ) : (
+                    OfferProject.property_data?.property_price &&
+                    OfferProject.property_data?.property_price !== "N/A" && (
+                      <p className="text-black font-bold mt-1">
+                        ₹{" "}
+                        {Number(OfferProject.property_data?.property_price) >=
+                        10000000
+                          ? (
+                              Number(
+                                OfferProject.property_data?.property_price,
+                              ) / 10000000
+                            )
+                              .toFixed(1)
+                              .replace(/\.0$/, "") + " Cr"
+                          : Number(
+                                OfferProject.property_data?.property_price,
+                              ) >= 100000
+                            ? (
+                                Number(
+                                  OfferProject.property_data?.property_price,
+                                ) / 100000
+                              )
+                                .toFixed(1)
+                                .replace(/\.0$/, "") + " L"
+                            : Number(
+                                  OfferProject.property_data?.property_price,
+                                ) >= 1000
+                              ? (
+                                  Number(
+                                    OfferProject.property_data?.property_price,
+                                  ) / 1000
+                                )
+                                  .toFixed(1)
+                                  .replace(/\.0$/, "") + " K"
+                              : OfferProject.property_data?.property_price}
+                      </p>
+                    )
+                  )}
+
+                  <p className="text-gray-400 text-sm ">
+                    Posted on:{" "}
+                    {new Date(OfferProject.created_at).toLocaleDateString(
+                      "en-GB",
+                      {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      },
+                    )}
+                  </p>
+                </div>
+
+                {/* Right Section (Stats & Actions) */}
+                <div className="flex flex-col items-center gap-4 mt-4 md:mt-0">
+                  {/* Views and Leads - Now stacked */}
+                  <div className="flex gap-20 mt-3">
+                    <div className="text-center">
+                      <p className="text-gray-500 text-sm">Views</p>
+                      <p className="text-black font-semibold">
+                        {OfferProject.property_data?.view_count || "0"}
+                      </p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-gray-500 text-sm">Leads</p>
+                      <p className="text-black font-semibold">
+                        {OfferProject.property_data?.leads_count || "0"}
+                      </p>
+                    </div>
                   </div>
 
-                  {/* Right Section (Stats & Actions) */}
-                  <div className="flex flex-col items-center gap-4 mt-4 md:mt-0">
-                    {/* Views and Leads - Now stacked */}
-                    <div className="flex gap-20 mt-3">
-                      <div className="text-center">
-                        <p className="text-gray-500 text-sm">Views</p>
-                        <p className="text-black font-semibold">{OfferProject.property_data?.view_count || "0"}</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="text-gray-500 text-sm">Leads</p>
-                        <p className="text-black font-semibold">{OfferProject.property_data?.leads_count || "0"}</p>
-                      </div>
-                    </div>
+                  {/* Buttons - Now positioned below Views & Leads */}
+                  <div className="flex gap-4">
+                    <button
+                      onClick={() => handlePropertyClick(OfferProject)}
+                      className="border-1 border-rose-500 my-text px-4 py-1 rounded-lg"
+                    >
+                      Edit Offer
+                    </button>
 
-                    {/* Buttons - Now positioned below Views & Leads */}
-                    <div className="flex gap-4">
+                    {OfferProject.status === "Approved" ? (
                       <button
-                        onClick={() => handlePropertyClick(OfferProject)}
-                        className="border-1 border-purple-500 text-purple-500 px-4 py-1 rounded-lg"
+                        className="border bg-white text-red-500 px-4 py-1 rounded-lg border-red-500"
+                        onClick={() => {
+                          setOfferToDelete(OfferProject); // store the offer info
+                          setShowDeleteModal(true); // show modal
+                        }}
                       >
-                        Edit Offer
+                        Delete
                       </button>
-
-                      {OfferProject.status === "Approved" ? (
-                        <button
-                          className="border bg-white text-red-500 px-4 py-1 rounded-lg border-red-500"
-                          onClick={() => {
-                            setOfferToDelete(OfferProject); // store the offer info
-                            setShowDeleteModal(true);       // show modal
-                          }}
-                        >
-                          Delete
-                        </button>
-
-
-                      ) : OfferProject.status === "Rejected" || OfferProject.status === "Disapproved" ? (
-                        <button
-                          className="border bg-white text-black px-4 py-1 rounded-lg border-black border-1"
-                          onClick={() => {
-                            setSelectedReason(OfferProject.reason || "No reason provided");
-                            setShowReasonModal(true);
-                          }}
-                        >
-                          View Reason
-                        </button>
-                      ) : null}
-                    </div>
+                    ) : OfferProject.status === "Rejected" ||
+                      OfferProject.status === "Disapproved" ? (
+                      <button
+                        className="border bg-white text-black px-4 py-1 rounded-lg border-black border-1"
+                        onClick={() => {
+                          setSelectedReason(
+                            OfferProject.reason || "No reason provided",
+                          );
+                          setShowReasonModal(true);
+                        }}
+                      >
+                        View Reason
+                      </button>
+                    ) : null}
                   </div>
                 </div>
-              ))
-            )}
+              </div>
+            ))
+          )}
         </div>
 
         {/* Pagination */}
         {totalPages > 1 && (
           <div className="flex justify-center items-center space-x-3 mt-6">
             <button
-              className={`px-3 py-2 border rounded-full ${currentPage === 1
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
-                }`}
+              className={`px-3 py-2 border rounded-full ${
+                currentPage === 1
+                  ? "text-gray-400 cursor-not-allowed"
+                  : "hover:bg-gray-100"
+              }`}
               onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
             >
@@ -576,10 +623,11 @@ const Offer = () => {
             {[...Array(totalPages)].map((_, index) => (
               <button
                 key={index}
-                className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
-                  ? "border-2 border-purple-600 text-purple-600"
-                  : "text-gray-500 hover:bg-gray-100"
-                  }`}
+                className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${
+                  currentPage === index + 1
+                    ? "my-border my-text"
+                    : "text-gray-500 hover:bg-gray-100"
+                }`}
                 onClick={() => setCurrentPage(index + 1)}
               >
                 {index + 1}
@@ -587,10 +635,11 @@ const Offer = () => {
             ))}
 
             <button
-              className={`px-3 py-2 border rounded-full ${currentPage === totalPages
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
-                }`}
+              className={`px-3 py-2 border rounded-full ${
+                currentPage === totalPages
+                  ? "text-gray-400 cursor-not-allowed"
+                  : "hover:bg-gray-100"
+              }`}
               onClick={() =>
                 setCurrentPage((prev) => Math.min(prev + 1, totalPages))
               }
@@ -600,7 +649,6 @@ const Offer = () => {
             </button>
           </div>
         )}
-
       </div>
 
       {showModal && (
@@ -612,8 +660,8 @@ const Offer = () => {
               <button
                 className="absolute top-2 right-2 text-black hover:text-black text-2xl"
                 onClick={() => {
-                  resetOfferFormFields()
-                  setShowModal(false)
+                  resetOfferFormFields();
+                  setShowModal(false);
                 }}
               >
                 <IoCloseCircleOutline />
@@ -627,7 +675,7 @@ const Offer = () => {
                 <input
                   type="text"
                   placeholder="Search properties..."
-                  className="border rounded-lg px-10 py-2 w-full outline-none focus:ring-2 focus:ring-purple-400"
+                  className="border rounded-lg px-10 py-2 w-full outline-none focus:ring-2 focus:ring-rose-400"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -645,7 +693,7 @@ const Offer = () => {
                     type="checkbox"
                     checked={selectedProperties.includes(project._id)}
                     onChange={() => toggleSelect(project._id)}
-                    className="h-5 w-5 accent-purple-600"
+                    className="h-5 w-5 accent-rose-600"
                   />
 
                   {/* Image */}
@@ -656,12 +704,13 @@ const Offer = () => {
                       className="w-full h-full rounded-lg object-cover"
                     />
                     <span
-                      className={`absolute top-1 left-1 text-xs px-2 rounded-md ${project.property_category_type === "Buy"
-                        ? "bg-purple-600 text-white"
-                        : project.property_category_type === "Rent"
-                          ? "bg-green-600 text-white"
-                          : "bg-gray-400 text-white"
-                        }`}
+                      className={`absolute top-1 left-1 text-xs px-2 rounded-md ${
+                        project.property_category_type === "Buy"
+                          ? "my-bg text-white"
+                          : project.property_category_type === "Rent"
+                            ? "bg-green-600 text-white"
+                            : "bg-gray-400 text-white"
+                      }`}
                     >
                       {project.property_category_type === "Buy"
                         ? "FOR BUY"
@@ -673,36 +722,52 @@ const Offer = () => {
 
                   {/* Info */}
                   <div className="flex-1">
-                    <h3 className="text-lg font-medium">{project.property_name}</h3>
-                    <p className="text-gray-500 text-sm">{project.address_area}</p>
+                    <h3 className="text-lg font-medium">
+                      {project.property_name}
+                    </h3>
+                    <p className="text-gray-500 text-sm">
+                      {project.address_area}
+                    </p>
 
                     {project.property_category_type === "Rent" ? (
                       <p className="text-black font-bold mt-1">
-                        ₹ {
-                          Number(project.rent) >= 10000000
-                            ? (Number(project.rent) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
-                            : Number(project.rent) >= 100000
-                              ? (Number(project.rent) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
-                              : Number(project.rent) >= 1000
-                                ? (Number(project.rent) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
-                                : project.rent
-                        }
-                        {project.rent_duration && project.rent_duration !== "N/A"
+                        ₹{" "}
+                        {Number(project.rent) >= 10000000
+                          ? (Number(project.rent) / 10000000)
+                              .toFixed(1)
+                              .replace(/\.0$/, "") + " Cr"
+                          : Number(project.rent) >= 100000
+                            ? (Number(project.rent) / 100000)
+                                .toFixed(1)
+                                .replace(/\.0$/, "") + " L"
+                            : Number(project.rent) >= 1000
+                              ? (Number(project.rent) / 1000)
+                                  .toFixed(1)
+                                  .replace(/\.0$/, "") + " K"
+                              : project.rent}
+                        {project.rent_duration &&
+                        project.rent_duration !== "N/A"
                           ? ` / ${project.rent_duration}`
                           : ""}
                       </p>
                     ) : (
-                      project.property_price && project.property_price !== "N/A" && (
+                      project.property_price &&
+                      project.property_price !== "N/A" && (
                         <p className="text-black font-bold mt-1">
-                          ₹ {
-                            Number(project.property_price) >= 10000000
-                              ? (Number(project.property_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
-                              : Number(project.property_price) >= 100000
-                                ? (Number(project.property_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
-                                : Number(project.property_price) >= 1000
-                                  ? (Number(project.property_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
-                                  : project.property_price
-                          }
+                          ₹{" "}
+                          {Number(project.property_price) >= 10000000
+                            ? (Number(project.property_price) / 10000000)
+                                .toFixed(1)
+                                .replace(/\.0$/, "") + " Cr"
+                            : Number(project.property_price) >= 100000
+                              ? (Number(project.property_price) / 100000)
+                                  .toFixed(1)
+                                  .replace(/\.0$/, "") + " L"
+                              : Number(project.property_price) >= 1000
+                                ? (Number(project.property_price) / 1000)
+                                    .toFixed(1)
+                                    .replace(/\.0$/, "") + " K"
+                                : project.property_price}
                         </p>
                       )
                     )}
@@ -717,7 +782,7 @@ const Offer = () => {
                 {selectedProperties.length} Property Selected
               </p>
               <button
-                className="bg-purple-600 text-white px-6 py-2 rounded-lg font-semibold disabled:opacity-50"
+                className="my-bg text-white px-6 py-2 rounded-lg font-semibold disabled:opacity-50"
                 disabled={selectedProperties.length === 0}
                 onClick={() => {
                   setShowModal(false);
@@ -761,56 +826,99 @@ const Offer = () => {
                   className="w-full h-full rounded-lg object-cover"
                 />
                 <span
-                  className={`absolute top-1 left-1 text-xs px-2 rounded-md ${selectedProperty.property_data?.property_category_type === "Buy"
-                    ? "bg-purple-600 text-white"
-                    : selectedProperty.property_data?.property_category_type === "Rent"
-                      ? "bg-green-600 text-white"
-                      : "bg-gray-400 text-white"
-                    }`}
+                  className={`absolute top-1 left-1 text-xs px-2 rounded-md ${
+                    selectedProperty.property_data?.property_category_type ===
+                    "Buy"
+                      ? "my-bg text-white"
+                      : selectedProperty.property_data
+                            ?.property_category_type === "Rent"
+                        ? "bg-green-600 text-white"
+                        : "bg-gray-400 text-white"
+                  }`}
                 >
-                  {selectedProperty.property_data?.property_category_type === "Buy"
+                  {selectedProperty.property_data?.property_category_type ===
+                  "Buy"
                     ? "FOR BUY"
-                    : selectedProperty.property_data?.property_category_type === "Rent"
+                    : selectedProperty.property_data?.property_category_type ===
+                        "Rent"
                       ? "FOR RENT"
                       : "UNKNOWN"}
                 </span>
               </div>
               <div className="ml-3">
-                <p className="font-semibold">{selectedProperty.property_data?.property_name}</p>
+                <p className="font-semibold">
+                  {selectedProperty.property_data?.property_name}
+                </p>
                 <p className="text-gray-500 text-sm">
                   {selectedProperty.property_data?.address_area}
                 </p>
-                {selectedProperty.property_data?.property_category_type === "Rent" ? (
+                {selectedProperty.property_data?.property_category_type ===
+                "Rent" ? (
                   <p className="text-black font-bold mt-1">
-                    ₹ {
-                      Number(selectedProperty.property_data?.rent) >= 10000000
-                        ? (Number(selectedProperty.property_data?.rent) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
-                        : Number(selectedProperty.property_data?.rent) >= 100000
-                          ? (Number(selectedProperty.property_data?.rent) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
-                          : Number(selectedProperty.property_data?.rent) >= 1000
-                            ? (Number(selectedProperty.property_data?.rent) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
-                            : selectedProperty.property_data?.rent
-                    }
-                    {
-                      selectedProperty.property_data?.rent_duration &&
-                        selectedProperty.property_data?.rent_duration !== "N/A"
-                        ? ` / ${selectedProperty.property_data?.rent_duration}`
-                        : ""
-                    }
+                    ₹{" "}
+                    {Number(selectedProperty.property_data?.rent) >= 10000000
+                      ? (
+                          Number(selectedProperty.property_data?.rent) /
+                          10000000
+                        )
+                          .toFixed(1)
+                          .replace(/\.0$/, "") + " Cr"
+                      : Number(selectedProperty.property_data?.rent) >= 100000
+                        ? (
+                            Number(selectedProperty.property_data?.rent) /
+                            100000
+                          )
+                            .toFixed(1)
+                            .replace(/\.0$/, "") + " L"
+                        : Number(selectedProperty.property_data?.rent) >= 1000
+                          ? (
+                              Number(selectedProperty.property_data?.rent) /
+                              1000
+                            )
+                              .toFixed(1)
+                              .replace(/\.0$/, "") + " K"
+                          : selectedProperty.property_data?.rent}
+                    {selectedProperty.property_data?.rent_duration &&
+                    selectedProperty.property_data?.rent_duration !== "N/A"
+                      ? ` / ${selectedProperty.property_data?.rent_duration}`
+                      : ""}
                   </p>
                 ) : (
                   selectedProperty.property_data?.property_price &&
                   selectedProperty.property_data?.property_price !== "N/A" && (
                     <p className="text-black font-bold mt-1">
-                      ₹ {
-                        Number(selectedProperty.property_data?.property_price) >= 10000000
-                          ? (Number(selectedProperty.property_data?.property_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
-                          : Number(selectedProperty.property_data?.property_price) >= 100000
-                            ? (Number(selectedProperty.property_data?.property_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
-                            : Number(selectedProperty.property_data?.property_price) >= 1000
-                              ? (Number(selectedProperty.property_data?.property_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
-                              : selectedProperty.property_data?.property_price
-                      }
+                      ₹{" "}
+                      {Number(selectedProperty.property_data?.property_price) >=
+                      10000000
+                        ? (
+                            Number(
+                              selectedProperty.property_data?.property_price,
+                            ) / 10000000
+                          )
+                            .toFixed(1)
+                            .replace(/\.0$/, "") + " Cr"
+                        : Number(
+                              selectedProperty.property_data?.property_price,
+                            ) >= 100000
+                          ? (
+                              Number(
+                                selectedProperty.property_data?.property_price,
+                              ) / 100000
+                            )
+                              .toFixed(1)
+                              .replace(/\.0$/, "") + " L"
+                          : Number(
+                                selectedProperty.property_data?.property_price,
+                              ) >= 1000
+                            ? (
+                                Number(
+                                  selectedProperty.property_data
+                                    ?.property_price,
+                                ) / 1000
+                              )
+                                .toFixed(1)
+                                .replace(/\.0$/, "") + " K"
+                            : selectedProperty.property_data?.property_price}
                     </p>
                   )
                 )}
@@ -836,13 +944,17 @@ const Offer = () => {
                         alt="Offer Image"
                         className="w-40 h-28 object-cover mx-auto rounded-lg border shadow-md"
                       />
-                      <p className="text-sm text-gray-400 mt-1">Selected image</p>
+                      <p className="text-sm text-gray-400 mt-1">
+                        Selected image
+                      </p>
                     </div>
                   ) : (
                     <button
                       type="button"
-                      className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm"
-                      onClick={() => document.getElementById("offer_img").click()}
+                      className="my-bg text-white px-4 py-2 rounded-lg text-sm"
+                      onClick={() =>
+                        document.getElementById("offer_img").click()
+                      }
                     >
                       + Add Photos
                     </button>
@@ -877,9 +989,11 @@ const Offer = () => {
             </div>
 
             <div className="bg-white flex justify-between items-center p-4 border-t">
-              <p className="text-gray-500 font-bold flex items-center">1 Property Selected</p>
+              <p className="text-gray-500 font-bold flex items-center">
+                1 Property Selected
+              </p>
               <button
-                className="bg-purple-500 text-white px-4 py-2 rounded-lg"
+                className="my-bg text-white px-4 py-2 rounded-lg"
                 onClick={() => {
                   handleOfferSubmit();
                   setShowEditModal(false);
@@ -912,7 +1026,7 @@ const Offer = () => {
                 className="absolute top-2 right-2 text-black hover:text-black text-2xl"
                 onClick={() => {
                   fetchOffers();
-                  setShowNextModal(false)
+                  setShowNextModal(false);
                 }}
               >
                 <IoCloseCircleOutline />
@@ -922,7 +1036,10 @@ const Offer = () => {
             {/* Property Card */}
             <div className="flex items-center bg-white p-3 rounded-lg">
               {/* Image */}
-              {console.log("Selected Property in Next Modal: ", selectedProperty)}
+              {console.log(
+                "Selected Property in Next Modal: ",
+                selectedProperty,
+              )}
               <div className="relative w-24 h-24">
                 <img
                   src={selectedProperty.cover_image}
@@ -930,12 +1047,13 @@ const Offer = () => {
                   className="w-full h-full rounded-lg object-cover"
                 />
                 <span
-                  className={`absolute top-1 left-1 text-xs px-2 rounded-md ${selectedProperty.property_category_type === "Buy"
-                    ? "bg-purple-600 text-white"
-                    : selectedProperty.property_category_type === "Rent"
-                      ? "bg-green-600 text-white"
-                      : "bg-gray-400 text-white"
-                    }`}
+                  className={`absolute top-1 left-1 text-xs px-2 rounded-md ${
+                    selectedProperty.property_category_type === "Buy"
+                      ? "my-bg text-white"
+                      : selectedProperty.property_category_type === "Rent"
+                        ? "bg-green-600 text-white"
+                        : "bg-gray-400 text-white"
+                  }`}
                 >
                   {selectedProperty.property_category_type === "Buy"
                     ? "FOR SALE"
@@ -945,7 +1063,9 @@ const Offer = () => {
                 </span>
               </div>
               <div className="ml-3">
-                <p className="font-semibold">{selectedProperty.property_name}</p>
+                <p className="font-semibold">
+                  {selectedProperty.property_name}
+                </p>
                 <p className="text-gray-500 text-sm">
                   {selectedProperty.address_area}
                 </p>
@@ -964,35 +1084,43 @@ const Offer = () => {
                 )} */}
                 {selectedProperty.property_category_type === "Rent" ? (
                   <p className="text-black font-bold mt-1">
-                    ₹ {
-                      Number(selectedProperty.rent) >= 10000000
-                        ? (Number(selectedProperty.rent) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
-                        : Number(selectedProperty.rent) >= 100000
-                          ? (Number(selectedProperty.rent) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
-                          : Number(selectedProperty.rent) >= 1000
-                            ? (Number(selectedProperty.rent) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
-                            : selectedProperty.rent
-                    }
-                    {
-                      selectedProperty.rent_duration &&
-                        selectedProperty.rent_duration !== "N/A"
-                        ? ` / ${selectedProperty.rent_duration}`
-                        : ""
-                    }
+                    ₹{" "}
+                    {Number(selectedProperty.rent) >= 10000000
+                      ? (Number(selectedProperty.rent) / 10000000)
+                          .toFixed(1)
+                          .replace(/\.0$/, "") + " Cr"
+                      : Number(selectedProperty.rent) >= 100000
+                        ? (Number(selectedProperty.rent) / 100000)
+                            .toFixed(1)
+                            .replace(/\.0$/, "") + " L"
+                        : Number(selectedProperty.rent) >= 1000
+                          ? (Number(selectedProperty.rent) / 1000)
+                              .toFixed(1)
+                              .replace(/\.0$/, "") + " K"
+                          : selectedProperty.rent}
+                    {selectedProperty.rent_duration &&
+                    selectedProperty.rent_duration !== "N/A"
+                      ? ` / ${selectedProperty.rent_duration}`
+                      : ""}
                   </p>
                 ) : (
                   selectedProperty.property_price &&
                   selectedProperty.property_price !== "N/A" && (
                     <p className="text-black font-bold mt-1">
-                      ₹ {
-                        Number(selectedProperty.property_price) >= 10000000
-                          ? (Number(selectedProperty.property_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
-                          : Number(selectedProperty.property_price) >= 100000
-                            ? (Number(selectedProperty.property_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
-                            : Number(selectedProperty.property_price) >= 1000
-                              ? (Number(selectedProperty.property_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
-                              : selectedProperty.property_price
-                      }
+                      ₹{" "}
+                      {Number(selectedProperty.property_price) >= 10000000
+                        ? (Number(selectedProperty.property_price) / 10000000)
+                            .toFixed(1)
+                            .replace(/\.0$/, "") + " Cr"
+                        : Number(selectedProperty.property_price) >= 100000
+                          ? (Number(selectedProperty.property_price) / 100000)
+                              .toFixed(1)
+                              .replace(/\.0$/, "") + " L"
+                          : Number(selectedProperty.property_price) >= 1000
+                            ? (Number(selectedProperty.property_price) / 1000)
+                                .toFixed(1)
+                                .replace(/\.0$/, "") + " K"
+                            : selectedProperty.property_price}
                     </p>
                   )
                 )}
@@ -1021,7 +1149,9 @@ const Offer = () => {
                         alt="Selected"
                         className="w-40 h-28 object-cover mx-auto rounded-lg border shadow-md"
                       />
-                      <p className="text-sm text-gray-400 mt-1 text-center">Selected image</p>
+                      <p className="text-sm text-gray-400 mt-1 text-center">
+                        Selected image
+                      </p>
                     </div>
                   )}
 
@@ -1030,8 +1160,10 @@ const Offer = () => {
                     <>
                       <button
                         type="button"
-                        className="bg-purple-500 text-white px-4 py-2 rounded-lg text-sm"
-                        onClick={() => document.getElementById("offer_img").click()}
+                        className="my-bg text-white px-4 py-2 rounded-lg text-sm"
+                        onClick={() =>
+                          document.getElementById("offer_img").click()
+                        }
                       >
                         + Add Photos
                       </button>
@@ -1069,14 +1201,15 @@ const Offer = () => {
             {/* Footer */}
             <div className="bg-white flex justify-between items-center p-4 border-t">
               <p className="text-gray-500 text-sm">
-                {selectedProperties.length} Property{selectedProperties.length !== 1 && "ies"}
+                {selectedProperties.length} Property
+                {selectedProperties.length !== 1 && "ies"}
               </p>
               <button
-                className="bg-purple-500 text-white px-4 py-2 rounded-lg"
+                className="my-bg text-white px-4 py-2 rounded-lg"
                 onClick={() => {
                   handleAddOffer();
                   fetchOffers();
-                  setShowNextModal(false)
+                  setShowNextModal(false);
                 }}
               >
                 Create Offer
@@ -1093,12 +1226,13 @@ const Offer = () => {
               Offer Posting Limit Reached
             </h2>
             <p className="mb-6 text-gray-700">
-              You have reached your maximum limit for posting offers. Please purchase a plan to continue creating new offers.
+              You have reached your maximum limit for posting offers. Please
+              purchase a plan to continue creating new offers.
             </p>
             {/* Align buttons side by side on the right */}
             <div className="flex justify-between items-center px-1">
               <button
-                className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-green-700"
+                className="my-bg text-white px-4 py-2 rounded hover:bg-green-700"
                 onClick={() => {
                   setShowModal(false);
                   history.push({
@@ -1137,12 +1271,13 @@ const Offer = () => {
 
             <h2 className="text-2xl font-semibold">Delete Offer?</h2>
             <p className="text-gray-500 mt-2">
-              Are you sure you want to delete <strong>{offerToDelete.offer_name}</strong>?
+              Are you sure you want to delete{" "}
+              <strong>{offerToDelete.offer_name}</strong>?
             </p>
 
             <div className="flex justify-center gap-6 mt-4">
               <button
-                className="bg-purple-600 text-white px-8 py-2 rounded-md"
+                className="my-bg text-white px-8 py-2 rounded-md"
                 onClick={async () => {
                   try {
                     const { data } = await axios.delete(
@@ -1153,12 +1288,14 @@ const Offer = () => {
                           offer_auto_id: offerToDelete._id,
                         },
                         headers: { "Content-Type": "application/json" },
-                      }
+                      },
                     );
 
                     if (data.status === 1) {
                       // Remove offer from UI
-                      setOfferProjects(prev => prev.filter(o => o._id !== offerToDelete._id));
+                      setOfferProjects((prev) =>
+                        prev.filter((o) => o._id !== offerToDelete._id),
+                      );
                       setShowDeleteModal(false); // Close modal
                       toast.success("Offer deleted successfully!"); // ✅ Show success toast
                     } else {
@@ -1195,7 +1332,7 @@ const Offer = () => {
               <IoCloseCircleOutline />
             </button>
 
-            <h2 className="text-2xl font-semibold text-purple-600">Reason</h2>
+            <h2 className="text-2xl font-semibold my-text">Reason</h2>
             <p className="text-gray-500 mt-2">{selectedReason}</p>
           </div>
         </div>

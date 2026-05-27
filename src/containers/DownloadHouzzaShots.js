@@ -2,9 +2,8 @@ import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 const DownloadHouzzaShots = () => {
-
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   return (
@@ -14,28 +13,32 @@ const DownloadHouzzaShots = () => {
         {/* Left Section - Text and Input */}
         <div className="lg:w-1/2 text-start">
           <h1 className="text-3xl lg:text-5xl font-bold text-gray-900 leading-snug">
-            Download Houzza Shorts
+            Download NoWayBroker Shorts
           </h1>
           <p className="text-gray-600 mt-4 text-lg">
-            Get the buzz, the trends, and the talk—jump into the Houzza Shorts and vibe with the real estate tribe!
+            Get the buzz, the trends, and the talk—jump into the NoWayBroker Shorts
+            and vibe with the real estate tribe!
           </p>
           <div className="flex flex-col sm:flex-row items-center mt-6 gap-4">
             {/* Label + Input stacked together */}
             <div className="w-full sm:w-64 flex flex-col">
-              <label htmlFor="mobileNumber" className="block text-gray-700 mb-2">
+              <label
+                htmlFor="mobileNumber"
+                className="block text-gray-700 mb-2"
+              >
                 Enter Mobile Number
               </label>
               <input
                 id="mobileNumber"
                 type="text"
                 placeholder="Enter your mobile number"
-                className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-600 focus:outline-none"
+                className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-rose-600 focus:outline-none"
               />
             </div>
 
             {/* Button aligned to the bottom of the label */}
             <div className="flex items-end h-full pt-6 sm:pt-8">
-              <button className="bg-purple-700 text-white px-6 py-3 rounded-md hover:bg-purple-800 transition">
+              <button className="my-bg text-white px-6 py-3 rounded-md hover:my-bg transition">
                 Send Link
               </button>
             </div>

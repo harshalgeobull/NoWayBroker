@@ -6,12 +6,8 @@ import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { AiFillHome, AiOutlineUser } from "react-icons/ai";
 import { Link, useParams } from "react-router-dom";
-import {
-  MdOutlineNavigateBefore,
-  MdOutlineNavigateNext,
-} from "react-icons/md";
+import { MdOutlineNavigateBefore, MdOutlineNavigateNext } from "react-icons/md";
 import ContactDetails from "../containers/ContactDetails";
-
 
 const ProjectBuilder = () => {
   const { id } = useParams();
@@ -28,12 +24,12 @@ const ProjectBuilder = () => {
 
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
-  const [openContactModalAfterLogin, setOpenContactModalAfterLogin] = useState(false);
-
+  const [openContactModalAfterLogin, setOpenContactModalAfterLogin] =
+    useState(false);
 
   useEffect(() => {
     if (id) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, [currentPage, id, userId]);
 
@@ -45,7 +41,6 @@ const ProjectBuilder = () => {
     }
   }, [openContactModalAfterLogin]);
 
-
   const fetchProjects = async () => {
     try {
       const formData = new FormData();
@@ -55,8 +50,8 @@ const ProjectBuilder = () => {
       formData.append("page_size", propertiesPerPage);
 
       const response = await axios.post(
-        "http://13.127.244.70:4444/cust_api/agent_project_list",
-        formData
+        `${process.env.REACT_APP_API_URL}/cust_api/agent_project_list`,
+        formData,
       );
 
       if (response.data && response.data.data) {
@@ -77,10 +72,9 @@ const ProjectBuilder = () => {
     }
   };
 
-  console.log("userdetails", userDetails)
+  console.log("userdetails", userDetails);
 
   useEffect(() => {
-
     if (id) {
       fetchProjects();
     }
@@ -97,100 +91,109 @@ const ProjectBuilder = () => {
     nextPage && setCurrentPage(currentPage - 1);
   };
 
-
   return (
     <>
       <div className="min-h-screen ">
-        <div className="bg-white rounded-2xl shadow-lg ">
-          <div className="bg-purple-50 shadow-sm rounded-lg p-2 mb-4 w-full h-auto relative">
-            {userDetails && Array.isArray(userDetails) && userDetails.length > 0 && (
-              <>
-                {/* Extract builder info */}
-                {(() => {
-                  const builder = userDetails[0];
-                  return (
-                    <>
-                      {/* Agent Info */}
-                      <div className="flex items-center gap-4 ml-4 pb-6">
-                        <img
-                          src={builder.profile_image || "/default-avatar.jpg"}
-                          alt="Agent"
-                          className="w-12 h-12 rounded-full object-cover"
-                        />
-                        <div>
-                          <h1 className="text-2xl font-semibold">{builder.full_name}</h1>
-                          <p className="text-gray-600">{builder.user_type}</p>
-                        </div>
-                        <button
-                          className="ml-auto bg-purple-600 text-white px-4 py-2 rounded-lg"
-                          onClick={() => {
-                            const token = sessionStorage.getItem("accessToken");
-                            if (token) {
-                              setIsContactModalOpen(true);
-                            } else {
-                              setOpenContactModalAfterLogin(true);
-                              setIsLoginModalOpen(true);
-                            }
-                          }}
-                        >
-                          Contact Builder
-                        </button>
-                      </div>
-
-                      {isContactModalOpen && (
-                        <ContactDetails
-                          onClose={() => setIsContactModalOpen(false)}
-                          fullName={builder.full_name}
-                          mobile={builder.mobile_number}
-                        />
-                      )}
-
-                      {/* Agent Stats */}
-                      <div className="flex items-center space-x-8 ml-8">
-                        <div className="pr-4 border-r-2 border-purple-100 flex flex-col items-center">
-                          <p className="flex items-center">
-                            <AiFillHome className="text-xl text-purple-700" />
-                            <span className="ml-1">{builder.experience}</span> years
-                          </p>
-                          <span className="text-sm text-gray-600 leading-none">
-                            Experience
-                          </span>
+        <div className="bg-white shadow-lg rounded-2xl ">
+          <div className="relative w-full h-auto p-2 mb-4 rounded-lg shadow-sm bg-rose-50">
+            {userDetails &&
+              Array.isArray(userDetails) &&
+              userDetails.length > 0 && (
+                <>
+                  {/* Extract builder info */}
+                  {(() => {
+                    const builder = userDetails[0];
+                    return (
+                      <>
+                        {/* Agent Info */}
+                        <div className="flex items-center gap-4 pb-6 ml-4">
+                          <img
+                            src={builder.profile_image || "/default-avatar.jpg"}
+                            alt="Agent"
+                            className="object-cover w-12 h-12 rounded-full"
+                          />
+                          <div>
+                            <h1 className="text-2xl font-semibold">
+                              {builder.full_name}
+                            </h1>
+                            <p className="text-gray-600">{builder.user_type}</p>
+                          </div>
+                          <button
+                            className="px-4 py-2 ml-auto text-white my-bg rounded-lg"
+                            onClick={() => {
+                              const token =
+                                sessionStorage.getItem("accessToken");
+                              if (token) {
+                                setIsContactModalOpen(true);
+                              } else {
+                                setOpenContactModalAfterLogin(true);
+                                setIsLoginModalOpen(true);
+                              }
+                            }}
+                          >
+                            Contact Builder
+                          </button>
                         </div>
 
-                        <div className="px-4 border-r-2 border-purple-100 flex flex-col items-center">
-                          <p className="flex items-center">
-                            <AiFillHome className="text-xl text-purple-700" />
-                            <span className="ml-1">{totalCount}</span>
-                          </p>
-                          <span className="text-sm text-gray-600 leading-none">
-                            Properties
-                          </span>
-                        </div>
-                      </div>
-                    </>
-                  );
-                })()}
-              </>
-            )}
+                        {isContactModalOpen && (
+                          <ContactDetails
+                            onClose={() => setIsContactModalOpen(false)}
+                            fullName={builder.full_name}
+                            mobile={builder.mobile_number}
+                          />
+                        )}
 
+                        {/* Agent Stats */}
+                        <div className="flex items-center ml-8 space-x-8">
+                          <div className="flex flex-col items-center pr-4 border-r-2 border-rose-100">
+                            <p className="flex items-center">
+                              <AiFillHome className="text-xl text-rose-700" />
+                              <span className="ml-1">
+                                {builder.experience}
+                              </span>{" "}
+                              years
+                            </p>
+                            <span className="text-sm leading-none text-gray-600">
+                              Experience
+                            </span>
+                          </div>
+
+                          <div className="flex flex-col items-center px-4 border-r-2 border-rose-100">
+                            <p className="flex items-center">
+                              <AiFillHome className="text-xl text-rose-700" />
+                              <span className="ml-1">{totalCount}</span>
+                            </p>
+                            <span className="text-sm leading-none text-gray-600">
+                              Properties
+                            </span>
+                          </div>
+                        </div>
+                      </>
+                    );
+                  })()}
+                </>
+              )}
           </div>
-          <div className=" ml-4">
+          <div className="ml-4 ">
             <p className="text-2xl font-medium text-black">Projects</p>
           </div>
 
           {/* Property List 2 */}
-          <div className="bg-white py-4 ml-10 mr-10 rounded-2xl">
+          <div className="py-4 ml-10 mr-10 bg-white rounded-2xl">
             <div className="flex items-center justify-between px-3 py-2">
               {/* Title and Subtitle */}
               {/* Navigation Buttons */}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-6">
+            <div className="grid grid-cols-1 gap-6 px-6 sm:grid-cols-2 lg:grid-cols-3">
               {projects.map((project, index) => (
-                <div key={index} className="bg-white rounded-3xl shadow-md">
+                <div key={index} className="bg-white shadow-md rounded-3xl">
                   {/* Image Section */}
                   <div className="relative">
-                    <Link to={`/projectdetail/${project._id}`} className="block">
+                    <Link
+                      to={`/projectdetail/${project._id}`}
+                      className="block"
+                    >
                       <img
                         src={project.cover_image}
                         alt={project.project_name}
@@ -204,23 +207,23 @@ const ProjectBuilder = () => {
                         <img
                           src={project.logo}
                           alt="Project Logo"
-                          className="w-full h-full object-cover"
+                          className="object-cover w-full h-full"
                         />
                       </div>
 
                       {/* Project Title */}
-                      <h3 className="text-center text-white text-lg font-semibold">
+                      <h3 className="text-lg font-semibold text-center text-white">
                         {project.project_name}
                       </h3>
                     </div>
                   </div>
 
                   {/* Project Details */}
-                  < div className="px-6 py-4 text-center" >
-                    <p className="text-xs sm:text-sm text-gray-500">
+                  <div className="px-6 py-4 text-center">
+                    <p className="text-xs text-gray-500 sm:text-sm">
                       {project.project_description}
                     </p>
-                    <h4 className="text-lg sm:text-md font-bold text-gray-800 mt-2">
+                    <h4 className="mt-2 text-lg font-bold text-gray-800 sm:text-md">
                       {project.average_project_price}
                     </h4>
                   </div>
@@ -231,7 +234,7 @@ const ProjectBuilder = () => {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex justify-center items-center mt-4 gap-2">
+            <div className="flex items-center justify-center gap-2 mt-4">
               <button
                 onClick={handlePrev}
                 disabled={currentPage === 1}
@@ -246,9 +249,10 @@ const ProjectBuilder = () => {
                   key={i}
                   onClick={() => setCurrentPage(i + 1)}
                   className={`w-8 h-8 flex items-center justify-center rounded-full text-sm transition-colors 
-                    ${currentPage === i + 1
-                      ? "border-2 border-purple-500 text-black font-normal"
-                      : "text-gray-700"
+                    ${
+                      currentPage === i + 1
+                        ? "my-border text-black font-normal"
+                        : "text-gray-700"
                     }`}
                 >
                   {i + 1}
@@ -265,9 +269,8 @@ const ProjectBuilder = () => {
               </button>
             </div>
           )}
-
-        </div >
-      </div >
+        </div>
+      </div>
     </>
   );
 };

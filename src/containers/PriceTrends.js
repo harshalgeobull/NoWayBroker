@@ -12,12 +12,27 @@ import {
 } from "chart.js";
 
 // Register ChartJS components
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+);
 
 const PriceTrends = () => {
   // Chart Data
   const data = {
-    labels: ["Jul 2022", "Jan 2023", "Jul 2023", "Jan 2024", "Jul 2024", "Dec 2024"],
+    labels: [
+      "Jul 2022",
+      "Jan 2023",
+      "Jul 2023",
+      "Jan 2024",
+      "Jul 2024",
+      "Dec 2024",
+    ],
     datasets: [
       {
         label: "Kalpataru Jade Skyline",
@@ -88,7 +103,7 @@ const PriceTrends = () => {
       {/* Comparison Section */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Add More to Compare Button */}
-        <div className="border-2 border-dashed border-purple-500 rounded-lg p-4 flex flex-col items-center justify-center text-purple-500 hover:bg-purple-100 cursor-pointer">
+        <div className="border-2 border-dashed border-rose-500 rounded-lg p-4 flex flex-col items-center justify-center my-text hover:bg-rose-100 cursor-pointer">
           <p className="text-xl font-bold">+</p>
           <p className="text-sm">ADD MORE to compare</p>
         </div>

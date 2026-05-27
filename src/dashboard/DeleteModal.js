@@ -1,7 +1,7 @@
 import React from "react";
 import { IoCloseCircleOutline } from "react-icons/io5";
 
-const DeleteModal = ({ isOpen, onClose, onConfirm}) => {
+const DeleteModal = ({ isOpen, onClose, onConfirm }) => {
   if (!isOpen) return null;
 
   return (
@@ -22,7 +22,7 @@ const DeleteModal = ({ isOpen, onClose, onConfirm}) => {
 
         <div className="flex justify-center gap-8 mt-4">
           <button
-            className="bg-purple-600 text-white px-16 py-2 rounded-md"
+            className="my-bg text-white px-16 py-2 rounded-md"
             onClick={onConfirm}
           >
             Yes

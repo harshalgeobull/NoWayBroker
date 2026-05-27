@@ -1,8 +1,15 @@
 import React from "react";
 import { IoCloseCircleOutline } from "react-icons/io5";
-import { useHistory } from 'react-router-dom'
+import { useHistory } from "react-router-dom";
 
-const ContactDetails = ({ fullName, mobile, userEmail, onClose, onContinue, showUpgradePrompt }) => {
+const ContactDetails = ({
+  fullName,
+  mobile,
+  userEmail,
+  onClose,
+  onContinue,
+  showUpgradePrompt,
+}) => {
   const history = useHistory();
 
   const handlePurchaseClick = () => {
@@ -24,14 +31,17 @@ const ContactDetails = ({ fullName, mobile, userEmail, onClose, onContinue, show
 
         {/* Conditional Heading */}
         <h2 className="text-center text-2xl font-semibold text-gray-900 mb-4">
-          {showUpgradePrompt ? "View Plans to Unlock Details" : "Contact Details"}
+          {showUpgradePrompt
+            ? "View Plans to Unlock Details"
+            : "Contact Details"}
         </h2>
 
         {/* Optional Prompt */}
         {showUpgradePrompt && (
           <div className="text-center mb-4">
             <p className="text-sm text-gray-500">
-              Your free views are over. Purchase a plan to see complete contact info.
+              Your free views are over. Purchase a plan to see complete contact
+              info.
             </p>
           </div>
         )}
@@ -63,7 +73,7 @@ const ContactDetails = ({ fullName, mobile, userEmail, onClose, onContinue, show
           {showUpgradePrompt && (
             <button
               onClick={handlePurchaseClick}
-              className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-green-700"
+              className="my-bg text-white px-4 py-2 rounded hover:bg-green-700"
             >
               Purchase Plan
             </button>

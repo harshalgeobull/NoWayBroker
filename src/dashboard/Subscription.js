@@ -1,4 +1,3 @@
-
 import { IoCloseCircleOutline } from "react-icons/io5";
 import React, { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
@@ -12,7 +11,7 @@ const Subscription = () => {
   const [allPlans, setAllPlans] = useState([]);
   const [myPlans, setMyPlans] = useState([]);
   const [loading, setLoading] = useState(true);
-  const user_id = sessionStorage.getItem('accessToken')
+  const user_id = sessionStorage.getItem("accessToken");
   const [currentPageAll, setCurrentPageAll] = useState(1);
   const [currentPageMy, setCurrentPageMy] = useState(1);
   const [isPlanAlertModalOpen, setIsPlanAlertModalOpen] = useState(false);
@@ -22,7 +21,7 @@ const Subscription = () => {
   const [isAllPlanModalOpen, setIsAllPlanModalOpen] = useState(false);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentPageAll, currentPageMy]);
 
   useEffect(() => {
@@ -40,7 +39,9 @@ const Subscription = () => {
   useEffect(() => {
     const fetchPlans = async () => {
       try {
-        const response = await axios.get(`${process.env.REACT_APP_API_URL}/cust_api/get_subscription_plans`);
+        const response = await axios.get(
+          `${process.env.REACT_APP_API_URL}/cust_api/get_subscription_plans`,
+        );
         if (response.data && response.data.data) {
           setAllPlans(response.data.data);
         }
@@ -60,7 +61,10 @@ const Subscription = () => {
       const formData = new FormData();
       formData.append("user_id", user_id);
 
-      const response = await axios.post(`${process.env.REACT_APP_API_URL}/cust_api/Plan_purchased_History`, formData);
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/Plan_purchased_History`,
+        formData,
+      );
       if (response.data?.data) {
         setMyPlans(response.data.data);
       }
@@ -72,54 +76,187 @@ const Subscription = () => {
   };
 
   useEffect(() => {
-    fetchMyPlans()
+    fetchMyPlans();
   }, []);
-
 
   if (loading) return <div>Loading...</div>;
 
+  // const handlePlanPurchase = async (plan, user_id) => {
+  //   try {
+  //     const today = moment();
+  //     const expiryDate = moment().add(parseInt(plan.validity), plan.validity_unit.toLowerCase());
+
+  //     const formData = new FormData();
+  //     formData.append("user_id", user_id);
+  //     formData.append("plan_auto_id", plan._id);
+  //     formData.append("plan_name", plan.plan_name);
+  //     formData.append("category_type", plan.category_type);
+  //     formData.append("no_of_units", plan.no_of_units);
+  //     formData.append("payment_mode", "Online");
+  //     formData.append("transaction_id", uuidv4());
+  //     formData.append("transaction_status", "Success");
+  //     formData.append("plan_status", "Active");
+  //     formData.append("plan_purchase_date", today.format("YYYY-MM-DD"));
+  //     formData.append("plan_expiry_date", expiryDate.format("YYYY-MM-DD"));
+
+  //     const response = await axios.post(`${process.env.REACT_APP_API_URL}/cust_api/purchase_plan`, formData);
+
+  //     if (response.data.status === 1) {
+  //       toast.success("Plan purchased successfully!");
+  //     } else {
+  //       toast.error(" Failed: " + (response.data.message || "Try again."));
+  //     }
+  //   } catch (error) {
+  //     console.error("Error purchasing plan:", error);
+  //     toast.error("Something went wrong. Please try again.");
+  //   }
+  // };
+
+  const loadRazorpayScript = () => {
+    return new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
 
   const handlePlanPurchase = async (plan, user_id) => {
     try {
-      const today = moment();
-      const expiryDate = moment().add(parseInt(plan.validity), plan.validity_unit.toLowerCase());
-
-      const formData = new FormData();
-      formData.append("user_id", user_id);
-      formData.append("plan_auto_id", plan._id);
-      formData.append("plan_name", plan.plan_name);
-      formData.append("category_type", plan.category_type);
-      formData.append("no_of_units", plan.no_of_units);
-      formData.append("payment_mode", "Online");
-      formData.append("transaction_id", uuidv4());
-      formData.append("transaction_status", "Success");
-      formData.append("plan_status", "Active");
-      formData.append("plan_purchase_date", today.format("YYYY-MM-DD"));
-      formData.append("plan_expiry_date", expiryDate.format("YYYY-MM-DD"));
-
-      const response = await axios.post(`${process.env.REACT_APP_API_URL}/cust_api/purchase_plan`, formData);
-
-      if (response.data.status === 1) {
-        toast.success("Plan purchased successfully!");
-      } else {
-        toast.error(" Failed: " + (response.data.message || "Try again."));
+      // Step 0: Load Razorpay SDK dynamically
+      const loaded = await loadRazorpayScript();
+      if (!loaded) {
+        toast.error(
+          "Razorpay SDK failed to load. Check your internet connection.",
+        );
+        return;
       }
+
+      // Step 1: Create Razorpay order via backend
+      const orderResponse = await axios.post(
+        `${BASE_URL}/cust_api/create_razorpay_order`,
+        {
+          user_id,
+          plan_auto_id: plan._id,
+        },
+      );
+
+      if (orderResponse.data.status !== 1) {
+        toast.error("Failed to create Razorpay order");
+        return;
+      }
+
+      const { order, key_id } = orderResponse.data;
+
+      // Step 2: Open Razorpay payment modal
+      const options = {
+        key: key_id,
+        amount: order.amount,
+        currency: order.currency,
+        name: "Your App Name",
+        description: plan.plan_name,
+        order_id: order.id,
+        handler: async function (response) {
+          try {
+            // Step 3: Verify payment
+            const verifyRes = await axios.post(
+              `${BASE_URL}/cust_api/verify_payment`,
+              {
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_signature: response.razorpay_signature,
+              },
+            );
+
+            if (verifyRes.data.status !== 1) {
+              toast.error("Payment verification failed");
+              return;
+            }
+
+            // Step 4: Save plan purchase in DB
+            const today = moment();
+            const expiryDate = moment().add(
+              parseInt(plan.validity),
+              plan.validity_unit.toLowerCase(),
+            );
+
+            const formData = new FormData();
+            formData.append("user_id", user_id);
+            formData.append("plan_auto_id", plan._id);
+            formData.append("plan_name", plan.plan_name);
+            formData.append("category_type", plan.category_type);
+            formData.append("no_of_units", plan.no_of_units);
+            formData.append("payment_mode", "Razorpay");
+            formData.append("transaction_id", verifyRes.data.transaction_id);
+            formData.append(
+              "transaction_status",
+              verifyRes.data.transaction_status,
+            );
+            formData.append("plan_purchase_date", today.format("YYYY-MM-DD"));
+            formData.append(
+              "plan_expiry_date",
+              expiryDate.format("YYYY-MM-DD"),
+            );
+            formData.append("plan_status", "Active");
+
+            const purchaseRes = await axios.post(
+              `${BASE_URL}/cust_api/purchase_plan`,
+              formData,
+            );
+
+            if (purchaseRes.data.status === 1) {
+              toast.success("Plan purchased successfully!");
+              fetchMyPlans(); // Refresh user's purchased plans
+            } else {
+              toast.error(
+                "Purchase failed: " +
+                  (purchaseRes.data.message || "Try again."),
+              );
+            }
+          } catch (err) {
+            console.error(
+              "Error in payment verification or plan purchase:",
+              err,
+            );
+            toast.error("Something went wrong after payment. Contact support.");
+          }
+        },
+        prefill: {
+          name: "",
+          email: "",
+          contact: "",
+        },
+        theme: {
+          color: "#4f46e5",
+        },
+      };
+
+      const rzp1 = new window.Razorpay(options);
+      rzp1.open();
     } catch (error) {
-      console.error("Error purchasing plan:", error);
-      toast.error("Something went wrong. Please try again.");
+      console.error("Error initiating payment:", error);
+      toast.error("Payment initiation failed. Try again.");
     }
   };
 
   const totalPagesForAllPlans = Math.ceil(allPlans.length / itemsPerPage);
   const totalPagesForMyPlans = Math.ceil(myPlans.length / itemsPerPage);
 
-
   const plansToShow = activeTab === "all" ? allPlans : myPlans;
-  const totalPages = activeTab === "all" ? totalPagesForAllPlans : totalPagesForMyPlans;
+  const totalPages =
+    activeTab === "all" ? totalPagesForAllPlans : totalPagesForMyPlans;
 
-  const paginatedPlans = activeTab === "all"
-    ? allPlans.slice((currentPageAll - 1) * itemsPerPage, currentPageAll * itemsPerPage)
-    : myPlans.slice((currentPageMy - 1) * itemsPerPage, currentPageMy * itemsPerPage);
+  const paginatedPlans =
+    activeTab === "all"
+      ? allPlans.slice(
+          (currentPageAll - 1) * itemsPerPage,
+          currentPageAll * itemsPerPage,
+        )
+      : myPlans.slice(
+          (currentPageMy - 1) * itemsPerPage,
+          currentPageMy * itemsPerPage,
+        );
 
   const handleTabClick = (tab) => {
     setActiveTab(tab);
@@ -140,7 +277,7 @@ const Subscription = () => {
 
       const res = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/Plan_purchased_History`,
-        formData
+        formData,
       );
 
       const planHistory = res.data?.data || [];
@@ -162,29 +299,25 @@ const Subscription = () => {
       } else {
         handlePlanPurchase(plan, user_id);
       }
-
     } catch (error) {
       console.error("Error fetching plan history:", error);
     }
   };
 
-
   return (
-    <div className="max-w-6xl mx-auto bg-white rounded-2xl p-3">
-      <h2 className="text-2xl font-semibold mb-4">Subscription</h2>
+    <div className="max-w-6xl p-3 mx-auto bg-white rounded-2xl">
+      <h2 className="mb-4 text-2xl font-semibold">Subscription</h2>
 
-      <div className="flex border-b mb-6">
+      <div className="flex mb-6 border-b">
         <button
-          className={`px-4 py-2 font-medium ${activeTab === "all" ? "text-purple-600 border-b-2 border-purple-600" : "text-gray-500"}`}
+          className={`px-4 py-2 font-medium ${activeTab === "all" ? "my-text border-b-2 border-rose-600" : "text-gray-500"}`}
           onClick={() => handleTabClick("all")}
         >
           All Plans
         </button>
         <button
-          className={`px-4 py-2 font-medium ${activeTab === "my" ? "text-purple-600 border-b-2 border-purple-600" : "text-gray-500"}`}
-          onClick={() =>
-            handleTabClick("my")
-          }
+          className={`px-4 py-2 font-medium ${activeTab === "my" ? "my-text border-b-2 border-rose-600" : "text-gray-500"}`}
+          onClick={() => handleTabClick("my")}
         >
           My Plans
         </button>
@@ -193,13 +326,17 @@ const Subscription = () => {
       {paginatedPlans.length > 0 ? (
         <>
           {paginatedPlans.map((plan) => {
-            const isExpired = activeTab === "my" && plan.plan_status === "Expired";
+            const isExpired =
+              activeTab === "my" && plan.plan_status === "Expired";
 
             return (
               <div
                 key={plan._id}
-                className={`relative border rounded-2xl shadow-md p-4 flex flex-col md:flex-row items-center md:items-start gap-4 mb-4 ${isExpired ? "bg-gray-100 opacity-60 cursor-not-allowed" : "bg-white"
-                  }`}
+                className={`relative border rounded-2xl shadow-md p-4 flex flex-col md:flex-row items-center md:items-start gap-4 mb-4 ${
+                  isExpired
+                    ? "bg-gray-100 opacity-60 cursor-not-allowed"
+                    : "bg-white"
+                }`}
               >
                 {/* EXPIRED Watermark */}
                 {isExpired && (
@@ -213,40 +350,48 @@ const Subscription = () => {
                 <img
                   src={`${BASE_URL}${plan.plan_image}` || plan.plan_image}
                   alt={plan.plan_name}
-                  className="w-full md:w-48 h-48 object-cover rounded-2xl"
+                  className="object-cover w-full h-48 md:w-48 rounded-2xl"
                 />
                 <div className="flex-1">
-                  <h3 className="text-xl font-semibold text-gray-800">{plan.plan_name}</h3>
-                  <div className="flex items-center space-x-2 mt-1">
+                  <h3 className="text-xl font-semibold text-gray-800">
+                    {plan.plan_name}
+                  </h3>
+                  <div className="flex items-center mt-1 space-x-2">
                     {activeTab === "my" && (
                       <span
-                        className={`${isExpired
-                          ? "bg-gray-300 text-gray-600"
-                          : "bg-green-200 text-green-700"
-                          } text-xs font-semibold px-2 py-1 rounded-md`}
+                        className={`${
+                          isExpired
+                            ? "bg-gray-300 text-gray-600"
+                            : "bg-green-200 text-green-700"
+                        } text-xs font-semibold px-2 py-1 rounded-md`}
                       >
                         {plan.plan_status}
                       </span>
                     )}
-                    {/* <span className="text-gray-500 text-sm">Plan ID: {plan._id || plan.id}</span> */}
+                    {/* <span className="text-sm text-gray-500">Plan ID: {plan._id || plan.id}</span> */}
                   </div>
 
                   <div className="mt-4">
-                    <div className="flex justify-between text-base text-gray-500 font-medium">
+                    <div className="flex justify-between text-base font-medium text-gray-500">
                       <span>Price</span>
                       <span>Validity</span>
                       {activeTab !== "all" && <span>Expiry Date</span>}
                     </div>
-                    <div className="flex justify-between text-base font-semibold text-gray-800 mt-1">
+                    <div className="flex justify-between mt-1 text-base font-semibold text-gray-800">
                       <span>₹{plan.final_price}</span>
-                      <span>{plan.validity} {plan.validity_unit}</span>
+                      <span>
+                        {plan.validity} {plan.validity_unit}
+                      </span>
                       {activeTab !== "all" && (
                         <span>
-                          {new Date(plan.plan_expiry_date).toLocaleDateString("en-GB", {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          })}
+                          {new Date(plan.plan_expiry_date).toLocaleDateString(
+                            "en-GB",
+                            {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            },
+                          )}
                         </span>
                       )}
                     </div>
@@ -256,7 +401,7 @@ const Subscription = () => {
                     {activeTab === "all" ? (
                       <>
                         <button
-                          className="bg-green-400 text-white py-2 px-4 sm:px-6 text-sm rounded-lg mt-3 mr-2"
+                          className="px-4 py-2 mt-3 mr-2 text-sm text-white bg-green-400 rounded-lg sm:px-6"
                           onClick={() => checkPlanAndPurchase(plan, user_id)}
                         >
                           Pay Now
@@ -264,25 +409,27 @@ const Subscription = () => {
 
                         {/* Custom Modal Block */}
                         {isPlanAlertModalOpen && selectedPlan && (
-                          <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-10 px-4 z-50">
-                            <div className="bg-white rounded-2xl p-4 md:p-8 w-full max-w-sm">
-                              <h2 className="text-lg font-semibold mb-4">
+                          <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black bg-opacity-10">
+                            <div className="w-full max-w-sm p-4 bg-white rounded-2xl md:p-8">
+                              <h2 className="mb-4 text-lg font-semibold">
                                 You already purchased this plan.
                               </h2>
-                              <p className="mb-6">Do you want to purchase it again?</p>
+                              <p className="mb-6">
+                                Do you want to purchase it again?
+                              </p>
                               <div className="flex justify-between">
                                 <button
                                   onClick={() => {
                                     handlePlanPurchase(selectedPlan, user_id);
                                     setIsPlanAlertModalOpen(false);
                                   }}
-                                  className="bg-green-500 text-white px-4 py-2 rounded"
+                                  className="px-4 py-2 text-white bg-green-500 rounded"
                                 >
                                   Purchase Again
                                 </button>
                                 <button
                                   onClick={() => setIsPlanAlertModalOpen(false)}
-                                  className="bg-gray-300 text-black px-4 py-2 rounded"
+                                  className="px-4 py-2 text-black bg-gray-300 rounded"
                                 >
                                   Cancel
                                 </button>
@@ -292,7 +439,7 @@ const Subscription = () => {
                         )}
 
                         <button
-                          className="bg-green-400 text-white py-2 px-4 sm:px-6 text-sm rounded-lg mt-3"
+                          className="px-4 py-2 mt-3 text-sm text-white bg-green-400 rounded-lg sm:px-6"
                           onClick={() => {
                             setSelectedPlan(plan);
                             setIsAllPlanModalOpen(true);
@@ -304,10 +451,11 @@ const Subscription = () => {
                     ) : (
                       <button
                         disabled={isExpired}
-                        className={`py-2 px-4 sm:px-6 text-sm rounded-lg mt-3 ${isExpired
-                          ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                          : "bg-green-400 text-white"
-                          }`}
+                        className={`py-2 px-4 sm:px-6 text-sm rounded-lg mt-3 ${
+                          isExpired
+                            ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                            : "bg-green-400 text-white"
+                        }`}
                         onClick={() => {
                           if (!isExpired) {
                             setSelectedPlan(plan);
@@ -326,11 +474,18 @@ const Subscription = () => {
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="flex justify-center items-center space-x-3 mt-4">
+            <div className="flex items-center justify-center mt-4 space-x-3">
               <button
-                className={`px-3 py-2 border rounded-full ${activeTab === "all" && currentPageAll === 1 || activeTab === "my" && currentPageMy === 1 ? "text-gray-400 cursor-not-allowed" : "hover:bg-gray-100"}`}
-                onClick={() => activeTab === "all" ? setCurrentPageAll(prev => Math.max(prev - 1, 1)) : setCurrentPageMy(prev => Math.max(prev - 1, 1))}
-                disabled={activeTab === "all" && currentPageAll === 1 || activeTab === "my" && currentPageMy === 1}
+                className={`px-3 py-2 border rounded-full ${(activeTab === "all" && currentPageAll === 1) || (activeTab === "my" && currentPageMy === 1) ? "text-gray-400 cursor-not-allowed" : "hover:bg-gray-100"}`}
+                onClick={() =>
+                  activeTab === "all"
+                    ? setCurrentPageAll((prev) => Math.max(prev - 1, 1))
+                    : setCurrentPageMy((prev) => Math.max(prev - 1, 1))
+                }
+                disabled={
+                  (activeTab === "all" && currentPageAll === 1) ||
+                  (activeTab === "my" && currentPageMy === 1)
+                }
               >
                 &lt;
               </button>
@@ -338,17 +493,30 @@ const Subscription = () => {
               {[...Array(totalPages)].map((_, index) => (
                 <button
                   key={index}
-                  className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${activeTab === "all" && currentPageAll === index + 1 || activeTab === "my" && currentPageMy === index + 1 ? "border-2 border-purple-600 text-purple-600" : "text-gray-500 hover:bg-gray-100"}`}
-                  onClick={() => activeTab === "all" ? setCurrentPageAll(index + 1) : setCurrentPageMy(index + 1)}
+                  className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${(activeTab === "all" && currentPageAll === index + 1) || (activeTab === "my" && currentPageMy === index + 1) ? "my-border my-text" : "text-gray-500 hover:bg-gray-100"}`}
+                  onClick={() =>
+                    activeTab === "all"
+                      ? setCurrentPageAll(index + 1)
+                      : setCurrentPageMy(index + 1)
+                  }
                 >
                   {index + 1}
                 </button>
               ))}
 
               <button
-                className={`px-3 py-2 border rounded-full ${activeTab === "all" && currentPageAll === totalPages || activeTab === "my" && currentPageMy === totalPages ? "text-gray-400 cursor-not-allowed" : "hover:bg-gray-100"}`}
-                onClick={() => activeTab === "all" ? setCurrentPageAll(prev => Math.min(prev + 1, totalPages)) : setCurrentPageMy(prev => Math.min(prev + 1, totalPages))}
-                disabled={activeTab === "all" && currentPageAll === totalPages || activeTab === "my" && currentPageMy === totalPages}
+                className={`px-3 py-2 border rounded-full ${(activeTab === "all" && currentPageAll === totalPages) || (activeTab === "my" && currentPageMy === totalPages) ? "text-gray-400 cursor-not-allowed" : "hover:bg-gray-100"}`}
+                onClick={() =>
+                  activeTab === "all"
+                    ? setCurrentPageAll((prev) =>
+                        Math.min(prev + 1, totalPages),
+                      )
+                    : setCurrentPageMy((prev) => Math.min(prev + 1, totalPages))
+                }
+                disabled={
+                  (activeTab === "all" && currentPageAll === totalPages) ||
+                  (activeTab === "my" && currentPageMy === totalPages)
+                }
               >
                 &gt;
               </button>
@@ -360,31 +528,54 @@ const Subscription = () => {
       )}
 
       {isPlanModalOpen && selectedPlan && (
-        <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
           <div className="bg-white p-6 rounded-xl w-[50%] max-w-lg shadow-2xl relative">
-            <h2 className="text-2xl font-bold mb-4 text-center">Plan Details</h2>
+            <h2 className="mb-4 text-2xl font-bold text-center">
+              Plan Details
+            </h2>
 
             <img
               src={`${BASE_URL}/${selectedPlan.plan_image}`}
               alt={selectedPlan.plan_name}
-              className="w-full h-40 object-cover rounded-md mb-4"
+              className="object-cover w-full h-40 mb-4 rounded-md"
             />
 
             <div className="space-y-2 text-sm">
-              <p className="mb-0"><strong>Plan Name:</strong> {selectedPlan.plan_name}</p>
-              <p><strong>Price:</strong> ₹{selectedPlan.plan_price}</p>
-              <p><strong>Offer:</strong> {selectedPlan.offer_percentage}%</p>
-              <p><strong>Final Price:</strong> ₹{selectedPlan.final_price}</p>
-              <p><strong>Validity:</strong> {selectedPlan.validity} {selectedPlan.category_type}</p>
-              <p><strong>Category Type:</strong> {selectedPlan.category_type}</p>
-              <p><strong>No. of Units:</strong> {selectedPlan.no_of_units}</p>
-              <p><strong>Features:</strong> {selectedPlan.features}</p>
-              <p><strong>Description:</strong> {selectedPlan.description}</p>
-              <p><strong>Status:</strong> {selectedPlan.plan_status}</p>
+              <p className="mb-0">
+                <strong>Plan Name:</strong> {selectedPlan.plan_name}
+              </p>
+              <p>
+                <strong>Price:</strong> ₹{selectedPlan.plan_price}
+              </p>
+              <p>
+                <strong>Offer:</strong> {selectedPlan.offer_percentage}%
+              </p>
+              <p>
+                <strong>Final Price:</strong> ₹{selectedPlan.final_price}
+              </p>
+              <p>
+                <strong>Validity:</strong> {selectedPlan.validity}{" "}
+                {selectedPlan.category_type}
+              </p>
+              <p>
+                <strong>Category Type:</strong> {selectedPlan.category_type}
+              </p>
+              <p>
+                <strong>No. of Units:</strong> {selectedPlan.no_of_units}
+              </p>
+              <p>
+                <strong>Features:</strong> {selectedPlan.features}
+              </p>
+              <p>
+                <strong>Description:</strong> {selectedPlan.description}
+              </p>
+              <p>
+                <strong>Status:</strong> {selectedPlan.plan_status}
+              </p>
             </div>
 
             <button
-              className="absolute top-3 right-4 text-black-500 font-bold text-xl"
+              className="absolute text-xl font-bold top-3 right-4 text-black-500"
               onClick={() => setIsPlanModalOpen(false)}
             >
               ✕
@@ -393,30 +584,54 @@ const Subscription = () => {
         </div>
       )}
       {isAllPlanModalOpen && selectedPlan && (
-        <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
           <div className="bg-white p-6 rounded-xl w-[50%] max-w-lg shadow-2xl relative">
-            <h2 className="text-2xl font-bold mb-4 text-center">Plan Details</h2>
+            <h2 className="mb-4 text-2xl font-bold text-center">
+              Plan Details
+            </h2>
 
             <img
-              src={`${BASE_URL}${selectedPlan.plan_image}` || selectedPlan.plan_image}
+              src={
+                `${BASE_URL}${selectedPlan.plan_image}` ||
+                selectedPlan.plan_image
+              }
               alt={selectedPlan.plan_name}
-              className="w-full h-40 object-cover rounded-md mb-4"
+              className="object-cover w-full h-40 mb-4 rounded-md"
             />
 
             <div className="space-y-2 text-sm">
-              <p className="mb-0"><strong>Plan Name:</strong> {selectedPlan.plan_name}</p>
-              <p><strong>Price:</strong> ₹{selectedPlan.plan_price}</p>
-              <p><strong>Offer:</strong> {selectedPlan.offer_percentage}%</p>
-              <p><strong>Final Price:</strong> ₹{selectedPlan.final_price}</p>
-              <p><strong>Validity:</strong> {selectedPlan.validity} {selectedPlan.validity_unit}</p>
-              <p><strong>Category Type:</strong> {selectedPlan.category_type}</p>
-              <p><strong>No. of Units:</strong> {selectedPlan.no_of_units}</p>
-              <p><strong>Features:</strong> {selectedPlan.features}</p>
-              <p><strong>Description:</strong> {selectedPlan.description}</p>
+              <p className="mb-0">
+                <strong>Plan Name:</strong> {selectedPlan.plan_name}
+              </p>
+              <p>
+                <strong>Price:</strong> ₹{selectedPlan.plan_price}
+              </p>
+              <p>
+                <strong>Offer:</strong> {selectedPlan.offer_percentage}%
+              </p>
+              <p>
+                <strong>Final Price:</strong> ₹{selectedPlan.final_price}
+              </p>
+              <p>
+                <strong>Validity:</strong> {selectedPlan.validity}{" "}
+                {selectedPlan.validity_unit}
+              </p>
+              <p>
+                <strong>Category Type:</strong> {selectedPlan.category_type}
+              </p>
+              <p>
+                <strong>No. of Units:</strong> {selectedPlan.no_of_units}
+              </p>
+              <p>
+                <strong>Features:</strong> {selectedPlan.features}
+              </p>
+              <p>
+                <strong>Description:</strong> {selectedPlan.description}
+              </p>
             </div>
 
             <button
-              className="absolute top-3 right-4 text-black-500 font-bold text-xl"
+              className="absolute text-xl font-bold top-3 right-4 text-black-500"
               onClick={() => setIsAllPlanModalOpen(false)}
             >
               ✕

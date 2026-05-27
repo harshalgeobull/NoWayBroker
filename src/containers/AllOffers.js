@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
@@ -22,7 +21,7 @@ const AllOffers = () => {
 
         const response = await axios.post(
           `${process.env.REACT_APP_API_URL}/cust_api/get_offer`,
-          formData
+          formData,
         );
         if (response.data.status === 1 && Array.isArray(response.data.data)) {
           setOffers(response.data.data);
@@ -43,13 +42,13 @@ const AllOffers = () => {
     }
   };
 
-
   // Pagination UI logic
   const getPaginationRange = () => {
     const range = [];
     const groupSize = 3;
 
-    const groupStart = Math.floor((currentPage - 1) / groupSize) * groupSize + 1;
+    const groupStart =
+      Math.floor((currentPage - 1) / groupSize) * groupSize + 1;
     const groupEnd = Math.min(groupStart + groupSize - 1, totalPages);
 
     for (let i = groupStart; i <= groupEnd; i++) {
@@ -68,19 +67,22 @@ const AllOffers = () => {
     window.scrollTo(0, 0);
   }, [currentPage]);
 
-
   return (
     <div className="bg-white py-4 ml-10 mr-10 rounded-2xl">
       <div className="flex items-center justify-between px-2">
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">All Offers</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
+          All Offers
+        </h2>
       </div>
 
       {/* Offers List */}
       <div className="grid grid-cols-1 gap-6 pt-6 px-2">
-      
         {offers.map((offer) => (
           <Link
-            to={{ pathname: `/offerdetail/${offer?.property_id}`, state: { offer } }}
+            to={{
+              pathname: `/offerdetail/${offer?.property_id}`,
+              state: { offer },
+            }}
             key={offer?._id}
             className="w-full no-underline hover:no-underline"
           >
@@ -124,7 +126,7 @@ const AllOffers = () => {
               key={index}
               onClick={() => page !== "..." && handlePageChange(page)}
               className={`w-8 h-8 flex items-center justify-center rounded-full text-sm transition-colors 
-          ${currentPage === page ? "border-2 border-purple-600 text-black font-semibold" : "text-gray-700"}`}
+          ${currentPage === page ? "my-border text-black font-semibold" : "text-gray-700"}`}
             >
               {page === "..." ? "..." : page}
             </button>
@@ -140,7 +142,6 @@ const AllOffers = () => {
           </button>
         </div>
       )}
-
     </div>
   );
 };

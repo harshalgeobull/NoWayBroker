@@ -15,7 +15,7 @@ const AllOffers = () => {
         const userId = sessionStorage.getItem("user_id") || "";
         const response = await axios.post(
           `${process.env.REACT_APP_API_URL}/cust_api/get_offer`,
-          { user_id: userId }
+          { user_id: userId },
         );
 
         if (response.data.status === 1 && Array.isArray(response.data.data)) {
@@ -39,7 +39,9 @@ const AllOffers = () => {
   return (
     <div className="bg-white py-4 ml-10 mr-10 rounded-2xl">
       <div className="flex items-center justify-between px-2">
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">All Offers</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
+          All Offers
+        </h2>
       </div>
 
       {/* Offers List */}
@@ -65,7 +67,8 @@ const AllOffers = () => {
                   {offer?.offer_name || "Hot Deals, Discount & Offers"}
                 </h3>
                 <p className="text-gray-600 text-sm">
-                  {offer?.offer_description || "Exclusive discounts on premium properties."}
+                  {offer?.offer_description ||
+                    "Exclusive discounts on premium properties."}
                 </p>
               </div>
             </div>
@@ -90,14 +93,16 @@ const AllOffers = () => {
               key={i}
               onClick={() => setCurrentPage(i + 1)}
               className={`w-8 h-8 flex items-center justify-center rounded-full text-sm transition-colors 
-              ${currentPage === i + 1 ? "border-2 border-purple-500 text-black font-normal" : "text-gray-700"}`}
+              ${currentPage === i + 1 ? "my-border text-black font-normal" : "text-gray-700"}`}
             >
               {i + 1}
             </button>
           ))}
 
           <button
-            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+            onClick={() =>
+              setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+            }
             disabled={currentPage === totalPages}
             className={`w-8 h-8 flex items-center justify-center rounded-full border-2 border-gray-300 
             ${currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""}`}

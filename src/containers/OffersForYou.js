@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState, useRef } from "react";
 import { useHistory, Link } from "react-router-dom";
 import Slider from "react-slick";
@@ -49,7 +48,6 @@ const OffersForYou = ({ data }) => {
     ],
   };
 
-
   return (
     <div className="bg-white py-4 ml-4 mr-4 sm:ml-10 sm:mr-10 rounded-2xl">
       <div className="flex flex-col sm:flex-row items-center justify-between px-2">
@@ -65,7 +63,7 @@ const OffersForYou = ({ data }) => {
         <div className="flex items-center space-x-3 mt-4 sm:mt-0 w-full sm:w-auto">
           {/* Mobile View Button */}
           <button
-            className="bg-white text-purple-700 border-2 border-purple-700 py-2 px-4 sm:px-6 text-sm rounded-lg w-full sm:hidden"
+            className="bg-white text-rose-700 my-border py-2 px-4 sm:px-6 text-sm rounded-lg w-full sm:hidden"
             onClick={() => history.push("/all-offers")}
           >
             View Offers
@@ -73,7 +71,7 @@ const OffersForYou = ({ data }) => {
 
           {/* Desktop View Button */}
           <button
-            className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg hidden sm:block"
+            className="bg-white my-text my-border py-2 px-4 sm:px-6 text-sm rounded-lg hidden sm:block"
             onClick={() => history.push("/all-offers")}
           >
             View All Offers

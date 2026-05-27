@@ -17,7 +17,7 @@ const PropertyLocation = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* School */}
           <div className="flex items-center border rounded-lg p-3 gap-3">
-            <div className="w-8 h-8 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center">
+            <div className="w-8 h-8 bg-rose-100 my-text rounded-full flex items-center justify-center">
               🎓
             </div>
             <div>
@@ -49,10 +49,7 @@ const PropertyLocation = () => {
 
       {/* View More */}
       <div className="text-center mt-4">
-        <a
-          href="#"
-          className="text-purple-600 font-semibold hover:underline text-sm"
-        >
+        <a href="#" className="my-text font-semibold hover:underline text-sm">
           View more on Maps
         </a>
       </div>

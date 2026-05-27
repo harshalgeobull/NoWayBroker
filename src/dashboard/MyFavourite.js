@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Heart, Camera, Home, Ruler } from "lucide-react";
 import { PiShareNetworkLight } from "react-icons/pi";
@@ -110,7 +109,7 @@ const MyFavourite = () => {
     try {
       const response = await axios.delete(
         `${process.env.REACT_APP_API_URL}/cust_api/remove_from_favorite`,
-        { data: formData }
+        { data: formData },
       );
 
       if (response.data.status === 1) {
@@ -130,7 +129,7 @@ const MyFavourite = () => {
     try {
       const response = await axios.delete(
         `${process.env.REACT_APP_API_URL}/cust_api/remove_favorite_project`,
-        { data: formData }
+        { data: formData },
       );
 
       if (response.data.status === 1) {
@@ -155,7 +154,7 @@ const MyFavourite = () => {
   };
 
   const [activeIndexes, setActiveIndexes] = useState({});
-  const BASE_URL = "http://13.127.244.70:4444";
+  const BASE_URL = process.env.REACT_APP_API_URL;
   const imageSliderSettings = {
     dots: true,
     infinite: true,
@@ -225,7 +224,7 @@ const MyFavourite = () => {
         {formatted}
       </span>
     );
-  }
+  };
 
   const formatPrice = (price) => {
     if (!price) return "";
@@ -242,7 +241,6 @@ const MyFavourite = () => {
     }
   };
 
-
   return (
     <div className="px-4 py-8 mx-auto max-w-7xl">
       <h2 className="mb-6 text-3xl font-bold">My Favourites</h2>
@@ -250,10 +248,11 @@ const MyFavourite = () => {
       {/* Tabs */}
       <div className="flex gap-4 mb-6 border-b">
         <button
-          className={`px-4 py-2 font-semibold border-b-2 ${activeTab === "property"
-            ? "border-purple-600 text-purple-600"
-            : "border-transparent text-gray-500"
-            }`}
+          className={`px-4 py-2 font-semibold border-b-2 ${
+            activeTab === "property"
+              ? "border-rose-600 my-text"
+              : "border-transparent text-gray-500"
+          }`}
           onClick={() => {
             setActiveTab("property");
             setCurrentPage(1);
@@ -262,10 +261,11 @@ const MyFavourite = () => {
           Favorite Property
         </button>
         <button
-          className={`px-4 py-2 font-semibold border-b-2 ${activeTab === "project"
-            ? "border-purple-600 text-purple-600"
-            : "border-transparent text-gray-500"
-            }`}
+          className={`px-4 py-2 font-semibold border-b-2 ${
+            activeTab === "project"
+              ? "border-rose-600 my-text"
+              : "border-transparent text-gray-500"
+          }`}
           onClick={() => {
             setActiveTab("project");
             setCurrentPage(1);
@@ -285,7 +285,10 @@ const MyFavourite = () => {
                 propertyImages[currentIndex]?.image || property.cover_image;
 
               return (
-                <div key={property._id} className="relative overflow-hidden bg-white border shadow-md rounded-2xl">
+                <div
+                  key={property._id}
+                  className="relative overflow-hidden bg-white border shadow-md rounded-2xl"
+                >
                   <div className="relative">
                     <Link
                       to={`/propertydetails/${property._id}`}
@@ -309,7 +312,8 @@ const MyFavourite = () => {
                           }
                           initialSlide={activeIndexes[property._id] || 0}
                           customPaging={(i) => {
-                            const activeSlide = activeIndexes[property._id] || 0;
+                            const activeSlide =
+                              activeIndexes[property._id] || 0;
                             const totalImages =
                               1 + (property?.property_images?.length || 0);
                             const isActive = i === activeSlide % totalImages;
@@ -382,9 +386,8 @@ const MyFavourite = () => {
 
                     <div className="absolute flex space-x-2 top-3 left-3">
                       <span className="px-2 py-1 text-xs text-white rounded-full bg-black/50">
-                        {property?.days_since_created ?? 0} days on Houzza
+                        {property?.days_since_created ?? 0} days on NoWayBroker
                       </span>
-
                     </div>
 
                     <div className="absolute flex space-x-2 top-2 right-2">
@@ -400,8 +403,16 @@ const MyFavourite = () => {
                         <Heart
                           size={22}
                           stroke={property.is_favorite ? "none" : "white"}
-                          color={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
-                          fill={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                          color={
+                            property.is_favorite
+                              ? "red"
+                              : "rgba(75, 85, 99, 0.4) "
+                          }
+                          fill={
+                            property.is_favorite
+                              ? "red"
+                              : "rgba(75, 85, 99, 0.4) "
+                          }
                           strokeWidth={2}
                         />
                       </button>
@@ -409,12 +420,13 @@ const MyFavourite = () => {
 
                     <div className="absolute bottom-0 left-0 flex space-x-2">
                       <span
-                        className={`text-white text-xs px-3 py-1 rounded-ss-lg ${property.property_category_type === "Buy"
-                          ? "bg-green-500"
-                          : property.property_category_type === "Rent"
-                            ? "bg-blue-500"
-                            : "bg-gray-400"
-                          }`}
+                        className={`text-white text-xs px-3 py-1 rounded-ss-lg ${
+                          property.property_category_type === "Buy"
+                            ? "bg-green-500"
+                            : property.property_category_type === "Rent"
+                              ? "bg-blue-500"
+                              : "bg-gray-400"
+                        }`}
                       >
                         {property.property_category_type === "Buy"
                           ? "For Buy"
@@ -449,12 +461,11 @@ const MyFavourite = () => {
                         onClick={() =>
                           openShareModal1(
                             `${window.location.origin}/propertydetails/${property._id}`,
-                            property._id
+                            property._id,
                           )
                         }
                       />
                     </div>
-
 
                     {isShareModalOpen && activeShareId === property._id && (
                       <div className="absolute right-0 z-50">
@@ -471,19 +482,25 @@ const MyFavourite = () => {
 
                     <div className="flex items-center mb-1 space-x-4 text-sm text-gray-700">
                       <div className="flex items-center gap-1">
-                        <Home size={16} className="text-purple-600" />
+                        <Home size={16} className="my-text" />
                         {property.property_category_type === "Rent" ? (
                           <>
-                            ₹ {
-                              Number(property.rent) >= 10000000
-                                ? (Number(property.rent) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
-                                : Number(property.rent) >= 100000
-                                  ? (Number(property.rent) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
-                                  : Number(property.rent) >= 1000
-                                    ? (Number(property.rent) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
-                                    : property.rent
-                            }
-                            {property.rent_duration && property.rent_duration !== "N/A"
+                            ₹{" "}
+                            {Number(property.rent) >= 10000000
+                              ? (Number(property.rent) / 10000000)
+                                  .toFixed(1)
+                                  .replace(/\.0$/, "") + " Cr"
+                              : Number(property.rent) >= 100000
+                                ? (Number(property.rent) / 100000)
+                                    .toFixed(1)
+                                    .replace(/\.0$/, "") + " L"
+                                : Number(property.rent) >= 1000
+                                  ? (Number(property.rent) / 1000)
+                                      .toFixed(1)
+                                      .replace(/\.0$/, "") + " K"
+                                  : property.rent}
+                            {property.rent_duration &&
+                            property.rent_duration !== "N/A"
                               ? ` / ${property.rent_duration}`
                               : ""}
                           </>
@@ -491,15 +508,20 @@ const MyFavourite = () => {
                           property.property_price &&
                           property.property_price !== "N/A" && (
                             <>
-                              ₹ {
-                                Number(property.property_price) >= 10000000
-                                  ? (Number(property.property_price) / 10000000).toFixed(1).replace(/\.0$/, "") + " Cr"
-                                  : Number(property.property_price) >= 100000
-                                    ? (Number(property.property_price) / 100000).toFixed(1).replace(/\.0$/, "") + " L"
-                                    : Number(property.property_price) >= 1000
-                                      ? (Number(property.property_price) / 1000).toFixed(1).replace(/\.0$/, "") + " K"
-                                      : property.property_price
-                              }
+                              ₹{" "}
+                              {Number(property.property_price) >= 10000000
+                                ? (Number(property.property_price) / 10000000)
+                                    .toFixed(1)
+                                    .replace(/\.0$/, "") + " Cr"
+                                : Number(property.property_price) >= 100000
+                                  ? (Number(property.property_price) / 100000)
+                                      .toFixed(1)
+                                      .replace(/\.0$/, "") + " L"
+                                  : Number(property.property_price) >= 1000
+                                    ? (Number(property.property_price) / 1000)
+                                        .toFixed(1)
+                                        .replace(/\.0$/, "") + " K"
+                                    : property.property_price}
                             </>
                           )
                         )}
@@ -507,15 +529,18 @@ const MyFavourite = () => {
 
                       {property.bhk_type && (
                         <div className="flex items-center gap-1">
-                          <Home size={16} className="text-purple-600" />
+                          <Home size={16} className="my-text" />
                           {property.bhk_type}
                         </div>
                       )}
 
                       {property.area && property.area_in && (
                         <div className="flex items-center gap-1">
-                          <Ruler size={16} className="text-purple-600" />
-                          {Math.round(convertToSqFt(property.area, property.area_in))} sq ft
+                          <Ruler size={16} className="my-text" />
+                          {Math.round(
+                            convertToSqFt(property.area, property.area_in),
+                          )}{" "}
+                          sq ft
                         </div>
                       )}
                     </div>
@@ -525,7 +550,7 @@ const MyFavourite = () => {
                         <p className="flex items-center text-base">
                           <FontAwesomeIcon
                             icon={faChair}
-                            className="mr-1 text-purple-600"
+                            className="mr-1 my-text"
                           />
                           {property.furnished_type}
                         </p>
@@ -534,27 +559,35 @@ const MyFavourite = () => {
                       )}
                     </div>
 
-                    <p className="text-sm text-gray-500">{property.furnishing}</p>
-                    <p className="text-sm text-gray-500">{property.address_area}</p>
+                    <p className="text-sm text-gray-500">
+                      {property.furnishing}
+                    </p>
+                    <p className="text-sm text-gray-500">
+                      {property.address_area}
+                    </p>
 
                     <div className="flex items-center gap-3 mt-4">
-
                       <div className="w-10 h-10 p-2 rounded-full bg-slate-100 ">
                         {property.property_owner_image ? (
                           <img
-                            src={`http://13.127.244.70:4444/media/${property.property_owner_image}`}
+                            src={`${process.env.REACT_APP_API_URL}/media/${property.property_owner_image}`}
                             alt="Owner"
                             className="object-cover w-6 h-6 rounded-full"
                           />
                         ) : (
-                          <AiOutlineUser className="text-xl text-gray-600" size={25} />
+                          <AiOutlineUser
+                            className="text-xl text-gray-600"
+                            size={25}
+                          />
                         )}
                       </div>
                       <div>
                         <p className="mb-1 text-sm font-medium leading-tight">
                           {property.connect_to_name}
                         </p>
-                        <p className="text-xs text-gray-500">{property.user_type}</p>
+                        <p className="text-xs text-gray-500">
+                          {property.user_type}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -610,8 +643,16 @@ const MyFavourite = () => {
                         <Heart
                           size={22}
                           stroke={project.is_favorite ? "none" : "white"}
-                          color={project.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
-                          fill={project.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                          color={
+                            project.is_favorite
+                              ? "red"
+                              : "rgba(75, 85, 99, 0.4) "
+                          }
+                          fill={
+                            project.is_favorite
+                              ? "red"
+                              : "rgba(75, 85, 99, 0.4) "
+                          }
                           strokeWidth={2}
                         />
                       </button>
@@ -629,25 +670,31 @@ const MyFavourite = () => {
 
                   {/* Details Block */}
                   <div className="p-3 text-start shadow-sm rounded-b-3xl relative bg-white w-[90%] sm:w-80 m-auto border">
-                    <p className="p-0 mt-1 text-lg text-gray-600"> {project.congfigurations || "No Configurations"} </p>
+                    <p className="p-0 mt-1 text-lg text-gray-600">
+                      {" "}
+                      {project.congfigurations || "No Configurations"}{" "}
+                    </p>
 
                     {/* Address */}
                     <p className="flex items-start justify-start gap-2 mt-1 text-sm font-bold text-gray-500 truncate">
                       <img
-                        src="/image/address_icon.png"   // replace with your actual icon path
+                        src="/image/address_icon.png" // replace with your actual icon path
                         alt="Location Icon"
                         className="object-contain w-4 h-4"
                       />
                       {project.address_area || "No Address Provided"}
                     </p>
                     {project.project_properties &&
-                      project.project_properties.length > 0 && (() => {
-                        const prices = project.project_properties.map((p) => Number(p.price));
+                      project.project_properties.length > 0 &&
+                      (() => {
+                        const prices = project.project_properties.map((p) =>
+                          Number(p.price),
+                        );
                         const minPrice = Math.min(...prices);
                         const maxPrice = Math.max(...prices);
 
                         return (
-                          <h4 className="flex items-center mb-0 text-xl font-bold text-purple-600 sm:text-2xl">
+                          <h4 className="flex items-center mb-0 text-xl font-bold my-text sm:text-2xl">
                             {minPrice === maxPrice ? (
                               formatAverageProjectPrice(minPrice)
                             ) : (
@@ -660,7 +707,6 @@ const MyFavourite = () => {
                           </h4>
                         );
                       })()}
-
                   </div>
                 </div>
               );
@@ -683,16 +729,19 @@ const MyFavourite = () => {
             <button
               key={index + 1}
               onClick={() => setCurrentPage(index + 1)}
-              className={`w-10 h-10 flex items-center justify-center rounded-full border transition-all duration-200 ${currentPage === index + 1
-                ? "border-purple-600 text-purple-600 font-semibold"
-                : "border-gray-400 text-gray-600"
-                }`}
+              className={`w-10 h-10 flex items-center justify-center rounded-full border transition-all duration-200 ${
+                currentPage === index + 1
+                  ? "border-rose-600 my-text font-semibold"
+                  : "border-gray-400 text-gray-600"
+              }`}
             >
               {index + 1}
             </button>
           ))}
           <button
-            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+            onClick={() =>
+              setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+            }
             disabled={currentPage === totalPages}
             className="flex items-center justify-center w-10 h-10 text-gray-600 border border-gray-400 rounded-full disabled:opacity-50"
           >
@@ -703,6 +752,5 @@ const MyFavourite = () => {
     </div>
   );
 };
-
 
 export default MyFavourite;

@@ -1,12 +1,20 @@
 import React, { useState, useEffect, useRef } from "react";
-import { IoCloseCircleOutline, IoArrowBackCircleOutline } from "react-icons/io5";
+import {
+  IoCloseCircleOutline,
+  IoArrowBackCircleOutline,
+} from "react-icons/io5";
 import axios from "axios";
 import { useHistory } from "react-router-dom";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Login1 from "./Login1";
 
-const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToLogIn }) => {
+const OtpVerification_Login = ({
+  mobileNumber,
+  countryCode,
+  onClose,
+  onSwitchToLogIn,
+}) => {
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [timer, setTimer] = useState(30);
   const [isError, setIsError] = useState(false);
@@ -41,14 +49,17 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
     setIsError(false);
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/generate-login-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mobile_number: mobileNumber,
-          country_code: countryCode,
-        }),
-      });
+      const response = await fetch(
+        `${process.env.REACT_APP_API_URL}/cust_api/generate-login-otp`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mobile_number: mobileNumber,
+            country_code: countryCode,
+          }),
+        },
+      );
 
       const data = await response.json();
 
@@ -67,11 +78,14 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
     try {
       const enteredOtp = otp.join("");
 
-      const loginResponse = await axios.post(`${process.env.REACT_APP_API_URL}/cust_api/user_login`, {
-        country_code: countryCode,
-        mobile_number: mobileNumber,
-        otp: enteredOtp,
-      });
+      const loginResponse = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/user_login`,
+        {
+          country_code: countryCode,
+          mobile_number: mobileNumber,
+          otp: enteredOtp,
+        },
+      );
 
       if (loginResponse.status === 200 && loginResponse.data.status === 1) {
         const user = loginResponse.data.user;
@@ -92,11 +106,12 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
 
         toast.success("Login successful!");
       }
-
     } catch (error) {
       const errorMsg = error.response?.data?.message;
 
-      if (errorMsg === "Mobile number is not verified. Please verify OTP first.") {
+      if (
+        errorMsg === "Mobile number is not verified. Please verify OTP first."
+      ) {
         onClose();
         toast.error("You need to verify OTP first. Verify now...");
         history.push("/signup1");
@@ -109,20 +124,26 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
   };
 
   useEffect(() => {
-    document.body.style.overflow = (showLoginModal || onSwitchToLogIn) ? "hidden" : "auto";
-    return () => { document.body.style.overflow = "auto"; };
+    document.body.style.overflow =
+      showLoginModal || onSwitchToLogIn ? "hidden" : "auto";
+    return () => {
+      document.body.style.overflow = "auto";
+    };
   }, [showLoginModal, onSwitchToLogIn]);
 
   return (
     <>
       {showOverlay && (
         <div className="fixed inset-0 bg-white/60 backdrop-blur-sm z-[9999] flex items-center justify-center">
-          <div className="w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+          <div className="w-12 h-12 border-4 border-rose-500 border-t-transparent rounded-full animate-spin"></div>
         </div>
       )}
 
       {showLoginModal && (
-        <Login1 isOpen={showLoginModal} onClose={() => setShowLoginModal(false)} />
+        <Login1
+          isOpen={showLoginModal}
+          onClose={() => setShowLoginModal(false)}
+        />
       )}
 
       <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 px-4 z-50">
@@ -136,10 +157,7 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
               <IoArrowBackCircleOutline size={20} />
             </button>
             {/* Close — Right */}
-            <button
-              onClick={onClose}
-              className="text-black hover:text-black"
-            >
+            <button onClick={onClose} className="text-black hover:text-black">
               <IoCloseCircleOutline size={20} />
             </button>
           </div>
@@ -149,9 +167,10 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
           </h2>
 
           <p className="text-center text-gray-700 mb-4 text-xs whitespace-nowrap">
-            We have sent OTP to your mobile number <span className="font-semibold">{mobileNumber}</span>{" "}
+            We have sent OTP to your mobile number{" "}
+            <span className="font-semibold">{mobileNumber}</span>{" "}
             <span
-              className="text-purple-600 font-normal cursor-pointer hover:underline"
+              className="my-text font-normal cursor-pointer hover:underline"
               onClick={onSwitchToLogIn}
             >
               Edit Mobile No.
@@ -167,8 +186,9 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
                 value={digit}
                 maxLength={1}
                 onChange={(e) => handleChange(index, e.target.value)}
-                className={`w-12 h-12 text-center text-lg font-semibold border ${isError ? "border-red-500" : "border-gray-300"
-                  } rounded-lg focus:outline-none focus:border-purple-600`}
+                className={`w-12 h-12 text-center text-lg font-semibold border ${
+                  isError ? "border-red-500" : "border-gray-300"
+                } rounded-lg focus:outline-none focus:border-rose-600`}
               />
             ))}
           </div>
@@ -182,7 +202,7 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
           <div className="flex justify-between text-sm text-gray-600 mb-4">
             <button
               onClick={handleResendOtp}
-              className={`${timer > 0 ? "text-gray-400 cursor-not-allowed" : "text-purple-600 hover:underline"}`}
+              className={`${timer > 0 ? "text-gray-400 cursor-not-allowed" : "my-text hover:underline"}`}
               disabled={timer > 0}
             >
               Resend OTP
@@ -192,10 +212,11 @@ const OtpVerification_Login = ({ mobileNumber, countryCode, onClose, onSwitchToL
 
           <button
             onClick={handleVerify}
-            className={`w-full py-3 rounded-lg text-lg font-medium transition ${isSubmitting
-              ? "bg-gray-400 text-white cursor-not-allowed"
-              : "bg-purple-600 text-white hover:bg-purple-700"
-              }`}
+            className={`w-full py-3 rounded-lg text-lg font-medium transition ${
+              isSubmitting
+                ? "bg-gray-400 text-white cursor-not-allowed"
+                : "my-bg text-white hover:my-bg"
+            }`}
             disabled={isSubmitting}
           >
             {isSubmitting ? "Loggin..." : "Verify"}

@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useHistory } from "react-router-dom";
 import axios from "axios";
@@ -51,7 +50,7 @@ const ProjectList = () => {
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
 
       // ✅ Safe assignment
@@ -63,7 +62,6 @@ const ProjectList = () => {
   };
 
   useEffect(() => {
-
     fetchProjects();
   }, []);
 
@@ -75,7 +73,6 @@ const ProjectList = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [currentPage]);
-
 
   const formatPrice = (price) => {
     if (!price) return "";
@@ -132,8 +129,7 @@ const ProjectList = () => {
         {formatted}
       </span>
     );
-  }
-
+  };
 
   // Add to favorites
   const addToFavoritesRecommendedProperty = async (projectId) => {
@@ -149,15 +145,17 @@ const ProjectList = () => {
 
       const res = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/add_favorite_project`,
-        formData
+        formData,
       );
 
       const favId = res.data?.favorite_id || projectId;
 
       setProjects((prev) =>
         prev.map((proj) =>
-          proj._id === projectId ? { ...proj, is_favorite: true, favorite_id: favId } : proj
-        )
+          proj._id === projectId
+            ? { ...proj, is_favorite: true, favorite_id: favId }
+            : proj,
+        ),
       );
       fetchProjects();
     } catch (error) {
@@ -166,27 +164,34 @@ const ProjectList = () => {
   };
 
   // Remove from favorites
-  const removeFromFavoritesRecommendedProperty = async (favoriteId, projectId) => {
+  const removeFromFavoritesRecommendedProperty = async (
+    favoriteId,
+    projectId,
+  ) => {
     try {
       const formData = new FormData();
       formData.append("favorite_id", favoriteId);
 
-      await axios.delete(`${process.env.REACT_APP_API_URL}/cust_api/remove_favorite_project`, {
-        data: formData,
-      });
+      await axios.delete(
+        `${process.env.REACT_APP_API_URL}/cust_api/remove_favorite_project`,
+        {
+          data: formData,
+        },
+      );
 
       // ✅ Update local state
       setProjects((prev) =>
         prev.map((proj) =>
-          proj._id === projectId ? { ...proj, is_favorite: false, favorite_id: null } : proj
-        )
+          proj._id === projectId
+            ? { ...proj, is_favorite: false, favorite_id: null }
+            : proj,
+        ),
       );
       fetchProjects();
     } catch (error) {
       toast.error("Failed to remove the Project. Please try again.");
     }
   };
-
 
   return (
     <>
@@ -209,7 +214,9 @@ const ProjectList = () => {
                       src={project.cover_image}
                       alt={project.project_name}
                       className="w-full h-[450px] object-cover rounded-3xl"
-                      onClick={() => history.push(`/projectdetail/${project._id}`)}
+                      onClick={() =>
+                        history.push(`/projectdetail/${project._id}`)
+                      }
                     />
                     <div className="absolute top-2 right-2 flex items-center space-x-2">
                       <button
@@ -220,7 +227,10 @@ const ProjectList = () => {
                             return;
                           }
                           if (project.is_favorite) {
-                            removeFromFavoritesRecommendedProperty(project.favorite_id, project._id);
+                            removeFromFavoritesRecommendedProperty(
+                              project.favorite_id,
+                              project._id,
+                            );
                           } else {
                             addToFavoritesRecommendedProperty(project._id);
                           }
@@ -229,8 +239,16 @@ const ProjectList = () => {
                         <Heart
                           size={22}
                           stroke={project.is_favorite ? "none" : "white"}
-                          color={project.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
-                          fill={project.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                          color={
+                            project.is_favorite
+                              ? "red"
+                              : "rgba(75, 85, 99, 0.4) "
+                          }
+                          fill={
+                            project.is_favorite
+                              ? "red"
+                              : "rgba(75, 85, 99, 0.4) "
+                          }
                           strokeWidth={2}
                         />
                       </button>
@@ -267,9 +285,9 @@ const ProjectList = () => {
                           ? project.congfigurations.includes("BHK")
                             ? project.congfigurations
                             : project.congfigurations
-                              .split(",")
-                              .map((c) => `${c.trim()} BHK`)
-                              .join(", ")
+                                .split(",")
+                                .map((c) => `${c.trim()} BHK`)
+                                .join(", ")
                           : "No Configurations"}
                       </p>
 
@@ -278,7 +296,7 @@ const ProjectList = () => {
                       </p>
                       <p className="text-sm font-bold text-gray-500 mt-1 flex items-center gap-2">
                         <img
-                          src="/image/address_icon.png"   // replace with your actual icon path
+                          src="/image/address_icon.png" // replace with your actual icon path
                           alt="Location Icon"
                           className="w-4 h-4 object-contain"
                         />
@@ -287,26 +305,29 @@ const ProjectList = () => {
 
                       <div className="flex-1">
                         {project.project_properties &&
-                          project.project_properties.length > 0 && (() => {
-                            const prices = project.project_properties.map((p) => Number(p.price));
+                          project.project_properties.length > 0 &&
+                          (() => {
+                            const prices = project.project_properties.map((p) =>
+                              Number(p.price),
+                            );
                             const minPrice = Math.min(...prices);
                             const maxPrice = Math.max(...prices);
 
                             return (
-                              <h4 className="flex items-center text-xl font-bold text-purple-600 mb-0 sm:text-2xl">
+                              <h4 className="flex items-center text-xl font-bold my-text mb-0 sm:text-2xl">
                                 {minPrice === maxPrice ? (
                                   formatAverageProjectPrice(minPrice)
                                 ) : (
                                   <>
-                                    {formatAverageProjectPrice(minPrice)} <span className="mx-1">-</span> {formatAverageProjectPrice(maxPrice)}
+                                    {formatAverageProjectPrice(minPrice)}{" "}
+                                    <span className="mx-1">-</span>{" "}
+                                    {formatAverageProjectPrice(maxPrice)}
                                   </>
                                 )}
-
                               </h4>
                             );
                           })()}
                       </div>
-
                     </div>
                   </div>
                 </div>
@@ -331,14 +352,16 @@ const ProjectList = () => {
                   key={i}
                   onClick={() => setCurrentPage(i + 1)}
                   className={`w-8 h-8 flex items-center justify-center rounded-full text-sm transition-colors 
-                  ${currentPage === i + 1 ? "border-2 border-purple-500 text-black font-normal" : "text-gray-700"}`}
+                  ${currentPage === i + 1 ? "my-border text-black font-normal" : "text-gray-700"}`}
                 >
                   {i + 1}
                 </button>
               ))}
 
               <button
-                onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                }
                 disabled={currentPage === totalPages}
                 className={`w-8 h-8 flex items-center justify-center rounded-full border-2 border-gray-300 
                 ${currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""}`}
@@ -356,7 +379,6 @@ const ProjectList = () => {
           copyLink={copyLink}
         />
       )}
-
     </>
   );
 };

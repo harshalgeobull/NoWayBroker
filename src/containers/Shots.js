@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
@@ -10,12 +9,11 @@ import { useHistory } from "react-router-dom";
 import { GoArrowLeft } from "react-icons/go";
 import { GoArrowRight } from "react-icons/go";
 
-
 const Shots = () => {
   const sliderRef = useRef(null);
   const [currentShareUrl, setCurrentShareUrl] = useState("");
   const [videos, setVideos] = useState([]);
-  const accesstoken = sessionStorage.getItem("accessToken")
+  const accesstoken = sessionStorage.getItem("accessToken");
   const history = useHistory();
 
   useEffect(() => {
@@ -85,9 +83,8 @@ const Shots = () => {
   };
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
-
 
   return (
     <div className="bg-white p-0">
@@ -95,14 +92,14 @@ const Shots = () => {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-3 mb-3 px-4">
           <div className="flex flex-col">
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2 tracking-wide">
-              Houzza Shorts
+              NoWayBroker Shorts
             </h2>
             <p className="text-gray-500">Go from browsing to buying</p>
           </div>
 
           <div className="flex items-center space-x-3 sm:space-x-5 mt-4 sm:mt-0 ml-20">
             <button
-              className="bg-white text-purple-500 border-2 border-purple-500 py-2 px-4 sm:px-6 text-sm rounded-lg"
+              className="bg-white my-text my-border py-2 px-4 sm:px-6 text-sm rounded-lg"
               onClick={handleClick}
             >
               View All Shorts
@@ -126,7 +123,9 @@ const Shots = () => {
 
         <Slider {...settings} className="slider-container" ref={sliderRef}>
           {videos.map((item, index) => (
-            <div key={index} className="px-2"> {/* Don't use Link as direct child of Slider */}
+            <div key={index} className="px-2">
+              {" "}
+              {/* Don't use Link as direct child of Slider */}
               <Link to="#">
                 <div className="bg-white rounded-3xl shadow-md relative overflow-hidden">
                   <Link to="/downloadhouzzashots">
@@ -153,8 +152,12 @@ const Shots = () => {
                       />
                     </div>
                     <div className="ml-4">
-                      <p className="font-semibold text-xl mb-1">{item.video.city}</p>
-                      <p className="text-sm">{getTimeAgo(item.video.updated_at)}</p>
+                      <p className="font-semibold text-xl mb-1">
+                        {item.video.city}
+                      </p>
+                      <p className="text-sm">
+                        {getTimeAgo(item.video.updated_at)}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -162,7 +165,6 @@ const Shots = () => {
             </div>
           ))}
         </Slider>
-
       </div>
     </div>
   );

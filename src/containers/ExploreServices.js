@@ -32,11 +32,11 @@ const ExploreServices = () => {
     },
     {
       image: "/image/pgpg.jpg",
-      title: "PG and co-living",
+      title: "PG and Co-living",
       description: "Affordable and community-style living for students and working professionals with shared amenities.",
       link: "/property",
-      propertyType: "PG",
-      payloadKey: "property_type",
+      propertyType: "PG/Co-living",
+      payloadKey: "property_category_type",
     }
   ];
 

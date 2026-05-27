@@ -65,7 +65,7 @@ const Cities = React.memo(({ data }) => {
   };
 
   return (
-    <section className="px-10 py-8 pt-20 mx-auto bg-white lg:max-w-full">
+    <section className="px-10 py-8 pt-10 mx-auto bg-white lg:max-w-full">
       <div className="p-6 rounded-2xl bg-slate-100">
         <h1 className="text-2xl font-bold text-gray-800 lg:text-3xl">
           Explore Real Estate in Popular Indian Cities
@@ -89,7 +89,7 @@ const Cities = React.memo(({ data }) => {
                 />
               </div>
               <div className="ml-4">
-                <h3 className="mb-0 text-xl text-gray-800">{city.name}</h3>
+                <h3 className="mb-0 text-sm text-gray-800">{city.name}</h3>
                 <p className="text-sm text-gray-600">
                   {city.properties} properties
                 </p>

@@ -4,7 +4,6 @@ import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { useHistory } from "react-router-dom";
 
-
 const ReScheduleModal = ({
   setScheduledDateLabel,
   onClose,
@@ -20,28 +19,26 @@ const ReScheduleModal = ({
 
   const [isScheduled, setIsScheduled] = useState(false);
 
-
   // Generate dates for the calendar
   const getMonthDays = () => {
     const firstDay = new Date(
       selectedDate.getFullYear(),
       selectedDate.getMonth(),
-      1
+      1,
     ).getDay();
     const daysInMonth = new Date(
       selectedDate.getFullYear(),
       selectedDate.getMonth() + 1,
-      0
+      0,
     ).getDate();
     return { firstDay, daysInMonth };
   };
 
   const { firstDay, daysInMonth } = getMonthDays();
 
-
   const handleDateClick = (day) => {
     setSelectedDate(
-      new Date(selectedDate.getFullYear(), selectedDate.getMonth(), day)
+      new Date(selectedDate.getFullYear(), selectedDate.getMonth(), day),
     );
   };
 
@@ -79,7 +76,7 @@ const ReScheduleModal = ({
       const generateUniqueChannelName = () => {
         const timestamp = Math.floor(new Date().getTime() / 1000).toString(16);
         const randomPart = "xxxxxxxxxxxxxxxx".replace(/x/g, () =>
-          Math.floor(Math.random() * 16).toString(16)
+          Math.floor(Math.random() * 16).toString(16),
         );
         return `property_${timestamp}${randomPart}_virtual_tour`;
       };
@@ -92,7 +89,7 @@ const ReScheduleModal = ({
       formData.append("tour_schedule_id", tour_schedule_id);
       formData.append("schedule_date", formattedDate);
       formData.append("time_unit", isAM ? "AM" : "PM");
-      const formattedTime = `${selectedHour.toString().padStart(2, '0')}:${selectedMinute.toString().padStart(2, '0')}`;
+      const formattedTime = `${selectedHour.toString().padStart(2, "0")}:${selectedMinute.toString().padStart(2, "0")}`;
       formData.append("timeslot", formattedTime);
 
       // API Call
@@ -101,7 +98,7 @@ const ReScheduleModal = ({
         {
           method: "POST",
           body: formData,
-        }
+        },
       );
 
       const data = await response.json();
@@ -160,8 +157,8 @@ const ReScheduleModal = ({
                     setSelectedDate(
                       new Date(
                         selectedDate.getFullYear(),
-                        selectedDate.getMonth() - 1
-                      )
+                        selectedDate.getMonth() - 1,
+                      ),
                     )
                   }
                   className="text-gray-500 hover:text-black transition-colors"
@@ -178,8 +175,8 @@ const ReScheduleModal = ({
                     setSelectedDate(
                       new Date(
                         selectedDate.getFullYear(),
-                        selectedDate.getMonth() + 1
-                      )
+                        selectedDate.getMonth() + 1,
+                      ),
                     )
                   }
                   className="text-gray-500 hover:text-black transition-colors"
@@ -202,10 +199,9 @@ const ReScheduleModal = ({
                   return (
                     <button
                       key={day}
-                      className={`h-8 w-8 flex items-center justify-center text-sm rounded-full transition-colors ${isSelected
-                        ? "bg-purple-600 text-white"
-                        : "hover:bg-gray-200"
-                        }`}
+                      className={`h-8 w-8 flex items-center justify-center text-sm rounded-full transition-colors ${
+                        isSelected ? "my-bg text-white" : "hover:bg-gray-200"
+                      }`}
                       onClick={() => handleDateClick(day + 1)}
                     >
                       {day + 1}
@@ -225,10 +221,11 @@ const ReScheduleModal = ({
                   {/* Clickable Hour */}
                   <div
                     onClick={() => setIsSelectingHour(true)}
-                    className={`px-4 py-2 rounded-md cursor-pointer text-lg font-semibold ${isSelectingHour
-                      ? "bg-purple-100 text-purple-600"
-                      : "text-gray-600 bg-white"
-                      }`}
+                    className={`px-4 py-2 rounded-md cursor-pointer text-lg font-semibold ${
+                      isSelectingHour
+                        ? "bg-rose-100 my-text"
+                        : "text-gray-600 bg-white"
+                    }`}
                   >
                     {selectedHour?.toString().padStart(2, "0") ?? "--"}
                   </div>
@@ -236,10 +233,11 @@ const ReScheduleModal = ({
                   {/* Clickable Minute */}
                   <div
                     onClick={() => setIsSelectingHour(false)}
-                    className={`px-4 py-2 rounded-md cursor-pointer text-lg font-semibold ${!isSelectingHour
-                      ? "bg-purple-100 text-purple-600"
-                      : "text-gray-600 bg-white"
-                      }`}
+                    className={`px-4 py-2 rounded-md cursor-pointer text-lg font-semibold ${
+                      !isSelectingHour
+                        ? "bg-rose-100 my-text"
+                        : "text-gray-600 bg-white"
+                    }`}
                   >
                     {selectedMinute?.toString().padStart(2, "0") ?? "--"}
                   </div>
@@ -249,19 +247,17 @@ const ReScheduleModal = ({
                 <div className="flex flex-col rounded-md overflow-hidden">
                   <button
                     onClick={() => setIsAM(true)}
-                    className={`px-4 py-1 text-sm transition-colors ${isAM
-                      ? "bg-purple-100 text-purple-600"
-                      : "text-gray-600 bg-white"
-                      }`}
+                    className={`px-4 py-1 text-sm transition-colors ${
+                      isAM ? "bg-rose-100 my-text" : "text-gray-600 bg-white"
+                    }`}
                   >
                     AM
                   </button>
                   <button
                     onClick={() => setIsAM(false)}
-                    className={`px-4 py-1 text-sm transition-colors ${!isAM
-                      ? "bg-purple-100 text-purple-600"
-                      : "text-gray-600 bg-white"
-                      }`}
+                    className={`px-4 py-1 text-sm transition-colors ${
+                      !isAM ? "bg-rose-100 my-text" : "text-gray-600 bg-white"
+                    }`}
                   >
                     PM
                   </button>
@@ -278,54 +274,56 @@ const ReScheduleModal = ({
 
                 {isSelectingHour
                   ? // Hour Buttons (1 to 12)
-                  [...Array(12)].map((_, i) => {
-                    const angle = (i + 1) * 30;
-                    const radius = 60;
-                    const x = radius * Math.sin((angle * Math.PI) / 180);
-                    const y = -radius * Math.cos((angle * Math.PI) / 180);
+                    [...Array(12)].map((_, i) => {
+                      const angle = (i + 1) * 30;
+                      const radius = 60;
+                      const x = radius * Math.sin((angle * Math.PI) / 180);
+                      const y = -radius * Math.cos((angle * Math.PI) / 180);
 
-                    return (
-                      <button
-                        key={i + 1}
-                        className={`absolute w-10 h-10 flex items-center justify-center rounded-full text-sm transition-colors ${selectedHour === i + 1
-                          ? "bg-purple-600 text-white"
-                          : "hover:bg-gray-200"
+                      return (
+                        <button
+                          key={i + 1}
+                          className={`absolute w-10 h-10 flex items-center justify-center rounded-full text-sm transition-colors ${
+                            selectedHour === i + 1
+                              ? "my-bg text-white"
+                              : "hover:bg-gray-200"
                           }`}
-                        style={{ transform: `translate(${x}px, ${y}px)` }}
-                        onClick={() => handleHourClick(i + 1)}
-                      >
-                        {i + 1}
-                      </button>
-                    );
-                  })
+                          style={{ transform: `translate(${x}px, ${y}px)` }}
+                          onClick={() => handleHourClick(i + 1)}
+                        >
+                          {i + 1}
+                        </button>
+                      );
+                    })
                   : // Minute Buttons (0 to 55 every 5 mins)
-                  [...Array(12)].map((_, i) => {
-                    const minute = i * 5;
-                    const angle = minute * 6; // 360/60 = 6°
-                    const radius = 60;
-                    const x = radius * Math.sin((angle * Math.PI) / 180);
-                    const y = -radius * Math.cos((angle * Math.PI) / 180);
+                    [...Array(12)].map((_, i) => {
+                      const minute = i * 5;
+                      const angle = minute * 6; // 360/60 = 6°
+                      const radius = 60;
+                      const x = radius * Math.sin((angle * Math.PI) / 180);
+                      const y = -radius * Math.cos((angle * Math.PI) / 180);
 
-                    return (
-                      <button
-                        key={minute}
-                        className={`absolute w-10 h-10 flex items-center justify-center rounded-full text-sm transition-colors ${selectedMinute === minute
-                          ? "bg-purple-600 text-white"
-                          : "hover:bg-gray-200"
+                      return (
+                        <button
+                          key={minute}
+                          className={`absolute w-10 h-10 flex items-center justify-center rounded-full text-sm transition-colors ${
+                            selectedMinute === minute
+                              ? "my-bg text-white"
+                              : "hover:bg-gray-200"
                           }`}
-                        style={{ transform: `translate(${x}px, ${y}px)` }}
-                        onClick={() => handleMinuteClick(minute)}
-                      >
-                        {minute.toString().padStart(2, "0")}
-                      </button>
-                    );
-                  })}
+                          style={{ transform: `translate(${x}px, ${y}px)` }}
+                          onClick={() => handleMinuteClick(minute)}
+                        >
+                          {minute.toString().padStart(2, "0")}
+                        </button>
+                      );
+                    })}
 
                 {/* Clock Hand */}
                 {isSelectingHour ? (
                   // Hour hand
                   <div
-                    className="absolute w-[2px] h-[50px] bg-purple-600 transition-transform -translate-y-20 top-7"
+                    className="absolute w-[2px] h-[50px] my-bg transition-transform -translate-y-20 top-7"
                     style={{
                       transform: `rotate(${(selectedHour % 12) * 30}deg)`,
                       transformOrigin: "bottom center",
@@ -334,7 +332,7 @@ const ReScheduleModal = ({
                 ) : (
                   // Minute hand
                   <div
-                    className="absolute w-[2px] h-[50px] bg-purple-600 transition-transform -translate-y-20 top-7"
+                    className="absolute w-[2px] h-[50px] my-bg transition-transform -translate-y-20 top-7"
                     style={{
                       transform: `rotate(${(selectedMinute % 60) * 6}deg)`,
                       transformOrigin: "bottom center",
@@ -349,7 +347,7 @@ const ReScheduleModal = ({
           <div className="flex justify-center mt-6">
             <button
               onClick={handleSchedule}
-              className="bg-purple-600 text-white py-2 px-6 rounded-md hover:bg-purple-700 transition-colors max-w-xs"
+              className="my-bg text-white py-2 px-6 rounded-md hover:my-bg transition-colors max-w-xs"
             >
               Get Schedule
             </button>

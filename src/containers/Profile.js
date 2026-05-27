@@ -37,10 +37,9 @@ const Profile = () => {
   const [isDynamicPricing, setIsDynamicPricing] = useState(false);
 
   useEffect(() => {
-
-    const accessToken = sessionStorage.getItem('AccessToken');
+    const accessToken = sessionStorage.getItem("AccessToken");
     if (!accessToken) {
-      history.push('/login');
+      history.push("/login");
       return;
     }
 
@@ -61,13 +60,13 @@ const Profile = () => {
         `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
         {
           user_id: storedUserId,
-        }
+        },
       );
 
       if (response.data && response.data.data) {
         const userData = response.data.data;
 
-        if(userData.dynamic_pricing == "ON"){
+        if (userData.dynamic_pricing == "ON") {
           setIsDynamicPricing(true);
         }
 
@@ -126,7 +125,7 @@ const Profile = () => {
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
       setAlert({ msg: "Profile updated successfully!", type: "success" });
       setIsEditing(false);
@@ -165,7 +164,7 @@ const Profile = () => {
           full_name: userInfo.full_name,
           mobile_number: userInfo.mobile_number,
           username: userInfo.full_name.replace(/\s+/g, ""), // Add username to the API request
-        }
+        },
       );
 
       if (response.data.status === 1) {
@@ -188,7 +187,6 @@ const Profile = () => {
     }
   };
 
-
   return (
     <>
       <Helmet>
@@ -200,14 +198,14 @@ const Profile = () => {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           {alert && (
             <div
-              className={`alert ${alert.type === "success" ? "text-green-500" : "text-red-500"
-                } my-4`}
+              className={`alert ${
+                alert.type === "success" ? "text-green-500" : "text-red-500"
+              } my-4`}
             >
               {alert.msg}
             </div>
           )}
           <div className="bg-white rounded-xl shadow-lg overflow-hidden mt-8">
-
             <div className="flex justify-end m-2">
               <button
                 onClick={handleLogout}
@@ -218,10 +216,7 @@ const Profile = () => {
               </button>
             </div>
 
-
             <div className="flex flex-col md:flex-row p-2">
-
-
               <div className="md:w-1/3 bg-gray-100 p-4 flex flex-col items-center">
                 {isEditing ? (
                   <input
@@ -234,7 +229,7 @@ const Profile = () => {
                   <img
                     src={userInfo.profile_image}
                     alt="Profile"
-                    className="w-42 h-42 rounded-lg border-4 border-purple-500 mb-4 cursor-pointer" // Reduced size to 50%
+                    className="w-42 h-42 rounded-lg border-4 border-rose-500 mb-4 cursor-pointer" // Reduced size to 50%
                     onClick={handleImageClick} // Handle image click
                   />
                 )}
@@ -347,7 +342,6 @@ const Profile = () => {
                 >
                   {isDynamicPricing ? "ON" : "OFF"}
                 </button>
-
               </div>
             </div>
 

@@ -290,4 +290,14 @@ body {
       opacity: 1;
     }
   }
-  
+  .my-bg {
+  background-color: #7A192D;
+  color: white;
+}
+ .my-text {
+    color: #A57F38;
+ }
+
+ .my-border {
+  border: 2px solid #7A192D;
+}

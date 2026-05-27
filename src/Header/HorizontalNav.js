@@ -1,16 +1,14 @@
-
 import React, { useState, useEffect, useContext, useRef } from "react";
 import { FiUser, FiMenu } from "react-icons/fi";
 import { Link, useLocation } from "react-router-dom";
 import { SearchContext } from "../containers/SearchContext";
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
-import { useHistory } from 'react-router-dom';
+import { useHistory } from "react-router-dom";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 import { IoCloseCircleOutline } from "react-icons/io5";
-
 
 const HorizontalNav = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -29,7 +27,7 @@ const HorizontalNav = () => {
   const history = useHistory();
   const isPropertyDashboard = location.pathname === "/property-dashboard";
   const [profileImage, setProfileImage] = useState("");
-
+  const [showLogoPreview, setShowLogoPreview] = useState(false);
 
   const searchBarRoutes = [
     "/property",
@@ -40,12 +38,14 @@ const HorizontalNav = () => {
 
   const showSearchBar =
     [
+      
       "/searchdashboard",
       "/property",
       "/advisordashboard",
       "/featuredDashboard",
       "/recommendedpropertiesDashboard",
-    ].includes(location.pathname) || location.pathname.startsWith("/citywiseproperties");
+    ].includes(location.pathname) ||
+    location.pathname.startsWith("/citywiseproperties");
 
   const hideTabLinks = showSearchBar;
 
@@ -89,7 +89,6 @@ const HorizontalNav = () => {
     }
   }, [isDropdownOpen]);
 
-
   const [freePostCount, setFreePostCount] = useState(0);
   const userId = sessionStorage.getItem("accessToken");
   const userType = sessionStorage.getItem("user_type");
@@ -107,7 +106,7 @@ const HorizontalNav = () => {
             headers: {
               "Content-Type": "multipart/form-data",
             },
-          }
+          },
         );
 
         const countData = profileResponse?.data?.count_data;
@@ -115,9 +114,7 @@ const HorizontalNav = () => {
         if (countData) {
           setFreePostCount(countData.free_post_count || 0);
         }
-        if (profileResponse?.data?.data?.profile_image) {
-          setProfileImage(profileResponse.data.data.profile_image);
-        }
+        setProfileImage(profileResponse?.data?.data?.profile_image || "");
       } catch (error) {
         console.error("Error checking post limits:", error);
       }
@@ -127,7 +124,6 @@ const HorizontalNav = () => {
       checkPostLimits();
     }
   }, [userId]);
-
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -146,21 +142,21 @@ const HorizontalNav = () => {
     };
   }, [isLoginModalOpen, isSignUpModalOpen]);
 
-
-
-
   return (
     <nav className="flex flex-wrap items-center justify-between px-4 py-3 text-sm font-light bg-white rounded-lg md:px-20">
       {/* Left side: Logo and Navigation Tabs */}
       <div className="flex items-center justify-between w-full md:w-auto">
         {/* Logo */}
-        <Link to="/">
+        <div
+          onClick={() => setShowLogoPreview(true)}
+          className="cursor-pointer"
+        >
           <img
             src="/image/app.png"
-            alt="Houzza Logo"
-            className="w-[75px] h-[70px]"
+            alt="NoWayBroker Logo"
+            className="w-[95px] h-[90px]"
           />
-        </Link>
+        </div>
 
         {/* Hamburger Menu for Mobile */}
         <button
@@ -173,13 +169,14 @@ const HorizontalNav = () => {
 
       {/* Navigation Tabs and Search Bar */}
       <div
-        className={`${isMobileMenuOpen ? "block" : "hidden"
-          } md:flex md:items-center md:space-x-7 w-full md:w-auto mt-4 md:mt-0`}
+        className={`${
+          isMobileMenuOpen ? "block" : "hidden"
+        } md:flex md:items-center md:space-x-7 w-full md:w-auto mt-4 md:mt-0`}
       >
         {/* Show Search Bar on specific pages */}
         {showSearchBar && (
           <div className="flex flex-col items-center justify-between w-full gap-4 mt-2 md:w-auto md:flex-row md:mt-0">
-            <div className="flex items-center flex-wrap gap-2 border-2 border-purple-600 rounded-md px-3 py-2 w-full md:w-[500px] bg-white min-h-12">
+            <div className="flex items-center flex-wrap gap-2 my-border rounded-md px-3 py-2 w-full md:w-[300px] bg-white min-h-12">
               {searchCity && (
                 <span className="flex items-center px-3 py-1 text-sm text-black bg-gray-200 rounded-full">
                   {searchCity}
@@ -220,57 +217,77 @@ const HorizontalNav = () => {
             </div>
           </div>
         )}
-
+            
         {!hideTabLinks && (
           <ul className="flex flex-col items-center w-full space-y-4 md:flex-row md:space-y-0 md:space-x-10 md:w-auto">
+            {location.pathname !== "/" && (
+              <li>
+                <Link
+                  to="/"
+                  className="text-lg font-medium tracking-wider text-gray-600 no-underline transition hover:my-text hover:no-underline"
+                >
+                  Home
+                </Link>
+              </li>
+            )}
             <li>
               <Link
                 to={{ pathname: "/property", state: { propertyType: "Buy" } }}
-                className="text-lg font-medium tracking-wider text-gray-600 no-underline transition hover:text-purple-600 hover:no-underline"
+                className="text-lg font-medium tracking-wider text-gray-600 no-underline transition hover:my-text hover:no-underline"
               >
-                BUY
+                For Buyers
               </Link>
             </li>
             <li>
               <Link
-                to={{ pathname: "/property", state: { propertyType: "Rent" } }}
-                className="text-lg font-medium tracking-wider text-gray-600 no-underline transition hover:text-purple-600 hover:no-underline"
+                to={{
+                  pathname: "/property",
+                  state: { propertyType: "Rent" },
+                }}
+                className="text-lg font-medium tracking-wider text-gray-600 no-underline transition hover:my-text hover:no-underline"
               >
-                RENT
+                For Tenants
               </Link>
             </li>
             <li>
               <Link
-                to={{ pathname: "/property", state: { propertyType: "PG" } }}
-                className="text-lg font-medium tracking-wider text-gray-600 no-underline transition hover:text-purple-600 hover:no-underline"
+                to={`/advisordashboard?label=Owner`}
+                className="text-lg font-medium tracking-wider text-gray-600 no-underline transition hover:my-text hover:no-underline"
               >
-                PG
+                For Owners
               </Link>
             </li>
             <li>
               <Link
-                to={{ pathname: "/property", state: { propertyType: "Commercial" } }}
-                className="text-lg font-medium tracking-wider text-gray-600 no-underline transition hover:text-purple-600 hover:no-underline"
+                to={`/advisordashboard?label=Builder`}
+                className="text-lg font-medium tracking-wider text-gray-600 no-underline transition hover:my-text hover:no-underline"
               >
-                COMMERCIAL
+                For Builders
               </Link>
             </li>
           </ul>
         )}
-
-      </div >
-
+      </div>
 
       {/* Right side: Download App, Post Property, and Profile/Login */}
-      < div
-        className={`${isMobileMenuOpen ? "block" : "hidden"
-          } md:flex md:items-center md:space-x-6 w-full md:w-auto mt-4 md:mt-0`}
+      <div
+        className={`${
+          isMobileMenuOpen ? "block" : "hidden"
+        } md:flex md:items-center md:space-x-6 w-full md:w-auto mt-4 md:mt-0`}
       >
         {/* Buttons Group */}
         <div className="flex flex-col items-center space-y-4 md:flex-row md:space-x-4 md:space-y-0">
+          {hideTabLinks && (
+            <Link
+              to="/"
+              className="px-4 py-2 text-base font-medium text-gray-700 no-underline border border-gray-300 rounded hover:bg-gray-100 hover:no-underline"
+            >
+              Home
+            </Link>
+          )}
           <Link
             to="/download"
-            className="px-4 py-2 text-base font-medium text-purple-500 no-underline border border-purple-500 rounded hover:text-purple-700 hover:no-underline"
+            className="px-4 py-2 text-base font-medium my-text no-underline border border-rose-500 rounded hover:text-rose-700 hover:no-underline"
           >
             Download Mobile App
           </Link>
@@ -278,7 +295,7 @@ const HorizontalNav = () => {
           {isLoggedIn ? (
             <Link
               to="/add_new_property"
-              className="px-4 py-2 text-base font-medium text-center text-white no-underline bg-purple-600 border border-gray-300 rounded hover:bg-purple-700 hover:no-underline"
+              className="px-4 py-2 text-base font-medium text-center text-white no-underline my-bg border border-gray-300 rounded hover:my-bg hover:no-underline"
             >
               Post Property{" "}
               {freePostCount > 0 && (
@@ -290,7 +307,7 @@ const HorizontalNav = () => {
           ) : (
             <button
               onClick={() => setIsLoginModalOpen(true)}
-              className="px-4 py-2 text-base font-medium text-center text-white bg-purple-600 border border-gray-300 rounded hover:bg-purple-700 hover:no-underline"
+              className="px-4 py-2 text-base font-medium text-center text-white my-bg border border-gray-300 rounded hover:my-bg hover:no-underline"
             >
               Post Property{" "}
               <span className="px-2 py-0 ml-2 text-sm text-black bg-green-500 rounded-full">
@@ -299,15 +316,16 @@ const HorizontalNav = () => {
             </button>
           )}
 
-
           {isLoggedIn && userType !== "Owner" && (
-            <Link to="/add_new_project" className="no-underline hover:no-underline">
-              <button className="px-4 py-2 text-base font-medium text-center text-white bg-purple-600 border border-gray-300 rounded hover:bg-purple-700">
+            <Link
+              to="/add_new_project"
+              className="no-underline hover:no-underline"
+            >
+              <button className="px-4 py-2 text-base font-medium text-center text-white my-bg border border-gray-300 rounded hover:my-bg">
                 Post Project
               </button>
             </Link>
           )}
-
         </div>
         <div className="relative ">
           {isLoggedIn ? (
@@ -315,7 +333,9 @@ const HorizontalNav = () => {
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               className="focus:outline-none"
             >
-              {profileImage ? (
+              {profileImage &&
+              profileImage !== "null" &&
+              profileImage.trim() !== "" ? (
                 <img
                   src={profileImage}
                   alt="Profile"
@@ -410,7 +430,7 @@ const HorizontalNav = () => {
             </div>
           )}
         </div>
-      </div >
+      </div>
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
@@ -428,7 +448,7 @@ const HorizontalNav = () => {
 
             <div className="flex justify-center gap-6 mt-4">
               <button
-                className="px-8 py-2 text-white bg-purple-600 rounded-md hover:bg-purple-700"
+                className="px-8 py-2 text-white my-bg rounded-md hover:my-bg"
                 onClick={confirmLogout}
               >
                 Yes, logout!
@@ -444,9 +464,8 @@ const HorizontalNav = () => {
         </div>
       )}
 
-
       {/* Modals */}
-      < Login1
+      <Login1
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
         onSwitchToSignUp={() => {
@@ -455,7 +474,7 @@ const HorizontalNav = () => {
         }}
       />
 
-      < SignUp1
+      <SignUp1
         isOpen={isSignUpModalOpen}
         onClose={() => setIsSignUpModalOpen(false)}
         onSwitchToLogin={() => {
@@ -463,8 +482,26 @@ const HorizontalNav = () => {
           setIsLoginModalOpen(true);
         }}
       />
+      {/* Logo Preview Modal */}
+      {showLogoPreview && (
+        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black bg-opacity-80">
+          {/* Close Button */}
+          <button
+            onClick={() => setShowLogoPreview(false)}
+            className="absolute text-4xl text-white top-5 right-5"
+          >
+            <IoCloseCircleOutline />
+          </button>
 
-    </nav >
+          {/* Centered Logo */}
+          <img
+            src="/image/app.png"
+            alt="Logo Preview"
+            className="max-w-[90%] max-h-[90vh] object-contain rounded-xl"
+          />
+        </div>
+      )}
+    </nav>
   );
 };
 

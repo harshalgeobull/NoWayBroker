@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState, useRef } from "react";
 import { useHistory } from "react-router-dom";
 import Slider from "react-slick";
@@ -14,7 +13,14 @@ import { FaRupeeSign } from "react-icons/fa";
 import Login1 from "../auth/Login1";
 import SignUp1 from "../auth/SignUp1";
 
-const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, currentShareUrl, fetchHomeData }) => {
+const Spotlights = ({
+  data,
+  openSpotlightShareModal,
+  closeShareModal,
+  copyLink,
+  currentShareUrl,
+  fetchHomeData,
+}) => {
   const sliderRef = useRef(null);
   const history = useHistory();
   const [projectList, setProjectList] = useState([]);
@@ -30,7 +36,6 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
       console.log("No projects found");
     }
   }, [data]);
-
 
   const handleClick = () => {
     history.push("/ProjectList");
@@ -122,7 +127,7 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
         {formatted}
       </span>
     );
-  }
+  };
 
   // Add to favorites
   const addToFavoritesRecommendedProperty = async (projectId) => {
@@ -138,14 +143,16 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
 
       const res = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/add_favorite_project`,
-        formData
+        formData,
       );
 
       const favId = res.data?.favorite_id || projectId; // fallback to projectId
       setProjectList((prev) =>
         prev.map((proj) =>
-          proj._id === projectId ? { ...proj, is_favorite: true, favorite_id: favId } : proj
-        )
+          proj._id === projectId
+            ? { ...proj, is_favorite: true, favorite_id: favId }
+            : proj,
+        ),
       );
       fetchHomeData();
     } catch (error) {
@@ -154,19 +161,27 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
   };
 
   // Remove from favorites
-  const removeFromFavoritesRecommendedProperty = async (favoriteId, projectId) => {
+  const removeFromFavoritesRecommendedProperty = async (
+    favoriteId,
+    projectId,
+  ) => {
     try {
       const formData = new FormData();
       formData.append("favorite_id", favoriteId);
 
-      await axios.delete(`${process.env.REACT_APP_API_URL}/cust_api/remove_favorite_project`, {
-        data: formData,
-      });
+      await axios.delete(
+        `${process.env.REACT_APP_API_URL}/cust_api/remove_favorite_project`,
+        {
+          data: formData,
+        },
+      );
 
       setProjectList((prev) =>
         prev.map((proj) =>
-          proj._id === projectId ? { ...proj, is_favorite: false, favorite_id: null } : proj
-        )
+          proj._id === projectId
+            ? { ...proj, is_favorite: false, favorite_id: null }
+            : proj,
+        ),
       );
       fetchHomeData();
     } catch (error) {
@@ -175,7 +190,6 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
   };
 
   return (
-
     <div className="py-4 ml-10 mr-10 bg-white rounded-2xl">
       <div className="flex flex-col items-center justify-between px-2 sm:flex-row">
         <div className="flex flex-col text-center sm:text-left">
@@ -187,13 +201,13 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
 
         <div className="flex items-center w-full mt-4 mb-3 space-x-3 sm:mt-0 sm:w-auto">
           <button
-            className="w-full px-4 py-2 text-sm text-purple-700 bg-white border-2 border-purple-700 rounded-lg sm:px-6 sm:hidden"
+            className="w-full px-4 py-2 text-sm text-rose-700 bg-white my-border rounded-lg sm:px-6 sm:hidden"
             onClick={handleClick}
           >
             View All Projects
           </button>
           <button
-            className="hidden px-4 py-2 text-sm text-purple-500 bg-white border-2 border-purple-500 rounded-lg sm:px-6 sm:block"
+            className="hidden px-4 py-2 text-sm my-text bg-white my-border rounded-lg sm:px-6 sm:block"
             onClick={handleClick}
           >
             View All Projects
@@ -233,18 +247,24 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
                         return;
                       }
                       if (project.is_favorite) {
-                        removeFromFavoritesRecommendedProperty(project.favorite_id, project._id);
+                        removeFromFavoritesRecommendedProperty(
+                          project.favorite_id,
+                          project._id,
+                        );
                       } else {
                         addToFavoritesRecommendedProperty(project._id);
                       }
-
                     }}
                   >
                     <Heart
                       size={22}
                       stroke={project.is_favorite ? "none" : "white"}
-                      color={project.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
-                      fill={project.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                      color={
+                        project.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "
+                      }
+                      fill={
+                        project.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "
+                      }
                       strokeWidth={2}
                     />
                   </button>
@@ -281,9 +301,9 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
                       ? project.congfigurations.includes("BHK")
                         ? project.congfigurations
                         : project.congfigurations
-                          .split(",")
-                          .map((c) => `${c.trim()} BHK`)
-                          .join(", ")
+                            .split(",")
+                            .map((c) => `${c.trim()} BHK`)
+                            .join(", ")
                       : "No Configurations"}
                   </p>
 
@@ -301,13 +321,16 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
 
                   <div className="flex-1">
                     {project.project_properties &&
-                      project.project_properties.length > 0 && (() => {
-                        const prices = project.project_properties.map((p) => Number(p.price));
+                      project.project_properties.length > 0 &&
+                      (() => {
+                        const prices = project.project_properties.map((p) =>
+                          Number(p.price),
+                        );
                         const minPrice = Math.min(...prices);
                         const maxPrice = Math.max(...prices);
 
                         return (
-                          <h4 className="flex items-center text-xl font-bold text-purple-600 mb-0 sm:text-2xl">
+                          <h4 className="flex items-center text-xl font-bold my-text mb-0 sm:text-2xl">
                             {minPrice === maxPrice ? (
                               formatAverageProjectPrice(minPrice)
                             ) : (
@@ -321,8 +344,6 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
                         );
                       })()}
                   </div>
-
-
                 </div>
               </div>
             </div>
@@ -355,7 +376,7 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
           <div className="flex justify-around">
             <a
               href={`https://wa.me/?text=${encodeURIComponent(
-                currentShareUrl
+                currentShareUrl,
               )}`}
               className="btn btn-success"
             >
@@ -363,7 +384,7 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
             </a>
             <a
               href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-                currentShareUrl
+                currentShareUrl,
               )}`}
               className="btn btn-primary"
             >
@@ -374,7 +395,7 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
             </a>
             <a
               href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(
-                currentShareUrl
+                currentShareUrl,
               )}`}
               className="btn btn-info"
             >
@@ -382,7 +403,7 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
             </a>
             <a
               href={`mailto:?subject=Check out this page&body=${encodeURIComponent(
-                currentShareUrl
+                currentShareUrl,
               )}`}
               className="btn btn-secondary"
             >
@@ -408,7 +429,6 @@ const Spotlights = ({ data, openSpotlightShareModal, closeShareModal, copyLink, 
         }}
       />
     </div>
-
   );
 };
 

@@ -1,13 +1,12 @@
-
 import React, { useState, useEffect } from "react";
 import { Helmet } from "react-helmet";
 import axios from "axios";
 import { connect } from "react-redux";
 import setAlert from "../store/actions/alert";
 import Loader from "react-loader-spinner";
-import Email from '@mui/icons-material/Email';
-import LocationOn from '@mui/icons-material/LocationOn';
-import Phone from '@mui/icons-material/Phone';
+import Email from "@mui/icons-material/Email";
+import LocationOn from "@mui/icons-material/LocationOn";
+import Phone from "@mui/icons-material/Phone";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faStar } from "@fortawesome/free-solid-svg-icons";
 
@@ -29,31 +28,37 @@ const Contact = ({ setAlert }) => {
 
   const [loading, setLoading] = useState(false);
   const [alert, setLocalAlert] = useState(null);
-  
+
   // State for contact information
   const [contactInfo, setContactInfo] = useState({
     address: "",
     email: "",
     phone: "",
-    latitude:"",
-    longitude:""
+    latitude: "",
+    longitude: "",
   });
 
   const fetchContactInfo = async () => {
     try {
-      const response = await axios.get(`${process.env.REACT_APP_API_URL}/cust_api/get_setting`);
+      const response = await axios.get(
+        `${process.env.REACT_APP_API_URL}/cust_api/get_setting`,
+      );
       const { data } = response.data; // Accessing the "data" array from the response
       if (data && data.length > 0) {
-        const { address, emaild_id, contact,latitude,} = data[0]; // Extracting required fields from the first object
+        const { address, emaild_id, contact, latitude } = data[0]; // Extracting required fields from the first object
         setContactInfo({ address, email: emaild_id, phone: contact });
       }
     } catch (error) {
       setAlert("Error fetching contact information", "error");
-      setLocalAlert({ msg: "Error fetching contact information", type: "danger" });
+      setLocalAlert({
+        msg: "Error fetching contact information",
+        type: "danger",
+      });
     }
   };
 
-  const onChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const onChange = (e) =>
+    setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleStarClick = (newRating) => {
     setFormData({ ...formData, rating: newRating });
@@ -73,13 +78,22 @@ const Contact = ({ setAlert }) => {
       .post(
         `${process.env.REACT_APP_API_URL}/cust_api/give_us_feedback`,
         { name, contact_number, email, rating, feedback_msg },
-        config
+        config,
       )
       .then((res) => {
         setAlert("Feedback Submitted", "success");
-        setLocalAlert({ msg: "Feedback Submitted Successfully!", type: "success" });
+        setLocalAlert({
+          msg: "Feedback Submitted Successfully!",
+          type: "success",
+        });
         setLoading(false);
-        setFormData({ name: "", contact_number: "", email: "", rating: 1, feedback_msg: "" });
+        setFormData({
+          name: "",
+          contact_number: "",
+          email: "",
+          rating: 1,
+          feedback_msg: "",
+        });
         window.scrollTo(0, 0);
         setTimeout(() => {
           setLocalAlert(null);
@@ -123,28 +137,31 @@ const Contact = ({ setAlert }) => {
         </h2>
 
         {alert && (
-          <div className={`mb-4 p-4 text-white rounded ${alert.type === 'success' ? 'bg-green-500' : 'bg-red-500'}`}>
+          <div
+            className={`mb-4 p-4 text-white rounded ${alert.type === "success" ? "bg-green-500" : "bg-red-500"}`}
+          >
             {alert.msg}
           </div>
         )}
-<div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
           <div>
             <div className="flex items-start mb-6 address">
-              <LocationOn className="text-purple-500" style={{ fontSize: 40 }} />
+              <LocationOn className="my-text" style={{ fontSize: 40 }} />
               <div className="ml-4">
                 <h4 className="text-xl font-semibold">Location:</h4>
-                <p className="text-gray-600">{contactInfo.address}</p> {/* Address is now updated from geocoding */}
+                <p className="text-gray-600">{contactInfo.address}</p>{" "}
+                {/* Address is now updated from geocoding */}
               </div>
             </div>
             <div className="flex items-start mb-6 email">
-              <Email className="text-purple-500" style={{ fontSize: 40 }} />
+              <Email className="my-text" style={{ fontSize: 40 }} />
               <div className="ml-4">
                 <h4 className="text-xl font-semibold">Email:</h4>
                 <p className="text-gray-600">{contactInfo.email}</p>
               </div>
             </div>
             <div className="flex items-start mb-6 phone">
-              <Phone className="text-purple-500" style={{ fontSize: 40 }} />
+              <Phone className="my-text" style={{ fontSize: 40 }} />
               <div className="ml-4">
                 <h4 className="text-xl font-semibold">Phone:</h4>
                 <p className="text-gray-600">{contactInfo.phone}</p>
@@ -152,7 +169,6 @@ const Contact = ({ setAlert }) => {
             </div>
 
             <div>
-            
               <iframe
                 width="100%"
                 height="250"
@@ -161,17 +177,18 @@ const Contact = ({ setAlert }) => {
                 scrolling="no"
                 marginHeight="0"
                 marginWidth="0"
-                
                 src={`https://maps.google.com/maps?q=${contactInfo.latitude},${contactInfo.address},${contactInfo.longitude}&t=&z=13&ie=UTF8&iwloc=&output=embed`} // Use latitude and longitude from contactInfo
                 className="rounded-lg"
               ></iframe>
             </div>
-
           </div>
           <div>
             <form className="form" onSubmit={(e) => onSubmit(e)}>
               <div className="mb-4 form-group">
-                <label className="block mb-2 text-sm font-bold text-gray-700" htmlFor="name">
+                <label
+                  className="block mb-2 text-sm font-bold text-gray-700"
+                  htmlFor="name"
+                >
                   Name <span className="text-red-500"> *</span>
                 </label>
                 <input
@@ -185,7 +202,10 @@ const Contact = ({ setAlert }) => {
                 />
               </div>
               <div className="mb-4 form-group">
-                <label className="block mb-2 text-sm font-bold text-gray-700" htmlFor="phone">
+                <label
+                  className="block mb-2 text-sm font-bold text-gray-700"
+                  htmlFor="phone"
+                >
                   Phone Number <span className="text-red-500"> *</span>
                 </label>
                 <input
@@ -194,18 +214,20 @@ const Contact = ({ setAlert }) => {
                   type="tel"
                   placeholder="+91 1234567890"
                   onChange={(e) => {
-                    const currentValue = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters (digits only)
+                    const currentValue = e.target.value.replace(/\D/g, ""); // Remove non-numeric characters (digits only)
                     if (currentValue.length < 7 || currentValue.length > 15) {
-                      e.target.setCustomValidity('Phone number must be between 7 and 15 digits');
+                      e.target.setCustomValidity(
+                        "Phone number must be between 7 and 15 digits",
+                      );
                     } else {
-                      e.target.setCustomValidity(''); // Clear the message if valid
+                      e.target.setCustomValidity(""); // Clear the message if valid
                     }
                     onChange(e); // Call your original onChange handler
                   }}
                   value={contact_number}
                   required
                   onKeyPress={(e) => {
-                    const currentValue = e.target.value.replace(/\D/g, ''); // Get only digits from current value
+                    const currentValue = e.target.value.replace(/\D/g, ""); // Get only digits from current value
                     const key = e.key;
                     if (!/[0-9\s+]/.test(key)) {
                       e.preventDefault();
@@ -219,7 +241,10 @@ const Contact = ({ setAlert }) => {
               </div>
 
               <div className="mb-4 form-group">
-                <label className="block mb-2 text-sm font-bold text-gray-700" htmlFor="email">
+                <label
+                  className="block mb-2 text-sm font-bold text-gray-700"
+                  htmlFor="email"
+                >
                   Email <span className="text-red-500"> *</span>
                 </label>
                 <input
@@ -234,7 +259,10 @@ const Contact = ({ setAlert }) => {
               </div>
 
               <div className="mb-4 form-group">
-                <label className="block mb-2 text-sm font-bold text-gray-700" htmlFor="feedback_msg">
+                <label
+                  className="block mb-2 text-sm font-bold text-gray-700"
+                  htmlFor="feedback_msg"
+                >
                   Feedback <span className="text-red-500"> *</span>
                 </label>
                 <textarea
@@ -248,20 +276,32 @@ const Contact = ({ setAlert }) => {
               </div>
 
               <div className="mb-4 form-group">
-                <label className="block mb-2 text-sm font-bold text-gray-700" htmlFor="rating">
+                <label
+                  className="block mb-2 text-sm font-bold text-gray-700"
+                  htmlFor="rating"
+                >
                   Rating <span className="text-red-500"> *</span>
                 </label>
                 <div className="flex mb-4">{renderStars()}</div>
               </div>
 
               <button
-                className={`bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline ${
+                className={`my-bg hover:my-bg text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline ${
                   loading ? "opacity-50 cursor-not-allowed" : ""
                 }`}
                 type="submit"
                 disabled={loading}
               >
-                {loading ? <Loader type="ThreeDots" color="#fff" height={15} width={15} /> : "Submit"}
+                {loading ? (
+                  <Loader
+                    type="ThreeDots"
+                    color="#fff"
+                    height={15}
+                    width={15}
+                  />
+                ) : (
+                  "Submit"
+                )}
               </button>
             </form>
           </div>
@@ -272,66 +312,6 @@ const Contact = ({ setAlert }) => {
 };
 
 export default connect(null, { setAlert })(Contact);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // import React, { useState, useEffect } from "react";
 // import { Helmet } from "react-helmet";
@@ -401,27 +381,27 @@ export default connect(null, { setAlert })(Contact);
 //         <title>Real Estate - Contact</title>
 //         <meta name="description" content="Contact us" />
 //       </Helmet>
-     
+
 //       <div className="container max-w-6xl p-8 mx-auto bg-white rounded-lg shadow-lg">
 //       <h2 className="mb-3 text-3xl font-bold text-center text-black-500">Contact Us</h2>
 //         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
 //           <div>
 //             <div className="flex items-start mb-6 address">
-//               <LocationOn className="text-purple-500" style={{ fontSize: 40 }} />
+//               <LocationOn className="my-text" style={{ fontSize: 40 }} />
 //               <div className="ml-4">
 //                 <h4 className="text-xl font-semibold">Location:</h4>
 //                 <p className="text-gray-600">B2-710, Balewadi High Street, PN, Pune, 123456, Maharashtra</p>
 //               </div>
 //             </div>
 //             <div className="flex items-start mb-6 email">
-//               <Email className="text-purple-500" style={{ fontSize: 40 }} />
+//               <Email className="my-text" style={{ fontSize: 40 }} />
 //               <div className="ml-4">
 //                 <h4 className="text-xl font-semibold">Email:</h4>
 //                 <p className="text-gray-600">example@gmail.com</p>
 //               </div>
 //             </div>
 //             <div className="flex items-start mb-6 phone">
-//               <Phone className="text-purple-500" style={{ fontSize: 40 }} />
+//               <Phone className="my-text" style={{ fontSize: 40 }} />
 //               <div className="ml-4">
 //                 <h4 className="text-xl font-semibold">Phone:</h4>
 //                 <p className="text-gray-600">+91 1234567890</p>
@@ -506,7 +486,7 @@ export default connect(null, { setAlert })(Contact);
 //               ) : (
 //                 <div className="flex justify-center send-btn">
 //                   <button
-//                     className="px-4 py-2 font-bold text-white bg-purple-500 rounded hover:bg-purple-700 focus:outline-none focus:shadow-outline"
+//                     className="px-4 py-2 font-bold text-white my-bg rounded hover:my-bg focus:outline-none focus:shadow-outline"
 //                     type="submit"
 //                   >
 //                     Send
@@ -522,5 +502,3 @@ export default connect(null, { setAlert })(Contact);
 // };
 
 // export default connect(null, { setAlert })(Contact);
-
-

@@ -19,10 +19,11 @@ const Dashboard = () => {
   const location = useLocation();
   const history = useHistory();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState(location.state?.page || "profile");
-  const userType = sessionStorage.getItem("user_type")
+  const [activeSection, setActiveSection] = useState(
+    location.state?.page || "profile",
+  );
+  const userType = sessionStorage.getItem("user_type");
   const [showModal, setShowModal] = useState(false);
-
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -33,7 +34,6 @@ const Dashboard = () => {
       setActiveSection(location.state.page);
     }
   }, [location.state]);
-
 
   const handleLogout = () => {
     setShowModal(true);
@@ -57,7 +57,7 @@ const Dashboard = () => {
               Home
             </Link>
             <span className="mx-1">›</span>
-            <span className="text-purple-600 font-medium">Dashboard</span>
+            <span className="my-text font-medium">Dashboard</span>
           </div>
         </div>
       </nav>
@@ -65,35 +65,39 @@ const Dashboard = () => {
       <div className="flex flex-1 flex-col md:flex-row">
         {/* Sidebar */}
         <aside
-          className={`w-full md:w-64 bg-white text-black p-4 md:block h-screen sticky top-0 overflow-y-auto ${isSidebarOpen ? "block" : "hidden"
-            }`}
+          className={`w-full md:w-64 bg-white text-black p-4 md:block h-screen sticky top-0 overflow-y-auto ${
+            isSidebarOpen ? "block" : "hidden"
+          }`}
         >
           <nav className="flex flex-col space-y-2">
             <button
               onClick={() => setActiveSection("profile")}
-              className={`py-3 px-4 rounded-md text-left ${activeSection === "profile"
-                ? "bg-gray-200 text-purple-600"
-                : "text-gray-700 hover:bg-gray-300"
-                }`}
+              className={`py-3 px-4 rounded-md text-left ${
+                activeSection === "profile"
+                  ? "bg-gray-200 my-text"
+                  : "text-gray-700 hover:bg-gray-300"
+              }`}
             >
               Profile
             </button>
             <button
               onClick={() => setActiveSection("myProperties")}
-              className={`py-3 px-4 rounded-md text-left ${activeSection === "myProperties"
-                ? "bg-gray-200 text-purple-600"
-                : "text-gray-700 hover:bg-gray-300"
-                }`}
+              className={`py-3 px-4 rounded-md text-left ${
+                activeSection === "myProperties"
+                  ? "bg-gray-200 my-text"
+                  : "text-gray-700 hover:bg-gray-300"
+              }`}
             >
               My Properties
             </button>
             {userType !== "Owner" && (
               <button
                 onClick={() => setActiveSection("myProjects")}
-                className={`py-3 px-4 rounded-md text-left ${activeSection === "myProjects"
-                  ? "bg-gray-200 text-purple-600"
-                  : "text-gray-700 hover:bg-gray-300"
-                  }`}
+                className={`py-3 px-4 rounded-md text-left ${
+                  activeSection === "myProjects"
+                    ? "bg-gray-200 my-text"
+                    : "text-gray-700 hover:bg-gray-300"
+                }`}
               >
                 My Projects
               </button>
@@ -101,55 +105,61 @@ const Dashboard = () => {
 
             <button
               onClick={() => setActiveSection("myLeads")}
-              className={`py-3 px-4 rounded-md text-left ${activeSection === "myLeads"
-                ? "bg-gray-200 text-purple-600"
-                : "text-gray-700 hover:bg-gray-300"
-                }`}
+              className={`py-3 px-4 rounded-md text-left ${
+                activeSection === "myLeads"
+                  ? "bg-gray-200 my-text"
+                  : "text-gray-700 hover:bg-gray-300"
+              }`}
             >
               My Leads
             </button>
             <button
               onClick={() => setActiveSection("myVirtualtour")}
-              className={`py-3 px-4 rounded-md text-left ${activeSection === "myVirtualtour"
-                ? "bg-gray-200 text-purple-600"
-                : "text-gray-700 hover:bg-gray-300"
-                }`}
+              className={`py-3 px-4 rounded-md text-left ${
+                activeSection === "myVirtualtour"
+                  ? "bg-gray-200 my-text"
+                  : "text-gray-700 hover:bg-gray-300"
+              }`}
             >
               My Virtual Tour
             </button>
             <button
               onClick={() => setActiveSection("mySubscriptions")}
-              className={`py-3 px-4 rounded-md text-left ${activeSection === "mySubscriptions"
-                ? "bg-gray-200 text-purple-600"
-                : "text-gray-700 hover:bg-gray-300"
-                }`}
+              className={`py-3 px-4 rounded-md text-left ${
+                activeSection === "mySubscriptions"
+                  ? "bg-gray-200 my-text"
+                  : "text-gray-700 hover:bg-gray-300"
+              }`}
             >
               Subscriptions
             </button>
             <button
               onClick={() => setActiveSection("myFavourite")}
-              className={`py-3 px-4 rounded-md text-left ${activeSection === "myFavourite"
-                ? "bg-gray-200 text-purple-600"
-                : "text-gray-700 hover:bg-gray-300"
-                }`}
+              className={`py-3 px-4 rounded-md text-left ${
+                activeSection === "myFavourite"
+                  ? "bg-gray-200 my-text"
+                  : "text-gray-700 hover:bg-gray-300"
+              }`}
             >
               My Favourites
             </button>
             <button
               onClick={() => setActiveSection("saveSerches")}
-              className={`py-3 px-4 rounded-md text-left ${activeSection === "saveSerches"
-                ? "bg-gray-200 text-purple-600"
-                : "text-gray-700 hover:bg-gray-300"
-                }`}
+              className={`py-3 px-4 rounded-md text-left ${
+                activeSection === "saveSerches"
+                  ? "bg-gray-200 my-text"
+                  : "text-gray-700 hover:bg-gray-300"
+              }`}
             >
               Saved Searches
             </button>
             <button
               onClick={() => setActiveSection("offers")}
-              className={`py-3 px-4 rounded-md text-left ${activeSection === "offers"
-                ? "bg-gray-200 text-purple-600"
-                : "text-gray-700 hover:bg-gray-300"
-                }`}
+              className={`py-3 px-4 rounded-md text-left ${
+                activeSection === "offers"
+                  ? "bg-gray-200 my-text"
+                  : "text-gray-700 hover:bg-gray-300"
+              }`}
             >
               Offers
             </button>
@@ -159,7 +169,6 @@ const Dashboard = () => {
             >
               Logout
             </button>
-
           </nav>
         </aside>
 
@@ -207,7 +216,7 @@ const Dashboard = () => {
 
             <div className="flex justify-center gap-6 mt-4">
               <button
-                className="bg-purple-600 text-white px-8 py-2 rounded-md"
+                className="my-bg text-white px-8 py-2 rounded-md"
                 onClick={confirmLogout}
               >
                 Yes, logout!

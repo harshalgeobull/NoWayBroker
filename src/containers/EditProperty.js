@@ -64,7 +64,7 @@ const EditProperty = () => {
     setError("");
     try {
       const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/cust_api/get_amenities`
+        `${process.env.REACT_APP_API_URL}/cust_api/get_amenities`,
       );
       setAmenities(response.data.data);
     } catch (error) {
@@ -119,12 +119,12 @@ const EditProperty = () => {
       } catch (err) {
         console.error(
           "Error fetching property details:",
-          err.response ? err.response.data : err.message
+          err.response ? err.response.data : err.message,
         );
         setError(
           err.response
             ? err.response.data.message
-            : "Error fetching property details"
+            : "Error fetching property details",
         );
         setLoading(false);
       }
@@ -202,7 +202,7 @@ const EditProperty = () => {
               "Content-Type": "application/json",
             },
             body: JSON.stringify({ property_image_id: imageId }),
-          }
+          },
         );
 
         if (!response.ok) throw new Error("Failed to delete image.");
@@ -228,7 +228,7 @@ const EditProperty = () => {
           headers: {
             "Content-Type": "multipart/form-data", // Set the correct content type for form data
           },
-        }
+        },
       );
 
       setImages(response.data.data); // Set the images array
@@ -287,7 +287,7 @@ const EditProperty = () => {
         `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
         {
           user_id: userId,
-        }
+        },
       );
 
       if (profileResponse.data.status === 1) {
@@ -328,7 +328,7 @@ const EditProperty = () => {
             feature_count: newFeatureCount,
             offer_count: currentOfferCount,
             upcoming_project_count: currentUpcomingProjectCount,
-          }
+          },
         );
 
         if (updateCountResponse.data.status !== 1) {
@@ -348,7 +348,7 @@ const EditProperty = () => {
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
 
       console.log("Update response:", response.data);
@@ -378,7 +378,7 @@ const EditProperty = () => {
           {
             method: "POST",
             body: formData,
-          }
+          },
         );
 
         if (!response.ok) {
@@ -407,7 +407,7 @@ const EditProperty = () => {
   useEffect(() => {
     const fetchPropertyData = async () => {
       const response = await fetch(
-        `${process.env.REACT_APP_API_URL}/cust_api/get_property_details/${_id}`
+        `${process.env.REACT_APP_API_URL}/cust_api/get_property_details/${_id}`,
       );
       const data = await response.json();
 
@@ -777,19 +777,19 @@ const EditProperty = () => {
 
             {(propertyData.category_price_type === "Rent" ||
               propertyData.category_price_type === "PG") && (
-                <div className="mb-4">
-                  <label className="block text-sm font-medium">
-                    Safety Deposit
-                  </label>
-                  <input
-                    type="text"
-                    name="safety_deposit"
-                    value={propertyData.safety_deposit || ""}
-                    onChange={handleInputChange}
-                    className="mt-1 block w-full p-2 border rounded-md"
-                  />
-                </div>
-              )}
+              <div className="mb-4">
+                <label className="block text-sm font-medium">
+                  Safety Deposit
+                </label>
+                <input
+                  type="text"
+                  name="safety_deposit"
+                  value={propertyData.safety_deposit || ""}
+                  onChange={handleInputChange}
+                  className="mt-1 block w-full p-2 border rounded-md"
+                />
+              </div>
+            )}
 
             <div className="mb-4">
               <label className="block text-sm font-medium">Description</label>
@@ -903,7 +903,7 @@ const EditProperty = () => {
                             type="checkbox"
                             value={amenity._id} // Assuming the value should be the amenity ID
                             checked={propertyData.amenities.includes(
-                              `${amenity._id}`
+                              `${amenity._id}`,
                             )} // Use propertyData instead of formData
                             onChange={handleChange} // Ensure handleChange is wired up correctly
                           />
@@ -958,7 +958,7 @@ const EditProperty = () => {
               <button
                 type="button"
                 onClick={() => (window.location.href = "/plan")} // Redirect to plan page
-                className="mt-4 bg-purple-600 text-white py-2 px-4 rounded hover:bg-purple-700"
+                className="mt-4 my-bg text-white py-2 px-4 rounded hover:my-bg"
               >
                 Upgrade Now
               </button>

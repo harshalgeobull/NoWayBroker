@@ -47,7 +47,6 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
 
   if (!isOpen) return null;
 
-
   const handleLogin = async () => {
     let hasError = false;
     const newErrors = { mobile: "" };
@@ -74,7 +73,7 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
         {
           mobile_number: mobile,
           country_code: countryCode,
-        }
+        },
       );
 
       const data = response.data;
@@ -116,7 +115,6 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
     );
   }
 
-
   return (
     <>
       {showOtpModal ? (
@@ -148,11 +146,14 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
             </div>
 
             {/* Login Title */}
-            <h2 className="text-center text-2xl font-semibold text-gray-900 mb-4">Login</h2>
+            <h2 className="text-center text-2xl font-semibold text-gray-900 mb-4">
+              Login
+            </h2>
 
             {/* Mobile Input with Country Code */}
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Mobile Number <span className="text-red-500 text-xl font-bold">*</span>
+              Mobile Number{" "}
+              <span className="text-red-500 text-xl font-bold">*</span>
             </label>
             <>
               <div className="flex gap-2 mb-1">
@@ -184,8 +185,9 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
                       setErrors({ ...errors, mobile: "" });
                     }
                   }}
-                  className={`w-full p-3 pr-10 border rounded-lg text-gray-700 bg-white focus:outline-none ${errors.mobile ? "border-red-500" : "border-gray-300"
-                    }`}
+                  className={`w-full p-3 pr-10 border rounded-lg text-gray-700 bg-white focus:outline-none ${
+                    errors.mobile ? "border-red-500" : "border-gray-300"
+                  }`}
                 />
               </div>
               {errors.mobile && (
@@ -199,10 +201,11 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
             {/* Login Button */}
             <button
               onClick={handleLogin}
-              className={`w-full py-3 mt-3 rounded-lg text-lg font-medium transition ${isSubmitting
-                ? "bg-gray-400 text-white cursor-not-allowed"
-                : "bg-purple-600 text-white hover:bg-purple-700"
-                }`}
+              className={`w-full py-3 mt-3 rounded-lg text-lg font-medium transition ${
+                isSubmitting
+                  ? "bg-gray-400 text-white cursor-not-allowed"
+                  : "my-bg text-white hover:my-bg"
+              }`}
               disabled={isSubmitting}
             >
               {isSubmitting ? "Sending OTP..." : "Login"}
@@ -213,7 +216,7 @@ const Login1 = ({ onClose, isOpen, defaultMobile }) => {
               Don't have an account?{" "}
               <button
                 onClick={() => setShowSignUpModal(true)}
-                className="text-purple-600 font-semibold hover:underline"
+                className="my-text font-semibold hover:underline"
               >
                 Sign Up
               </button>

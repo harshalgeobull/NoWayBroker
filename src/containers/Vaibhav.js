@@ -205,7 +205,7 @@ const Vaibhav = () => {
                   />
 
                   {/* Featured Tag (Top Right Corner) */}
-                  <span className="absolute top-2 right-2 bg-rose-500 text-white text-xs font-bold py-1 px-2 rounded-full">
+                  <span className="absolute top-2 right-2 my-bg text-white text-xs font-bold py-1 px-2 rounded-full">
                     Featured
                   </span>
                 </div>

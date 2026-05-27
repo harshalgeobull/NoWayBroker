@@ -31,7 +31,7 @@ const SavedSerches = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const itemsPerPage = 10;
-  const user_id = sessionStorage.getItem('accessToken')
+  const user_id = sessionStorage.getItem("accessToken");
   const [currentShareUrl, setCurrentShareUrl] = useState("");
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [activeShareId, setActiveShareId] = useState(null);
@@ -41,37 +41,62 @@ const SavedSerches = () => {
   const tabs = ["Buy", "Rent", "PG", "Commercial"];
 
   const fetchSavedSearches = async () => {
-
-    const payloadKey =
-      activeTa === "Commercial"
-        ? "building_type"
-        : activeTa === "PG"
-          ? "property_type"
-          : "property_category_type";
-
     try {
       setLoading(true);
+
       const formData = new FormData();
+
       formData.append("user_id", user_id);
       formData.append("page", currentPage);
       formData.append("page_size", itemsPerPage);
-      formData.append(payloadKey, activeTa);
 
+      // =========================
+      //  FIXED PAYLOAD MAPPING
+      // =========================
 
-      const response = await axios.post(`${process.env.REACT_APP_API_URL}/cust_api/get_save_search`, formData);
+      let payloadKey = "property_category_type";
+      let payloadValue = activeTa;
+
+      if (activeTa === "Commercial") {
+        payloadKey = "building_type";
+        payloadValue = "Commercial";
+      } else if (activeTa === "PG") {
+        payloadKey = "property_category_type";
+        payloadValue = "PG/Co-living"; // MUST match backend
+      }
+
+      formData.append(payloadKey, payloadValue);
+
+      // =========================
+      //  DEBUG (REMOVE LATER)
+      // =========================
+      // for (let pair of formData.entries()) {
+      //   console.log(pair[0], pair[1]);
+      // }
+
+      const response = await axios.post(
+        `${process.env.REACT_APP_API_URL}/cust_api/get_save_search`,
+        formData,
+      );
 
       if (response.data && response.data.data) {
         setSavedSearches(response.data.data);
         setTotalCount(response.data.total_count);
         setTotalPages(Math.ceil(response.data.total_count / itemsPerPage));
+      } else {
+        setSavedSearches([]);
+        setTotalCount(0);
+        setTotalPages(0);
       }
     } catch (error) {
       console.error("Error fetching saved searches:", error);
+      setSavedSearches([]);
+      setTotalCount(0);
+      setTotalPages(0);
     } finally {
       setLoading(false);
     }
   };
-
   useEffect(() => {
     if (user_id) {
       fetchSavedSearches();
@@ -93,7 +118,7 @@ const SavedSerches = () => {
             "Content-Type": "multipart/form-data",
           },
           data: formData,
-        }
+        },
       );
 
       if (response.data.status === 1) {
@@ -120,10 +145,8 @@ const SavedSerches = () => {
   };
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentPage]);
-
-
 
   const confirmDelete = () => {
     if (selectedSearchId) {
@@ -145,10 +168,11 @@ const SavedSerches = () => {
           {tabs.map((tab) => (
             <button
               key={tab}
-              className={`pb-2 text-lg font-medium ${activeTa === tab
-                ? "text-purple-600 border-b-2 border-purple-600"
-                : "text-gray-500"
-                }`}
+              className={`pb-2 text-lg font-medium ${
+                activeTa === tab
+                  ? "my-text border-b-2 border-rose-600"
+                  : "text-gray-500"
+              }`}
               onClick={() => setActiveTa(tab)}
             >
               {tab}
@@ -170,7 +194,8 @@ const SavedSerches = () => {
                 <div>
                   <p className="text-lg font-medium text-gray-800">
                     <p className="text-lg font-medium text-gray-800">
-                      {search.property_name} {search.address ? ` - ${search.address}` : ""}
+                      {search.property_name}{" "}
+                      {search.address ? ` - ${search.address}` : ""}
                     </p>
                   </p>
                   <p className="text-sm text-gray-500">
@@ -191,7 +216,7 @@ const SavedSerches = () => {
                     onClick={() =>
                       openShareModal1(
                         `${window.location.origin}/propertydetails/${search.property_id}`,
-                        search.property_id
+                        search.property_id,
                       )
                     }
                   />
@@ -204,7 +229,8 @@ const SavedSerches = () => {
                           const url = currentShareUrl;
 
                           if (navigator.clipboard && window.isSecureContext) {
-                            navigator.clipboard.writeText(url)
+                            navigator.clipboard
+                              .writeText(url)
                               .then(() => {
                                 alert("Link copied!");
                               })
@@ -227,7 +253,9 @@ const SavedSerches = () => {
 
                             try {
                               const successful = document.execCommand("copy");
-                              alert(successful ? "Link copied!" : "Copy failed");
+                              alert(
+                                successful ? "Link copied!" : "Copy failed",
+                              );
                             } catch (err) {
                               console.error("Fallback copy failed:", err);
                               alert("Copy failed");
@@ -239,7 +267,6 @@ const SavedSerches = () => {
                       />
                     </div>
                   )}
-
                 </button>
                 <button
                   className="p-2 bg-red-100 rounded-lg hover:bg-red-200"
@@ -259,10 +286,11 @@ const SavedSerches = () => {
         {totalPages > 1 && (
           <div className="flex items-center justify-center mt-6 space-x-3">
             <button
-              className={`px-3 py-2 border rounded-full ${currentPage === 1
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
-                }`}
+              className={`px-3 py-2 border rounded-full ${
+                currentPage === 1
+                  ? "text-gray-400 cursor-not-allowed"
+                  : "hover:bg-gray-100"
+              }`}
               onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
             >
@@ -272,10 +300,11 @@ const SavedSerches = () => {
             {[...Array(totalPages)].map((_, index) => (
               <button
                 key={index}
-                className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
-                  ? "border-2 border-purple-600 text-purple-600"
-                  : "text-gray-500 hover:bg-gray-100"
-                  }`}
+                className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${
+                  currentPage === index + 1
+                    ? "my-border my-text"
+                    : "text-gray-500 hover:bg-gray-100"
+                }`}
                 onClick={() => setCurrentPage(index + 1)}
               >
                 {index + 1}
@@ -283,10 +312,11 @@ const SavedSerches = () => {
             ))}
 
             <button
-              className={`px-3 py-2 border rounded-full ${currentPage === totalPages
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
-                }`}
+              className={`px-3 py-2 border rounded-full ${
+                currentPage === totalPages
+                  ? "text-gray-400 cursor-not-allowed"
+                  : "hover:bg-gray-100"
+              }`}
               onClick={() =>
                 setCurrentPage((prev) => Math.min(prev + 1, totalPages))
               }
@@ -296,8 +326,7 @@ const SavedSerches = () => {
             </button>
           </div>
         )}
-
-      </div >
+      </div>
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
@@ -311,11 +340,13 @@ const SavedSerches = () => {
             </button>
 
             <h2 className="text-2xl font-semibold">Are you sure?</h2>
-            <p className="mt-2 text-gray-500">You want to delete this save search!</p>
+            <p className="mt-2 text-gray-500">
+              You want to delete this save search!
+            </p>
 
             <div className="flex justify-center gap-6 mt-4">
               <button
-                className="px-8 py-2 text-white bg-purple-600 rounded-md hover:bg-purple-700"
+                className="px-8 py-2 text-white my-bg rounded-md hover:my-bg"
                 onClick={confirmDelete}
               >
                 Yes

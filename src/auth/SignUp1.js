@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { IoCloseCircleOutline, IoArrowBackCircleOutline } from "react-icons/io5";
+import {
+  IoCloseCircleOutline,
+  IoArrowBackCircleOutline,
+} from "react-icons/io5";
 import OtpVerification from "./OtpVerification";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -14,6 +17,9 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
   const [mobile, setMobile] = useState(defaultMobile || "");
   const [countryCode, setCountryCode] = useState("+91");
   const [agreed, setAgreed] = useState(false);
+  const [email, setEmail] = useState("");
+  const [city, setCity] = useState(sessionStorage.getItem("cityName") || "");
+
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const history = useHistory();
@@ -22,6 +28,8 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
   const [errors, setErrors] = useState({
     name: "",
     mobile: "",
+    email: "",
+    city: "",
   });
 
   // Prevent background scrolling when modal is open
@@ -57,6 +65,21 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
       hasError = true;
     }
 
+    // EMAIL VALIDATION
+    if (!email.trim()) {
+      newErrors.email = "Email is required";
+      hasError = true;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      newErrors.email = "Enter valid email";
+      hasError = true;
+    }
+
+    // CITY VALIDATION
+    if (!city.trim()) {
+      newErrors.city = "City is required";
+      hasError = true;
+    }
+
     if (!agreed) {
       toast.error("You must agree to terms & conditions");
       return;
@@ -73,7 +96,9 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
         {
           mobile_number: mobile,
           country_code: countryCode,
-        }
+          email: email,
+          city: city,
+        },
       );
 
       const data = response.data;
@@ -90,7 +115,10 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
         error.response.data &&
         error.response.data.message === "Mobile number already registered."
       ) {
-        setErrors({ ...newErrors, mobile: "Mobile number already registered." });
+        setErrors({
+          ...newErrors,
+          mobile: "Mobile number already registered.",
+        });
       } else if (
         error.response &&
         error.response.data &&
@@ -115,7 +143,6 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
     onClose();
   };
 
-
   return (
     <>
       {showOtpModal ? (
@@ -124,21 +151,22 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
           countryCode={countryCode}
           fullName={name}
           userType={userType}
+          email={email}
+          city={city}
           onClose={onClose}
           onSwitchToSignUp={() => setShowOtpModal(false)}
         />
       ) : showLoginModal ? (
-        <Login1
-          onClose={onClose}
-          isOpen={true}
-          defaultMobile={mobile}
-        />
+        <Login1 onClose={onClose} isOpen={true} defaultMobile={mobile} />
       ) : (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black bg-opacity-50">
           <div className="w-full max-w-sm p-4 bg-white shadow-lg rounded-2xl md:p-8">
             <div className="flex items-center justify-between">
               {/* Back Arrow */}
-              <button onClick={() => setShowLoginModal(true)} className="text-black hover:text-black">
+              <button
+                onClick={() => setShowLoginModal(true)}
+                className="text-black hover:text-black"
+              >
                 <IoArrowBackCircleOutline size={20} />
               </button>
 
@@ -148,21 +176,30 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
               </button>
             </div>
 
-            <h2 className="mb-4 text-2xl font-semibold text-center text-gray-900">Sign Up</h2>
+            <h2 className="mb-4 text-2xl font-semibold text-center text-gray-900">
+              Sign Up
+            </h2>
 
             <label className="block mb-2 text-sm font-medium text-gray-700">
               I am <span className="text-xl font-bold text-red-500">*</span>
             </label>
             <div className="flex mb-4 space-x-4">
-              {["Buyer/Owner", "Agent", "Builder"].map((type, index) => (
-                <label key={index} className="flex items-center space-x-2 cursor-pointer">
+              {["Buyer/Owner", "Builder"].map((type, index) => (
+                <label
+                  key={index}
+                  className="flex items-center space-x-2 cursor-pointer"
+                >
                   <input
                     type="radio"
                     name="userType"
                     value={type === "Buyer/Owner" ? "Owner" : type}
-                    checked={userType === (type === "Buyer/Owner" ? "Owner" : type)}
-                    onChange={() => setUserType(type === "Buyer/Owner" ? "Owner" : type)}
-                    className="accent-purple-600"
+                    checked={
+                      userType === (type === "Buyer/Owner" ? "Owner" : type)
+                    }
+                    onChange={() =>
+                      setUserType(type === "Buyer/Owner" ? "Owner" : type)
+                    }
+                    className="accent-rose-600"
                   />
                   <span className="text-gray-700">{type}</span>
                 </label>
@@ -180,12 +217,13 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
                 value={name}
                 onChange={(e) => {
                   const input = e.target.value;
-                  const alphabetOnly = input.replace(/[^a-zA-Z\s]/g, '');
+                  const alphabetOnly = input.replace(/[^a-zA-Z\s]/g, "");
                   setName(alphabetOnly);
                   setErrors({ ...errors, name: "" });
                 }}
-                className={`w-full p-3 border rounded-lg text-gray-700 bg-white focus:outline-none ${errors.name ? "border-red-500" : "border-gray-300"
-                  }`}
+                className={`w-full p-3 border rounded-lg text-gray-700 bg-white focus:outline-none ${
+                  errors.name ? "border-red-500" : "border-gray-300"
+                }`}
               />
             </div>
             {errors.name && (
@@ -195,9 +233,68 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
               </p>
             )}
 
+            {/* Email & City Row */}
+            <div className="grid grid-cols-1 gap-3 mb-3 md:grid-cols-2">
+              {/* Email */}
+              <div>
+                <label className="block mb-1 text-sm font-medium text-gray-700">
+                  Email{" "}
+                  <span className="text-xl font-bold text-red-500">*</span>
+                </label>
+
+                <input
+                  type="email"
+                  placeholder="Email Address"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setErrors({ ...errors, email: "" });
+                  }}
+                  className={`w-full p-3 border rounded-lg text-gray-700 bg-white focus:outline-none ${
+                    errors.email ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+
+                {errors.email && (
+                  <p className="flex items-center gap-1 mt-1 text-sm text-red-500">
+                    <IoAlertCircleOutline size={16} className="text-red-500" />
+                    {errors.email}
+                  </p>
+                )}
+              </div>
+
+              {/* City */}
+              <div>
+                <label className="block mb-1 text-sm font-medium text-gray-700">
+                  City <span className="text-xl font-bold text-red-500">*</span>
+                </label>
+
+                <input
+                  type="text"
+                  placeholder="City"
+                  value={city}
+                  onChange={(e) => {
+                    setCity(e.target.value);
+                    setErrors({ ...errors, city: "" });
+                  }}
+                  className={`w-full p-3 border rounded-lg text-gray-700 bg-white focus:outline-none ${
+                    errors.city ? "border-red-500" : "border-gray-300"
+                  }`}
+                  readOnly={!!sessionStorage.getItem("cityName")}
+                />
+
+                {errors.city && (
+                  <p className="flex items-center gap-1 mt-1 text-sm text-red-500">
+                    <IoAlertCircleOutline size={16} className="text-red-500" />
+                    {errors.city}
+                  </p>
+                )}
+              </div>
+            </div>
             {/* Mobile Number */}
             <label className="block mb-1 text-sm font-medium text-gray-700">
-              Mobile Number <span className="text-xl font-bold text-red-500">*</span>
+              Mobile Number{" "}
+              <span className="text-xl font-bold text-red-500">*</span>
             </label>
             <>
               <div className="flex gap-2">
@@ -229,8 +326,9 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
                         setErrors({ ...errors, mobile: "" });
                       }
                     }}
-                    className={`w-full p-3 border rounded-lg text-gray-700 bg-white focus:outline-none ${errors.mobile ? "border-red-500" : "border-gray-300"
-                      }`}
+                    className={`w-full p-3 border rounded-lg text-gray-700 bg-white focus:outline-none ${
+                      errors.mobile ? "border-red-500" : "border-gray-300"
+                    }`}
                   />
                 </div>
               </div>
@@ -247,25 +345,23 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
                 type="checkbox"
                 checked={agreed}
                 onChange={() => setAgreed(!agreed)}
-                className="accent-purple-600"
+                className="accent-rose-600"
               />
               <span>
-                <span className="mr-1 text-xl font-bold text-red-500">*</span>
-                I agree to  Houzza {" "}
+                <span className="mr-1 text-xl font-bold text-red-500">*</span>I
+                agree to NoWayBroker{" "}
                 <span
                   onClick={goToTermsAndConditions}
-                  className="mr-2 font-medium text-purple-600 cursor-pointer hover:underline"
+                  className="mr-2 font-medium my-text cursor-pointer hover:underline"
                 >
                   T&C
                 </span>
-                  <span
-                  className="mr-2 font-medium text-gray-600 cursor-pointer "
-                >
+                <span className="mr-2 font-medium text-gray-600 cursor-pointer ">
                   and
                 </span>
                 <span
                   onClick={goToPrivacyPolicy}
-                  className="font-medium text-purple-600 cursor-pointer hover:underline"
+                  className="font-medium my-text cursor-pointer hover:underline"
                 >
                   Privacy Policy
                 </span>
@@ -274,10 +370,11 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
 
             <button
               onClick={handleSignUp}
-              className={`w-full py-3 rounded-lg text-lg font-medium transition ${!agreed
-                ? "bg-gray-400 text-white cursor-not-allowed"
-                : "bg-purple-600 text-white hover:bg-purple-700"
-                }`}
+              className={`w-full py-3 rounded-lg text-lg font-medium transition ${
+                !agreed
+                  ? "bg-gray-400 text-white cursor-not-allowed"
+                  : "my-bg text-white hover:my-bg"
+              }`}
               disabled={!agreed}
             >
               {isSubmitting ? "Sending OTP..." : "Sign Up"}
@@ -287,7 +384,7 @@ const SignUp1 = ({ onClose, isOpen, defaultMobile }) => {
               Already have an account?{" "}
               <button
                 onClick={() => setShowLoginModal(true)}
-                className="font-semibold text-purple-600 hover:underline"
+                className="font-semibold my-text hover:underline"
               >
                 Login
               </button>

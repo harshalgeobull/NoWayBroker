@@ -149,7 +149,7 @@ const PostProperty = ({ userId }) => {
         furnished_type: "", // Reset furnished_type if property_type is Plot
         total_floor: "",
         property_floor: "",
-        bathroom_type:""
+        bathroom_type: "",
       }));
     }
   }, [formData.property_type]);
@@ -176,11 +176,10 @@ const PostProperty = ({ userId }) => {
       const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
       if (!allowedTypes.includes(file.type)) {
         setErrorMessage(
-          `${file.name} is not a supported file type. Only JPG, PNG, and GIF are allowed.`
+          `${file.name} is not a supported file type. Only JPG, PNG, and GIF are allowed.`,
         );
         allValid = false;
-        
-        
+
         return; // Skip size validation for unsupported file formats
       }
 
@@ -208,7 +207,7 @@ const PostProperty = ({ userId }) => {
 
   const removeImage = (indexToRemove) => {
     setSelectedImages((prevImages) =>
-      prevImages.filter((_, index) => index !== indexToRemove)
+      prevImages.filter((_, index) => index !== indexToRemove),
     );
   };
 
@@ -218,7 +217,7 @@ const PostProperty = ({ userId }) => {
         `${process.env.REACT_APP_API_URL}/cust_api/get_amenities`,
         {
           // Optionally send user_id or other params if needed
-        }
+        },
       );
 
       console.log("Response from amenities API:", response.data);
@@ -257,7 +256,7 @@ const PostProperty = ({ userId }) => {
           `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
           {
             user_id: userId,
-          }
+          },
         );
 
         const countData = profileResponse.data.count_data;
@@ -317,7 +316,7 @@ const PostProperty = ({ userId }) => {
         {
           method: "POST",
           body: formData,
-        }
+        },
       );
 
       // Log response status to verify if the request was successful
@@ -340,7 +339,7 @@ const PostProperty = ({ userId }) => {
         const errorResponse = await response.json();
         console.log("Error Response:", errorResponse); // Log the error response from the server
         setAddErrorMessage(
-          errorResponse.message || "Failed to add the amenity."
+          errorResponse.message || "Failed to add the amenity.",
         );
       }
     } catch (error) {
@@ -375,7 +374,7 @@ const PostProperty = ({ userId }) => {
     const address = place.formatted_address;
     const city =
       place.address_components?.find((component) =>
-        component.types.includes("locality")
+        component.types.includes("locality"),
       )?.long_name || "";
 
     const lat = place.geometry.location.lat();
@@ -412,7 +411,7 @@ const PostProperty = ({ userId }) => {
         ];
         if (!validExtensions.includes(file.type)) {
           setErrorMessage(
-            "Please select a valid file format (jpg, jpeg, png,gif)"
+            "Please select a valid file format (jpg, jpeg, png,gif)",
           );
           formData.cover_image = null;
           return; // Prevent further processing
@@ -475,7 +474,7 @@ const PostProperty = ({ userId }) => {
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
 
       console.log("Response from post_property API:", response.data);
@@ -499,7 +498,7 @@ const PostProperty = ({ userId }) => {
               headers: {
                 "Content-Type": "multipart/form-data",
               },
-            }
+            },
           );
 
           for (let pair of imagesData.entries()) {
@@ -508,7 +507,7 @@ const PostProperty = ({ userId }) => {
 
           console.log(
             "Response from add_property_images API:",
-            imageResponse.data
+            imageResponse.data,
           );
           setAlert({ type: "success", message: "Images added successfully!" });
         } else {
@@ -523,7 +522,7 @@ const PostProperty = ({ userId }) => {
       // Step 2: Update user counts
       const profileResponse = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_profile`,
-        { user_id: userId }
+        { user_id: userId },
       );
 
       const counts = profileResponse.data.count_data;
@@ -551,7 +550,7 @@ const PostProperty = ({ userId }) => {
           free_post_count: newFreePostCount,
           paid_post_count: newPaidPostCount,
           feature_count: newFeatureCount,
-        }
+        },
       );
 
       if (updateCountResponse.data.status !== 1) {
@@ -570,7 +569,7 @@ const PostProperty = ({ userId }) => {
 
       if (error.response?.data?.errors) {
         setErrorMessage(
-          JSON.stringify(error.response.data.errors) || "An error occurred"
+          JSON.stringify(error.response.data.errors) || "An error occurred",
         );
       } else {
         setErrorMessage("Failed to post property.");
@@ -608,15 +607,15 @@ const PostProperty = ({ userId }) => {
                 formData.expiry_date.trim() !== "" &&
                 formData.property_added_date.trim() !== ""
             : // If Sell is selected, validate only property_price
-            formData.category_price_type === "Sell"
-            ? formData.property_price.trim() !== "" &&
-              formData.property_description.trim() !== "" &&
-              String(formData.category_price_type).trim() !== "" &&
-              formData.available_on_date.trim() !== "" &&
-              formData.expiry_date.trim() !== "" &&
-              formData.property_added_date.trim() !== ""
-            : // If neither Rent/PG nor Sell is selected, return false
-              false
+              formData.category_price_type === "Sell"
+              ? formData.property_price.trim() !== "" &&
+                formData.property_description.trim() !== "" &&
+                String(formData.category_price_type).trim() !== "" &&
+                formData.available_on_date.trim() !== "" &&
+                formData.expiry_date.trim() !== "" &&
+                formData.property_added_date.trim() !== ""
+              : // If neither Rent/PG nor Sell is selected, return false
+                false
         );
 
       case 3:
@@ -632,20 +631,18 @@ const PostProperty = ({ userId }) => {
               formData.furnished_type.trim() !== "" &&
               formData.total_floor.trim() !== ""
             : // If it's Commercial, BHK type must be empty
-            formData.property_category_type === "Commercial"  && formData.property_type !== "Plot"
-            ? formData.bhk_type.trim() === "" &&
-            formData.furnished_type.trim() !== "" &&
-            formData.total_floor.trim() !== ""
-
-
-            : true) &&
+              formData.property_category_type === "Commercial" &&
+                formData.property_type !== "Plot"
+              ? formData.bhk_type.trim() === "" &&
+                formData.furnished_type.trim() !== "" &&
+                formData.total_floor.trim() !== ""
+              : true) &&
           // Check BHK Type for Plot (allow empty for Plot)
           (formData.property_type === "Plot"
             ? formData.bhk_type.trim() === "" &&
               formData.furnished_type.trim() === "" &&
               formData.total_floor.trim() === "" &&
-              formData.bathroom_type.trim() ===""
-              
+              formData.bathroom_type.trim() === ""
             : true)
         );
 
@@ -655,7 +652,7 @@ const PostProperty = ({ userId }) => {
           "Session Data:",
           sessionStorage.getItem("connect_to_name"),
           sessionStorage.getItem("connect_to_no"),
-          sessionStorage.getItem("connect_to_email")
+          sessionStorage.getItem("connect_to_email"),
         );
         return (
           (formData.property_type === "Plot" ||
@@ -1343,30 +1340,31 @@ const PostProperty = ({ userId }) => {
             )}
 
             {/* Hide these fields if Commercial is selected */}
-            {isResidential || formData.property_type !== "Plot" && (
-              <>
-                {/* Bathroom Type */}
-                <div className="mb-4">
-                  <label
-                    className="block text-gray-600 text-sm font-bold mb-2"
-                    htmlFor="bathroom_type"
-                  >
-                    Bathroom Type<span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    className="w-full px-4 py-2 border-2 border-indigo-400 rounded-xl focus:outline-none focus:border-indigo-600 transition-all duration-300"
-                    name="bathroom_type"
-                    value={formData.bathroom_type}
-                    onChange={handleChange}
-                    required
-                  >
-                    <option value="">Select Bathroom Type</option>
-                    <option value="Combine">Combine</option>
-                    <option value="Separate">Separate</option>
-                  </select>
-                </div>
-              </>
-            )}
+            {isResidential ||
+              (formData.property_type !== "Plot" && (
+                <>
+                  {/* Bathroom Type */}
+                  <div className="mb-4">
+                    <label
+                      className="block text-gray-600 text-sm font-bold mb-2"
+                      htmlFor="bathroom_type"
+                    >
+                      Bathroom Type<span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      className="w-full px-4 py-2 border-2 border-indigo-400 rounded-xl focus:outline-none focus:border-indigo-600 transition-all duration-300"
+                      name="bathroom_type"
+                      value={formData.bathroom_type}
+                      onChange={handleChange}
+                      required
+                    >
+                      <option value="">Select Bathroom Type</option>
+                      <option value="Combine">Combine</option>
+                      <option value="Separate">Separate</option>
+                    </select>
+                  </div>
+                </>
+              ))}
 
             {/* Total Floor */}
             {formData.property_type !== "Plot" && (
@@ -1748,17 +1746,17 @@ const PostProperty = ({ userId }) => {
               free_post_count === 0
                 ? "Please upgrade your plan to continue."
                 : feature_count === 0
-                ? "Please purchase the Feature plan to mark as Featured."
-                : paid_post_count === 0 || free_post_count === 0
-                ? "Please upgrade your plan to continue to post property."
-                : ""}
+                  ? "Please purchase the Feature plan to mark as Featured."
+                  : paid_post_count === 0 || free_post_count === 0
+                    ? "Please upgrade your plan to continue to post property."
+                    : ""}
             </p>
 
             <button
               onClick={() => {
                 history.push("/plan");
               }} // Redirect to plan page
-              className="mt-4 bg-purple-600 text-white py-2 px-4 rounded hover:bg-purple-700 mr-4"
+              className="mt-4 my-bg text-white py-2 px-4 rounded hover:my-bg mr-4"
             >
               Upgrade Now
             </button>

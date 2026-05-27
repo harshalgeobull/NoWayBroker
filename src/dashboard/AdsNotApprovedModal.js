@@ -21,14 +21,15 @@ export default function AdsNotApprovedModal() {
 
           {/* Description */}
           <p className="text-gray-600 mt-4 text-sm leading-relaxed">
-            When they say there’s no place like home, the adage rings true. Your home is a
-            sanctuary whose walls are privy to every joyful moment. It is the hearth of
-            your family and a distinct expression of your stature.
+            When they say there’s no place like home, the adage rings true. Your
+            home is a sanctuary whose walls are privy to every joyful moment. It
+            is the hearth of your family and a distinct expression of your
+            stature.
           </p>
 
           {/* Okay Button */}
           <button
-            className="mt-6 px-6 py-2 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 transition"
+            className="mt-6 px-6 py-2 my-bg text-white rounded-lg font-medium hover:my-bg transition"
             onClick={() => setIsOpen(false)}
           >
             Okay

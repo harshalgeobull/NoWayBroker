@@ -1,4 +1,3 @@
-
 import axios from "axios";
 import { useEffect, useState, useRef } from "react";
 import { IoIosSearch } from "react-icons/io";
@@ -7,13 +6,13 @@ import { Trash } from "@phosphor-icons/react";
 import { IoCloseCircleOutline } from "react-icons/io5";
 import DeleteModal from "./DeleteModal";
 import { useHistory } from "react-router-dom";
-import { toast } from 'react-toastify';
+import { toast } from "react-toastify";
 import { IoMdClose } from "react-icons/io";
 
 const MyProperties = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [properties, setProperties] = useState([]);
-  const userId = sessionStorage.getItem('accessToken');
+  const userId = sessionStorage.getItem("accessToken");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [searchKeyword, setSearchKeyword] = useState("");
@@ -44,6 +43,7 @@ const MyProperties = () => {
     { label: "₹ 60 Lakhs", value: 6000000 },
     { label: "₹ 75 Lakhs", value: 7500000 },
     { label: "₹ 90 Lakhs", value: 9000000 },
+
     { label: "₹ 1 Crore", value: 10000000 },
     { label: "₹ 1.25 Crore", value: 12500000 },
     { label: "₹ 1.5 Crore", value: 15000000 },
@@ -52,18 +52,38 @@ const MyProperties = () => {
     { label: "₹ 3 Crore", value: 30000000 },
     { label: "₹ 4 Crore", value: 40000000 },
     { label: "₹ 5 Crore", value: 50000000 },
+    { label: "₹ 7.5 Crore", value: 75000000 },
+
     { label: "₹ 10 Crore", value: 100000000 },
+    { label: "₹ 15 Crore", value: 150000000 },
     { label: "₹ 20 Crore", value: 200000000 },
+    { label: "₹ 25 Crore", value: 250000000 },
     { label: "₹ 30 Crore", value: 300000000 },
+    { label: "₹ 40 Crore", value: 400000000 },
     { label: "₹ 50 Crore", value: 500000000 },
+    { label: "₹ 60 Crore", value: 600000000 },
     { label: "₹ 75 Crore", value: 750000000 },
+    { label: "₹ 90 Crore", value: 900000000 },
+
+    { label: "₹ 100 Crore", value: 1000000000 },
+    { label: "₹ 150 Crore", value: 1500000000 },
+    { label: "₹ 200 Crore", value: 2000000000 },
+    { label: "₹ 250 Crore", value: 2500000000 },
+    { label: "₹ 300 Crore", value: 3000000000 },
+    { label: "₹ 400 Crore", value: 4000000000 },
+    { label: "₹ 500 Crore", value: 5000000000 },
+    { label: "₹ 600 Crore", value: 6000000000 },
+    { label: "₹ 750 Crore", value: 7500000000 },
+    { label: "₹ 900 Crore", value: 9000000000 },
+
+    { label: "₹ 1000 Crore", value: 10000000000 },
   ];
 
   // State Setup
   const [showNextModal, setShowNextModal] = useState(false);
-  const [offerName, setOfferName] = useState('');
-  const [offerTime, setOfferTime] = useState('');
-  const [offerDescription, setOfferDescription] = useState('');
+  const [offerName, setOfferName] = useState("");
+  const [offerTime, setOfferTime] = useState("");
+  const [offerDescription, setOfferDescription] = useState("");
   const [offerPhoto, setOfferPhoto] = useState(null);
   const [offerPhotoPreview, setOfferPhotoPreview] = useState(null);
   const [freePostCount, setFreePostCount] = useState(0);
@@ -81,7 +101,7 @@ const MyProperties = () => {
             headers: {
               "Content-Type": "multipart/form-data",
             },
-          }
+          },
         );
 
         const countData = profileResponse?.data?.count_data;
@@ -109,54 +129,82 @@ const MyProperties = () => {
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get-listing-properties`,
-        formData
+        formData,
       );
 
       if (response.data.status === 1) {
         const transformed = response.data.data.map((item) => {
-          let badgeColor = "bg-gray-400";
-          let type = "UNKNOWN";
-          let status = "Available";
+        let badgeColor = "bg-gray-400";
+        let type = "UNKNOWN";
+        let status = "Available";
 
-          // Set the badge color and type based on the property category type
-          if (item.property_category_type === "Buy") {
+        // Set badge color, type, and status based on property category type
+        switch (item.property_category_type) {
+          case "Buy":
             badgeColor = "bg-green-600";
             type = "FOR BUY";
-            status = item.available_status === "Sold" ? "Sold Out" : "Available";
-          } else if (item.property_category_type === "Rent") {
+            status =
+              item.available_status === "Sold" ? "Sold Out" : "Available";
+            break;
+
+          case "Rent":
             badgeColor = "bg-blue-600";
             type = "FOR RENT";
-            status = item.available_status === "Sold" ? "Rented Out" : "Available";
-          } else if (item.property_category_type === "PG") {
-            badgeColor = "bg-yellow-500";
-            type = "PG";
-            status = item.available_status === "Sold" ? "Rented Out" : "Available";
-          }
+            status =
+              item.available_status === "Sold" ? "Rented Out" : "Available";
+            break;
 
-          return {
-            id: item._id,
-            type,
-            title: item.property_name,
-            location: item.address_area,
-            price: item.property_price,
-            date: item.created_at
-              ? new Date(item.created_at).toLocaleDateString("en-GB", {
+          case "Commercial Buy":
+            badgeColor = "bg-purple-600";
+            type = "COMMERCIAL BUY";
+            status =
+              item.available_status === "Sold" ? "Sold Out" : "Available";
+            break;
+
+          case "Commercial Lease":
+            badgeColor = "bg-indigo-600";
+            type = "COMMERCIAL LEASE";
+            status =
+              item.available_status === "Sold" ? "Leased Out" : "Available";
+            break;
+
+          case "PG/Co-living":
+            badgeColor = "bg-yellow-500";
+            type = "PG / CO-LIVING";
+            status =
+              item.available_status === "Sold" ? "Occupied" : "Available";
+            break;
+
+          default:
+            badgeColor = "bg-gray-400";
+            type = item.property_category_type?.toUpperCase() || "UNKNOWN";
+            status = "Available";
+        }
+
+        return {
+          id: item._id,
+          type,
+          title: item.property_name,
+          location: item.address_area,
+          price: item.property_price,
+          date: item.created_at
+            ? new Date(item.created_at).toLocaleDateString("en-GB", {
                 day: "2-digit",
                 month: "long",
                 year: "numeric",
               })
-              : "N/A",
-            badgeColor,
-            status,
-            soldOut: item.available_status,
-            image: item.cover_image,
-            published: item.admin_approval,
-            rent: item.rent,
-            rent_duration: item.rent_duration,
-            view_count: item.view_count,
-            leads_count: item.leads_count,
-          };
-        });
+            : "N/A",
+          badgeColor,
+          status,
+          soldOut: item.available_status,
+          image: item.cover_image,
+          published: item.admin_approval,
+          rent: item.rent,
+          rent_duration: item.rent_duration,
+          view_count: item.view_count,
+          leads_count: item.leads_count,
+        };
+      });
 
         setProperties(transformed);
         setTotalPages(response.data.total_pages);
@@ -221,14 +269,12 @@ const MyProperties = () => {
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
 
       if (res.data.status === 1) {
         toast.success("Property deleted successfully.");
-        setProperties((prev) =>
-          prev.filter((item) => item.id !== property_id)
-        );
+        setProperties((prev) => prev.filter((item) => item.id !== property_id));
       } else {
         toast.error(res.data.message || "Failed to delete property.");
         console.error("Failed to delete property:", res.data.message);
@@ -247,7 +293,7 @@ const MyProperties = () => {
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/my_properties_search`,
-        formData
+        formData,
       );
 
       if (response.data.status === 1) {
@@ -256,18 +302,46 @@ const MyProperties = () => {
           let type = "UNKNOWN";
           let status = "Available";
 
-          if (item.property_category_type === "Buy") {
-            badgeColor = "bg-green-600";
-            type = "FOR BUY";
-            status = item.available_status === "Sold" ? "Sold Out" : "Available";
-          } else if (item.property_category_type === "Rent") {
-            badgeColor = "bg-blue-600";
-            type = "FOR RENT";
-            status = item.available_status === "Sold" ? "Rented Out" : "Available";
-          } else if (item.property_category_type === "PG") {
-            badgeColor = "bg-yellow-500";
-            type = "PG";
-            status = item.available_status === "Sold" ? "Rented Out" : "Available";
+          switch (item.property_category_type) {
+            case "Buy":
+              badgeColor = "bg-green-600";
+              type = "FOR BUY";
+              status =
+                item.available_status === "Sold" ? "Sold Out" : "Available";
+              break;
+
+            case "Rent":
+              badgeColor = "bg-blue-600";
+              type = "FOR RENT";
+              status =
+                item.available_status === "Sold" ? "Rented Out" : "Available";
+              break;
+
+            case "Commercial Buy":
+              badgeColor = "bg-purple-600";
+              type = "COMMERCIAL BUY";
+              status =
+                item.available_status === "Sold" ? "Sold Out" : "Available";
+              break;
+
+            case "Commercial Lease":
+              badgeColor = "bg-indigo-600";
+              type = "COMMERCIAL LEASE";
+              status =
+                item.available_status === "Sold" ? "Leased Out" : "Available";
+              break;
+
+            case "PG/Co-living":
+              badgeColor = "bg-yellow-500";
+              type = "PG / CO-LIVING";
+              status =
+                item.available_status === "Sold" ? "Occupied" : "Available";
+              break;
+
+            default:
+              badgeColor = "bg-gray-400";
+              type = item.property_category_type?.toUpperCase() || "UNKNOWN";
+              status = "Available";
           }
 
           return {
@@ -278,15 +352,17 @@ const MyProperties = () => {
             price: item.property_price,
             date: item.created_at
               ? new Date(item.created_at).toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "long",
-                year: "numeric",
-              })
+                  day: "2-digit",
+                  month: "long",
+                  year: "numeric",
+                })
               : "N/A",
             badgeColor,
             status,
             soldOut: item.available_status,
-            image: `${process.env.REACT_APP_API_URL}${item.cover_image}` || "https://via.placeholder.com/300x200?text=No+Image",
+            image:
+              `${process.env.REACT_APP_API_URL}${item.cover_image}` ||
+              "https://via.placeholder.com/300x200?text=No+Image",
             published: item.admin_approval,
             rent: item.rent,
             rent_duration: item.rent_duration,
@@ -319,6 +395,8 @@ const MyProperties = () => {
   };
 
   const firstLoad = useRef(true);
+
+
   const fetchFilteredProperties = async () => {
     if (!userId) {
       console.warn("No userId found in session storage.");
@@ -338,7 +416,7 @@ const MyProperties = () => {
 
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/filter_property`,
-        formData
+        formData,
       );
 
       if (response.data.status === 1) {
@@ -347,18 +425,46 @@ const MyProperties = () => {
           let type = "UNKNOWN";
           let status = "Available";
 
-          if (item.property_category_type === "Buy") {
-            badgeColor = "bg-green-600";
-            type = "FOR BUY";
-            status = item.available_status === "Sold" ? "Sold Out" : "Available";
-          } else if (item.property_category_type === "Rent") {
-            badgeColor = "bg-blue-600";
-            type = "FOR RENT";
-            status = item.available_status === "Sold" ? "Rented Out" : "Available";
-          } else if (item.property_category_type === "PG") {
-            badgeColor = "bg-yellow-500";
-            type = "PG";
-            status = item.available_status === "Sold" ? "Rented Out" : "Available";
+          switch (item.property_category_type) {
+            case "Buy":
+              badgeColor = "bg-green-600";
+              type = "FOR BUY";
+              status =
+                item.available_status === "Sold" ? "Sold Out" : "Available";
+              break;
+
+            case "Rent":
+              badgeColor = "bg-blue-600";
+              type = "FOR RENT";
+              status =
+                item.available_status === "Sold" ? "Rented Out" : "Available";
+              break;
+
+            case "Commercial Buy":
+              badgeColor = "bg-purple-600";
+              type = "COMMERCIAL BUY";
+              status =
+                item.available_status === "Sold" ? "Sold Out" : "Available";
+              break;
+
+            case "Commercial Lease":
+              badgeColor = "bg-indigo-600";
+              type = "COMMERCIAL LEASE";
+              status =
+                item.available_status === "Sold" ? "Leased Out" : "Available";
+              break;
+
+            case "PG/Co-living":
+              badgeColor = "bg-yellow-500";
+              type = "PG / CO-LIVING";
+              status =
+                item.available_status === "Sold" ? "Occupied" : "Available";
+              break;
+
+            default:
+              badgeColor = "bg-gray-400";
+              type = item.property_category_type?.toUpperCase() || "UNKNOWN";
+              status = "Available";
           }
 
           return {
@@ -369,15 +475,17 @@ const MyProperties = () => {
             price: item.property_price,
             date: item.created_at
               ? new Date(item.created_at).toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "long",
-                year: "numeric",
-              })
+                  day: "2-digit",
+                  month: "long",
+                  year: "numeric",
+                })
               : "N/A",
             badgeColor,
             status,
             soldOut: item.available_status,
-            image: item.cover_image || "https://via.placeholder.com/300x200?text=No+Image",
+            image:
+              item.cover_image ||
+              "https://via.placeholder.com/300x200?text=No+Image",
             published: item.admin_approval,
             rent: item.rent,
             rent_duration: item.rent_duration,
@@ -408,7 +516,7 @@ const MyProperties = () => {
   }, [category, city, locality, propertyType, minPrice, maxPrice, userId]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentPage]);
 
   const handleMarkAsSold = async () => {
@@ -417,12 +525,15 @@ const MyProperties = () => {
     const formData = new FormData();
     formData.append("property_id", selectedPropertyId);
     formData.append("user_id", userId);
-    formData.append("available_status", selectedProperty.status === "Available" ? "Sold" : "Available");
+    formData.append(
+      "available_status",
+      selectedProperty.status === "Available" ? "Sold" : "Available",
+    );
 
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/change_property_status`,
-        formData
+        formData,
       );
 
       if (response.data.status === 1) {
@@ -430,13 +541,19 @@ const MyProperties = () => {
         const updatedProperties = properties.map((property) =>
           property.id === selectedPropertyId
             ? {
-              ...property,
-              soldOut: selectedProperty.status === "Available" ? "Sold" : "Available",
-              status: selectedProperty.status === "Available"
-                ? (property.type === "FOR BUY" ? "Sold Out" : "Rented Out")
-                : "Available",
-            }
-            : property
+                ...property,
+                soldOut:
+                  selectedProperty.status === "Available"
+                    ? "Sold"
+                    : "Available",
+                status:
+                  selectedProperty.status === "Available"
+                    ? property.type === "FOR BUY"
+                      ? "Sold Out"
+                      : "Rented Out"
+                    : "Available",
+              }
+            : property,
         );
         setProperties(updatedProperties);
       } else {
@@ -484,11 +601,13 @@ const MyProperties = () => {
     }
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_offer`, {
-        method: "POST",
-        body: formData,
-      });
-
+      const response = await fetch(
+        `${process.env.REACT_APP_API_URL}/cust_api/add_offer`,
+        {
+          method: "POST",
+          body: formData,
+        },
+      );
 
       // if (response.ok) {
       //   toast.success("Offer created successfully!");
@@ -507,9 +626,9 @@ const MyProperties = () => {
         if (data.status === 1) {
           toast.success("Offer created successfully!");
           setShowNextModal(false);
-          setOfferName('');
-          setOfferTime('');
-          setOfferDescription('');
+          setOfferName("");
+          setOfferTime("");
+          setOfferDescription("");
           setOfferPhoto(null);
           setOfferPhotoPreview(null);
         } else if (data.status === 0) {
@@ -555,7 +674,7 @@ const MyProperties = () => {
                 setSearchKeyword(value);
                 handleSearch(); // Trigger search as user types
               }}
-              className="px-10 py-2 pr-10 border rounded-lg outline-none w-72 focus:ring-2 focus:ring-purple-400"
+              className="px-10 py-2 pr-10 border rounded-lg outline-none w-72 focus:ring-2 focus:ring-rose-400"
             />
             {searchKeyword && (
               <button
@@ -572,7 +691,7 @@ const MyProperties = () => {
           </div>
           <Link
             to="/add_new_property"
-            className="px-4 py-2 text-base font-medium text-center text-white no-underline bg-purple-600 border border-gray-300 rounded hover:bg-purple-700 hover:no-underline"
+            className="px-4 py-2 text-base font-medium text-center text-white no-underline my-bg border border-gray-300 rounded hover:my-bg hover:no-underline"
           >
             Add New Property{" "}
             {freePostCount > 0 && (
@@ -593,6 +712,9 @@ const MyProperties = () => {
             <option value="">Category Type</option>
             <option value="Buy">Buy</option>
             <option value="Rent">Rent</option>
+            <option value="Commercial Buy">Commercial Buy</option>
+            <option value="Commercial Lease">Commercial Lease</option>
+            <option value="PG/Co-living">PG/Co-living</option>
           </select>
           <select
             className="w-32 px-2 py-2 border rounded-lg outline-none"
@@ -636,21 +758,20 @@ const MyProperties = () => {
             onChange={(e) => setPropertyType(e.target.value)}
           >
             <option value="">Property Type</option>
-            <option value="Apartment">Apartment</option>
-            <option value="Plot">Plot</option>
-            <option value="Villa">Villa</option>
-            <option value="Independent House">Independent House</option>
+            <option value="Flat/Apartment">Flat/Apartment</option>
             <option value="Builder Floor">Builder Floor</option>
-            <option value="Penthouse">Penthouse</option>
-            <option value="Office Space">Office Space</option>
-            <option value="Shop">Shop</option>
-            <option value="Land">Land</option>
-            <option value="Office Space IT/SEZ">Office Space IT/SEZ</option>
-            <option value="Showroom">Showroom</option>
-            <option value="Warehouse">Warehouse</option>
-            <option value="Industrial Plot">Industrial Plot</option>
-            <option value="Working Space">Co-Working Space</option>
-            <option value="PG">PG</option>
+            <option value="Independent House/Villa">Independent House/Villa</option>
+            <option value="Independent/Builder Floor">Independent/Builder Floor</option>
+            <option value="1RK/Studio Apartment">1RK/Studio Apartment</option>
+            <option value="Service Apartment">Service Apartment</option>
+            <option value="Farmhouse">Farmhouse</option>
+            <option value="Plot/Land">Plot/Land</option>
+            <option value="Office">Office</option>
+            <option value="Retail">Retail</option>
+            <option value="Storage">Storage</option>
+            <option value="Industry">Industry</option>
+            <option value="Hospitality">Hospitality</option>
+            <option value="Other">Other</option>
           </select>
           <div>
             <select
@@ -686,7 +807,7 @@ const MyProperties = () => {
 
         {/* Property Listings */}
         <div className="mt-6 space-y-4">
-          {(!properties || properties.length === 0) ? (
+          {!properties || properties.length === 0 ? (
             <p className="mt-10 text-lg text-center text-gray-500">
               No properties found.
             </p>
@@ -695,25 +816,27 @@ const MyProperties = () => {
               <div
                 key={property.id}
                 className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative
-                  ${property.published === "Approved"
-                    ? "border-2 border-green-500"
-                    : property.published === "Rejected"
-                      ? "border-2 border-red-500"
-                      : property.published === "Pending"
-                        ? "border-2 border-yellow-500"
-                        : "border border-gray-300"
+                  ${
+                    property.published === "Approved"
+                      ? "border-2 border-green-500"
+                      : property.published === "Rejected"
+                        ? "border-2 border-red-500"
+                        : property.published === "Pending"
+                          ? "border-2 border-yellow-500"
+                          : "border border-gray-300"
                   }`}
               >
                 {/* Published Badge (Top Left Corner) */}
                 <div
                   className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md 
-                    ${property.published === "Approved"
-                      ? "bg-green-200 text-green-700 border border-green-700"
-                      : property.published === "Rejected"
-                        ? "bg-red-200 text-red-700 border border-red-700"
-                        : property.published === "Pending"
-                          ? "bg-yellow-200 text-yellow-700 border border-yellow-700"
-                          : "bg-gray-300 text-gray-600 border border-gray-600"
+                    ${
+                      property.published === "Approved"
+                        ? "bg-green-200 text-green-700 border border-green-700"
+                        : property.published === "Rejected"
+                          ? "bg-red-200 text-red-700 border border-red-700"
+                          : property.published === "Pending"
+                            ? "bg-yellow-200 text-yellow-700 border border-yellow-700"
+                            : "bg-gray-300 text-gray-600 border border-gray-600"
                     }`}
                 >
                   {property.published === "Approved"
@@ -747,22 +870,24 @@ const MyProperties = () => {
 
                 {/* Middle Section (Details) */}
                 <div className="flex-1 mt-3 ml-4">
-                  <h3 className="mb-0 text-lg font-semibold">{property.title}</h3>
+                  <h3 className="mb-0 text-lg font-semibold">
+                    {property.title}
+                  </h3>
                   <p className="mb-0 text-sm text-gray-500">
                     {property.location}
                   </p>
                   {property.type === "FOR RENT" ? (
                     <p className="mt-1 font-bold text-black">
-                      ₹ {
-                        property.rent >= 10000000
-                          ? `${(property.rent / 10000000).toFixed(1).replace(/\.0$/, "")} Cr`
-                          : property.rent >= 100000
-                            ? `${(property.rent / 100000).toFixed(1).replace(/\.0$/, "")} L`
-                            : property.rent >= 1000
-                              ? `${(property.rent / 1000).toFixed(1).replace(/\.0$/, "")} K`
-                              : property.rent
-                      }
-                      {property.rent_duration && property.rent_duration !== "N/A"
+                      ₹{" "}
+                      {property.rent >= 10000000
+                        ? `${(property.rent / 10000000).toFixed(1).replace(/\.0$/, "")} Cr`
+                        : property.rent >= 100000
+                          ? `${(property.rent / 100000).toFixed(1).replace(/\.0$/, "")} L`
+                          : property.rent >= 1000
+                            ? `${(property.rent / 1000).toFixed(1).replace(/\.0$/, "")} K`
+                            : property.rent}
+                      {property.rent_duration &&
+                      property.rent_duration !== "N/A"
                         ? ` / ${property.rent_duration}`
                         : ""}
                     </p>
@@ -770,15 +895,14 @@ const MyProperties = () => {
                     property.price &&
                     property.price !== "N/A" && (
                       <p className="mt-1 font-bold text-black">
-                        ₹ {
-                          Number(property.price) >= 10000000
-                            ? `${(Number(property.price) / 10000000).toFixed(1).replace(/\.0$/, "")} Cr`
-                            : Number(property.price) >= 100000
-                              ? `${(Number(property.price) / 100000).toFixed(1).replace(/\.0$/, "")} L`
-                              : Number(property.price) >= 1000
-                                ? `${(Number(property.price) / 1000).toFixed(1).replace(/\.0$/, "")} K`
-                                : property.price
-                        }
+                        ₹{" "}
+                        {Number(property.price) >= 10000000
+                          ? `${(Number(property.price) / 10000000).toFixed(1).replace(/\.0$/, "")} Cr`
+                          : Number(property.price) >= 100000
+                            ? `${(Number(property.price) / 100000).toFixed(1).replace(/\.0$/, "")} L`
+                            : Number(property.price) >= 1000
+                              ? `${(Number(property.price) / 1000).toFixed(1).replace(/\.0$/, "")} K`
+                              : property.price}
                       </p>
                     )
                   )}
@@ -792,11 +916,15 @@ const MyProperties = () => {
                   <div className="flex gap-20 mt-3">
                     <div className="text-center">
                       <p className="text-sm text-gray-500">Views</p>
-                      <p className="font-semibold text-black">{property.view_count || "0"}</p>
+                      <p className="font-semibold text-black">
+                        {property.view_count || "0"}
+                      </p>
                     </div>
                     <div className="text-center">
                       <p className="text-sm text-gray-500">Leads</p>
-                      <p className="font-semibold text-black">{property.leads_count || "0"}</p>
+                      <p className="font-semibold text-black">
+                        {property.leads_count || "0"}
+                      </p>
                     </div>
                   </div>
 
@@ -806,12 +934,12 @@ const MyProperties = () => {
                       <>
                         <button
                           onClick={() => handlePropertyClick(property)}
-                          className="px-4 py-1 text-white bg-purple-500 rounded-lg"
+                          className="px-4 py-1 text-white my-bg rounded-lg"
                         >
                           Create Offer
                         </button>
                         <button
-                          className="px-4 py-1 text-purple-500 border-purple-500 rounded-lg border-1"
+                          className="px-4 py-1 my-text border-rose-500 rounded-lg border-1"
                           onClick={(e) => {
                             e.preventDefault();
                             history.push(`/edit_property/${property.id}`);
@@ -832,10 +960,12 @@ const MyProperties = () => {
 
                 {/* Status Badge */}
                 <div
-                  className={`absolute top-2 right-2 px-3 py-2 text-sm rounded-lg cursor-pointer ${property.status === "Rented Out" || property.status === "Sold Out"
-                    ? "bg-gray-300 text-gray-600"
-                    : "border border-black"
-                    }`}
+                  className={`absolute top-2 right-2 px-3 py-2 text-sm rounded-lg cursor-pointer ${
+                    property.status === "Rented Out" ||
+                    property.status === "Sold Out"
+                      ? "bg-gray-300 text-gray-600"
+                      : "border border-black"
+                  }`}
                   //             onClick={() => {
                   //  handleStatusClick(property);
                   //  setSelectedPropertyId(property.id);
@@ -854,8 +984,11 @@ const MyProperties = () => {
         {totalPages > 1 && (
           <div className="flex items-center justify-center mt-6 space-x-3">
             <button
-              className={`px-3 py-2 border rounded-full ${currentPage === 1 ? "text-gray-400 cursor-not-allowed" : "hover:bg-gray-100"
-                }`}
+              className={`px-3 py-2 border rounded-full ${
+                currentPage === 1
+                  ? "text-gray-400 cursor-not-allowed"
+                  : "hover:bg-gray-100"
+              }`}
               onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
             >
@@ -864,19 +997,25 @@ const MyProperties = () => {
             {[...Array(totalPages)].map((_, index) => (
               <button
                 key={index}
-                className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
-                  ? "border-2 border-purple-600 text-purple-600"
-                  : "text-gray-500 hover:bg-gray-100"
-                  }`}
+                className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${
+                  currentPage === index + 1
+                    ? "my-border my-text"
+                    : "text-gray-500 hover:bg-gray-100"
+                }`}
                 onClick={() => setCurrentPage(index + 1)}
               >
                 {index + 1}
               </button>
             ))}
             <button
-              className={`px-3 py-2 border rounded-full ${currentPage === totalPages ? "text-gray-400 cursor-not-allowed" : "hover:bg-gray-100"
-                }`}
-              onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+              className={`px-3 py-2 border rounded-full ${
+                currentPage === totalPages
+                  ? "text-gray-400 cursor-not-allowed"
+                  : "hover:bg-gray-100"
+              }`}
+              onClick={() =>
+                setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+              }
               disabled={currentPage === totalPages}
             >
               &gt;
@@ -900,19 +1039,23 @@ const MyProperties = () => {
                 ? selectedProperty?.type === "FOR BUY"
                   ? "Mark as Sold Out"
                   : "Mark as Rented Out"
-                : selectedProperty?.status === "Sold Out" || selectedProperty?.status === "Rented Out"
+                : selectedProperty?.status === "Sold Out" ||
+                    selectedProperty?.status === "Rented Out"
                   ? "Mark as Available"
                   : null}
             </h2>
             <p className="mt-2 text-gray-500">
               {selectedProperty?.status === "Available"
-                ? `Are you sure you want to mark this property as ${selectedProperty?.type === "FOR BUY" ? "Sold Out" : "Rented Out"
-                }?`
+                ? `Are you sure you want to mark this property as ${
+                    selectedProperty?.type === "FOR BUY"
+                      ? "Sold Out"
+                      : "Rented Out"
+                  }?`
                 : `Are you sure you want to mark this property as Available?`}
             </p>
             <div className="flex justify-center gap-8 mt-4">
               <button
-                className="px-16 py-2 text-white bg-purple-600 rounded-md"
+                className="px-16 py-2 text-white my-bg rounded-md"
                 onClick={async () => {
                   await handleMarkAsSold();
                   setShowModal(false);
@@ -971,15 +1114,14 @@ const MyProperties = () => {
                   {selectedProperty.location}
                 </p>
                 <p className="mt-1 font-bold text-black">
-                  ₹ {
-                    Number(selectedProperty.price) >= 10000000
-                      ? `${(Number(selectedProperty.price) / 10000000).toFixed(1).replace(/\.0$/, "")} Cr`
-                      : Number(selectedProperty.price) >= 100000
-                        ? `${(Number(selectedProperty.price) / 100000).toFixed(1).replace(/\.0$/, "")} L`
-                        : Number(selectedProperty.price) >= 1000
-                          ? `${(Number(selectedProperty.price) / 1000).toFixed(1).replace(/\.0$/, "")} K`
-                          : selectedProperty.price
-                  }
+                  ₹{" "}
+                  {Number(selectedProperty.price) >= 10000000
+                    ? `${(Number(selectedProperty.price) / 10000000).toFixed(1).replace(/\.0$/, "")} Cr`
+                    : Number(selectedProperty.price) >= 100000
+                      ? `${(Number(selectedProperty.price) / 100000).toFixed(1).replace(/\.0$/, "")} L`
+                      : Number(selectedProperty.price) >= 1000
+                        ? `${(Number(selectedProperty.price) / 1000).toFixed(1).replace(/\.0$/, "")} K`
+                        : selectedProperty.price}
                   {selectedProperty.type?.toLowerCase() === "for rent" && (
                     <span className="text-gray-500"> /month</span>
                   )}
@@ -1011,8 +1153,10 @@ const MyProperties = () => {
                       <p className="mb-2 text-gray-500">Upload Offer</p>
                       <button
                         type="button"
-                        className="px-4 py-2 text-sm text-white bg-purple-500 rounded-lg"
-                        onClick={() => document.getElementById('offer_img').click()}
+                        className="px-4 py-2 text-sm text-white my-bg rounded-lg"
+                        onClick={() =>
+                          document.getElementById("offer_img").click()
+                        }
                       >
                         + Add Photos
                       </button>
@@ -1022,7 +1166,7 @@ const MyProperties = () => {
                     id="offer_img"
                     type="file"
                     accept="image/*"
-                    style={{ display: 'none' }}
+                    style={{ display: "none" }}
                     onChange={(e) => {
                       const file = e.target.files[0];
                       if (file) {
@@ -1050,9 +1194,11 @@ const MyProperties = () => {
               </div>
             </div>
             <div className="flex items-center justify-between p-4 bg-white border-t">
-              <p className="flex items-center font-bold text-gray-500">1 Property Selected</p>
+              <p className="flex items-center font-bold text-gray-500">
+                1 Property Selected
+              </p>
               <button
-                className="px-4 py-2 text-white bg-purple-500 rounded-lg"
+                className="px-4 py-2 text-white my-bg rounded-lg"
                 onClick={() => {
                   handleAddOffer();
                   setShowNextModal(false);
@@ -1071,12 +1217,13 @@ const MyProperties = () => {
               Offer Posting Limit Reached
             </h2>
             <p className="mb-6 text-gray-700">
-              You have reached your maximum limit for posting offers. Please purchase a plan to continue creating new offers.
+              You have reached your maximum limit for posting offers. Please
+              purchase a plan to continue creating new offers.
             </p>
             {/* Align buttons side by side on the right */}
             <div className="flex items-center justify-between px-1">
               <button
-                className="px-4 py-2 text-white bg-purple-600 rounded hover:bg-green-700"
+                className="px-4 py-2 text-white my-bg rounded hover:bg-green-700"
                 onClick={() => {
                   setShowOfferCountModal(false);
                   history.push({

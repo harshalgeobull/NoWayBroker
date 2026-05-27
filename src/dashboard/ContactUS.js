@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -10,9 +9,14 @@ const ContactUS = () => {
         <h1 className="text-xl">Contact Us</h1>
         <div className="flex items-center gap-4">
           <div className="text-gray-500 text-sm">
-            <Link to="/" className="text-gray-500 no-underline hover:no-underline hover:text-gray-700">Home</Link> 
+            <Link
+              to="/"
+              className="text-gray-500 no-underline hover:no-underline hover:text-gray-700"
+            >
+              Home
+            </Link>
             <span className="mx-1">›</span>
-            <span className="text-purple-600 font-medium">Dashboard</span>
+            <span className="my-text font-medium">Dashboard</span>
           </div>
         </div>
       </nav>

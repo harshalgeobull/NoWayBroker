@@ -9,7 +9,9 @@ const Terms = () => {
   useEffect(() => {
     const fetchTerms = async () => {
       try {
-        const response = await axios.get("http://13.127.244.70:4444/cust_api/get-term-conditions");
+        const response = await axios.get(
+          `${process.env.REACT_APP_API_URL}/cust_api/get-term-conditions`,
+        );
         console.log("API response:", response.data);
 
         if (response.status === 200 && response.data.status === 1) {
@@ -28,35 +30,37 @@ const Terms = () => {
     fetchTerms();
   }, []);
 
-   useEffect(() => {
+  useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
       {/* Navbar */}
-      <nav className="hidden md:flex w-full bg-gray-100 text-black p-4 justify-between items-center px-20">
+      <nav className="items-center justify-between hidden w-full p-4 px-20 text-black bg-gray-100 md:flex">
         <h1 className="text-xl font-semibold">Terms and Conditions</h1>
         <div className="flex items-center gap-4">
-          <div className="text-gray-500 text-sm">
-            <Link to="/" className="text-gray-500 hover:text-gray-700">Home</Link> 
+          <div className="text-sm text-gray-500">
+            <Link to="/" className="text-gray-500 hover:text-gray-700">
+              Home
+            </Link>
             <span className="mx-1">›</span>
-            <span className="text-purple-600 font-medium">Dashboard</span>
+            <span className="font-medium my-text">Dashboard</span>
           </div>
         </div>
       </nav>
 
       {/* Content */}
-        {error ? (
-          <p className="text-red-500">{error}</p>
-        ) : termsContent ? (
-          <div
-            className="text-gray-800 leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: termsContent }}
-          />
-        ) : (
-          <p className="text-gray-500">Loading terms and conditions...</p>
-        )}
+      {error ? (
+        <p className="text-red-500">{error}</p>
+      ) : termsContent ? (
+        <div
+          className="leading-relaxed text-gray-800"
+          dangerouslySetInnerHTML={{ __html: termsContent }}
+        />
+      ) : (
+        <p className="text-gray-500">Loading terms and conditions...</p>
+      )}
     </div>
   );
 };

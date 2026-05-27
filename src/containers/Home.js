@@ -8,7 +8,6 @@ import Cities from "./Cities";
 import ManyMore from "./ManyMore";
 import Search from "../containers/Search";
 import ExploreServices from "../containers/ExploreServices";
-import Shots from "../containers/Shots";
 import axios from "axios";
 import ShareModal from "../containers/ShareModal";
 
@@ -37,11 +36,12 @@ const Home = () => {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_home_data`,
         formData,
+
         {
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
 
       if (response.data) {
@@ -68,37 +68,57 @@ const Home = () => {
     }
 
     if ("geolocation" in navigator) {
+      console.log("Geolocation supported");
+
       navigator.geolocation.getCurrentPosition(
         async (position) => {
+          console.log("Location permission granted");
+
           const { latitude, longitude } = position.coords;
+
+          console.log("Latitude:", latitude);
+          console.log("Longitude:", longitude);
+
           sessionStorage.setItem(
             "userLocation",
-            JSON.stringify({ latitude, longitude })
+            JSON.stringify({ latitude, longitude }),
           );
 
           try {
             const response = await axios.get(
-              `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=AIzaSyCY4i1-nQFNVTSYetMw7aofzBRwGvCH_Ms`
+              `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=AIzaSyAUCNwxnNo52kFWJNGhRVj-AnkoffmzYe0`,
             );
 
+            console.log("Google API Response:", response.data);
+
             if (response.data.status === "OK") {
-              const addressComponents = response.data.results[0].address_components;
-              const city = addressComponents.find((component) =>
-                component.types.includes("locality")
+              const addressComponents =
+                response.data.results[0].address_components;
+
+              console.log("Address Components:", addressComponents);
+
+              const cityComponent = addressComponents.find((component) =>
+                component.types.includes("locality"),
               );
 
-              if (city) {
-                setCityName(city.long_name);
-                sessionStorage.setItem("cityName", city.long_name);
+              console.log("Detected City:", cityComponent);
+
+              if (cityComponent) {
+                setCityName(cityComponent.long_name);
+
+                sessionStorage.setItem("cityName", cityComponent.long_name);
+
+                console.log("Saved city:", sessionStorage.getItem("cityName"));
               }
             }
           } catch (error) {
-            console.error("Error fetching city name:", error);
+            console.error("Google API Error:", error);
           }
         },
+
         (error) => {
-          console.error("Error accessing location:", error);
-        }
+          console.error("Geolocation Error:", error);
+        },
       );
     } else {
       console.log("Geolocation is not supported by this browser.");
@@ -116,7 +136,6 @@ const Home = () => {
     return () => clearTimeout(debounceFetch);
   }, [cityName, fetchHomeData]);
 
-
   const openRecommendedShareModal = useCallback((propertyId) => {
     const baseUrl = window.location.origin;
     const fullUrl = `${baseUrl}/propertydetails/${propertyId}`;
@@ -131,8 +150,6 @@ const Home = () => {
     setShowShareModal(true);
   }, []);
 
-
-
   const closeShareModal = useCallback(() => {
     setShowShareModal(false);
   }, []);
@@ -145,7 +162,7 @@ const Home = () => {
   return (
     <>
       <Helmet>
-        <title>Real Estate - Home</title>
+        <title>NOWAYBROKER - Home</title>
         <meta name="description" content="sign up page" />
       </Helmet>
 
@@ -153,21 +170,6 @@ const Home = () => {
         <Search />
         <div className="w-full mx-auto px-2 space-y-6 md:max-w-[97%]">
           <Cities data={homeData?.cities || []} />
-          <Spotlight data={homeData.spotlight}
-            openSpotlightShareModal={openSpotlightShareModal}
-            closeShareModal={closeShareModal}
-            copyLink={copyLink}
-            currentShareUrl={currentShareUrl}
-            fetchHomeData={fetchHomeData} />
-          <OffersForYou data={homeData.offersForYou} />
-          <RecommendedProperties
-            data={homeData.recommendedProperties}
-            openRecommendedShareModal={openRecommendedShareModal}
-            closeShareModal={closeShareModal}
-            copyLink={copyLink}
-            currentShareUrl={currentShareUrl}
-            fetchHomeData={fetchHomeData}
-          />
           {/* <Shots /> */}
           <ManyMore
             data={homeData.manyMore}
@@ -177,6 +179,24 @@ const Home = () => {
             currentShareUrl={currentShareUrl}
             fetchHomeData={fetchHomeData}
           />
+          <Spotlight
+            data={homeData.spotlight}
+            openSpotlightShareModal={openSpotlightShareModal}
+            closeShareModal={closeShareModal}
+            copyLink={copyLink}
+            currentShareUrl={currentShareUrl}
+            fetchHomeData={fetchHomeData}
+          />
+          <OffersForYou data={homeData.offersForYou} />
+          <RecommendedProperties
+            data={homeData.recommendedProperties}
+            openRecommendedShareModal={openRecommendedShareModal}
+            closeShareModal={closeShareModal}
+            copyLink={copyLink}
+            currentShareUrl={currentShareUrl}
+            fetchHomeData={fetchHomeData}
+          />
+
           <Adviser data={homeData.adviser} />
           <ExploreServices />
         </div>

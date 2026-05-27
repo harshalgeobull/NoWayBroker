@@ -9,7 +9,7 @@ import { FaRupeeSign } from "react-icons/fa"; // Icon for price
 import { GoLocation } from "react-icons/go"; // Icon for address
 import { BsHouseDoorFill } from "react-icons/bs"; // Icon for property type
 
-const REACT_APP_API_URL = "http://13.127.244.70:4444";
+const REACT_APP_API_URL = process.env.REACT_APP_API_URL;
 
 const SavedSearch = () => {
   const [properties, setProperties] = useState([]);
@@ -105,16 +105,16 @@ const SavedSearch = () => {
   };
 
   return (
-    <div className="bg-white p-5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-black mb-6">Saved Properties</h2>
+    <div className="p-5 bg-white">
+      <div className="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+        <h2 className="mb-6 text-3xl font-bold text-black">Saved Properties</h2>
 
         {loading ? (
           <div className="text-center text-gray-500">Loading properties...</div>
         ) : error ? (
           <div className="text-center text-red-500">{error}</div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {properties.map((property) => {
               console.log("Property Data:", property);
 
@@ -126,11 +126,11 @@ const SavedSearch = () => {
               return (
                 <div
                   key={propertyId}
-                  className="relative rounded-lg overflow-hidden shadow-lg bg-white transform transition-transform duration-300 hover:scale-105 hover:shadow-xl"
+                  className="relative overflow-hidden transition-transform duration-300 transform bg-white rounded-lg shadow-lg hover:scale-105 hover:shadow-xl"
                 >
                   {/* Featured Badge */}
                   {property.featured && (
-                    <span className="bg-gray-600 text-white text-xs font-semibold px-2 py-1 absolute top-2 left-2 rounded-full">
+                    <span className="absolute px-2 py-1 text-xs font-semibold text-white bg-gray-600 rounded-full top-2 left-2">
                       Featured
                     </span>
                   )}
@@ -139,7 +139,7 @@ const SavedSearch = () => {
                   <img
                     src={property.cover_image || "/default-property.jpg"}
                     alt={property.property_name}
-                    className="w-full h-44 object-cover object-center"
+                    className="object-cover object-center w-full h-44"
                   />
 
                   {/* Remove Button */}
@@ -151,7 +151,7 @@ const SavedSearch = () => {
                         property.favorite_id
                       )
                     }
-                    className="absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full hover:bg-red-600 focus:outline-none"
+                    className="absolute p-1 text-white bg-red-500 rounded-full top-2 right-2 hover:bg-red-600 focus:outline-none"
                   >
                     <FaTimes />
                   </button>
@@ -161,13 +161,13 @@ const SavedSearch = () => {
                     to={`/propertydetails/${propertyId}`}
                     className="no-underline hover:no-underline"
                   >
-                    <div className="p-4 bg-white text-left">
-                      <h3 className="text-xl font-semibold mb-2 text-gray-800 truncate">
+                    <div className="p-4 text-left bg-white">
+                      <h3 className="mb-2 text-xl font-semibold text-gray-800 truncate">
                         {property.property_name}
                       </h3>
 
                       {/* Address with Icon */}
-                      <div className="flex items-center text-sm text-gray-600 mb-2">
+                      <div className="flex items-center mb-2 text-sm text-gray-600">
                         <span className="mr-2">
                           <GoLocation
                             className="text-gray-600"
@@ -178,7 +178,7 @@ const SavedSearch = () => {
                       </div>
 
                       {/* BHK Type with Icon */}
-                      <div className="flex items-center text-sm text-gray-600 mb-2">
+                      <div className="flex items-center mb-2 text-sm text-gray-600">
                         <span className="mr-2">
                           <BsHouseDoorFill
                             className="text-gray-600"

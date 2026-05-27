@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -31,7 +30,7 @@ const OfferDetail = () => {
 
     // local favorite state
     const [isFavorite, setIsFavorite] = useState(
-      offer.property_data?.is_favorite || false
+      offer.property_data?.is_favorite || false,
     );
 
     // Toggle save/unsave property
@@ -48,7 +47,7 @@ const OfferDetail = () => {
         await addToFavorites(offer.property_data._id);
         setIsFavorite(true); // update UI instantly
       }
-    }
+    };
 
     // --- Add to favorites ---
     const addToFavorites = async (PropertyId) => {
@@ -60,7 +59,7 @@ const OfferDetail = () => {
       try {
         await axios.post(
           `${process.env.REACT_APP_API_URL}/cust_api/add_to_favorite`,
-          data
+          data,
         );
         setIsFavorite(true); // update UI instantly
       } catch (error) {
@@ -76,7 +75,7 @@ const OfferDetail = () => {
       try {
         const response = await axios.delete(
           `${process.env.REACT_APP_API_URL}/cust_api/remove_from_favorite`,
-          { data: formData }
+          { data: formData },
         );
 
         if (response.data.status === 1) {
@@ -92,7 +91,7 @@ const OfferDetail = () => {
     // --- Share ---
     const openShareModal = (propertyId) => {
       setCurrentShareUrl(
-        `${window.location.origin}/propertydetails/${propertyId}`
+        `${window.location.origin}/propertydetails/${propertyId}`,
       );
       setShowShareModal(true);
       setCopied(false);
@@ -194,11 +193,11 @@ const OfferDetail = () => {
                     <div className="absolute top-2 right-2 flex items-center space-x-2">
                       {offer.property_data.virtual_tour_availability ===
                         "Yes" && (
-                          <span className="bg-gray-800/60 text-white text-xs py-1 px-2 rounded-full flex items-center gap-1">
-                            <PiCubeFocus className="text-white text-sm" />
-                            Virtual Tour
-                          </span>
-                        )}
+                        <span className="bg-gray-800/60 text-white text-xs py-1 px-2 rounded-full flex items-center gap-1">
+                          <PiCubeFocus className="text-white text-sm" />
+                          Virtual Tour
+                        </span>
+                      )}
                       {/* Heart Icon */}
                       {/* <button
                         className="bg-gray-800/60 backdrop-blur-sm p-2 rounded-full shadow"
@@ -257,26 +256,26 @@ const OfferDetail = () => {
                         )
                       ) : offer.property_data.property_price ? (
                         <p className="flex items-center text-base">
-                          <FaRupeeSign className="mr-1 text-purple-600 text-base" />
+                          <FaRupeeSign className="mr-1 my-text text-base" />
                           {formatPrice(offer.property_data.property_price)}
                         </p>
                       ) : null}
 
                       {offer.property_data.bhk_type && (
                         <p className="flex items-center text-base">
-                          <BsHouseDoorFill className="mr-1 text-purple-600 text-base" />
+                          <BsHouseDoorFill className="mr-1 my-text text-base" />
                           {offer.property_data.bhk_type}
                         </p>
                       )}
 
                       {offer.property_data.area && (
                         <p className="flex items-center text-base">
-                          <Ruler size={16} className="text-purple-600" />
+                          <Ruler size={16} className="my-text" />
                           {Math.round(
                             convertToSqFt(
                               offer.property_data.area,
-                              offer.property_data.area_in
-                            )
+                              offer.property_data.area_in,
+                            ),
                           )}{" "}
                           sq ft
                         </p>
@@ -288,7 +287,7 @@ const OfferDetail = () => {
                         <p className="flex items-center text-base">
                           <FontAwesomeIcon
                             icon={faChair}
-                            className="mr-1 text-purple-600"
+                            className="mr-1 my-text"
                           />
                           {offer.property_data.furnished_type}
                         </p>
@@ -333,11 +332,11 @@ const OfferDetail = () => {
 
               {/* Share Modal */}
               {showShareModal && (
-                       <ShareModal
-                                   currentShareUrl={currentShareUrl}
-                                   closeShareModal={closeShareModal}
-                                   copyLink={copyLink}
-                                 />
+                <ShareModal
+                  currentShareUrl={currentShareUrl}
+                  closeShareModal={closeShareModal}
+                  copyLink={copyLink}
+                />
               )}
             </div>
           </div>

@@ -31,6 +31,7 @@ const Footer = () => {
     instagram: "#",
     appstore:"#",
     playstore:"#",
+    twitter:"#",
   });
 
   useEffect(() => {
@@ -48,6 +49,7 @@ const Footer = () => {
             instagram: data.instagram || "#",
             appstore:data.appstore || "#",
             playstore:data.playstore || "#",
+            twitter:data.twitter || "#",
           });
         }
       } catch (error) {
@@ -62,7 +64,7 @@ const Footer = () => {
     { icon: FaYoutube, link: socialLinks.youtube },
     { icon: FaLinkedinIn, link: socialLinks.linkedin },
     { icon: FaInstagram, link: socialLinks.instagram },
-    { icon: FaXTwitter, link: "#" }, // Twitter not in API response
+    { icon: FaXTwitter, link: socialLinks.twitter }, // Twitter not in API response
   ];
 
   return (
@@ -78,7 +80,7 @@ const Footer = () => {
             <div className="flex flex-col items-start md:col-span-5">
               <img
                 src="/image/app.png"
-                alt="Houzza Logo"
+                alt="NoWayBroker Logo"
                 className="object-cover w-24 h-20 mb-4"
               />
               <p className="text-gray-500 text-[17px] leading-relaxed">
@@ -156,7 +158,7 @@ const Footer = () => {
             </h4>
             <div className="flex space-x-4">
               <a
-              href={socialLinks.playstore}
+              // href={socialLinks.playstore}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -167,7 +169,7 @@ const Footer = () => {
               />
               </a>
                 <a
-              href={socialLinks.appstore}
+              // href={socialLinks.appstore}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -199,7 +201,7 @@ const Footer = () => {
               {icons.map(({ icon: Icon, link }, index) => (
                 <a
                   key={index}
-                  href={link}
+                  // href={link}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-2 text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-gray-700"
@@ -214,9 +216,9 @@ const Footer = () => {
         {/* Bottom Section */}
         <div className="flex flex-col items-center justify-between py-4 md:flex-row">
           <div className="flex items-center space-x-2">
-            <img src="/image/app.png" alt="Houzza Logo" className="w-11" />
+            <img src="/image/app.png" alt="NoWayBroker Logo" className="w-11" />
             <span className="text-sm text-gray-500">
-              2024 HOUZZA © ALL RIGHTS RESERVED
+               © 2026 NOWAYBROKER ALL RIGHTS RESERVED
             </span>
           </div>
           <div className="flex mt-4 space-x-8 md:mt-0">

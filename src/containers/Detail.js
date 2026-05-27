@@ -1,4 +1,3 @@
-
 import { React, useState, useRef, useEffect } from "react";
 import { FaBed, FaBath, FaRupeeSign } from "react-icons/fa";
 import { MdLocationOn } from "react-icons/md";
@@ -40,7 +39,6 @@ import ShareModal from "../containers/ShareModal";
 import ContactDetails from "../containers/ContactDetails";
 import { Heart } from "lucide-react";
 
-
 const defaultImage = "/image/appstore.png";
 
 const Detail = ({ propertyData }) => {
@@ -57,39 +55,17 @@ const Detail = ({ propertyData }) => {
   const [activeShareId, setActiveShareId] = useState(null);
   const [tourSchedule, setTourSchedule] = useState([]);
 
-
   const [freeViewCount, setFreeViewCount] = useState(0);
   const [paidViewCount, setPaidViewCount] = useState(0);
 
-  const convertToSquareFeet = (area, unit) => {
-    if (!area || !unit) return null;
-    const areaNum = parseFloat(area);
-    if (isNaN(areaNum)) return null;
-
-    switch (unit.toLowerCase()) {
-      case "sq ft":
-      case "sqft":
-      case "square feet":
-        return areaNum;
-      case "sq yd":
-      case "sqyd":
-      case "square yards":
-        return areaNum * 9;
-      case "sq mt":
-      case "sqmt":
-      case "square meters":
-        return areaNum * 10.7639;
-      case "acre":
-      case "acres":
-        return areaNum * 43560;
-      default:
-        return areaNum; // Return as-is if unit is unknown
-    }
-  };
-
   const formatArea = (area, unit) => {
-    const convertedArea = convertToSquareFeet(area, unit);
-    return convertedArea ? `${Math.round(convertedArea)} Sq Ft` : null;
+    if (!area) return null;
+
+    const formattedUnit = unit
+      ? unit.charAt(0).toUpperCase() + unit.slice(1).toLowerCase()
+      : "";
+
+    return `${area} ${formattedUnit}`;
   };
 
   const checkPostLimits = async () => {
@@ -104,7 +80,7 @@ const Detail = ({ propertyData }) => {
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
 
       const countData = profileResponse?.data?.count_data;
@@ -134,10 +110,13 @@ const Detail = ({ propertyData }) => {
       }
       addCountFormData.append("user_id", userId);
 
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/add_count`, {
-        method: "POST",
-        body: addCountFormData,
-      });
+      const response = await fetch(
+        `${process.env.REACT_APP_API_URL}/cust_api/add_count`,
+        {
+          method: "POST",
+          body: addCountFormData,
+        },
+      );
 
       const data = await response.json();
 
@@ -166,7 +145,7 @@ const Detail = ({ propertyData }) => {
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_favorite_properties`,
-        { user_id: userId }
+        { user_id: userId },
       );
       if (response.data.status === 1 && Array.isArray(response.data.data)) {
         const savedIds = response.data.data.map((prop) => prop._id);
@@ -184,7 +163,7 @@ const Detail = ({ propertyData }) => {
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_featured_property`,
-        { user_id: userId }
+        { user_id: userId },
       );
       if (response.data.status === 1 && Array.isArray(response.data.data)) {
         setProperties(response.data.data);
@@ -200,7 +179,6 @@ const Detail = ({ propertyData }) => {
     fetchRecommendedProperties();
   }, []);
 
-
   //add to favorite started
   const [isFavorite, setIsFavorite] = useState(false);
   const [favoriteId, setFavoriteId] = useState(null); // Store the favorite_id for removal
@@ -213,12 +191,12 @@ const Detail = ({ propertyData }) => {
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_favorite_properties`,
-        { user_id: userId }
+        { user_id: userId },
       );
 
       const favoriteList = response.data.data || [];
       const matchedFavorite = favoriteList.find(
-        (fav) => String(fav._id) === String(propertyId)
+        (fav) => String(fav._id) === String(propertyId),
       );
 
       if (matchedFavorite) {
@@ -250,7 +228,7 @@ const Detail = ({ propertyData }) => {
         {
           user_id: userId,
           property_id: propertyDetails._id,
-        }
+        },
       );
       setIsFavorite(true); // Immediately set isFavorite to true
       checkIfFavorite(_id); // Save the favorite_id from the response
@@ -270,7 +248,7 @@ const Detail = ({ propertyData }) => {
     try {
       await axios.delete(
         `${process.env.REACT_APP_API_URL}/cust_api/remove_from_favorite`,
-        { data: { favorite_id: favoriteId } } // DELETE request with body
+        { data: { favorite_id: favoriteId } }, // DELETE request with body
       );
 
       toast.success("Property removed from your favorites.");
@@ -296,7 +274,7 @@ const Detail = ({ propertyData }) => {
         {
           user_id: userId,
           property_id: PropertyId,
-        }
+        },
       );
       checkIfFavorite(_id);
       fetchPropertyDetails(_id);
@@ -311,9 +289,8 @@ const Detail = ({ propertyData }) => {
     try {
       await axios.delete(
         `${process.env.REACT_APP_API_URL}/cust_api/remove_from_favorite`,
-        { data: { favorite_id: FavoriteId } }
+        { data: { favorite_id: FavoriteId } },
       );
-
 
       checkIfFavorite(_id);
       fetchPropertyDetails(_id);
@@ -325,7 +302,7 @@ const Detail = ({ propertyData }) => {
 
   // Slider settings
   const [activeIndexes, setActiveIndexes] = useState({});
-  const BASE_URL = "http://13.127.244.70:4444";
+  const BASE_URL = process.env.REACT_APP_API_URL;
 
   const settings = {
     infinite: true,
@@ -383,7 +360,6 @@ const Detail = ({ propertyData }) => {
     }
   };
 
-
   // for the image section with 'get_property_detail' api
 
   const { _id } = useParams();
@@ -399,9 +375,11 @@ const Detail = ({ propertyData }) => {
   const [showAllImages, setShowAllImages] = useState(false);
   const [longitude, setLongitude] = useState(0);
   const [latitude, setLatitude] = useState(0);
-  const [userDetails, setuserDetails] = useState({ full_name: "", mobile_number: "", email: "" });
-
-
+  const [userDetails, setuserDetails] = useState({
+    full_name: "",
+    mobile_number: "",
+    email: "",
+  });
 
   const user_id = sessionStorage.getItem("accessToken");
   useEffect(() => {
@@ -414,7 +392,10 @@ const Detail = ({ propertyData }) => {
       formData.append("customer_id", customer_id);
 
       axios
-        .post(`${process.env.REACT_APP_API_URL}/cust_api/add_view_property`, formData)
+        .post(
+          `${process.env.REACT_APP_API_URL}/cust_api/add_view_property`,
+          formData,
+        )
         .then((res) => {
           if (res.data?.status === 1) {
             console.log("View property recorded");
@@ -434,7 +415,7 @@ const Detail = ({ propertyData }) => {
     try {
       const res = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_property_details`,
-        { property_id: id, user_id: userId }
+        { property_id: id, user_id: userId },
       );
 
       const data = res.data?.data;
@@ -451,7 +432,11 @@ const Detail = ({ propertyData }) => {
         setAllAmenities([]);
       }
 
-      if (data?.tour_schedule?.length > 0 && data.tour_schedule[0].status !== "Rejected" && data.tour_schedule[0].status !== "Expired") {
+      if (
+        data?.tour_schedule?.length > 0 &&
+        data.tour_schedule[0].status !== "Rejected" &&
+        data.tour_schedule[0].status !== "Expired"
+      ) {
         setTourSchedule(data.tour_schedule);
         const dateParts = data.tour_schedule[0].schedule_date.split("-");
         const year = dateParts[0].slice(-2); // "25"
@@ -465,7 +450,7 @@ const Detail = ({ propertyData }) => {
         const scheduledLabel = `Scheduled ${day} ${monthName} ${year}`;
         setScheduledDateLabel(scheduledLabel);
       } else {
-        setTourSchedule([])
+        setTourSchedule([]);
         setScheduledDateLabel("Virtual Tour");
       }
 
@@ -481,13 +466,20 @@ const Detail = ({ propertyData }) => {
         setPropertyDetails({});
       }
 
-      if (data?.user_details && Array.isArray(data.user_details) && data.user_details.length > 0) {
+      if (
+        data?.user_details &&
+        Array.isArray(data.user_details) &&
+        data.user_details.length > 0
+      ) {
         setuserDetails(data.user_details[0]);
       } else {
-        setuserDetails({ full_name: "N/A", mobile_number: "N/A", email: "N/A" });
+        setuserDetails({
+          full_name: "N/A",
+          mobile_number: "N/A",
+          email: "N/A",
+        });
         console.warn("user_details is empty or invalid:", data?.user_details);
       }
-
 
       const pd = data.property_details;
       setLatitude(pd.latitude);
@@ -496,7 +488,7 @@ const Detail = ({ propertyData }) => {
       console.error("Error fetching property details", err);
       setPropertyImages([]);
       setAllAmenities([]);
-      setTourSchedule([])
+      setTourSchedule([]);
     }
   };
 
@@ -564,7 +556,7 @@ const Detail = ({ propertyData }) => {
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/add_property_enquiry`,
-        enquiryData
+        enquiryData,
       );
 
       if (response.data.status) {
@@ -646,35 +638,25 @@ const Detail = ({ propertyData }) => {
 
   // Add this line below all useState declarations or just before return:
   const overviewFields = [
+    ["Status", propertyDetails?.available_status || null],
+    ["Property Added Date", propertyDetails?.property_added_date || null],
+    ["Property Name", propertyDetails?.property_name || null],
+    [
+      "Address",
+      propertyDetails?.address &&
+      propertyDetails?.city_name &&
+      propertyDetails?.state &&
+      propertyDetails?.zip_code
+        ? `${propertyDetails.address}, ${propertyDetails.city_name}, ${propertyDetails.state}, ${propertyDetails.zip_code}`
+        : null,
+    ],
     [
       "Area",
       propertyDetails?.area
         ? formatArea(propertyDetails.area, propertyDetails.area_in)
         : null,
     ],
-    ["Status", propertyDetails?.available_status || null],
-    ["Developer", propertyDetails?.developer || null],
-    ["Additional Rooms", propertyDetails?.additional_rooms || null],
-    ["Property Name", propertyDetails?.property_name || null],
-    ["Facing", propertyDetails?.facing || null],
-    [
-      "Floor",
-      propertyDetails?.property_floor && propertyDetails?.total_floor
-        ? `${propertyDetails.property_floor} (Out of ${propertyDetails.total_floor} Floors)`
-        : null,
-    ],
-    ["Tower/Block", propertyDetails?.block || null],
-    ["Lifts", propertyDetails?.lift_availability || null],
-    ["Transaction Type", propertyDetails?.property_category_type || null],
-    ["Building Type", propertyDetails?.building_type || null],
-    ["Property Type", propertyDetails?.property_type || null],
-    ["Plot No.", propertyDetails?.plot_no || null],
-    ["Operating Since", propertyDetails?.operating_since || null],
-  ].filter(([_, value]) => value);
-
-  //more details
-
-  const moreDetailsFields = [
+    ["Area Type", propertyDetails?.area_type || null],
     [
       "Price",
       propertyDetails?.property_category_type === "Rent"
@@ -684,14 +666,6 @@ const Detail = ({ propertyData }) => {
         : propertyDetails?.property_price
           ? `₹${formatPrice(propertyDetails.property_price)}`
           : null,
-      // propertyDetails?.property_price
-      //   ? `₹${formatPrice(propertyDetails.property_price)}` +
-      //   (propertyDetails?.maintenance_cost
-      //     ? ` | ₹${formatPrice(
-      //       propertyDetails.maintenance_cost
-      //     )} | Maintenance Cost ₹${propertyDetails.maintenance_cost}`
-      //     : "")
-      //   : null,
     ],
     [
       "Deposite",
@@ -699,19 +673,73 @@ const Detail = ({ propertyData }) => {
         ? `₹${formatPrice(propertyDetails.custom_deposit_amount)}`
         : null,
     ],
-    ["RERA ID", propertyDetails?.property_no || null],
+    ["Listing Type", propertyDetails?.property_category_type || null],
+    // ["Developer", propertyDetails?.developer || null],
+    ["Building Type", propertyDetails?.building_type || null],
+    ["Property Type", propertyDetails?.property_type || null],
+    ["Bhk Type", propertyDetails?.bhk_type || null],
+    ["Furnishing", propertyDetails?.furnished_type || null],
+    // ["Plot No.", propertyDetails?.plot_no || null],
+    ["Operating Since", propertyDetails?.operating_since || null],
     [
-      "Address",
-      propertyDetails?.address &&
-        propertyDetails?.city_name &&
-        propertyDetails?.state &&
-        propertyDetails?.zip_code
-        ? `${propertyDetails.address}, ${propertyDetails.city_name}, ${propertyDetails.state}, ${propertyDetails.zip_code}`
-        : null,
+      "Available for Company Lease",
+      propertyDetails?.available_for_company_lease || null,
     ],
+    ["Available For", propertyDetails?.available_for || null],
+    ["Suited For", propertyDetails?.suited_for || null],
+    ["Room Type", propertyDetails?.room_type || null],
+    ["Food Charges Included", propertyDetails?.food_charges_included || null],
+  ].filter(([_, value]) => value);
+
+  //more details
+
+  const moreDetailsFields = [
+    ["Food Available", propertyDetails?.food_available || null],
+    ["Notice Period", propertyDetails?.notice_period || null],
+    [
+      "Notice Period Other Days",
+      propertyDetails?.notice_period_other_days || null,
+    ],
+    [
+      "Electricity Charges Included",
+      propertyDetails?.electricity_charges_included || null,
+    ],
+    ["Total Beds", propertyDetails?.total_beds || null],
+    ["Additional Rooms", propertyDetails?.additional_rooms || null],
+    ["PG Rules", propertyDetails?.pg_rules || null],
+    ["Gate Closing Time", propertyDetails?.gate_closing_time || null],
+    ["Gate Closing Hour", propertyDetails?.gate_closing_hour || null],
+    ["PG Services", propertyDetails?.pg_services || null],
+    ["Age of Property", propertyDetails?.age_of_property || null],
+    ["Office Space Type", propertyDetails?.office_space_type || null],
+    ["Pantry", propertyDetails?.pantry || null],
+    ["Personal Washroom", propertyDetails?.personal_washroom || null],
+    ["Bathroom", propertyDetails?.bathroom || null],
+    ["Covered Parking", propertyDetails?.covered_parking || null],
+    ["Uncovered Parking", propertyDetails?.uncovered_parking || null],
+    ["Balcony", propertyDetails?.balcony || null],
+    ["Power Backup", propertyDetails?.power_backup || null],
+    ["Lift Availability", propertyDetails?.lift_availability || null],
+    ["Water Source", propertyDetails?.water_source || null],
+    ["View", propertyDetails?.view || null],
+    ["Flooring", propertyDetails?.flooring || null],
+    ["Total Floor", propertyDetails?.total_floor || null],
+    ["Property Floor", propertyDetails?.property_floor || null],
+    ["Facing", propertyDetails?.facing || null],
+    ["Ceiling Height", propertyDetails?.ceiling_height || null],
+    ["Parking Availability", propertyDetails?.parking_availability || null],
+    ["Min Lockin Period", propertyDetails?.min_lockin_period || null],
+    ["Seat Type", propertyDetails?.seat_type || null],
+    [
+      "Number of Seats Available",
+      propertyDetails?.number_of_seats_available || null,
+    ],
+    ["Plot No.", propertyDetails?.plot_no || null],
+    // ["Loan Availability", propertyDetails?.loan_availability || null],
+    //some other fileds
+    ["RERA ID", propertyDetails?.property_no || null],
     ["Landmarks", propertyDetails?.landmarks || null],
     ["Furnishing", propertyDetails?.furnished_type || null],
-    ["Flooring", propertyDetails?.flooring || null],
     ["Near Landmark", propertyDetails?.near_landmark || null],
     ["Flat Name", propertyDetails?.flat_name || null],
     ["Maintenance Frequency", propertyDetails?.maintenance_frequency || null],
@@ -727,62 +755,112 @@ const Detail = ({ propertyData }) => {
     ["Available For", propertyDetails?.available_for || null],
     ["Suited For", propertyDetails?.suited_for || null],
     ["Room Type", propertyDetails?.room_type || null],
-    ["Food Available", propertyDetails?.food_available || null],
     ["Food Charges Included", propertyDetails?.food_charges_included || null],
-    ["Notice Period", propertyDetails?.notice_period || null],
-    [
-      "Notice Period Other Days",
-      propertyDetails?.notice_period_other_days || null,
-    ],
-    [
-      "Electricity Charges Included",
-      propertyDetails?.electricity_charges_included || null,
-    ],
-    ["Total Beds", propertyDetails?.total_beds || null],
-    ["PG Rules", propertyDetails?.pg_rules || null],
-    ["Gate Closing Time", propertyDetails?.gate_closing_time || null],
-    ["Gate Closing Hour", propertyDetails?.gate_closing_hour || null],
-    ["PG Services", propertyDetails?.pg_services || null],
-    ["Min Lockin Period", propertyDetails?.min_lockin_period || null],
-    [
-      "Virtual Tour Availability",
-      propertyDetails?.virtual_tour_availability || null,
-    ],
+    // [
+    //   "Virtual Tour Availability",
+    //   propertyDetails?.virtual_tour_availability || null,
+    // ],
     ["Property Category Type", propertyDetails?.property_category_type || null],
-    ["Water Source", propertyDetails?.water_source || null],
-    ["Additional Rooms", propertyDetails?.additional_rooms || null],
-    ["Lift Availability", propertyDetails?.lift_availability || null],
-    ["Loan Availability", propertyDetails?.loan_availability || null],
-    ["Office Space Type", propertyDetails?.office_space_type || null],
-    ["Pantry", propertyDetails?.pantry || null],
-    ["Personal Washroom", propertyDetails?.personal_washroom || null],
-    ["Ceiling Height", propertyDetails?.ceiling_height || null],
-    ["Parking Availability", propertyDetails?.parking_availability || null],
-    ["Seat Type", propertyDetails?.seat_type || null],
-    [
-      "Number of Seats Available",
-      propertyDetails?.number_of_seats_available || null,
-    ],
     ["Rent", propertyDetails?.rent || null],
     ["Rent Duration", propertyDetails?.rent_duration || null],
     ["Property Added Date", propertyDetails?.property_added_date || null],
     ["Possession Status", propertyDetails?.possession_status || null],
     ["Possession Date", propertyDetails?.possession_date || null],
-    ["Age of Property", propertyDetails?.age_of_property || null],
-    ["Covered Parking", propertyDetails?.covered_parking || null],
-    ["Uncovered Parking", propertyDetails?.uncovered_parking || null],
-    ["Balcony", propertyDetails?.balcony || null],
-    ["Power Backup", propertyDetails?.power_backup || null],
-    ["Facing", propertyDetails?.facing || null],
-    ["View", propertyDetails?.view || null],
-    ["Area In", "Sq Ft"],
+
     ["Area Type", propertyDetails?.area_type || null],
-    ["Total Floor", propertyDetails?.total_floor || null],
-
-    ["Property Floor", propertyDetails?.property_floor || null],
+    ["Built up Area", propertyDetails?.area || null],
+    [
+      "Built-up Area Unit",
+      propertyDetails?.area_in
+        ? propertyDetails.area_in.charAt(0).toUpperCase() +
+          propertyDetails.area_in.slice(1).toLowerCase()
+        : null,
+    ],
+    ["Carpet Area", propertyDetails?.carpet_area || null],
+    [
+      "Carpet Area Unit",
+      propertyDetails?.carpet_area_unit
+        ? propertyDetails.carpet_area_unit.charAt(0).toUpperCase() +
+          propertyDetails.carpet_area_unit.slice(1).toLowerCase()
+        : null,
+    ],
     ["Available Status", propertyDetails?.available_status || null],
-  ].filter(([_, value]) => value);
+    ["Investment Options", propertyDetails?.investment_options || null],
+    ["All Inclusive Price", propertyDetails?.all_inclusive_price || null],
+    ["Price Negotiable", propertyDetails?.price_negotiable || null],
+    [
+      "Tax And Goverment Charges",
+      propertyDetails?.tax_and_goverment_charges || null,
+    ],
+    [
+      "Electricity And Water Charges",
+      propertyDetails?.electricity_and_water_charges || null,
+    ],
+    ["No Of Open Sides", propertyDetails?.no_of_open_sides || null],
+    ["No Of Peoples", propertyDetails?.no_of_peoples || null],
+    ["Type Of Construction", propertyDetails?.type_of_construction || null],
+    ["Quality Rating", propertyDetails?.quality_rating || null],
+    ["Central AC", propertyDetails?.central_AC || null],
+    ["Total Number Parking", propertyDetails?.total_number_parking || null],
+    ["Block", propertyDetails?.block || null],
+    ["Developer", propertyDetails?.developer || null],
+    ["Project Type", propertyDetails?.project_type || null],
+    ["Transaction Type", propertyDetails?.transaction_type || null],
+    ["Builder Floor Type", propertyDetails?.builder_floor_type || null],
+    ["Attached Bathroom", propertyDetails?.attached_bathroom || null],
+    ["Attached Balcony", propertyDetails?.attached_balcony || null],
+    ["Pantry Option", propertyDetails?.pantry_option || null],
+    ["Parking Types", propertyDetails?.parking_types || null],
+    ["Possession By", propertyDetails?.possession_by || null],
+    [
+      "Property Dimensions Length",
+      propertyDetails?.property_dimensions_length || null,
+    ],
+    [
+      "Property Dimensions Breadth",
+      propertyDetails?.property_dimensions_breadth || null,
+    ],
+    ["Length Of Land", propertyDetails?.length_of_land || null],
+    ["Breadth Of Land", propertyDetails?.breadthOfLand || null],
+    ["Open Sides Of Land", propertyDetails?.openSidesOfLand || null],
+    ["Construction On Land", propertyDetails?.constructionOnLand || null],
+    [
+      "Selected Construction On Land",
+      propertyDetails?.selectedConstructionOnLand || null,
+    ],
+    ["Commercial Washroom", propertyDetails?.commercial_washroom || null],
+    [
+      "Number Of Minimum Bathrooms",
+      propertyDetails?.number_of_minimum_bathrooms || null,
+    ],
+    ["Maintenance Cost", propertyDetails?.maintenance_cost || null],
+    ["Available Beds", propertyDetails?.available_beds || null],
+    ["Available From", propertyDetails?.available_from || null],
+    ["Available On", propertyDetails?.available_on || null],
 
+    ["No Of Cabines", propertyDetails?.no_of_cabines || null],
+    ["No Of Meeting Rooms", propertyDetails?.no_of_meeting_Rooms || null],
+    ["No Of Conference Room", propertyDetails?.no_of_conference_room || null],
+    // ["Posted By Admin", propertyDetails?.posted_by_admin || null],
+    // ["UPS", propertyDetails?.ups || null],
+    // ["Oxygen Duct", propertyDetails?.oxygenDuct || null],
+    // ["Central AC", propertyDetails?.central_AC || null],
+    // ["Conference Room", propertyDetails?.conferenceRoom || null],
+    // ["Washroom", propertyDetails?.washroom || null],
+    // ["Washroom Check", propertyDetails?.washroom_Check || null],
+    ["Reception Area", propertyDetails?.reception_area || null],
+    // ["Created At",
+    //   propertyDetails?.created_at
+    //     ? new Date(propertyDetails.created_at).toLocaleDateString("en-GB")
+    //     : null,
+    // ],
+
+    // ["Updated At",
+    //   propertyDetails?.updated_at
+    //     ? new Date(propertyDetails.updated_at).toLocaleDateString("en-GB")
+    //     : null,
+    // ],
+  ].filter(([_, value]) => value);
 
   const handleClick = () => {
     history.push("/featuredDashboard");
@@ -792,10 +870,14 @@ const Detail = ({ propertyData }) => {
     window.scrollTo(0, 0);
   }, []);
 
-
   // Prevent background scrolling when modal is open
   useEffect(() => {
-    if (isShareModalOpen || isContactModalOpen || showAllImages || isModalOpen) {
+    if (
+      isShareModalOpen ||
+      isContactModalOpen ||
+      showAllImages ||
+      isModalOpen
+    ) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "auto";
@@ -807,21 +889,22 @@ const Detail = ({ propertyData }) => {
     };
   }, [isShareModalOpen, isContactModalOpen, showAllImages, isModalOpen]);
 
-
   return (
     <>
       <div className="max-w-full px-4 mx-auto sm:px-16">
         {/* Property Details Section */}
-        <div className="relative w-full h-auto p-2 mb-4 rounded-lg shadow-sm bg-purple-50">
+        <div className="relative w-full h-auto p-2 mb-4 rounded-lg shadow-sm bg-rose-50">
           {(propertyDetails?.property_price || propertyDetails?.rent) && (
             <div className="absolute flex items-center space-x-4 top-4 right-4">
-              <p className="flex items-center mt-5 text-3xl font-bold text-purple-600">
+              <p className="flex items-center mt-5 text-3xl font-bold my-text">
                 <FaRupeeSign className="mr-2" />
                 {propertyDetails?.property_category_type === "Rent" ? (
                   <>
                     {formatPrice(propertyDetails?.rent)}{" "}
                     <span className="ml-1 text-xl gray-700 text-">
-                      {propertyDetails?.rent_duration ? ` / ${propertyDetails.rent_duration}` : ""}
+                      {propertyDetails?.rent_duration
+                        ? ` / ${propertyDetails.rent_duration}`
+                        : ""}
                     </span>
                   </>
                 ) : (
@@ -842,16 +925,11 @@ const Detail = ({ propertyData }) => {
               : ""}
           </h2> */}
 
-
           <h2 className="mt-2 ml-6 text-3xl font-normal">
-            {propertyDetails?.property_name ? `${propertyDetails.property_name} ` : ""}
+            {propertyDetails?.property_name
+              ? `${propertyDetails.property_name} `
+              : ""}
           </h2>
-
-
-
-
-
-
 
           <p className="ml-6 text-xl font-bold text-gray-700 break-words whitespace-normal max-w-[80ch]">
             <img
@@ -864,7 +942,7 @@ const Detail = ({ propertyData }) => {
           <div className="flex items-center mt-6 ml-5 space-x-8">
             {propertyDetails?.bhk_type && (
               <div className="flex items-center space-x-2">
-                <FaBed className="text-2xl text-purple-600" />
+                <FaBed className="text-2xl my-text" />
                 <span className="text-lg font-bold">
                   {propertyDetails.bhk_type}
                 </span>
@@ -873,7 +951,7 @@ const Detail = ({ propertyData }) => {
 
             {propertyDetails?.area && (
               <div className="flex items-center space-x-2">
-                <FaRulerCombined className="text-2xl text-purple-600" />
+                <FaRulerCombined className="text-2xl my-text" />
                 <span className="text-lg font-bold">
                   {formatArea(propertyDetails.area, propertyDetails.area_in)}
                 </span>
@@ -882,7 +960,7 @@ const Detail = ({ propertyData }) => {
 
             {propertyDetails?.bathroom && (
               <div className="flex items-center space-x-2">
-                <FaBath className="text-2xl text-purple-600" />
+                <FaBath className="text-2xl my-text" />
                 <span className="text-lg font-bold">
                   {propertyDetails.bathroom} Bathroom
                 </span>
@@ -894,12 +972,13 @@ const Detail = ({ propertyData }) => {
             {propertyDetails.virtual_tour_availability === "Yes" && (
               <button
                 className={`px-6 py-2 text-lg flex items-center gap-2 w-full sm:w-auto justify-center 
-      ${tourSchedule?.[0]?.status === "Accepted"
-                    ? "bg-green-500 text-white rounded-full"
-                    : scheduledDateLabel === "Virtual Tour"
-                      ? "bg-white border text-purple-600 rounded-lg"
-                      : "bg-[#FFD700] text-black rounded-full"
-                  }`}
+      ${
+        tourSchedule?.[0]?.status === "Accepted"
+          ? "bg-green-500 text-white rounded-full"
+          : scheduledDateLabel === "Virtual Tour"
+            ? "bg-white border my-text rounded-lg"
+            : "bg-[#FFD700] text-black rounded-full"
+      }`}
                 onClick={() => {
                   const token = sessionStorage.getItem("accessToken");
 
@@ -935,7 +1014,7 @@ const Detail = ({ propertyData }) => {
               />
             )}
             <div
-              className="w-full px-3 py-1 text-sm text-white bg-purple-600 rounded-lg cursor-pointer sm:px-4 sm:py-2 sm:text-lg sm:w-auto"
+              className="w-full px-3 py-1 text-sm text-white my-bg rounded-lg cursor-pointer sm:px-4 sm:py-2 sm:text-lg sm:w-auto"
               onClick={() => {
                 const token = sessionStorage.getItem("accessToken");
                 if (token) {
@@ -964,42 +1043,50 @@ const Detail = ({ propertyData }) => {
             >
               Contact Details
             </div>
-            {isContactModalOpen && userDetails && !Array.isArray(userDetails) && userDetails.full_name && (
-              <ContactDetails
-                onClose={() => setIsContactModalOpen(false)}
-                fullName={
-                  freeViewCount <= 0 && paidViewCount <= 0
-                    ? `****${userDetails.full_name.slice(-1) || "N/A"}`
-                    : userDetails.full_name || "N/A"
-                }
-                mobile={
-                  freeViewCount <= 0 && paidViewCount <= 0
-                    ? `********${userDetails.mobile_number?.slice(-3) || "000"}`
-                    : userDetails.mobile_number || "N/A"
-                }
-                userEmail={
-                  freeViewCount <= 0 && paidViewCount <= 0
-                    ? userDetails.email
-                      ? `*******${userDetails.email.slice(-3)}`
-                      : "N/A"
-                    : userDetails.email || "N/A"
-                }
-                showUpgradePrompt={freeViewCount <= 0 && paidViewCount <= 0}
-              />
-            )}
+            {isContactModalOpen &&
+              userDetails &&
+              !Array.isArray(userDetails) &&
+              userDetails.full_name && (
+                <ContactDetails
+                  onClose={() => setIsContactModalOpen(false)}
+                  fullName={
+                    freeViewCount <= 0 && paidViewCount <= 0
+                      ? `****${userDetails.full_name.slice(-1) || "N/A"}`
+                      : userDetails.full_name || "N/A"
+                  }
+                  mobile={
+                    freeViewCount <= 0 && paidViewCount <= 0
+                      ? `********${userDetails.mobile_number?.slice(-3) || "000"}`
+                      : userDetails.mobile_number || "N/A"
+                  }
+                  userEmail={
+                    freeViewCount <= 0 && paidViewCount <= 0
+                      ? userDetails.email
+                        ? `*******${userDetails.email.slice(-3)}`
+                        : "N/A"
+                      : userDetails.email || "N/A"
+                  }
+                  showUpgradePrompt={freeViewCount <= 0 && paidViewCount <= 0}
+                />
+              )}
             <div
               className="flex items-center justify-center w-10 h-10 bg-white rounded-md cursor-pointer"
               onClick={() => {
                 if (propertyDetails.is_favorite) {
-                  removeFromFavoritesRecommendedProperty(propertyDetails.favorite_id);
+                  removeFromFavoritesRecommendedProperty(
+                    propertyDetails.favorite_id,
+                  );
                 } else {
                   addToFavoritesRecommendedProperty(propertyDetails._id);
                 }
               }}
             >
               <FiHeart
-                className={`text-2xl ${propertyDetails.is_favorite ? "text-red-600 fill-red-600" : "text-gray-600"
-                  }`}
+                className={`text-2xl ${
+                  propertyDetails.is_favorite
+                    ? "text-red-600 fill-red-600"
+                    : "text-gray-600"
+                }`}
               />
             </div>
 
@@ -1010,7 +1097,6 @@ const Detail = ({ propertyData }) => {
               }}
             >
               <FiShare2 className="text-xl text-gray-600 sm:text-2xl" />
-
             </div>
           </div>
         </div>
@@ -1022,7 +1108,6 @@ const Detail = ({ propertyData }) => {
             {/* Image Section */}
             <div className="flex flex-col gap-2 mt-6 md:flex-row">
               {propertyImages.length === 0 ? (
-
                 <div className="w-full">
                   <img
                     src={propertyDetails?.cover_image}
@@ -1032,7 +1117,6 @@ const Detail = ({ propertyData }) => {
                 </div>
               ) : (
                 <>
-
                   {/* Left Side - Main Image */}
                   <div className="md:basis-[60%]">
                     <img
@@ -1063,7 +1147,7 @@ const Detail = ({ propertyData }) => {
                       <div className="grid grid-cols-1 gap-2 mt-2">
                         {(() => {
                           const filteredImages = propertyImages.filter(
-                            (img) => img.image !== propertyDetails.cover_image
+                            (img) => img.image !== propertyDetails.cover_image,
                           );
 
                           // Case 1: No images after filtering → Don’t render
@@ -1091,7 +1175,8 @@ const Detail = ({ propertyData }) => {
                                 <div className="absolute inset-0 flex items-center justify-center text-xl font-semibold text-white bg-black bg-opacity-50 rounded-2xl">
                                   {(() => {
                                     const count =
-                                      (filteredImages.length - 1) +
+                                      filteredImages.length -
+                                      1 +
                                       (propertyDetails?.property_video ? 1 : 0);
 
                                     return count > 0 ? (
@@ -1102,15 +1187,12 @@ const Detail = ({ propertyData }) => {
                                   })()}
                                 </div>
                               )}
-
                             </div>
                           );
                         })()}
                       </div>
                     )}
                   </div>
-
-
                 </>
               )}
             </div>
@@ -1175,7 +1257,7 @@ const Detail = ({ propertyData }) => {
               </div>
               {!showAll && allAmenities.length > 8 && (
                 <p
-                  className="mt-2 ml-4 font-bold text-purple-500 cursor-pointer "
+                  className="mt-2 ml-4 font-bold my-text cursor-pointer "
                   onClick={() => setShowAll(true)}
                 >
                   +{allAmenities.length - 8} More
@@ -1250,7 +1332,7 @@ const Detail = ({ propertyData }) => {
                       setName(e.target.value);
                       handleFieldChange();
                     }}
-                    className="w-full p-3 mb-4 text-lg border rounded-md outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full p-3 mb-4 text-lg border rounded-md outline-none focus:ring-2 focus:ring-rose-500"
                     required
                   />
                   <input
@@ -1258,7 +1340,7 @@ const Detail = ({ propertyData }) => {
                     placeholder="Phone Number"
                     value={contactNumber}
                     readOnly
-                    className="w-full p-3 mb-4 text-lg border rounded-md outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full p-3 mb-4 text-lg border rounded-md outline-none focus:ring-2 focus:ring-rose-500"
                   />
                   <textarea
                     placeholder="Message"
@@ -1267,12 +1349,12 @@ const Detail = ({ propertyData }) => {
                       setMessage(e.target.value);
                       handleFieldChange();
                     }}
-                    className="w-full p-4 mb-6 text-lg border rounded-md outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full p-4 mb-6 text-lg border rounded-md outline-none focus:ring-2 focus:ring-rose-500"
                     required
                   ></textarea>
                   <button
                     type="submit"
-                    className="w-full py-4 text-lg text-white bg-purple-600 rounded-lg"
+                    className="w-full py-4 text-lg text-white my-bg rounded-lg"
                   >
                     Send an Enquiry
                   </button>
@@ -1281,10 +1363,11 @@ const Detail = ({ propertyData }) => {
 
               {enquiryStatus && (
                 <div
-                  className={`text-center mt-4 text-lg ${enquiryStatus.type === "success"
-                    ? "text-green-600"
-                    : "text-red-600"
-                    }`}
+                  className={`text-center mt-4 text-lg ${
+                    enquiryStatus.type === "success"
+                      ? "text-green-600"
+                      : "text-red-600"
+                  }`}
                 >
                   {enquiryStatus.message}
                 </div>
@@ -1344,7 +1427,7 @@ const Detail = ({ propertyData }) => {
 
             <div className="flex items-center mt-4 space-x-3 sm:space-x-5 sm:mt-0">
               <button
-                className="px-4 py-2 text-sm text-purple-700 bg-white border-2 border-purple-700 rounded-lg sm:px-6"
+                className="px-4 py-2 text-sm text-rose-700 bg-white my-border rounded-lg sm:px-6"
                 onClick={handleClick}
               >
                 View All Properties
@@ -1378,7 +1461,10 @@ const Detail = ({ propertyData }) => {
               const additionalImages = (property.property_images || [])
                 .map((imgObj) => getValidImageUrl(imgObj?.image))
                 .filter(Boolean);
-              const allImages = [...(coverImage ? [coverImage] : []), ...additionalImages];
+              const allImages = [
+                ...(coverImage ? [coverImage] : []),
+                ...additionalImages,
+              ];
 
               return (
                 <div key={property._id} className="box-border p-4">
@@ -1402,12 +1488,17 @@ const Detail = ({ propertyData }) => {
                               autoplay
                               autoplaySpeed={2000}
                               beforeChange={(current, next) =>
-                                setActiveIndexes((prev) => ({ ...prev, [property._id]: next }))
+                                setActiveIndexes((prev) => ({
+                                  ...prev,
+                                  [property._id]: next,
+                                }))
                               }
                               initialSlide={activeIndexes[property._id] || 0}
                               customPaging={(i) => {
-                                const activeSlide = activeIndexes[property._id] || 0;
-                                const isActive = i === activeSlide % allImages.length;
+                                const activeSlide =
+                                  activeIndexes[property._id] || 0;
+                                const isActive =
+                                  i === activeSlide % allImages.length;
                                 return (
                                   <div
                                     style={{
@@ -1457,9 +1548,9 @@ const Detail = ({ propertyData }) => {
                           )}
                         </Link>
 
-                        {/* 10 Days Houza Tag (Top Left) */}
+                        {/* 10 Days NoWayBroker Tag (Top Left) */}
                         <span className="absolute px-2 py-1 text-xs font-normal text-white rounded-full top-2 left-2 bg-gray-800/60 backdrop-blur-sm">
-                          {property.days_since_created} days on Houzza
+                          {property.days_since_created} days on NoWayBroker
                         </span>
 
                         {/* Virtual Tour & Heart Icon (Top Right) */}
@@ -1474,7 +1565,9 @@ const Detail = ({ propertyData }) => {
                             className="p-1.5 text-xs font-normal text-white bg-opacity-50 rounded-full bg-gray-800/60 backdrop-blur-sm"
                             onClick={() => {
                               if (property.is_favorite) {
-                                removeFromFavoritesRecommendedProperty(property.favorite_id);
+                                removeFromFavoritesRecommendedProperty(
+                                  property.favorite_id,
+                                );
                               } else {
                                 addToFavoritesRecommendedProperty(property._id);
                               }
@@ -1483,8 +1576,16 @@ const Detail = ({ propertyData }) => {
                             <Heart
                               size={20}
                               stroke={property.is_favorite ? "none" : "white"}
-                              color={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
-                              fill={property.is_favorite ? "red" : "rgba(75, 85, 99, 0.4) "}
+                              color={
+                                property.is_favorite
+                                  ? "red"
+                                  : "rgba(75, 85, 99, 0.4) "
+                              }
+                              fill={
+                                property.is_favorite
+                                  ? "red"
+                                  : "rgba(75, 85, 99, 0.4) "
+                              }
                               strokeWidth={2}
                             />
                           </button>
@@ -1493,12 +1594,13 @@ const Detail = ({ propertyData }) => {
                         {/* FOR BUY & FEATURED Tags (Bottom of the Image) */}
                         <div className="absolute bottom-0 left-0">
                           <span
-                            className={`${property.property_category_type === "Rent"
-                              ? "bg-blue-500"
-                              : property.property_category_type === "Buy"
-                                ? "bg-green-500"
-                                : "bg-gray-500"
-                              } text-white text-xs px-3 py-1 rounded-se-lg`}
+                            className={`${
+                              property.property_category_type === "Rent"
+                                ? "bg-blue-500"
+                                : property.property_category_type === "Buy"
+                                  ? "bg-green-500"
+                                  : "bg-gray-500"
+                            } text-white text-xs px-3 py-1 rounded-se-lg`}
                           >
                             {property.property_category_type === "Rent"
                               ? "FOR RENT"
@@ -1529,7 +1631,7 @@ const Detail = ({ propertyData }) => {
                             onClick={() =>
                               openShareModal(
                                 `${window.location.origin}/propertydetails/${property._id}`,
-                                property._id
+                                property._id,
                               )
                             }
                           />
@@ -1549,33 +1651,41 @@ const Detail = ({ propertyData }) => {
                                   )}
                                 </p>
                               ) : (
-                                <p className="flex items-center opacity-0">&nbsp;</p>
+                                <p className="flex items-center opacity-0">
+                                  &nbsp;
+                                </p>
                               )
                             ) : property.property_price ? (
                               <p className="flex items-center text-base">
-                                <FaRupeeSign className="mr-1 text-base text-purple-600" />
+                                <FaRupeeSign className="mr-1 text-base my-text" />
                                 {formatPrice(property.property_price)}
                               </p>
                             ) : (
-                              <p className="flex items-center opacity-0">&nbsp;</p>
+                              <p className="flex items-center opacity-0">
+                                &nbsp;
+                              </p>
                             )}
 
                             {property.bhk_type ? (
                               <p className="flex items-center text-base">
-                                <BsHouseDoorFill className="mr-1 text-base text-purple-600" />
+                                <BsHouseDoorFill className="mr-1 text-base my-text" />
                                 {property.bhk_type}
                               </p>
                             ) : (
-                              <p className="flex items-center opacity-0">&nbsp;</p>
+                              <p className="flex items-center opacity-0">
+                                &nbsp;
+                              </p>
                             )}
 
                             {property.area ? (
                               <p className="flex items-center text-base">
-                                <BiShapeSquare className="mr-1 text-base text-purple-600" />
+                                <BiShapeSquare className="mr-1 text-base my-text" />
                                 {formatArea(property.area, property.area_in)}
                               </p>
                             ) : (
-                              <p className="flex items-center opacity-0">&nbsp;</p>
+                              <p className="flex items-center opacity-0">
+                                &nbsp;
+                              </p>
                             )}
                           </div>
                           <div className="flex items-center w-full mt-2">
@@ -1583,19 +1693,21 @@ const Detail = ({ propertyData }) => {
                               <p className="flex items-center text-base">
                                 <FontAwesomeIcon
                                   icon={faChair}
-                                  className="mr-1 text-purple-600"
+                                  className="mr-1 my-text"
                                 />
                                 {property.furnished_type}
                               </p>
                             ) : (
-                              <p className="flex items-center opacity-0">&nbsp;</p>
+                              <p className="flex items-center opacity-0">
+                                &nbsp;
+                              </p>
                             )}
                           </div>
                         </div>
 
-                        <p className="flex items-center gap-2 mt-1 text-sm font-bold text-gray-500 truncate" >
+                        <p className="flex items-center gap-2 mt-1 text-sm font-bold text-gray-500 truncate">
                           <img
-                            src="/image/address_icon.png"   // replace with your actual icon path
+                            src="/image/address_icon.png" // replace with your actual icon path
                             alt="Location Icon"
                             className="object-contain w-4 h-4"
                           />
@@ -1605,12 +1717,15 @@ const Detail = ({ propertyData }) => {
                           <div className="p-2 rounded-full bg-slate-100">
                             {property.property_owner_image ? (
                               <img
-                                src={`http://13.127.244.70:4444/media/${property.property_owner_image}`}
+                                src={`${process.env.REACT_APP_API_URL}/media/${property.property_owner_image}`}
                                 alt="Owner"
                                 className="object-cover w-6 h-6 rounded-full"
                               />
                             ) : (
-                              <AiOutlineUser className="text-xl text-gray-600" size={25} />
+                              <AiOutlineUser
+                                className="text-xl text-gray-600"
+                                size={25}
+                              />
                             )}
                           </div>
                           <div className="flex flex-col ml-2">
@@ -1627,7 +1742,7 @@ const Detail = ({ propertyData }) => {
               );
             })}
           </Slider>
-        </div >
+        </div>
         {isShareModalOpen && (
           <ShareModal
             currentShareUrl={window.location.href}
@@ -1636,7 +1751,8 @@ const Detail = ({ propertyData }) => {
               const url = window.location.href;
 
               if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(url)
+                navigator.clipboard
+                  .writeText(url)
                   .then(() => alert("Link copied!"))
                   .catch((err) => {
                     console.error(err);
@@ -1656,7 +1772,7 @@ const Detail = ({ propertyData }) => {
                 textArea.select();
 
                 try {
-                  const successful = document.execCommand('copy');
+                  const successful = document.execCommand("copy");
                   alert(successful ? "Link copied!" : "Copy failed");
                 } catch (err) {
                   console.error("Fallback: Could not copy text: ", err);

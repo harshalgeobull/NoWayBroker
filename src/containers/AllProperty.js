@@ -64,7 +64,7 @@ const AllProperty = () => {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_property_images`,
         formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
+        { headers: { "Content-Type": "multipart/form-data" } },
       );
 
       if (response.data.status === 1) {
@@ -81,13 +81,13 @@ const AllProperty = () => {
 
   const handlePrev = () => {
     setCurrentIndex((prev) =>
-      prev === 0 ? propertyImages.length - 1 : prev - 1
+      prev === 0 ? propertyImages.length - 1 : prev - 1,
     );
   };
 
   const handleNext = () => {
     setCurrentIndex((prev) =>
-      prev === propertyImages.length - 1 ? 0 : prev + 1
+      prev === propertyImages.length - 1 ? 0 : prev + 1,
     );
   };
 
@@ -237,7 +237,7 @@ const AllProperty = () => {
           headers: {
             "Content-Type": "application/json",
           },
-        }
+        },
       );
 
       if (response.status === 200 && response.data.status === 1) {
@@ -321,7 +321,7 @@ const AllProperty = () => {
           formData,
           {
             headers: { "Content-Type": "multipart/form-data" },
-          }
+          },
         );
 
         // console.log("Filter response:", response.data); // Log the response
@@ -353,14 +353,14 @@ const AllProperty = () => {
       if (!isFavorited) {
         await axios.post(
           `${process.env.REACT_APP_API_URL}/cust_api/add_to_favorite`,
-          data
+          data,
         );
         setIsFavorited(true); // Set heart to filled state
         alert("Property has been saved to your favorites!");
       } else {
         await axios.post(
           `${process.env.REACT_APP_API_URL}/cust_api/remove_from_favorite`,
-          data
+          data,
         );
         setIsFavorited(false); // Set heart to unfilled state
         alert("Property has been removed from your favorites!");
@@ -379,11 +379,11 @@ const AllProperty = () => {
   const startIndex = (currentPage - 1) * itemsPerPage;
   const visibleProperties = properties.slice(
     startIndex,
-    startIndex + itemsPerPage
+    startIndex + itemsPerPage,
   );
 
   return (
-    <div className="flex flex-col p-1 sm:p-6 bg-purple-50 rounded-xl space-y-4">
+    <div className="flex flex-col p-1 sm:p-6 bg-rose-50 rounded-xl space-y-4">
       {/* Search and Filter Section */}
       <div className="flex items-center justify-between  flex-wrap gap-4 md:gap-6 lg:gap-8 ml-14">
         {/* Search Input - Left Side */}
@@ -505,13 +505,13 @@ const AllProperty = () => {
             <div className="flex justify-center">
               <button
                 onClick={handleButtonClick}
-                className="p-2 text-purple-700 border-purple-500 rounded-md hover:bg-gray-300 focus:outline-none"
+                className="p-2 text-rose-700 border-rose-500 rounded-md hover:bg-gray-300 focus:outline-none"
               >
                 {filtersApplied ? "Reset Filters" : "Apply Filter"}
               </button>
             </div>
             <div className="flex justify-center mt-1">
-              <button className="p-2 border-2 w-40 h-12 border-purple-500 rounded-md hover:bg-gray-300 focus:outline-none">
+              <button className="p-2 border-2 w-40 h-12 border-rose-500 rounded-md hover:bg-gray-300 focus:outline-none">
                 Save Search
               </button>
             </div>
@@ -541,9 +541,9 @@ const AllProperty = () => {
                       className="w-full h-48 object-cover rounded-t-2xl"
                     />
 
-                    {/* 10 Days Houza Tag (Top Left) */}
+                    {/* 10 Days NoWayBroker Tag (Top Left) */}
                     <span className="absolute top-2 left-2 bg-gray-800/60 backdrop-blur-sm text-white text-xs font-normal py-1 px-2 rounded-full">
-                      10 Days Houza
+                      10 Days NoWayBroker
                     </span>
 
                     {/* Virtual Tour & Heart Icon (Top Right) */}
@@ -595,14 +595,14 @@ const AllProperty = () => {
                     <div className="flex flex-wrap items-center text-gray-700 mt-1 gap-4">
                       {/* Price */}
                       <div className="flex items-center gap-1 text-lg font-semibold">
-                        <FaRupeeSign className="text-purple-600 text-xl" />
+                        <FaRupeeSign className="my-text text-xl" />
                         <span>{property.property_price}</span>
                       </div>
 
                       {/* BHK Type */}
                       {property.bhk_type && (
                         <div className="flex items-center gap-1">
-                          <MdOutlineBedroomParent className="text-purple-600 text-xl" />
+                          <MdOutlineBedroomParent className="my-text text-xl" />
                           <p className="m-0 font-semibold">
                             {property.bhk_type}
                           </p>
@@ -612,7 +612,7 @@ const AllProperty = () => {
                       {/* Area in Sq Ft */}
                       {property.area_sq && (
                         <div className="flex items-center gap-1">
-                          <BiArea className="text-purple-600 text-xl" />
+                          <BiArea className="my-text text-xl" />
                           <p className="m-0 font-semibold">
                             {property.area_sq} sq ft
                           </p>
@@ -625,7 +625,7 @@ const AllProperty = () => {
                       <div className="flex items-center mt-2">
                         <FontAwesomeIcon
                           icon={faChair}
-                          className="mr-1 text-purple-600"
+                          className="mr-1 my-text"
                         />
                         <p className="m-0 font-semibold text-black">
                           {property.furnished_type}
@@ -691,7 +691,7 @@ const AllProperty = () => {
                   onClick={() => setCurrentPage(i + 1)}
                   className={`mx-1 px-3 py-1 rounded-full text-sm ${
                     currentPage === i + 1
-                      ? "border-2 border-purple-600 text-black"
+                      ? "my-border text-black"
                       : " text-gray-700"
                   }`}
                 >
@@ -739,7 +739,7 @@ const AllProperty = () => {
                   position={[property.latitude, property.longitude]}
                   icon={createCustomIcon(
                     property.property_price,
-                    property._id === activePropertyId
+                    property._id === activePropertyId,
                   )}
                   eventHandlers={{
                     click: (e) => {

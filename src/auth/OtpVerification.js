@@ -1,13 +1,24 @@
 import React, { useState, useEffect, useRef } from "react";
-import { IoCloseCircleOutline, IoArrowBackCircleOutline } from "react-icons/io5";
+import {
+  IoCloseCircleOutline,
+  IoArrowBackCircleOutline,
+} from "react-icons/io5";
 import axios from "axios";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useHistory } from "react-router-dom";
 import SignUp1 from "../auth/SignUp1";
 
-
-const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClose, onSwitchToSignUp }) => {
+const OtpVerification = ({
+  mobileNumber,
+  countryCode,
+  fullName,
+  userType,
+  email,
+  city,
+  onClose,
+  onSwitchToSignUp,
+}) => {
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [timer, setTimer] = useState(30);
   const [isError, setIsError] = useState(false);
@@ -42,14 +53,17 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
     setIsError(false);
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/cust_api/generate-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mobile_number: mobileNumber,
-          country_code: countryCode,
-        }),
-      });
+      const response = await fetch(
+        `${process.env.REACT_APP_API_URL}/cust_api/generate-otp`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mobile_number: mobileNumber,
+            country_code: countryCode,
+          }),
+        },
+      );
 
       const data = await response.json();
 
@@ -64,14 +78,13 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
   };
 
   const handleVerify = async () => {
-
     setIsSubmitting(true);
     try {
       /* ---------- 1 Verify OTP ---------- */
 
-      const enteredOtp = otp.join('').trim();
+      const enteredOtp = otp.join("").trim();
       if (!enteredOtp) {
-        toast.error('Please enter the OTP.');
+        toast.error("Please enter the OTP.");
         return;
       }
 
@@ -81,11 +94,11 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
           country_code: countryCode,
           mobile_number: mobileNumber,
           otp: enteredOtp,
-        }
+        },
       );
 
       if (verifyData?.status !== 1) {
-        toast.error(verifyData?.message || 'OTP verification failed.');
+        toast.error(verifyData?.message || "OTP verification failed.");
         return;
       }
 
@@ -97,11 +110,13 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
           country_code: countryCode,
           mobile_number: mobileNumber,
           user_type: userType,
-        }
+          email: email,
+          city: city,
+        },
       );
 
       if (registerData?.status !== 1) {
-        toast.error(registerData?.message || 'Registration failed.');
+        toast.error(registerData?.message || "Registration failed.");
         return;
       }
 
@@ -112,20 +127,21 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
       console.log("User ID: ", userId);
 
       // Store basic user info
-      sessionStorage.setItem('accessToken', user?._id ?? '');
-      sessionStorage.setItem('User_Type', user?.user_type ?? '');
-      sessionStorage.setItem('Country_code', user?.country_code ?? '');
-      sessionStorage.setItem('Mobile_Number', user?.mobile_number ?? '');
-      sessionStorage.setItem('user_name', user?.full_name ?? '');
-      sessionStorage.setItem('user_email', user?.email ?? '');
+      sessionStorage.setItem("accessToken", user?._id ?? "");
+      sessionStorage.setItem("User_Type", user?.user_type ?? "");
+      sessionStorage.setItem("Country_code", user?.country_code ?? "");
+      sessionStorage.setItem("Mobile_Number", user?.mobile_number ?? "");
+      sessionStorage.setItem("user_name", user?.full_name ?? "");
+      sessionStorage.setItem("user_email", user?.email ?? email ?? "");
+      sessionStorage.setItem("city", user?.city ?? city ?? "");
 
       /* ---------- 3 Fetch Global Settings ---------- */
-      let freeViewCount = '0';
-      let freePostCount = '0';
+      let freeViewCount = "0";
+      let freePostCount = "0";
 
       try {
         const { data: settingsData } = await axios.get(
-          `${process.env.REACT_APP_API_URL}/cust_api/get_setting`
+          `${process.env.REACT_APP_API_URL}/cust_api/get_setting`,
         );
 
         if (
@@ -134,14 +150,14 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
           settingsData.data.length
         ) {
           const setting = settingsData.data[0];
-          freeViewCount = setting?.free_view_count ?? '0';
-          freePostCount = setting?.free_post_count ?? '0';
+          freeViewCount = setting?.free_view_count ?? "0";
+          freePostCount = setting?.free_post_count ?? "0";
         } else {
-          toast.warning('Invalid settings received.');
+          toast.warning("Invalid settings received.");
         }
       } catch (settingsErr) {
-        console.error('Failed to fetch settings:', settingsErr);
-        toast.warning('Could not fetch free-view / free-post limits.');
+        console.error("Failed to fetch settings:", settingsErr);
+        toast.warning("Could not fetch free-view / free-post limits.");
       }
 
       /* ---------- 4 Add Count ---------- */
@@ -158,7 +174,7 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
 
       /* ----------  Done ---------- */
@@ -166,29 +182,29 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
         window.location.reload();
       });
 
-      toast.success('Registration successful!');
+      toast.success("Registration successful!");
 
       // fetchHomeData();
     } catch (err) {
       console.error(err);
       onClose();
       toast.error(
-        err.response?.data?.message || 'Something went wrong. Please try again.'
+        err.response?.data?.message ||
+          "Something went wrong. Please try again.",
       );
     } finally {
       setIsSubmitting(false);
     }
   };
 
-
   return (
     <>
-      {showSignUpModal &&
+      {showSignUpModal && (
         <SignUp1
           isOpen={showSignUpModal}
           onClose={() => setShowSignUpModal(false)}
         />
-      }
+      )}
       <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 px-4 z-50">
         <div className="bg-white rounded-2xl shadow-lg p-4 md:p-8 w-full max-w-md">
           <div className="flex justify-between items-center">
@@ -200,10 +216,7 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
               <IoArrowBackCircleOutline size={20} />
             </button>
             {/* Close — Right */}
-            <button
-              onClick={onClose}
-              className="text-black hover:text-black"
-            >
+            <button onClick={onClose} className="text-black hover:text-black">
               <IoCloseCircleOutline size={20} />
             </button>
           </div>
@@ -213,9 +226,10 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
           </h2>
 
           <p className="text-center text-gray-700 mb-4 text-xs whitespace-nowrap">
-            We have sent OTP to your mobile number <span className="font-semibold">{mobileNumber}</span>{" "}
+            We have sent OTP to your mobile number{" "}
+            <span className="font-semibold">{mobileNumber}</span>{" "}
             <span
-              className="text-purple-600 font-normal cursor-pointer hover:underline"
+              className="my-text font-normal cursor-pointer hover:underline"
               onClick={onSwitchToSignUp}
             >
               Edit Mobile No.
@@ -231,8 +245,9 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
                 value={digit}
                 maxLength={1}
                 onChange={(e) => handleChange(index, e.target.value)}
-                className={`w-12 h-12 text-center text-lg font-semibold border ${isError ? "border-red-500" : "border-gray-300"
-                  } rounded-lg focus:outline-none focus:border-purple-600`}
+                className={`w-12 h-12 text-center text-lg font-semibold border ${
+                  isError ? "border-red-500" : "border-gray-300"
+                } rounded-lg focus:outline-none focus:border-rose-600`}
               />
             ))}
           </div>
@@ -246,8 +261,11 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
           <div className="flex justify-between text-sm text-gray-600 mb-4">
             <button
               onClick={handleResendOtp}
-              className={`${timer > 0 ? "text-gray-400 cursor-not-allowed" : "text-purple-600 hover:underline"
-                }`}
+              className={`${
+                timer > 0
+                  ? "text-gray-400 cursor-not-allowed"
+                  : "my-text hover:underline"
+              }`}
               disabled={timer > 0}
             >
               Resend OTP
@@ -257,10 +275,11 @@ const OtpVerification = ({ mobileNumber, countryCode, fullName, userType, onClos
 
           <button
             onClick={handleVerify}
-            className={`w-full py-3 rounded-lg text-lg font-medium transition ${isSubmitting
-              ? "bg-gray-400 text-white cursor-not-allowed"
-              : "bg-purple-600 text-white hover:bg-purple-700"
-              }`}
+            className={`w-full py-3 rounded-lg text-lg font-medium transition ${
+              isSubmitting
+                ? "bg-gray-400 text-white cursor-not-allowed"
+                : "my-bg text-white hover:my-bg"
+            }`}
             disabled={isSubmitting}
           >
             {isSubmitting ? "SignUp..." : "Verify"}

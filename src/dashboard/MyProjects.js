@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { IoIosSearch } from "react-icons/io";
 import { Trash } from "@phosphor-icons/react";
@@ -6,11 +5,10 @@ import { Link } from "react-router-dom";
 import { IoCloseCircleOutline } from "react-icons/io5";
 import DeleteProject from "./DeleteProject";
 import axios from "axios";
-import { toast } from 'react-toastify';
+import { toast } from "react-toastify";
 import { useHistory } from "react-router-dom";
 import { IoMdClose } from "react-icons/io";
 import { FaRupeeSign } from "react-icons/fa";
-
 
 const MyProjects = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -41,6 +39,7 @@ const MyProjects = () => {
     { label: "₹ 60 Lakhs", value: 6000000 },
     { label: "₹ 75 Lakhs", value: 7500000 },
     { label: "₹ 90 Lakhs", value: 9000000 },
+
     { label: "₹ 1 Crore", value: 10000000 },
     { label: "₹ 1.25 Crore", value: 12500000 },
     { label: "₹ 1.5 Crore", value: 15000000 },
@@ -49,11 +48,31 @@ const MyProjects = () => {
     { label: "₹ 3 Crore", value: 30000000 },
     { label: "₹ 4 Crore", value: 40000000 },
     { label: "₹ 5 Crore", value: 50000000 },
+    { label: "₹ 7.5 Crore", value: 75000000 },
+
     { label: "₹ 10 Crore", value: 100000000 },
+    { label: "₹ 15 Crore", value: 150000000 },
     { label: "₹ 20 Crore", value: 200000000 },
+    { label: "₹ 25 Crore", value: 250000000 },
     { label: "₹ 30 Crore", value: 300000000 },
+    { label: "₹ 40 Crore", value: 400000000 },
     { label: "₹ 50 Crore", value: 500000000 },
+    { label: "₹ 60 Crore", value: 600000000 },
     { label: "₹ 75 Crore", value: 750000000 },
+    { label: "₹ 90 Crore", value: 900000000 },
+
+    { label: "₹ 100 Crore", value: 1000000000 },
+    { label: "₹ 150 Crore", value: 1500000000 },
+    { label: "₹ 200 Crore", value: 2000000000 },
+    { label: "₹ 250 Crore", value: 2500000000 },
+    { label: "₹ 300 Crore", value: 3000000000 },
+    { label: "₹ 400 Crore", value: 4000000000 },
+    { label: "₹ 500 Crore", value: 5000000000 },
+    { label: "₹ 600 Crore", value: 6000000000 },
+    { label: "₹ 750 Crore", value: 7500000000 },
+    { label: "₹ 900 Crore", value: 9000000000 },
+
+    { label: "₹ 1000 Crore", value: 10000000000 },
   ];
 
   const formatPrice = (price) => {
@@ -114,7 +133,10 @@ const MyProjects = () => {
   };
 
   const getFinalPrice = (project) => {
-    if (!project.project_properties || project.project_properties.length === 0) {
+    if (
+      !project.project_properties ||
+      project.project_properties.length === 0
+    ) {
       return "";
     }
 
@@ -136,7 +158,6 @@ const MyProjects = () => {
     // Price range
     return formatAverageProjectPrice(`${min} - ${max}`);
   };
-
 
   const handleMinChange = (e) => {
     const value = e.target.value;
@@ -184,14 +205,12 @@ const MyProjects = () => {
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
 
       if (res.data.status === 1) {
         toast.success("project deleted successfully.");
-        setProjects((prev) =>
-          prev.filter((item) => item.id !== project_id)
-        );
+        setProjects((prev) => prev.filter((item) => item.id !== project_id));
       } else {
         toast.error(res.data.message || "Failed to delete project.");
         console.error("Failed to delete project:", res.data.message);
@@ -218,7 +237,7 @@ const MyProjects = () => {
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/get_project_list`,
-        formData
+        formData,
       );
 
       // Log the response for debugging
@@ -231,21 +250,23 @@ const MyProjects = () => {
           location: item.address_area,
           date: item.created_at
             ? new Date(item.created_at).toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "long",
-              year: "numeric",
-            })
+                day: "2-digit",
+                month: "long",
+                year: "numeric",
+              })
             : "N/A",
           status: "Project Sold Out",
           soldOut: false,
           image: item.cover_image || "https://via.placeholder.com/150",
           admin_approval: item.admin_approval,
-          bhk_type: item.congfigurations ? `${item.congfigurations}` : "BHK Not Mentioned",
+          bhk_type: item.congfigurations
+            ? `${item.congfigurations}`
+            : "BHK Not Mentioned",
           view_count: item.view_count,
           leads_count: item.leads_count,
           // ✅ Keep price-related fields
           project_properties: item.project_properties,
-          average_project_price: item.average_project_price
+          average_project_price: item.average_project_price,
         }));
 
         // Log transformed data
@@ -254,7 +275,10 @@ const MyProjects = () => {
         setProjects(transformed);
         setTotalCount(response.data.total_count);
       } else {
-        console.error("Failed to fetch projects, status:", response.data.status);
+        console.error(
+          "Failed to fetch projects, status:",
+          response.data.status,
+        );
       }
     } catch (err) {
       console.error("Failed to fetch projects", err);
@@ -273,7 +297,7 @@ const MyProjects = () => {
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/my_project_search`,
-        formData
+        formData,
       );
       console.log("Search API Response:", response.data);
 
@@ -284,10 +308,10 @@ const MyProjects = () => {
           location: item.address_area,
           date: item.created_at
             ? new Date(item.created_at).toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "long",
-              year: "numeric",
-            })
+                day: "2-digit",
+                month: "long",
+                year: "numeric",
+              })
             : "N/A",
           status: "Project Sold Out",
           soldOut: false,
@@ -295,10 +319,11 @@ const MyProjects = () => {
             ? `${process.env.REACT_APP_API_URL}/${item.cover_image}`
             : "https://via.placeholder.com/150",
           admin_approval: item.admin_approval,
-          bhk_type: item.congfigurations ? `${item.congfigurations}` : "BHK Not Mentioned",
+          bhk_type: item.congfigurations
+            ? `${item.congfigurations}`
+            : "BHK Not Mentioned",
           view_count: item.view_count,
           leads_count: item.leads_count,
-
         }));
 
         setProjects(transformed);
@@ -329,7 +354,7 @@ const MyProjects = () => {
 
       const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/cust_api/my_project_search_filter`,
-        formData
+        formData,
       );
 
       console.log("Search API Response:", response.data);
@@ -341,24 +366,26 @@ const MyProjects = () => {
           location: item.address_area,
           date: item.created_at
             ? new Date(item.created_at).toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "long",
-              year: "numeric",
-            })
+                day: "2-digit",
+                month: "long",
+                year: "numeric",
+              })
             : "N/A",
           status: "Project Sold Out",
           soldOut: false,
-          image: item.cover_image
-            || `${process.env.REACT_APP_API_URL}/${item.cover_image}`,
+          image:
+            item.cover_image ||
+            `${process.env.REACT_APP_API_URL}/${item.cover_image}`,
           admin_approval: item.admin_approval,
-          bhk_type: item.congfigurations ? `${item.congfigurations}` : "BHK Not Mentioned",
+          bhk_type: item.congfigurations
+            ? `${item.congfigurations}`
+            : "BHK Not Mentioned",
           view_count: item.view_count,
           leads_count: item.leads_count,
         }));
 
         setProjects(transformed);
         setTotalCount(response.data.total_count || 0);
-
       } else {
         setProjects([]);
       }
@@ -372,21 +399,19 @@ const MyProjects = () => {
     } else if (userId) {
       fetchFilteredProject();
     }
-  }, [city, locality, minPrice, maxPrice, userId,]);
-
+  }, [city, locality, minPrice, maxPrice, userId]);
 
   const totalPages = Math.ceil(totalCount / itemsPerPage);
   const currentItems = projects;
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentPage]);
 
   useEffect(() => {
     if (searchKeyword.trim() !== "") {
       handleSearch();
-    }
-    else {
+    } else {
       fetchProjects();
     }
   }, [searchKeyword]);
@@ -408,7 +433,7 @@ const MyProjects = () => {
               placeholder="Search"
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
-              className="px-10 py-2 pr-10 border rounded-lg outline-none w-72 focus:ring-2 focus:ring-purple-400"
+              className="px-10 py-2 pr-10 border rounded-lg outline-none w-72 focus:ring-2 focus:ring-rose-400"
             />
 
             {searchKeyword && (
@@ -420,10 +445,11 @@ const MyProjects = () => {
               </button>
             )}
           </div>
-          <Link to="/add_new_project" className="px-4 py-2 text-base font-medium text-center text-white no-underline bg-purple-600 border border-gray-300 rounded hover:bg-purple-700 hover:no-underline">
-            <button className="">
-              Add New Project{" "}
-            </button>
+          <Link
+            to="/add_new_project"
+            className="px-4 py-2 text-base font-medium text-center text-white no-underline my-bg border border-gray-300 rounded hover:my-bg hover:no-underline"
+          >
+            <button className="">Add New Project </button>
           </Link>
         </div>
 
@@ -465,7 +491,6 @@ const MyProjects = () => {
                 </button>
               )}
             </div> */}
-
           </div>
 
           {/* Right Side Fields */}
@@ -502,43 +527,45 @@ const MyProjects = () => {
 
             {/* Error Message */}
             {priceError && (
-              <p className="mt-1 text-sm text-center text-red-500">{priceError}</p>
+              <p className="mt-1 text-sm text-center text-red-500">
+                {priceError}
+              </p>
             )}
           </div>
-
         </div>
 
         {/* Property Listings */}
         <div className="mt-6 space-y-4">
-          {(!currentItems || currentItems.length === 0) ? (
+          {!currentItems || currentItems.length === 0 ? (
             <p className="mt-10 text-lg text-center text-gray-500">
               No project found.
             </p>
           ) : (
             currentItems.map((project) => (
-
               <div
                 key={project.id}
                 className={`bg-white shadow-sm rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between relative
-                  ${project.admin_approval === "Approved"
-                    ? "border-2 border-green-500"
-                    : project.admin_approval === "Rejected"
-                      ? "border-2 border-red-500"
-                      : project.admin_approval === "Pending"
-                        ? "border-2 border-yellow-500"
-                        : "border border-gray-300"
+                  ${
+                    project.admin_approval === "Approved"
+                      ? "border-2 border-green-500"
+                      : project.admin_approval === "Rejected"
+                        ? "border-2 border-red-500"
+                        : project.admin_approval === "Pending"
+                          ? "border-2 border-yellow-500"
+                          : "border border-gray-300"
                   }`}
               >
                 {/* Published Badge (Top Left Corner) */}
                 <div
                   className={`absolute top-2 left-6 text-xs font-medium px-3 py-1 rounded-md 
-                    ${project.admin_approval === "Approved"
-                      ? "bg-green-200 text-green-700 border border-green-700"
-                      : project.admin_approval === "Rejected"
-                        ? "bg-red-200 text-red-700 border border-red-700"
-                        : project.admin_approval === "Pending"
-                          ? "bg-yellow-200 text-yellow-700 border border-yellow-700"
-                          : "bg-gray-300 text-gray-600 border border-gray-600"
+                    ${
+                      project.admin_approval === "Approved"
+                        ? "bg-green-200 text-green-700 border border-green-700"
+                        : project.admin_approval === "Rejected"
+                          ? "bg-red-200 text-red-700 border border-red-700"
+                          : project.admin_approval === "Pending"
+                            ? "bg-yellow-200 text-yellow-700 border border-yellow-700"
+                            : "bg-gray-300 text-gray-600 border border-gray-600"
                     }`}
                 >
                   {project.admin_approval === "Approved"
@@ -553,7 +580,11 @@ const MyProjects = () => {
                 {/* Left Section (Image + Badge) */}
                 <div className="relative w-40 mt-3 h-28">
                   {/* Property Image */}
-                  <Link to={`/projectdetail/${project.id}`} key={project.id} className="block">
+                  <Link
+                    to={`/projectdetail/${project.id}`}
+                    key={project.id}
+                    className="block"
+                  >
                     <img
                       src={project.image}
                       alt={project.title}
@@ -569,33 +600,44 @@ const MyProjects = () => {
                 {/* Middle Section (Details) */}
                 {/* Middle Section (Details) */}
                 <div className="flex-1 mt-3 ml-4">
-                  <h3 className="mb-0 text-lg font-semibold">{project.title}</h3>
-                  <p className="mb-0 text-sm text-gray-500">{project.location}</p>
+                  <h3 className="mb-0 text-lg font-semibold">
+                    {project.title}
+                  </h3>
+                  <p className="mb-0 text-sm text-gray-500">
+                    {project.location}
+                  </p>
 
                   <p className="font-bold text-black">{project.bhk_type}</p>
 
                   {/* Price Range / Average Price */}
-                  {project.project_properties && project.project_properties.length > 0 && (() => {
-                    const prices = project.project_properties.map(p => Number(p.price));
-                    const minPrice = Math.min(...prices);
-                    const maxPrice = Math.max(...prices);
+                  {project.project_properties &&
+                    project.project_properties.length > 0 &&
+                    (() => {
+                      const prices = project.project_properties.map((p) =>
+                        Number(p.price),
+                      );
+                      const minPrice = Math.min(...prices);
+                      const maxPrice = Math.max(...prices);
 
-                    return (
-                      <p className="flex items-center mb-0 text-xl font-bold text-purple-600 sm:text-2xl">
-                        {minPrice === maxPrice ? (
-                          <>{formatAverageProjectPrice(minPrice)}</>
-                        ) : (
-                          <>{formatAverageProjectPrice(`${minPrice} - ${maxPrice}`)}</>
-                        )}
-                      </p>
-                    );
-                  })}
+                      return (
+                        <p className="flex items-center mb-0 text-xl font-bold my-text sm:text-2xl">
+                          {minPrice === maxPrice ? (
+                            <>{formatAverageProjectPrice(minPrice)}</>
+                          ) : (
+                            <>
+                              {formatAverageProjectPrice(
+                                `${minPrice} - ${maxPrice}`,
+                              )}
+                            </>
+                          )}
+                        </p>
+                      );
+                    })}
 
                   <p className="text-sm text-gray-400">
                     Posted on: {project.date}
                   </p>
                 </div>
-
 
                 {/* Right Section (Stats & Actions) */}
                 <div className="flex flex-col items-center gap-4 mt-4 md:mt-0">
@@ -603,21 +645,25 @@ const MyProjects = () => {
                   <div className="flex gap-20 mt-3">
                     <div className="text-center">
                       <p className="text-sm text-gray-500">Views</p>
-                      <p className="font-semibold text-black">{project.view_count || "0"}</p>
+                      <p className="font-semibold text-black">
+                        {project.view_count || "0"}
+                      </p>
                     </div>
                     <div className="text-center">
                       <p className="text-sm text-gray-500">Leads</p>
-                      <p className="font-semibold text-black">{project.leads_count || "0"}</p>
+                      <p className="font-semibold text-black">
+                        {project.leads_count || "0"}
+                      </p>
                     </div>
                   </div>
 
                   {/* Buttons - Now positioned below Views & Leads */}
                   <div className="flex gap-4">
-                    {/* <button className="px-4 py-1 text-white bg-purple-500 rounded-lg border-1">
+                    {/* <button className="px-4 py-1 text-white my-bg rounded-lg border-1">
                     Create Offers
                   </button> */}
                     <button
-                      className="px-4 py-1 text-purple-500 border-purple-500 rounded-lg border-1"
+                      className="px-4 py-1 my-text border-rose-500 rounded-lg border-1"
                       onClick={(e) => {
                         e.preventDefault();
                         history.push(`/Editproject/${project.id}`);
@@ -625,24 +671,28 @@ const MyProjects = () => {
                     >
                       Edit Project
                     </button>
-                    <button className="p-2 text-red-500 transition border-red-500 rounded-lg hover:bg-red-100 border-1"
-                      onClick={() => handleDeleteClick(project)}>
+                    <button
+                      className="p-2 text-red-500 transition border-red-500 rounded-lg hover:bg-red-100 border-1"
+                      onClick={() => handleDeleteClick(project)}
+                    >
                       <Trash />
                     </button>
                   </div>
                 </div>
               </div>
-            )))}
+            ))
+          )}
         </div>
 
         {/* Pagination */}
         {totalPages > 1 && (
           <div className="flex items-center justify-center mt-6 space-x-3">
             <button
-              className={`px-3 py-2 border rounded-full ${currentPage === 1
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
-                }`}
+              className={`px-3 py-2 border rounded-full ${
+                currentPage === 1
+                  ? "text-gray-400 cursor-not-allowed"
+                  : "hover:bg-gray-100"
+              }`}
               onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
             >
@@ -652,10 +702,11 @@ const MyProjects = () => {
             {[...Array(totalPages)].map((_, index) => (
               <button
                 key={index}
-                className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${currentPage === index + 1
-                  ? "border-2 border-purple-600 text-purple-600"
-                  : "text-gray-500 hover:bg-gray-100"
-                  }`}
+                className={`w-10 h-10 flex items-center justify-center rounded-full text-lg font-medium ${
+                  currentPage === index + 1
+                    ? "my-border my-text"
+                    : "text-gray-500 hover:bg-gray-100"
+                }`}
                 onClick={() => setCurrentPage(index + 1)}
               >
                 {index + 1}
@@ -663,10 +714,11 @@ const MyProjects = () => {
             ))}
 
             <button
-              className={`px-3 py-2 border rounded-full ${currentPage === totalPages
-                ? "text-gray-400 cursor-not-allowed"
-                : "hover:bg-gray-100"
-                }`}
+              className={`px-3 py-2 border rounded-full ${
+                currentPage === totalPages
+                  ? "text-gray-400 cursor-not-allowed"
+                  : "hover:bg-gray-100"
+              }`}
               onClick={() =>
                 setCurrentPage((prev) => Math.min(prev + 1, totalPages))
               }
@@ -676,46 +728,42 @@ const MyProjects = () => {
             </button>
           </div>
         )}
-
-      </div >
+      </div>
 
       {/* MODAL */}
-      {
-        showModal && (
-          <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-            <div className="relative p-6 text-center bg-white shadow-lg rounded-2xl w-96">
-              {/* Close (X) Icon */}
+      {showModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="relative p-6 text-center bg-white shadow-lg rounded-2xl w-96">
+            {/* Close (X) Icon */}
+            <button
+              className="absolute text-2xl text-black top-2 right-2 hover:text-black"
+              onClick={() => setShowModal(false)}
+            >
+              <IoCloseCircleOutline />
+            </button>
+
+            <h2 className="text-2xl font-semibold"> Project Sold Out </h2>
+            <p className="mt-2 text-gray-500">
+              Are you sure your project is Sold?
+            </p>
+
+            <div className="flex justify-center gap-8 mt-4">
               <button
-                className="absolute text-2xl text-black top-2 right-2 hover:text-black"
+                className="px-16 py-2 text-white my-bg rounded-md"
                 onClick={() => setShowModal(false)}
               >
-                <IoCloseCircleOutline />
+                Yes
               </button>
-
-              <h2 className="text-2xl font-semibold"> Project Sold Out </h2>
-              <p className="mt-2 text-gray-500">
-                Are you sure your project is Sold?
-              </p>
-
-              <div className="flex justify-center gap-8 mt-4">
-                <button
-                  className="px-16 py-2 text-white bg-purple-600 rounded-md"
-                  onClick={() => setShowModal(false)}
-                >
-                  Yes
-                </button>
-                <button
-                  className="px-16 py-2 text-black bg-white border-black rounded-md border-1"
-                  onClick={() => setShowModal(false)}
-                >
-                  No
-                </button>
-              </div>
+              <button
+                className="px-16 py-2 text-black bg-white border-black rounded-md border-1"
+                onClick={() => setShowModal(false)}
+              >
+                No
+              </button>
             </div>
           </div>
-        )
-      }
-
+        </div>
+      )}
 
       {/* Render the modal */}
       <DeleteProject
